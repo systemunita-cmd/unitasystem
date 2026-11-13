@@ -6,6 +6,7 @@
 // vencimento (vencimento + 1 mês). Passou disso → INADIMPLENTE.
 // ═══════════════════════════════════════════════════════════════════════════
 import { supabase } from "./supabase";
+import { carregarTudoEmFatias, carregarPaginasEmParalelo } from "./carregar_em_fatias";
 
 // ─── TIPOS ───────────────────────────────────────────────────────────────────
 export type Proposta = {
@@ -277,16 +278,10 @@ export function rotuloProx(p: ProxVenc): { texto: string; cor: string; bg: strin
 // ─── CARREGAMENTO ────────────────────────────────────────────────────────────
 export async function carregarPropostas(): Promise<{ propostas: Proposta[]; faltando: boolean }> {
   const COLS = "id, nome, telefone1, plano, valor_plano, vencimento, status_venda, cpf, dados_customizados, created_at";
-  const PAGE = 1000; let acc: any[] = []; let off = 0;
   try {
-    while (off < 600000) {
-      const { data, error } = await supabase.from("proposta").select(COLS).order("id", { ascending: true }).range(off, off + PAGE - 1);
-      if (error) throw error;
-      if (!data || data.length === 0) break;
-      acc = acc.concat(data);
-      if (data.length < PAGE) break;
-      off += PAGE;
-    }
+    // ⚡ 12/11/2026: fatias paralelas (antes: 1000 por vez, em fila). Ordem final: id crescente, como antes.
+    const acc = await carregarTudoEmFatias<any>("proposta", COLS);
+    acc.sort((a, b) => a.id - b.id);
     return { propostas: acc as Proposta[], faltando: false };
   } catch (e: any) {
     return { propostas: [], faltando: e?.code === "PGRST205" };
@@ -294,16 +289,12 @@ export async function carregarPropostas(): Promise<{ propostas: Proposta[]; falt
 }
 
 export async function carregarFaturasStatus(): Promise<{ statusMap: Map<string, FaturaStatusDB>; faltando: boolean }> {
-  const PAGE = 1000; let acc: any[] = []; let off = 0;
   try {
-    while (off < 600000) {
-      const { data, error } = await supabase.from("faturas_status").select("*").order("proposta_id", { ascending: true }).range(off, off + PAGE - 1);
-      if (error) throw error;
-      if (!data || data.length === 0) break;
-      acc = acc.concat(data);
-      if (data.length < PAGE) break;
-      off += PAGE;
-    }
+    // ⚡ 12/11/2026: as MESMAS páginas de antes (ordem por proposta_id), só que buscadas ao
+    //    mesmo tempo. A ordem foi mantida de propósito: há ~2.600 faturas duplicadas
+    //    (mesma proposta + referência) e o Map abaixo fica com a ÚLTIMA que chega; mudar a
+    //    ordem mudaria o status exibido de ~440 faturas (ver CHANGELOG 12/11, CB9).
+    const acc = await carregarPaginasEmParalelo<any>("faturas_status", "*", { coluna: "proposta_id", ascending: true });
     const m = new Map<string, FaturaStatusDB>();
     for (const r of acc) m.set(`${r.proposta_id}_${r.numero_referencia}`, r as FaturaStatusDB);
     return { statusMap: m, faltando: false };

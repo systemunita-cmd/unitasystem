@@ -6,6 +6,7 @@ import {
   XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend
 } from "recharts";
 import { supabase } from "../../lib/supabase";
+import { carregarTudoEmFatias } from "../../lib/carregar_em_fatias";
 import { useEquipeFiltro } from "../../hooks/useEquipeFiltro";
 import { usePermissao } from "../../hooks/usePermissao";
 
@@ -184,15 +185,12 @@ export default function Dashboard() {
         if (us) { us2 = us; const meu = us.find(u => u.email === user.email); setUserNome(meu?.nome || user.email?.split("@")[0] || ""); }
       } catch { setUserNome(user.email?.split("@")[0] || ""); }
       try {
-        const PAGE = 1000; let acc: any[] = [], off = 0;
-        while (off < 600000) {
-          const { data: pag, error } = await supabase.from("proposta").select("*").order("created_at", { ascending: false }).range(off, off + PAGE - 1);
-          if (error) throw error;
-          if (!pag || pag.length === 0) break;
-          acc = acc.concat(pag);
-          if (pag.length < PAGE) break;
-          off += PAGE;
-        }
+        // ⚡ 12/11/2026: busca em fatias paralelas (antes: 1000 por vez, em fila) e só as
+        //    colunas que esta tela usa (tipo Proposta acima) em vez de "*" (~5 MB → bem menos).
+        //    A ordem final continua created_at decrescente, como antes.
+        const acc = await carregarTudoEmFatias<Proposta>("proposta",
+          "id, created_at, data_proposta, nome, vendedor, valor_plano, status_venda, operadora, plano, equipe_id_criador");
+        acc.sort((a, b) => String(b.created_at || "").localeCompare(String(a.created_at || "")) || (b.id - a.id));
         pr = acc;
       } catch { mock = true; }
       if (pr.length === 0) { mock = true; pr = gerarMockData(); us2 = VENDEDORES_MOCK; }

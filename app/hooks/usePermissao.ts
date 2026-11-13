@@ -159,7 +159,11 @@ export function usePermissao() {
   useEffect(() => {
     const init = async () => {
       setLoading(true);
-      const { data: { user } } = await supabase.auth.getUser();
+      // ⚡ 12/11/2026: getSession() (sessão local) em vez de getUser() (ida ao servidor).
+      //    Vários getUser() simultâneos ficavam em fila na trava de auth do supabase-js e
+      //    atrasavam todas as telas. O login é validado pelo AuthGuard e pelo RLS no banco.
+      const { data: { session } } = await supabase.auth.getSession();
+      const user = session?.user ?? null;
       if (!user) { setLoading(false); return; }
 
       const email = (user.email || "").toLowerCase();

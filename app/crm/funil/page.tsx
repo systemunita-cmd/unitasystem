@@ -7,6 +7,7 @@ import {
   XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend,
 } from "recharts";
 import { supabase } from "../../lib/supabase";
+import { carregarTudoEmFatias } from "../../lib/carregar_em_fatias";
 import { usePermissao } from "../../hooks/usePermissao";
 import { useEquipeFiltro } from "../../hooks/useEquipeFiltro";
 import {
@@ -369,18 +370,11 @@ export default function Funil() {
       let propostasReais: Proposta[] = [];
       let usouMock = false;
       try {
-        const PAGE = 1000, MAX_TOTAL = 600000;
-        let acc: any[] = [], off = 0;
-        while (off < MAX_TOTAL) {
-          const { data: pag, error } = await supabase.from("proposta").select("*")
-            .order("created_at", { ascending: false })
-            .range(off, off + PAGE - 1);
-          if (error) throw error;
-          if (!pag || pag.length === 0) break;
-          acc = acc.concat(pag);
-          if (pag.length < PAGE) break;
-          off += PAGE;
-        }
+        // ⚡ 12/11/2026: busca em fatias paralelas (antes: 1000 por vez, em fila).
+        //    Continua "*": o funil lê qualquer coluna/campo custom conforme a configuração.
+        //    A ordem final continua created_at decrescente, como antes.
+        const acc = await carregarTudoEmFatias<any>("proposta", "*");
+        acc.sort((a, b) => String(b.created_at || "").localeCompare(String(a.created_at || "")) || (b.id - a.id));
         propostasReais = acc as Proposta[];
       } catch {
         usouMock = true;

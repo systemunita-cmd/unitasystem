@@ -255,7 +255,11 @@ export function useTemPermissao(): RetornoUseTemPermissao {
   const carregar = useCallback(async () => {
     setCarregando(true);
     try {
-      const { data: { user } } = await supabase.auth.getUser();
+      // ⚡ 12/11/2026: getSession() (sessão local) em vez de getUser() (ida ao servidor).
+      //    Vários getUser() simultâneos ficavam em fila na trava de auth do supabase-js e
+      //    atrasavam todas as telas. O login é validado pelo AuthGuard e pelo RLS no banco.
+      const { data: { session } } = await supabase.auth.getSession();
+      const user = session?.user ?? null;
       if (!user) {
         setUserId(null); setUserEmail(null); setUsuarioIdInterno(null);
         setEquipeId(null); setFilaId(null); setEquipesAcesso([]); setFilasAcesso([]); setCanaisAcesso([]);

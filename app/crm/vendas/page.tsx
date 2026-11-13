@@ -6,6 +6,8 @@ import { supabase } from "../../lib/supabase";
 import { usePermissao } from "../../hooks/usePermissao";
 import { useEquipeFiltro } from "../../hooks/useEquipeFiltro";
 import { InadimplenciaComercial } from "./_components/InadimplenciaComercial";
+import { criarSincronizador, ordenarPropostas, aplicarAlteracoes } from "./_lib/sincronia_propostas";
+import { carregarTudoEmFatias } from "../../lib/carregar_em_fatias";
 import {
   STATUS_OPCOES,
   montarCamposUnificados,
@@ -222,13 +224,15 @@ const fmtLogVal = (v: any): string => {
 
 export default function Vendas() {
   const router = useRouter();
-  const { isDono, perfil, permissoes, isSuperAdmin } = usePermissao();
+  const { isDono, perfil, permissoes, isSuperAdmin, loading: carregandoPermissao } = usePermissao();
   const [propostas, setPropostas] = useState<Proposta[]>([]);
+  const propostasRef = useRef<Proposta[]>([]);
+  const sincRef = useRef<ReturnType<typeof criarSincronizador<any>> | null>(null);
   const [loading, setLoading] = useState(true);
   const [modoDemo, setModoDemo] = useState(false);
 
   // 👥 Filtro por equipe (dropdown que aparece pro admin)
-  const { equipeId, EquipeSelector, equipes } = useEquipeFiltro();
+  const { equipeId, EquipeSelector, equipes, carregandoPermissao: carregandoPermissaoPdv } = useEquipeFiltro();
 
   const [busca, setBusca] = useState("");
   const [buscaDebounced, setBuscaDebounced] = useState("");
@@ -248,6 +252,21 @@ export default function Vendas() {
   const [filtroDataInicio, setFiltroDataInicio] = useState(() => isoLocal(new Date()));
   const [filtroDataFim, setFiltroDataFim] = useState(() => isoLocal(new Date()));
   const [rangeRapido, setRangeRapido] = useState<"hoje" | "7d" | "mes" | "mes_ant" | "custom">("hoje");
+  // ⚡ 12/11/2026 — carga em duas fases (ver init): data usada na fase 1 (= "Hoje" inicial do filtro),
+  //    se a carga completa já entrou, total do banco para o cabeçalho na fase 1, e vendas
+  //    salvas/excluídas pela tela durante a fase 1 (relidas quando a carga completa chega).
+  const hojeDaCargaRef = useRef<string>(filtroDataInicio);
+  const [cargaCompleta, setCargaCompleta] = useState(false);
+  const cargaCompletaRef = useRef(false);
+  const [totalContagem, setTotalContagem] = useState<number | null>(null);
+  const tocadasNaFase1Ref = useRef<Set<number>>(new Set());
+  // Promessa resolvida quando a carga completa entra (recargas pedidas na fase 1 esperam por ela)
+  const cargaCompletaPromRef = useRef<{ p: Promise<void>; ok: () => void } | null>(null);
+  if (!cargaCompletaPromRef.current) {
+    let ok: () => void = () => {};
+    const p = new Promise<void>(r => { ok = r; });
+    cargaCompletaPromRef.current = { p, ok };
+  }
   // 🕘 Filtro por data da ÚLTIMA MODIFICAÇÃO (updated_at; venda nunca editada vale o cadastro)
   const [filtroModif, setFiltroModif] = useState<"qualquer" | "hoje" | "7d" | "30d">("qualquer");
   const [propostaVisualizando, setPropostaVisualizando] = useState<Proposta | null>(null);
@@ -456,7 +475,7 @@ export default function Vendas() {
     if (atualizando) return;
     setAtualizando(true);
     try {
-      await fetchPropostas();
+      await recarregarPropostas();
       await Promise.all([fetchUsuarios(false), fetchListasAux(), fetchCamposUnificados(false), fetchChamadosSuporte()]);
     } finally {
       setAtualizando(false);
@@ -1056,44 +1075,139 @@ export default function Vendas() {
   };
 
   // ═══ FETCH (single-tenant — sem workspace_id) ═══
+  // 🔄 12/11/2026: a lista fica também num ref, para o sincronizador incremental
+  //    (realtime) sempre ler a versão mais recente, sem esperar o React re-renderizar.
+  const definirPropostas = (lista: Proposta[]) => {
+    propostasRef.current = lista;
+    setPropostas(lista);
+    // 🧪 Só em desenvolvimento (next dev): expõe id + updated_at da lista para os testes
+    //    automáticos compararem a tela com o banco. Removido do build de produção.
+    if (process.env.NODE_ENV !== "production" && typeof window !== "undefined") {
+      (window as any).__vendasResumo = () => propostasRef.current.map((p: any) => ({ id: p.id, updated_at: p.updated_at }));
+    }
+  };
+
+  // Busca TODAS as vendas e devolve já ordenadas. Lança erro se falhar (sem modo demo):
+  // usada pelo sincronizador, que nunca troca a lista real por dados de demonstração.
+  const buscarTodasPropostas = async (): Promise<Proposta[]> => {
+    const linhas = await buscarTodasPropostasBruto();
+    return ordenarPropostas(linhas as any) as any;
+  };
+
   const fetchPropostas = async (): Promise<boolean> => {
-    // 🔒 Paginação por KEYSET (id < último id da página anterior): imune a
-    //    inserts/edições acontecendo DURANTE a busca — a paginação por range
-    //    podia perder uma linha na borda da página quando entrava venda nova
-    //    no meio do fetch (o realtime dispara fetch a cada mudança).
-    const PAGE_SIZE = 1000;
-    const MAX_PAGINAS = 60; // teto de segurança
     let lista: any[] = [];
     try {
-      let ultimoId: number | null = null;
-      for (let i = 0; i < MAX_PAGINAS; i++) {
-        let q = supabase.from("proposta").select("*")
-          .order("id", { ascending: false })
-          .limit(PAGE_SIZE);
-        if (ultimoId != null) q = q.lt("id", ultimoId);
-        const { data, error } = await q;
-        if (error) throw error;
-        const pagina = data || [];
-        lista = lista.concat(pagina);
-        if (pagina.length < PAGE_SIZE) break;
-        ultimoId = pagina[pagina.length - 1].id;
-      }
+      lista = await buscarTodasPropostasBruto();
     } catch {
       lista = [];
     }
     // ⚠️ SEM dedupe nenhum: a tela mostra EXATAMENTE as linhas que o banco devolver.
     //    Venda lançada 3x = 3 linhas na tela. Só ordena pra exibição (recente primeiro).
-    lista = [...lista].sort((a, b) => {
-      const ca = String(b.created_at || "").localeCompare(String(a.created_at || ""));
-      return ca !== 0 ? ca : (b.id - a.id);
-    });
+    lista = ordenarPropostas(lista as any);
     let usouMock = false;
     if (lista.length === 0) {
       usouMock = true;
       lista = gerarMockData();
     }
-    setPropostas(lista);
+    definirPropostas(lista);
     return usouMock;
+  };
+
+  // ⚡ FASE 1: só as vendas que o filtro "Hoje" pode mostrar — mesma regra do filtro da tela:
+  //    data_proposta = hoje  OU  created_at dentro do dia de hoje no fuso do navegador.
+  //    (data_proposta é do tipo date no banco; o dia local vira o intervalo [00:00, 24:00) em UTC.)
+  //    Pagina por keyset (id decrescente) caso um dia passe de 1000 vendas. Lança erro se falhar.
+  const buscarPropostasDeHoje = async (hoje: string): Promise<any[]> => {
+    const [a, m, d] = hoje.split("-").map(Number);
+    const ini = new Date(a, m - 1, d, 0, 0, 0, 0).toISOString();
+    const fim = new Date(a, m - 1, d + 1, 0, 0, 0, 0).toISOString();
+    let linhas: any[] = [];
+    let ultimoId: number | null = null;
+    for (let i = 0; i < 60; i++) {
+      let q = supabase.from("proposta").select("*")
+        .or(`data_proposta.eq.${hoje},and(created_at.gte."${ini}",created_at.lt."${fim}")`)
+        .order("id", { ascending: false }).limit(1000);
+      if (ultimoId != null) q = q.lt("id", ultimoId);
+      const { data, error } = await q;
+      if (error) throw error;
+      const pag = (data || []) as any[];
+      linhas = linhas.concat(pag);
+      if (pag.length < 1000) break;
+      ultimoId = pag[pag.length - 1].id;
+    }
+    return linhas;
+  };
+  const contarPropostas = async (): Promise<number | null> => {
+    const { count, error } = await supabase.from("proposta").select("id", { count: "exact", head: true });
+    if (error) throw error;
+    return typeof count === "number" ? count : null;
+  };
+  // Roda na fila do sincronizador (se existir) — nada se cruza com realtime/salvar/excluir.
+  const naFila = async (nome: string, tarefa: () => Promise<void>) => {
+    const s = sincRef.current;
+    if (s) await s.exclusivo(nome, tarefa); else await tarefa();
+  };
+
+  const buscarTodasPropostasBruto = async (): Promise<any[]> => {
+    // 🔒 Paginação por KEYSET (id < último id da página anterior): imune a
+    //    inserts/edições acontecendo DURANTE a busca — a paginação por range
+    //    podia perder uma linha na borda da página quando entrava venda nova
+    //    no meio do fetch (o realtime dispara fetch a cada mudança).
+    // ⚡ 12/11/2026: as páginas eram buscadas UMA APÓS A OUTRA (~9s para 10 mil vendas).
+    //    Agora o intervalo de ids [menor, maior] é dividido em fatias buscadas EM PARALELO.
+    //    Cada fatia continua usando keyset dentro dela (id < último), então nenhuma linha
+    //    se perde mesmo que uma fatia tenha mais de 1000 vendas, e o resultado é o mesmo conjunto
+    //    de linhas que a busca sequencial trazia.
+    const PAGE_SIZE = 1000;
+    const MAX_PAGINAS = 60;      // teto de segurança (por fatia)
+    const IDS_POR_FATIA = 800;   // largura de cada fatia em ids (~1 requisição por fatia)
+    const PARALELO = 6;          // requisições simultâneas
+    let lista: any[] = [];
+    {
+      const [rMin, rMax] = await Promise.all([
+        supabase.from("proposta").select("id").order("id", { ascending: true }).limit(1),
+        supabase.from("proposta").select("id").order("id", { ascending: false }).limit(1),
+      ]);
+      if (rMin.error) throw rMin.error;
+      if (rMax.error) throw rMax.error;
+      const menorId = Number(rMin.data?.[0]?.id);
+      const maiorId = Number(rMax.data?.[0]?.id);
+      if (Number.isFinite(menorId) && Number.isFinite(maiorId)) {
+        // fatias [de, ate) cobrindo menorId..maiorId, da mais recente para a mais antiga
+        const fatias: Array<[number, number]> = [];
+        for (let ate = maiorId + 1; ate > menorId; ate -= IDS_POR_FATIA) {
+          fatias.push([Math.max(menorId, ate - IDS_POR_FATIA), ate]);
+        }
+        const buscarFatia = async ([de, ate]: [number, number]) => {
+          let linhas: any[] = [];
+          let ultimoId: number | null = null;
+          for (let i = 0; i < MAX_PAGINAS; i++) {
+            let q = supabase.from("proposta").select("*")
+              .gte("id", de).lt("id", ultimoId ?? ate)
+              .order("id", { ascending: false })
+              .limit(PAGE_SIZE);
+            const { data, error } = await q;
+            if (error) throw error;
+            const pagina = data || [];
+            linhas = linhas.concat(pagina);
+            if (pagina.length < PAGE_SIZE) break;
+            ultimoId = pagina[pagina.length - 1].id;
+          }
+          return linhas;
+        };
+        const resultados: any[][] = new Array(fatias.length);
+        let proxima = 0;
+        const trabalhador = async () => {
+          while (proxima < fatias.length) {
+            const idx = proxima++;
+            resultados[idx] = await buscarFatia(fatias[idx]);
+          }
+        };
+        await Promise.all(Array.from({ length: Math.min(PARALELO, fatias.length) }, trabalhador));
+        lista = resultados.flat();
+      }
+    }
+    return lista;
   };
 
   const fetchUsuarios = async (usouMock: boolean) => {
@@ -1191,15 +1305,42 @@ export default function Vendas() {
     setCamposUnificados(camposFinais);
   };
 
+  // 🔄 12/11/2026: o sincronizador nasce junto com a tela (antes nascia só ao ligar o realtime),
+  //    para a carga em duas fases, o salvar/excluir e o realtime usarem a MESMA fila.
   useEffect(() => {
+    const sinc = criarSincronizador<any>({
+      buscarPorIds: async (ids) => {
+        const { data, error } = await supabase.from("proposta").select("*").in("id", ids);
+        if (error) throw error;
+        return (data || []) as any[];
+      },
+      buscarResumo: () => carregarTudoEmFatias<any>("proposta", "id, updated_at"),
+      buscarTudo: () => buscarTodasPropostas(),
+      obterLista: () => propostasRef.current as any[],
+      definirLista: (l) => definirPropostas(l as any),
+    });
+    sincRef.current = sinc;
+    return () => { sinc.parar(); if (sincRef.current === sinc) sincRef.current = null; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    let cancelado = false; // tela desmontada (ou 2ª montagem do modo dev): para de aplicar resultados
     const init = async () => {
-      const { data: { user } } = await supabase.auth.getUser();
+      // ⚡ 12/11/2026: getSession() lê a sessão já guardada no navegador (sem ida ao servidor,
+      //    como fazia o getUser()). O AuthGuard já validou o login antes de a tela montar, e
+      //    a segurança dos dados continua no banco (RLS valida o token em toda consulta).
+      const { data: { session } } = await supabase.auth.getSession();
+      const user = session?.user;
       if (!user) { router.push("/login"); return; }
       setUserEmail(user.email || "");
 
+      // ⚡ 12/11/2026: perfil, filas e dados eram carregados UM APÓS O OUTRO; como não
+      //    dependem entre si, agora carregam juntos. A tela só sai do "Carregando..." quando
+      //    os três terminam (igual antes).
       // 🛡️ Lê o registro do usuário logado DIRETO (auth_user_id, fallback email).
       //    Isso define o recorte de visibilidade sem depender de listas auxiliares.
-      try {
+      const carregarPerfil = async () => { try {
         let meu: any = null;
         const { data: porAuth } = await supabase.from("usuarios")
           .select("equipe_id, fila_id, equipes_acesso, filas_acesso")
@@ -1220,46 +1361,158 @@ export default function Vendas() {
         });
       } catch {
         setMeuPerfilVendas(p => ({ ...p, carregado: true }));
-      }
+      } };
 
       // Carrega filas (pro seletor PDV→fila)
-      try {
-        const { data: fl } = await supabase.from("filas")
-          .select("id, nome, equipe_id, ativo").eq("ativo", true).order("nome");
+      const carregarFilas = async () => { try {
+        const [{ data: fl }, { data: fo }] = await Promise.all([
+          supabase.from("filas").select("id, nome, equipe_id, ativo").eq("ativo", true).order("nome"),
+          supabase.from("filas_operacionais").select("id, nome, equipe_id, ativo").eq("ativo", true).order("nome"),
+        ]);
         setFilasLista((fl || []) as any);
-        const { data: fo } = await supabase.from("filas_operacionais")
-          .select("id, nome, equipe_id, ativo").eq("ativo", true).order("nome");
         setFilasOperacionaisLista((fo || []) as any);
-      } catch { /* sem filas */ }
+      } catch { /* sem filas */ } };
 
-      const usouMock = await fetchPropostas();
-      setModoDemo(usouMock);
-      await fetchUsuarios(usouMock);
-      await fetchListasAux();
-      await fetchChamadosSuporte();
-      await fetchCamposUnificados(usouMock);
+      // ⚡ Listas auxiliares e suporte não dependem das propostas: carregam junto.
+      // ⚡ 12/11/2026: usuários e campos também carregam JUNTO com as propostas (antes
+      //    esperavam as 10 mil vendas só para saber se era modo demonstração). No caso
+      //    normal o resultado é idêntico. Se as propostas falharem (modo demo), recarrega
+      //    usuários e campos com o fallback de demonstração, exatamente como antes.
+      //
+      // ⚡ 12/11/2026 — CARGA EM DUAS FASES:
+      //   FASE 1: assim que perfil, filas, usuários, campos e suporte chegam (como antes) e
+      //           as vendas de HOJE chegam (consulta pequena no banco, mesma regra do filtro
+      //           "Hoje"), a tela já aparece pronta para o filtro padrão.
+      //   FASE 2: em segundo plano, todas as vendas carregam (como antes) e substituem a
+      //           lista. Enquanto isso, qualquer filtro que precise de outras datas (outro
+      //           período / busca) mostra "Carregando..." — nunca um número parcial.
+      //   As duas fases entram na FILA do sincronizador, junto com salvar/excluir.
+      const pPerfil = carregarPerfil();
+      const pFilas = carregarFilas();
+      const pAux = Promise.all([fetchListasAux(), fetchChamadosSuporte(), fetchUsuarios(false), fetchCamposUnificados(false)]);
+      const pBase = Promise.all([pPerfil, pFilas, pAux]);
+      const pHoje = buscarPropostasDeHoje(hojeDaCargaRef.current).catch(() => null);
+      const pContagem = contarPropostas().catch(() => null);
+      const pTudo = buscarTodasPropostasBruto().then(l => ({ ok: true, lista: l }), () => ({ ok: false, lista: [] as any[] }));
+      let tudoAplicado = false;
+
+      // FASE 1 (não espera a carga completa)
+      const fase1 = (async () => {
+        const [hoje, contagem] = await Promise.all([pHoje, pContagem, pBase]).then(r => [r[0], r[1]] as const);
+        if (cancelado || !hoje) return; // se a consulta de hoje falhou, segue só com a fase 2 (como antes)
+        await naFila("fase1_hoje", async () => {
+          if (cancelado || tudoAplicado) return;
+          definirPropostas(ordenarPropostas(hoje as any) as any);
+          setTotalContagem(contagem);
+          setLoading(false);
+        });
+      })();
+
+      // FASE 2 (carga completa — mesmo resultado e mesmo modo demo de antes)
+      const tudo = await pTudo;
+      await pBase;
+      if (cancelado) return;
+      let usouMock = false;
+      await naFila("carga_completa", async () => {
+        if (cancelado) return;
+        let lista: any[] = ordenarPropostas(tudo.ok ? tudo.lista : []);
+        if (lista.length === 0) { usouMock = true; lista = gerarMockData(); }
+        // vendas salvas/excluídas pela tela DURANTE a fase 1: a lista completa começou a ser
+        // baixada antes delas → relê essas vendas agora, para a lista completa não desfazer.
+        const tocadas = [...tocadasNaFase1Ref.current];
+        if (!usouMock && tocadas.length) {
+          try {
+            const { data, error } = await supabase.from("proposta").select("*").in("id", tocadas);
+            if (error) throw error;
+            const linhas = (data || []) as any[];
+            const vieram = new Set(linhas.map(l => Number(l.id)));
+            lista = aplicarAlteracoes(lista, linhas, tocadas.filter(id => !vieram.has(id)));
+          } catch { /* a conferência ao conectar o realtime corrige logo em seguida */ }
+        }
+        tocadasNaFase1Ref.current.clear();
+        tudoAplicado = true;
+        cargaCompletaRef.current = true;
+        definirPropostas(lista as any);
+        setModoDemo(usouMock);
+        cargaCompletaPromRef.current?.ok();
+      });
+      // NÃO espera a fase 1: se a consulta de hoje estiver lenta/falhando (o supabase-js
+      // tenta de novo em erro), a tela libera assim que a carga completa entra — como antes.
+      // (a fase 1, se terminar depois, não faz nada: tudoAplicado = true)
+      void fase1;
+      if (cancelado) return;
+      if (usouMock) await Promise.all([fetchUsuarios(true), fetchCamposUnificados(true)]);
+      if (cancelado) return;
+      setCargaCompleta(true);
       setLoading(false);
     };
     init();
+    return () => { cancelado = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Real-time updates (channel fixo single-tenant)
+  // 🔄 12/11/2026 — SINCRONIA INCREMENTAL (ver _lib/sincronia_propostas.ts):
+  //   antes, cada aviso de venda criada/editada/excluída recarregava as ~10 mil vendas.
+  //   Agora o aviso busca/remove só aquela venda. Para nada ficar de fora mesmo se algum
+  //   aviso se perder, uma CONFERÊNCIA leve (id + updated_at de todas) roda:
+  //     • toda vez que o realtime conecta/reconecta (cobre o intervalo carga→conexão);
+  //     • a cada 5 min com a aba visível;
+  //     • ao voltar para a aba (se a última foi há mais de 1 min);
+  //     • quando a internet volta.
   useEffect(() => {
-    if (loading || modoDemo) return; // sem realtime em modo demo
+    // só liga depois da carga COMPLETA (na fase 1 a lista é parcial de propósito)
+    if (!cargaCompleta || modoDemo) return; // sem realtime em modo demo
+    const sinc = sincRef.current;
+    if (!sinc) return;
+
+    let ultimaConferencia = 0;
+    const conferir = () => { ultimaConferencia = Date.now(); void sinc.conferir(); };
+
     const ch = supabase.channel("proposta_rt_unita")
-      .on("postgres_changes", { event: "*", schema: "public", table: "proposta" }, async (payload: any) => {
+      .on("postgres_changes", { event: "*", schema: "public", table: "proposta" }, (payload: any) => {
         if (payload?.eventType === "INSERT" && payload?.new) notificarNovaProposta(payload.new);
-        await fetchPropostas();
+        const id = payload?.eventType === "DELETE" ? payload?.old?.id : (payload?.new?.id ?? payload?.old?.id);
+        if (id == null) { conferir(); return; } // aviso sem id: confere tudo (barato)
+        sinc.notificar(payload.eventType, id);
       })
       .on("postgres_changes", { event: "*", schema: "public", table: "suporte_chamados" }, () => fetchChamadosSuporte())
       .on("postgres_changes", { event: "*", schema: "public", table: "usuarios" }, () => fetchUsuarios(false))
       .on("postgres_changes", { event: "*", schema: "public", table: "proposta_campos_customizados" }, () => fetchCamposUnificados(false))
       .on("postgres_changes", { event: "*", schema: "public", table: "proposta_campos_padrao_config" }, () => fetchCamposUnificados(false))
-      .subscribe();
-    return () => { supabase.removeChannel(ch); };
+      .subscribe((status) => {
+        // SUBSCRIBED vem na 1ª conexão e em TODA reconexão → confere o que pode ter passado.
+        if (status === "SUBSCRIBED") conferir();
+      });
+
+    const periodica = setInterval(() => {
+      if (typeof document === "undefined" || document.visibilityState === "visible") conferir();
+    }, 5 * 60 * 1000);
+    const aoVoltarParaAba = () => {
+      if (document.visibilityState === "visible" && Date.now() - ultimaConferencia > 60 * 1000) conferir();
+    };
+    const aoVoltarInternet = () => conferir();
+    document.addEventListener("visibilitychange", aoVoltarParaAba);
+    window.addEventListener("online", aoVoltarInternet);
+
+    return () => {
+      clearInterval(periodica);
+      document.removeEventListener("visibilitychange", aoVoltarParaAba);
+      window.removeEventListener("online", aoVoltarInternet);
+      supabase.removeChannel(ch);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [loading, modoDemo]);
+  }, [cargaCompleta, modoDemo]);
+
+  // Recarga completa pedida pela própria tela (salvar, excluir, botão atualizar):
+  // roda na MESMA fila do sincronizador para nunca se cruzar com uma atualização incremental.
+  const recarregarPropostas = async () => {
+    // na fase 1, espera a carga completa entrar primeiro (senão ela, mais antiga, sobrescreveria esta)
+    if (!cargaCompletaRef.current) await cargaCompletaPromRef.current?.p;
+    const s = sincRef.current;
+    if (s) await s.exclusivo("recarga_tela", async () => { await fetchPropostas(); });
+    else await fetchPropostas();
+  };
 
   // 🕘 Carrega o histórico de alterações quando abre o modal de visualização.
   //    Se a tabela proposta_logs ainda não existe (PGRST205), mostra o aviso
@@ -1400,7 +1653,9 @@ export default function Vendas() {
         await gravarLog(propostaEditando.id, "editou", mudancas.slice(0, 40));
       }
 
-      await fetchPropostas();
+      // ⚡ 12/11/2026: atualiza SÓ esta venda na lista (antes: recarregava as ~10 mil).
+      //    Relê a venda do banco (já com o que os gatilhos ajustaram, ex.: data de instalação).
+      await atualizarPropostaNaLista(propostaEditando.id);
       setShowModal(false);
       setPropostaEditando(null);
       alert("✅ Proposta atualizada!");
@@ -1420,9 +1675,35 @@ export default function Vendas() {
       if (error) { alert("Erro ao excluir: " + error.message); return; }
       // 🕘 registra a exclusão (fica no proposta_logs mesmo com a venda apagada)
       await gravarLog(p.id, "excluiu", [{ campo: "nome", de: p.nome || null, para: "(venda excluída)" }]);
-      await fetchPropostas();
+      // ⚡ 12/11/2026: tira SÓ esta venda da lista (antes: recarregava as ~10 mil).
+      await removerPropostaDaLista(p.id);
       alert("✅ Proposta excluída!");
     } catch (e: any) { alert("Erro: " + e.message); }
+  };
+
+  // ⚡ 12/11/2026 — atualização pontual da lista depois de salvar/excluir pela própria tela.
+  //    Roda na MESMA fila do sincronizador (nunca se cruza com o realtime). Se a releitura
+  //    falhar, cai no comportamento antigo (recarga completa), para a tela nunca ficar errada.
+  const atualizarPropostaNaLista = async (id: number) => {
+    if (!cargaCompletaRef.current) tocadasNaFase1Ref.current.add(Number(id)); // relida quando a carga completa chegar
+    const aplicar = async () => {
+      const { data, error } = await supabase.from("proposta").select("*").eq("id", id);
+      if (error) throw error;
+      const linhas = (data || []) as any[];
+      definirPropostas(aplicarAlteracoes(propostasRef.current as any[], linhas, linhas.length ? [] : [id]) as any);
+    };
+    try {
+      const s = sincRef.current;
+      if (s) await s.exclusivo("salvou_na_tela", aplicar); else await aplicar();
+    } catch {
+      await recarregarPropostas();
+    }
+  };
+  const removerPropostaDaLista = async (id: number) => {
+    if (!cargaCompletaRef.current) tocadasNaFase1Ref.current.add(Number(id)); // relida (= some) quando a carga completa chegar
+    const aplicar = async () => { definirPropostas(aplicarAlteracoes(propostasRef.current as any[], [], [id]) as any); };
+    const s = sincRef.current;
+    if (s) await s.exclusivo("excluiu_na_tela", aplicar); else await aplicar();
   };
 
   // ═══ Renderização dinâmica de campos no modal ═══
@@ -1653,6 +1934,48 @@ export default function Vendas() {
     return <div>{lab}<input placeholder={c.placeholder || ""} value={val || ""} onChange={e => set(textoLimpo(e.target.value))} style={inputStyle} /></div>;
   };
 
+  // 🔎 12/11/2026 — ÍNDICE DE BUSCA: o texto pesquisável de cada venda (os MESMOS campos
+  //    de sempre: dados do cliente, vendedor, status, suporte, desconto e campos custom)
+  //    é montado UMA vez quando os dados mudam, e não a cada busca. Antes, cada busca
+  //    recalculava suporte/desconto/nome do vendedor das ~10 mil vendas.
+  //    Equivalência com a regra antiga (campo a campo):
+  //      • texto: cada campo em minúsculas, unidos por \u0000 — "includes" num campo
+  //        equivale a "includes" na junção, pois a busca nunca contém \u0000;
+  //      • dígitos: só os dígitos de cada campo, unidos por "|" (não é dígito), então um
+  //        trecho de dígitos nunca "atravessa" de um campo para outro.
+  const SEP_BUSCA = "\u0000";
+  const indiceBusca = useMemo(() => {
+    const m = new Map<Proposta, { texto: string; digitos: string }>();
+    for (const p of propostas) {
+      const campos: (string | null | undefined)[] = [
+        p.nome, p.cpf, p.rg, p.email, p.endereco, p.cidade, p.estado, p.cep,
+        p.telefone1, p.telefone2, p.telefone3, p.operadora, p.plano,
+        nomeVendedor(p.vendedor), p.status_venda,
+      ];
+      const suporte = suporteDaProposta(p);
+      const desconto = descontoDaProposta(p);
+      campos.push(suporte.meta.label, suporte.ultimo?.status, suporte.ultimo?.observacoes, suporte.ultimo?.pendencia, suporte.ultimo?.solucao);
+      campos.push(desconto.meta.label, desconto.bruto != null ? String(desconto.bruto) : "");
+      if (p.dados_customizados) {
+        for (const v of Object.values(p.dados_customizados)) {
+          if (v != null && typeof v !== "object") campos.push(String(v));
+        }
+      }
+      const textos: string[] = [];
+      const digitos: string[] = [];
+      for (const c of campos) {
+        if (!c) continue;
+        const s = String(c);
+        textos.push(s.toLowerCase());
+        const d = s.replace(/\D/g, "");
+        if (d) digitos.push(d);
+      }
+      m.set(p, { texto: textos.join(SEP_BUSCA), digitos: digitos.join("|") });
+    }
+    return m;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [propostas, usuarios, camposUnificados, chamadosSuportePorProposta]);
+
   // 🧱 BASE do recorte: visibilidade + PDV + fila + status + busca + datas.
   //    NÃO inclui os filtros de coluna (esses entram depois). Serve de fonte
   //    tanto pra lista final quanto pras OPÇÕES dos dropdowns de filtro (facetado).
@@ -1685,32 +2008,14 @@ export default function Vendas() {
       if (!buscaDebounced) return true;
       const q = buscaDebounced.toLowerCase().trim();
       const soDigitos = q.replace(/\D/g, "");
-      const campos: (string | null | undefined)[] = [
-        p.nome, p.cpf, p.rg, p.email, p.endereco, p.cidade, p.estado, p.cep,
-        p.telefone1, p.telefone2, p.telefone3, p.operadora, p.plano,
-        nomeVendedor(p.vendedor), p.status_venda,
-      ];
-      const suporte = suporteDaProposta(p);
-      const desconto = descontoDaProposta(p);
-      campos.push(suporte.meta.label, suporte.ultimo?.status, suporte.ultimo?.observacoes, suporte.ultimo?.pendencia, suporte.ultimo?.solucao);
-      campos.push(desconto.meta.label, desconto.bruto != null ? String(desconto.bruto) : "");
-      // campos customizados (qualquer valor texto/número)
-      if (p.dados_customizados) {
-        for (const v of Object.values(p.dados_customizados)) {
-          if (v != null && typeof v !== "object") campos.push(String(v));
-        }
-      }
-      return campos.some(c => {
-        if (!c) return false;
-        const cl = String(c).toLowerCase();
-        if (cl.includes(q)) return true;
-        // pra telefone/cpf: compara só os dígitos (ignora máscara/espaços)
-        if (soDigitos.length >= 3) {
-          const cd = String(c).replace(/\D/g, "");
-          if (cd && cd.includes(soDigitos)) return true;
-        }
-        return false;
-      });
+      // usa o índice pré-montado (mesmos campos e mesma regra de antes — ver indiceBusca)
+      const idx = indiceBusca.get(p);
+      if (!idx) return false;
+      if (q === "") return idx.texto !== ""; // busca só com espaços: regra antiga = "tem algum campo preenchido"
+      if (idx.texto.includes(q)) return true;
+      // pra telefone/cpf: compara só os dígitos (ignora máscara/espaços)
+      if (soDigitos.length >= 3 && idx.digitos.includes(soDigitos)) return true;
+      return false;
     })
     .filter(p => {
       // 🔎 Se há busca por nome/CPF/vendedor, IGNORA o filtro de data —
@@ -1742,7 +2047,7 @@ export default function Vendas() {
     })
     ,
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [propostas, podeVerTudo, veTudo, veEquipe, veFila, minhaFila, minhaEquipe, minhasEquipesAcesso, meuPerfilVendas, userEmail, equipeId, filaFiltro, filaOperacionalFiltro, filtroStatus, filtroSuporte, filtroDesconto, buscaDebounced, filtroDataInicio, filtroDataFim, filtroModif, usuarios, camposUnificados, chamadosSuportePorProposta]
+    [propostas, podeVerTudo, veTudo, veEquipe, veFila, minhaFila, minhaEquipe, minhasEquipesAcesso, meuPerfilVendas, userEmail, equipeId, filaFiltro, filaOperacionalFiltro, filtroStatus, filtroSuporte, filtroDesconto, buscaDebounced, filtroDataInicio, filtroDataFim, filtroModif, usuarios, camposUnificados, chamadosSuportePorProposta, indiceBusca]
   );
 
   // 🔎 Lista FINAL = base no escopo + filtros de coluna (a linha "filtrar..." de cada coluna)
@@ -1833,7 +2138,22 @@ export default function Vendas() {
   useEffect(() => { setPagina(1); }, [buscaDebounced, filtroStatus, filtroSuporte, filtroDesconto, filtrosColuna, filtroDataInicio, filtroDataFim, filtroModif, equipeId, filaFiltro, filaOperacionalFiltro]);
 
   const totalVisivel = propostasFiltradas.length;
-  const totalGeral = propostas.length;
+  // ⚡ Fase 1 (só vendas de hoje na lista): o total do cabeçalho vem da contagem do banco.
+  const totalGeral = cargaCompleta ? propostas.length : (totalContagem ?? propostas.length);
+  const totalGeralConhecido = cargaCompleta || totalContagem != null;
+  // ⚡ Fase 1: filtro que precisa de vendas de OUTRAS datas (outro período / busca, que ignora
+  //    a data) → mostra "Carregando..." até a carga completa, nunca um número parcial.
+  // ⚡ A tela só mostra números quando os dados E as permissões (quem vê o quê / PDV travado)
+  //    estão prontos. Sem isso, na fase 1 a lista podia aparecer antes das permissões e o
+  //    admin era tratado como vendedor ("0 proposta(s) suas") — pego no teste automático.
+  const telaCarregando = loading || carregandoPermissao || carregandoPermissaoPdv;
+  const aguardandoTudo = !telaCarregando && !cargaCompleta && (
+    filtroDataInicio !== hojeDaCargaRef.current || filtroDataFim !== hojeDaCargaRef.current
+    || busca.trim() !== "" || buscaDebounced.trim() !== ""
+  );
+  const semNumero = telaCarregando || aguardandoTudo;
+  const numCard = (n: number) => (semNumero ? "…" : n.toLocaleString("pt-BR"));
+  const reaisCard = (n: number) => (semNumero ? "…" : n.toLocaleString("pt-BR", { minimumFractionDigits: 0, maximumFractionDigits: 0 }));
 
   // 📊 KPIs rápidos
   const kpis = useMemo(() => {
@@ -2145,8 +2465,9 @@ export default function Vendas() {
             <h1 style={{ color: "#1f2937", fontSize: isMobile ? 20 : 24, fontWeight: 700, margin: 0, letterSpacing: -0.3 }}>Vendas</h1>
             <p style={{ color: "#6b7280", fontSize: 12, margin: "2px 0 0" }}>
               {podeVerTudo
-                ? <><b style={{ color: "#2563eb" }}>{totalGeral}</b> proposta(s) cadastrada(s){totalVisivel !== totalGeral && <> · <b>{totalVisivel}</b> filtradas</>}</>
-                : <><b style={{ color: "#2563eb" }}>{totalVisivel}</b> proposta(s) suas{totalGeral > totalVisivel ? <> · {totalGeral - totalVisivel} de outros vendedores ocultas</> : ""}</>}
+                ? <><b style={{ color: "#2563eb" }}>{totalGeralConhecido && !telaCarregando ? totalGeral : "…"}</b> proposta(s) cadastrada(s){!semNumero && totalGeralConhecido && totalVisivel !== totalGeral && <> · <b>{totalVisivel}</b> filtradas</>}</>
+                : <><b style={{ color: "#2563eb" }}>{semNumero ? "…" : totalVisivel}</b> proposta(s) suas{!semNumero && totalGeralConhecido && totalGeral > totalVisivel ? <> · {totalGeral - totalVisivel} de outros vendedores ocultas</> : ""}</>}
+              {!telaCarregando && !cargaCompleta && <span style={{ color: "#9ca3af", fontStyle: "italic" }}> · ⏳ carregando as demais vendas…</span>}
             </p>
           </div>
         </div>
@@ -2187,14 +2508,15 @@ export default function Vendas() {
               </select>
             </div>;
           })()}
-          <button onClick={abrirExportacao} disabled={propostasFiltradas.length === 0}
+          <button onClick={abrirExportacao} disabled={propostasFiltradas.length === 0 || aguardandoTudo}
+            title={aguardandoTudo ? "Aguarde: carregando as demais vendas" : undefined}
             style={{
               flex: isMobile ? 1 : "0 0 auto",
-              background: propostasFiltradas.length === 0 ? "#f3f4f6" : "#ecfdf5",
-              color: propostasFiltradas.length === 0 ? "#9ca3af" : "#15803d",
-              border: `1px solid ${propostasFiltradas.length === 0 ? "#e5e7eb" : "#bbf7d0"}`,
+              background: (propostasFiltradas.length === 0 || aguardandoTudo) ? "#f3f4f6" : "#ecfdf5",
+              color: (propostasFiltradas.length === 0 || aguardandoTudo) ? "#9ca3af" : "#15803d",
+              border: `1px solid ${(propostasFiltradas.length === 0 || aguardandoTudo) ? "#e5e7eb" : "#bbf7d0"}`,
               borderRadius: 10, padding: "10px 18px", fontSize: 13,
-              cursor: propostasFiltradas.length === 0 ? "not-allowed" : "pointer", fontWeight: 700, whiteSpace: "nowrap",
+              cursor: (propostasFiltradas.length === 0 || aguardandoTudo) ? "not-allowed" : "pointer", fontWeight: 700, whiteSpace: "nowrap",
             }}>
             Exportar Excel
           </button>
@@ -2227,30 +2549,30 @@ export default function Vendas() {
       <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr 1fr" : "repeat(5, 1fr)", gap: isMobile ? 10 : 12 }}>
         <div style={{ ...cardStyle, padding: 14, borderTop: "3px solid #2563eb" }}>
           <p style={{ color: "#6b7280", fontSize: 10, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.5, margin: 0 }}>📊 Visíveis</p>
-          <p style={{ color: "#2563eb", fontSize: 22, fontWeight: 800, margin: "4px 0 0", letterSpacing: -0.5 }}>{totalVisivel.toLocaleString("pt-BR")}</p>
+          <p style={{ color: "#2563eb", fontSize: 22, fontWeight: 800, margin: "4px 0 0", letterSpacing: -0.5 }}>{numCard(totalVisivel)}</p>
         </div>
         <div style={{ ...cardStyle, padding: 14, borderTop: "3px solid #16a34a" }}>
           <p style={{ color: "#6b7280", fontSize: 10, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.5, margin: 0 }}>✅ Instaladas</p>
-          <p style={{ color: "#16a34a", fontSize: 22, fontWeight: 800, margin: "4px 0 0", letterSpacing: -0.5 }}>{kpis.instaladas.toLocaleString("pt-BR")}</p>
+          <p style={{ color: "#16a34a", fontSize: 22, fontWeight: 800, margin: "4px 0 0", letterSpacing: -0.5 }}>{numCard(kpis.instaladas)}</p>
         </div>
         <div style={{ ...cardStyle, padding: 14, borderTop: "3px solid #0ea5e9" }}>
           <p style={{ color: "#6b7280", fontSize: 10, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.5, margin: 0 }}>🔧 Aguardando Instalação</p>
-          <p style={{ color: "#0ea5e9", fontSize: 22, fontWeight: 800, margin: "4px 0 0", letterSpacing: -0.5 }}>{kpis.aguardando.toLocaleString("pt-BR")}</p>
+          <p style={{ color: "#0ea5e9", fontSize: 22, fontWeight: 800, margin: "4px 0 0", letterSpacing: -0.5 }}>{numCard(kpis.aguardando)}</p>
           <p style={{ color: "#9ca3af", fontSize: 10, margin: "2px 0 0", fontWeight: 500 }}>
-            receita: R$ {kpis.receitaAguardando.toLocaleString("pt-BR", { minimumFractionDigits: 0, maximumFractionDigits: 0 })}
+            receita: R$ {reaisCard(kpis.receitaAguardando)}
           </p>
         </div>
         <div style={{ ...cardStyle, padding: 14, borderTop: "3px solid #dc2626" }}>
           <p style={{ color: "#6b7280", fontSize: 10, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.5, margin: 0 }}>❌ Canceladas</p>
-          <p style={{ color: "#dc2626", fontSize: 22, fontWeight: 800, margin: "4px 0 0", letterSpacing: -0.5 }}>{kpis.canceladas.toLocaleString("pt-BR")}</p>
+          <p style={{ color: "#dc2626", fontSize: 22, fontWeight: 800, margin: "4px 0 0", letterSpacing: -0.5 }}>{numCard(kpis.canceladas)}</p>
         </div>
         <div style={{ ...cardStyle, padding: 14, borderTop: "3px solid #06b6d4", gridColumn: isMobile ? "1 / -1" : undefined }}>
           <p style={{ color: "#6b7280", fontSize: 10, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.5, margin: 0 }}>💰 Receita Instaladas</p>
           <p style={{ color: "#16a34a", fontSize: 18, fontWeight: 800, margin: "4px 0 0", letterSpacing: -0.3 }}>
-            R$ {kpis.receita.toLocaleString("pt-BR", { minimumFractionDigits: 0, maximumFractionDigits: 0 })}
+            R$ {reaisCard(kpis.receita)}
           </p>
           <p style={{ color: "#9ca3af", fontSize: 10, margin: "2px 0 0", fontWeight: 500 }}>
-            ticket: R$ {kpis.ticketMedio.toLocaleString("pt-BR", { minimumFractionDigits: 0, maximumFractionDigits: 0 })}
+            ticket: R$ {reaisCard(kpis.ticketMedio)}
           </p>
         </div>
       </div>
@@ -2259,7 +2581,8 @@ export default function Vendas() {
       <div style={{ ...cardStyle, padding: 14, display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
         <input placeholder="🔍 Buscar por nome, CPF, vendedor..." value={busca} onChange={e => setBusca(e.target.value)}
           style={{ ...inputStyle, maxWidth: 360, flex: "1 1 200px", borderRadius: 20 }} />
-        <select value={filtroStatus} onChange={e => setFiltroStatus(e.target.value)} style={{ ...inputStyle, maxWidth: 220 }}>
+        <select value={filtroStatus} onChange={e => setFiltroStatus(e.target.value)} style={{ ...inputStyle, maxWidth: 220 }}
+          disabled={!cargaCompleta} title={!cargaCompleta ? "Aguarde: carregando as demais vendas" : undefined}>
           <option value="todos">Status: Todos</option>
           {statusOpcoesFiltro.map(s => <option key={s} value={s}>{statusMeta(s).emoji} {s}</option>)}
         </select>
@@ -2447,7 +2770,7 @@ export default function Vendas() {
               </tr>
             </thead>
             <tbody>
-              {loading ? (
+              {(telaCarregando || aguardandoTudo) ? (
                 <tr><td colSpan={colunasRender.length + 1} style={{ padding: 32, color: "#6b7280", textAlign: "center", fontSize: 13 }}>⏳ Carregando...</td></tr>
               ) : propostasFiltradas.length === 0 ? (
                 <tr><td colSpan={colunasRender.length + 1} style={{ padding: 48, textAlign: "center" }}>

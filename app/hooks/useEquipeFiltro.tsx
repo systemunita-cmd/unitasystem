@@ -240,6 +240,9 @@ export function useEquipeFiltro(_workspaceId?: string) {
   };
 
   return {
+    // 12/11/2026: true enquanto as permissões que decidem o PDV (travado ou não) ainda carregam.
+    //    Telas que mostram números por PDV devem esperar isso (ex.: Vendas, carga em duas fases).
+    carregandoPermissao: perm.carregando || loadingPerm,
     equipes,
     equipeId,
     equipeSelecionada,

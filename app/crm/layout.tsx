@@ -59,9 +59,12 @@ export default function CRMLayout({ children }: { children: React.ReactNode }) {
   // Carrega dados do usuário (com fallback se tabela 'usuarios' não existir)
   useEffect(() => {
     const init = async () => {
+      // ⚡ 12/11/2026: getSession() (sessão local) em vez de getUser() (ida ao servidor),
+      //    para não enfileirar na trava de auth. O AuthGuard e o RLS validam o login.
       const {
-        data: { user },
-      } = await supabase.auth.getUser();
+        data: { session },
+      } = await supabase.auth.getSession();
+      const user = session?.user ?? null;
       if (!user) {
         router.push("/login");
         return;
@@ -108,7 +111,8 @@ export default function CRMLayout({ children }: { children: React.ReactNode }) {
       // Super admin / dono nunca travam
       if (isSuperAdmin || isDono || perm.superAdmin) { setPontoLiberado(true); return; }
 
-      const { data: { user } } = await supabase.auth.getUser();
+      const { data: { session } } = await supabase.auth.getSession();
+      const user = session?.user ?? null;
       if (!user) { setPontoLiberado(true); return; }
 
       // 🕐 Config por usuário: se exige_ponto = false, NÃO trava (acessa direto).
