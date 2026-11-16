@@ -471,7 +471,7 @@ export default function RHLayolt() {
       </div>
 
       {/* CONTEÚDO */}
-      <div style={{ flex: 1, overflowY: "auto", minWidth: 0, padding: isMobile ? "56px 12px 16px" : 28 }}>
+      <div style={{ flex: 1, overflowY: "auto", minWidth: 0, padding: isMobile ? "12px 12px 16px" : 28 }}> {/* 📱 14/11/2026: era 56px em cima (espaço do "Seções"); a barra do topo do CRM já reserva esse espaço */}
         {(() => {
           if (!podeItem(aba)) return <SemAcesso />;
           const Comp = SECTIONS[aba];

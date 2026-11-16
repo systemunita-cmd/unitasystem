@@ -2,26 +2,26 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "../../../lib/supabase";
+import { carregarTabelaPlanos, montarTabelaPlanos, TabelaPlanos } from "../../../lib/planos_tabela";
 
 type Props = { competencia: string; fechado: boolean; onMensagem: (mensagem: string) => void };
 type Titulo = { id: string; tipo: string; descricao: string; valor: number; status: string; vencimento?: string; pago_em?: string; observacao?: string; categoria?: string; centro_custo?: string; origem_modulo?: string; origem_tipo?: string; valor_conciliado?: number; juros_multa?: number; planilha_grupo?: "pessoal" | "empresa" };
 type Folha = { id: string; nome: string; cargo?: string; base: number; vale_transporte: number; vale_alimentacao: number; beneficios: number; encargos_empresa: number; comissao: number; bonus_meta: number; inss: number; irrf: number; outros: number; status: string };
-type Venda = { id: number; nome: string; vendedor: string; plano: string; dados_customizados?: Record<string, any>; data_instalacao: string };
-type Plano = { plano: string; valor_comissao: number; ativo: boolean };
+type Venda = { id: number; nome: string; vendedor: string; plano: string; dados_customizados?: Record<string, any>; data_instalacao: string; created_at: string };
 
 const dinheiro = (valor: number) => Number(valor || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 const soma = <T,>(itens: T[], seletor: (item: T) => number) => itens.reduce((total, item) => total + Number(seletor(item) || 0), 0);
 const proxima = (competencia: string) => { const [ano, mes] = competencia.split("-").map(Number); const data = new Date(ano, mes, 1); return `${data.getFullYear()}-${String(data.getMonth() + 1).padStart(2, "0")}-01`; };
 const pago = (titulo: Titulo) => /pago|paga|quitado|conciliado/.test(String(titulo.status || "").toLowerCase()) || Number(titulo.valor_conciliado || 0) >= Number(titulo.valor || 0);
 const chave = (valor: string) => valor.trim().replace(/\s+/g, " ").toLocaleUpperCase("pt-BR");
-const chavePlano = (valor: string) => chave(valor).replace(/GLOBO PLAY/g, "GLOBOPLAY").replace(/PARAMOUNT\+/g, "PARAMOUNT").replace(/ MEGAS/g, " MEGA").replace(/ MB/g, " MEGA").replace(/ GB/g, " GIGA").replace(/ COM /g, " ").replace(/\s*\+\s*/g, " ").replace(/\s*-\s*/g, "-").replace(/\s+/g, " ").trim();
 const planoResolvido = (item: Venda) => String(item.plano || item.dados_customizados?.plano_escolhido || item.dados_customizados?.plano || "").trim();
 
 export function CaixaGeralAutomatico({ competencia, fechado, onMensagem }: Props) {
   const [titulos, setTitulos] = useState<Titulo[]>([]);
   const [folha, setFolha] = useState<Folha[]>([]);
   const [vendas, setVendas] = useState<Venda[]>([]);
-  const [planos, setPlanos] = useState<Plano[]>([]);
+  // Comissão por plano: tabela com vigência (Configurações → Vendas); cada venda usa o valor de quando foi lançada.
+  const [tabelaPlanos, setTabelaPlanos] = useState<TabelaPlanos>(() => montarTabelaPlanos([], []));
   const [grupo, setGrupo] = useState<"todos" | "empresa" | "pessoal">("empresa");
   const [busca, setBusca] = useState("");
   const [carregando, setCarregando] = useState(false);
@@ -31,35 +31,33 @@ export function CaixaGeralAutomatico({ competencia, fechado, onMensagem }: Props
     const [t, f, v, p] = await Promise.all([
       supabase.from("fin_titulos").select("id,tipo,descricao,valor,status,vencimento,pago_em,observacao,categoria,centro_custo,origem_modulo,origem_tipo,valor_conciliado,juros_multa,planilha_grupo").eq("competencia", competencia).order("vencimento"),
       supabase.from("folha_itens").select("id,nome,cargo,base,vale_transporte,vale_alimentacao,beneficios,encargos_empresa,comissao,bonus_meta,inss,irrf,outros,status").eq("competencia", competencia).order("nome"),
-      supabase.from("proposta").select("id,nome,vendedor,plano,dados_customizados,data_instalacao").in("status_venda", ["INSTALADA", "BACKLOG"]).gte("data_instalacao", `${competencia}-01`).lt("data_instalacao", proxima(competencia)),
-      supabase.from("fin_comissao_planos").select("plano,valor_comissao,ativo"),
+      supabase.from("proposta").select("id,nome,vendedor,plano,dados_customizados,data_instalacao,created_at").in("status_venda", ["INSTALADA", "BACKLOG"]).gte("data_instalacao", `${competencia}-01`).lt("data_instalacao", proxima(competencia)),
+      carregarTabelaPlanos().then(tabela => ({ tabela, error: null as any })).catch((error: any) => ({ tabela: null, error })),
     ]);
     setTitulos((t.data || []).map((item: any) => ({ ...item, valor: Number(item.valor) || 0, valor_conciliado: Number(item.valor_conciliado) || 0, juros_multa: Number(item.juros_multa) || 0, planilha_grupo: item.planilha_grupo || "empresa" })));
     setFolha((f.data || []).map((item: any) => ({ ...item, base: Number(item.base) || 0, vale_transporte: Number(item.vale_transporte) || 0, vale_alimentacao: Number(item.vale_alimentacao) || 0, beneficios: Number(item.beneficios) || 0, encargos_empresa: Number(item.encargos_empresa) || 0, comissao: Number(item.comissao) || 0, bonus_meta: Number(item.bonus_meta) || 0, inss: Number(item.inss) || 0, irrf: Number(item.irrf) || 0, outros: Number(item.outros) || 0 })));
     setVendas(((v.data || []) as Venda[]).map(item => ({ ...item, plano: planoResolvido(item) })));
-    setPlanos((p.data || []).map((item: any) => ({ ...item, valor_comissao: Number(item.valor_comissao) || 0 })));
-    const erro = t.error || f.error || v.error || (p.error?.code === "PGRST205" ? null : p.error);
+    if (p.tabela) setTabelaPlanos(p.tabela);
+    const erro = t.error || f.error || v.error || p.error;
     if (erro) onMensagem(erro.message);
     setCarregando(false);
   };
 
   useEffect(() => { carregar(); }, [competencia]);
 
-  const mapaPlanos = new Map<string, number>();
-  [...planos].sort((a,b) => Number(a.ativo) - Number(b.ativo)).forEach(item => mapaPlanos.set(chavePlano(item.plano), item.valor_comissao));
   const vendedores = new Map<string, number>();
   vendas.forEach(item => vendedores.set(chave(item.vendedor || "Sem vendedor"), (vendedores.get(chave(item.vendedor || "Sem vendedor")) || 0) + 1));
   const comissoesPlano = useMemo(() => {
-    const mapa = new Map<string, { plano: string; instaladas: number; elegiveis: number; valorUnitario: number; total: number }>();
+    const mapa = new Map<string, { plano: string; instaladas: number; elegiveis: number; total: number }>();
     vendas.forEach(venda => {
       const nomePlano = venda.plano || "Plano não informado";
-      const item = mapa.get(chave(nomePlano)) || { plano: nomePlano, instaladas: 0, elegiveis: 0, valorUnitario: mapaPlanos.get(chavePlano(nomePlano)) || 0, total: 0 };
+      const item = mapa.get(chave(nomePlano)) || { plano: nomePlano, instaladas: 0, elegiveis: 0, total: 0 };
       item.instaladas += 1;
-      if ((vendedores.get(chave(venda.vendedor || "Sem vendedor")) || 0) >= 20) { item.elegiveis += 1; item.total += item.valorUnitario; }
+      if ((vendedores.get(chave(venda.vendedor || "Sem vendedor")) || 0) >= 20) { item.elegiveis += 1; item.total += tabelaPlanos.comissaoEm(nomePlano, venda.created_at); }
       mapa.set(chave(nomePlano), item);
     });
     return Array.from(mapa.values()).sort((a, b) => b.total - a.total || b.instaladas - a.instaladas);
-  }, [vendas, planos]);
+  }, [vendas, tabelaPlanos]);
 
   const normalizar = (valor: string) => String(valor || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   const visiveis = titulos.filter(item => (grupo === "todos" || item.planilha_grupo === grupo) && (!busca || normalizar(`${item.descricao} ${item.categoria || ""} ${item.centro_custo || ""}`).includes(normalizar(busca))));

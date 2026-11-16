@@ -6,6 +6,8 @@ import AuthGuard from "../components/AuthGuard";
 import { useTemPermissao } from "../hooks/useTemPermissao";
 import { usePermissao } from "../hooks/usePermissao";
 import BaterPontoPage from "./ponto/page";
+import { EVENTO_ENTRADA_REGISTRADA } from "../lib/ponto_eventos";
+import { ehGrupoVendedor } from "../lib/inicio_por_cargo";
 
 // ═══════════════════════════════════════════════════════════════════════
 // CRM LAYOUT — Grupo Unita (single-tenant)
@@ -164,6 +166,14 @@ export default function CRMLayout({ children }: { children: React.ReactNode }) {
     checar();
   }, [perm.carregando, perm.superAdmin, pontoLiberado, isSuperAdmin, isDono, permissoes.bater_ponto]);
 
+  // 🔓 16/11/2026: bateu a entrada na tela de trava → confere de novo e libera sozinho (fica na tela em que estava, ex.: Início)
+  useEffect(() => {
+    if (pontoLiberado !== false) return;
+    const liberar = () => setPontoLiberado(null);
+    window.addEventListener(EVENTO_ENTRADA_REGISTRADA, liberar);
+    return () => window.removeEventListener(EVENTO_ENTRADA_REGISTRADA, liberar);
+  }, [pontoLiberado]);
+
   const navegarPara = (path: string) => {
     router.push(path);
     if (isMobile) { setMenuMobileAberto(false); setSecoesAberto(false); }
@@ -200,7 +210,12 @@ export default function CRMLayout({ children }: { children: React.ReactNode }) {
   const podeVerRH = veTudo || permissoes.rh;
 
   // Topo: só a Visão Geral fica solta (igual Wolf). As telas de CRM vão pra sub-barra.
-  const menuItems = podeVerCRM ? [{ path: "/crm/dashboard", icon: "📊", label: "Visão Geral" }] : [];
+  // 🏠 "Início" (tela do vendedor): vendedores (e o super admin, para conferir)
+  const veInicio = podeVerCRM && (perm.superAdmin || ehGrupoVendedor(perm.grupoNome));
+  const menuItems = [
+    ...(veInicio ? [{ path: "/crm/inicio", icon: "🏠", label: "Início" }] : []),
+    ...(podeVerCRM ? [{ path: "/crm/dashboard", icon: "📊", label: "Visão Geral" }] : []),
+  ];
   const crmSubItens = [
     { path: "/crm/funil", icon: "🎯", label: "Funil de Vendas" },
     { path: "/crm/vendas", icon: "💰", label: "Vendas" },
@@ -257,10 +272,19 @@ export default function CRMLayout({ children }: { children: React.ReactNode }) {
           // O scroll fica 100% interno na área de conteúdo (overflowY: auto), como deve ser num dashboard.
           position: "fixed",
           inset: 0,
+          // 📱 14/11/2026: no celular o conteúdo começa ABAIXO da barra do topo (☰ / Seções) — antes rolava por baixo
+          //    dos botões soltos e eles cobriam títulos e cabeçalhos fixos (ex.: Nova Proposta).
+          paddingTop: isMobile ? 56 : 0,
+          boxSizing: "border-box",
           fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
           background: "#f8fafc",
         }}
       >
+        {/* 📱 barra do topo no celular: fundo para o ☰ e o "Seções" (que continuam fixos por cima dela) */}
+        {isMobile && (
+          <div aria-hidden="true" data-barra-topo-celular="1"
+            style={{ position: "fixed", top: 0, left: 0, right: 0, height: 56, background: "rgba(255,255,255,0.97)", borderBottom: "1px solid #e5e7eb", boxShadow: "0 2px 8px rgba(15,23,42,0.05)", zIndex: 60 }} />
+        )}
         {/* Estilos globais para hover/transições */}
         <style>{`
           @keyframes glow {
@@ -455,7 +479,7 @@ export default function CRMLayout({ children }: { children: React.ReactNode }) {
               position: "fixed",
               top: 8,
               left: 8,
-              zIndex: 999,
+              zIndex: 70, // 📱 só acima da barra do topo (60) — antes 999 ficava por cima das janelas abertas
               background: "#ffffff",
               border: "1px solid #e2e8f0",
               color: "#0f172a",
@@ -780,11 +804,14 @@ export default function CRMLayout({ children }: { children: React.ReactNode }) {
           style={{
             flex: 1,
             overflowY: "auto",
-            padding: isMobile ? "56px 12px 16px" : (menuColapsado ? "56px 24px 24px" : 32),
+            // 📱 celular: sem padding em cima (o espaço de 12px vem de um bloco que rola junto) — assim cabeçalhos
+            //    "grudados" (position: sticky; top: 0) encostam na barra do topo sem deixar fresta.
+            padding: isMobile ? "0 12px 16px" : (menuColapsado ? "56px 24px 24px" : 32),
             width: isMobile ? "100%" : "auto",
             minWidth: 0,
           }}
         >
+          {isMobile && <div aria-hidden="true" style={{ height: 12 }} />}
           {children}
         </div>
       </div>

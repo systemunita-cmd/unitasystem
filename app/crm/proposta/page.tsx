@@ -13,6 +13,12 @@ import {
   type ConfigCampoPadrao,
   type CampoCustom,
 } from "../../lib/campos_proposta_definicao";
+import { carregarTabelaPlanos, lerValorBR, formatarValorBR, type TabelaPlanos, type Categoria } from "../../lib/planos_tabela";
+import { UFS, NOME_UF, normalizarUF, conferirEmail, conferirNascimento } from "../../lib/validacao_cliente";
+import { podeAjustarDataInstalacao, statusContaComoInstalada, statusAntesDaInstalacao, statusMostraDataInstalacao } from "../../lib/inicio_por_cargo";
+
+// 💳 13/11/2026: catálogo de planos que o vendedor escolhe (campo personalizado)
+const SLUG_PLANO_ESCOLHIDO = "plano_escolhido";
 
 const chaveStatusPlano = (valor: string) => String(valor || "").trim().replace(/\s+/g, " ").toLocaleUpperCase("pt-BR").replace(/GLOBO PLAY/g, "GLOBOPLAY").replace(/PARAMOUNT\+/g, "PARAMOUNT").replace(/ MEGAS/g, " MEGA").replace(/ MB/g, " MEGA").replace(/ GB/g, " GIGA").replace(/ COM /g, " ").replace(/\s*\+\s*/g, " ").replace(/\s*-\s*/g, "-").replace(/\s+/g, " ").trim();
 // ═══════════════════════════════════════════════════════════════════════
@@ -62,10 +68,13 @@ const mascaraTelefone = (v: string) => {
   return d.replace(/^(\d{2})(\d)/, "($1) $2").replace(/(\d{5})(\d{1,4})$/, "$1-$2");
 };
 
+// 13/11/2026: antes removia todo ponto — "89.99" virava "8.999,00" (origem dos R$ 8.999 / 9.999
+// nas vendas). Agora lê "89,99", "89.99", "1.299,90"; texto que não é valor fica como foi digitado.
 const mascaraMoeda = (v: string | number) => {
-  if (typeof v === "number") v = v.toString();
-  const n = parseFloat(String(v).replace(/[^\d,]/g, "").replace(",", ".")) || 0;
-  return n.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const n = lerValorBR(v);
+  if (n == null) return "";
+  if (Number.isNaN(n)) return String(v);
+  return formatarValorBR(n);
 };
 
 const formatarTamanhoArquivo = (bytes: number): string => {
@@ -193,6 +202,34 @@ function PropostaForm() {
   });
   const [dadosCustomizados, setDadosCustomizados] = useState<Record<string, any>>({});
   const [dirty, setDirty] = useState(false);
+  // 💳 13/11/2026: tabela de planos (preço/categoria com vigência) e categoria escolhida antes do plano
+  const [tabelaPlanos, setTabelaPlanos] = useState<TabelaPlanos | null>(null);
+  const [categoriaPlano, setCategoriaPlano] = useState<"" | Categoria>("");
+  // Só Administração Geral / admin / dono altera o preço; para os demais o preço da tabela fica travado.
+  const podeAlterarPreco = ehAdmin || ehAdminGeralProp || ehDono || perm.superAdmin;
+  const planoEscolhido = String(dadosCustomizados[SLUG_PLANO_ESCOLHIDO] || form.plano || "").trim();
+  const precoTabela = tabelaPlanos && planoEscolhido ? tabelaPlanos.precoEm(planoEscolhido, form.forma_pagamento) : null;
+  const ultimoPrecoAutoRef = useRef<string | null>(null);
+  // Preenche o valor com o preço da tabela ao escolher plano/forma de pagamento. Se o novo plano/forma
+  // não tem preço cadastrado, limpa o valor que tinha sido preenchido automaticamente (não o digitado).
+  useEffect(() => {
+    if (precoTabela) {
+      const alvo = formatarValorBR(precoTabela.valor);
+      ultimoPrecoAutoRef.current = alvo;
+      setForm(p => (p.valor_plano === alvo ? p : { ...p, valor_plano: alvo }));
+    } else if (ultimoPrecoAutoRef.current != null) {
+      const anterior = ultimoPrecoAutoRef.current;
+      ultimoPrecoAutoRef.current = null;
+      setForm(p => (p.valor_plano === anterior ? { ...p, valor_plano: "" } : p));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [precoTabela?.valor, precoTabela?.vigencia.id]);
+  // Rascunho restaurado com plano já escolhido: seleciona a categoria dele (senão a lista fica vazia).
+  useEffect(() => {
+    if (!tabelaPlanos?.algumaCategoria || categoriaPlano || !planoEscolhido) return;
+    const cat = tabelaPlanos.categoriaEm(planoEscolhido);
+    if (cat) setCategoriaPlano(cat);
+  }, [tabelaPlanos, planoEscolhido, categoriaPlano]);
 
   // Rascunho
   const [rascunhoDisponivel, setRascunhoDisponivel] = useState<{ form: any; dadosCustomizados: any; salvoEm: number } | null>(null);
@@ -204,6 +241,7 @@ function PropostaForm() {
 
   // CEP loading
   const [buscandoCep, setBuscandoCep] = useState(false);
+  const [cepNaoAchado, setCepNaoAchado] = useState(false);
 
   // Busca de cliente por CPF (cadastro interno)
   const [buscandoCpf, setBuscandoCpf] = useState(false);
@@ -261,11 +299,13 @@ function PropostaForm() {
         setCarregandoUsuarios(false);
 
         // ── Campos da proposta ──
-        const [respConfig, respCustom, respPlanos] = await Promise.all([
+        const [respConfig, respCustom, respPlanos, tabela] = await Promise.all([
           supabase.from("proposta_campos_padrao_config").select("*"),
           supabase.from("proposta_campos_customizados").select("*").eq("ativo", true).order("ordem", { ascending: true }),
           supabase.from("proposta_planos_status").select("plano_chave,ativo"),
+          carregarTabelaPlanos().catch(() => null), // sem tabela: proposta funciona como antes (preço digitado)
         ]);
+        setTabelaPlanos(tabela);
 
         if (respConfig.error?.code === "PGRST205") faltando.push("proposta_campos_padrao_config");
         if (respCustom.error?.code === "PGRST205") faltando.push("proposta_campos_customizados");
@@ -293,7 +333,10 @@ function PropostaForm() {
         }));
 
         const planosInativos = new Set((respPlanos.data || []).filter((item: any) => item.ativo === false).map((item: any) => String(item.plano_chave || "")));
-        const lista2 = montarCamposUnificados(configs, customs).filter(c => c.visivel).map(c => c.origem === "fixo" && c.slug === "plano" ? { ...c, opcoes: (c.opcoes || []).filter(opcao => !planosInativos.has(chaveStatusPlano(opcao))) } : c);
+        // 13/11/2026: plano inativo some das propostas novas também no catálogo real ("plano_escolhido");
+        //    antes o filtro só valia para o campo fixo "plano", que está oculto.
+        const ehCampoPlano = (c: CampoUnificado) => (c.origem === "fixo" && c.slug === "plano") || (c.origem === "custom" && c.slug === SLUG_PLANO_ESCOLHIDO);
+        const lista2 = montarCamposUnificados(configs, customs).filter(c => c.visivel).map(c => ehCampoPlano(c) ? { ...c, opcoes: (c.opcoes || []).filter(opcao => !planosInativos.has(chaveStatusPlano(opcao))) } : c);
         setCamposUnificados(lista2);
 
         const initDados: Record<string, any> = {};
@@ -425,9 +468,11 @@ function PropostaForm() {
     const limpo = cep.replace(/\D/g, "");
     if (limpo.length !== 8) return;
     setBuscandoCep(true);
+    setCepNaoAchado(false);
     try {
       const r = await fetch(`https://viacep.com.br/ws/${limpo}/json/`);
       const data = await r.json();
+      if (data.erro) setCepNaoAchado(true);
       if (!data.erro) {
         setForm(prev => ({
           ...prev,
@@ -466,7 +511,7 @@ function PropostaForm() {
           campos.forEach(k => {
             const v = cli[k];
             const vazio = next[k] == null || String(next[k]).trim() === "";
-            if (v != null && String(v).trim() !== "" && vazio) next[k] = v;
+            if (v != null && String(v).trim() !== "" && vazio) next[k] = k === "estado" ? normalizarUF(v) : v;
           });
           return next;
         });
@@ -554,6 +599,19 @@ function PropostaForm() {
 
   // ═══ SUBMIT ═══
   const handleSubmit = async () => {
+    // ✅ 14/11/2026: nascimento (futuro / menor de 18) e e-mail (formato / domínio errado) — motivos de reprovação
+    {
+      const erroNasc = tipoPessoa === "cnpj" ? conferirNascimento(dadosCustomizados.socio_nascimento) : conferirNascimento(form.data_nascimento);
+      if (erroNasc) { alert(`${tipoPessoa === "cnpj" ? "Data de nascimento do sócio" : "Data de nascimento"}: ${erroNasc}`); return; }
+      const avEmail = conferirEmail(form.email);
+      if (avEmail?.tipo === "erro") { alert(avEmail.texto); return; }
+      if (avEmail?.tipo === "sugestao") {
+        if (window.confirm(`O e-mail "${String(form.email).trim()}" parece estar errado.\n\n${avEmail.texto}\n\nOK = corrigir para ${avEmail.sugestao}\nCancelar = manter como está`)) {
+          setCampoFixo("email", avEmail.sugestao);
+          form.email = avEmail.sugestao; // vale já para este envio
+        }
+      }
+    }
     // Validação de obrigatórios
     for (let idx = 0; idx < camposUnificados.length; idx++) {
       const c = camposUnificados[idx];
@@ -602,34 +660,62 @@ function PropostaForm() {
     dadosCustomFinal.pdv_id = pdvId;
     dadosCustomFinal.equipe_comercial_id = equipeComercialId;
     dadosCustomFinal.fila_operacional_id = filaOperacionalId;
+    // 💳 13/11/2026 — preço e categoria no INSTANTE DO LANÇAMENTO:
+    //   relê a tabela agora (o valor pode ter mudado com o formulário aberto). Para quem não é admin,
+    //   o preço da tabela é obrigatório quando existe; o valor digitado só vale se não houver preço.
+    let valorPlanoFinal: number | null = null;
+    {
+      const digitado = lerValorBR(form.valor_plano);
+      if (Number.isNaN(digitado)) {
+        setLoading(false);
+        alert(`Valor do plano inválido: "${form.valor_plano}". Use, por exemplo, 99,99.`);
+        return;
+      }
+      valorPlanoFinal = digitado;
+      let tabelaAgora: TabelaPlanos | null = tabelaPlanos;
+      try { tabelaAgora = await carregarTabelaPlanos(); } catch { /* sem rede: usa a já carregada */ }
+      const precoAgora = tabelaAgora && planoEscolhido ? tabelaAgora.precoEm(planoEscolhido, form.forma_pagamento) : null;
+      if (precoAgora && !podeAlterarPreco) valorPlanoFinal = precoAgora.valor;
+      if (precoAgora) {
+        dadosCustomFinal.plano_vigencia_id = precoAgora.vigencia.id;
+        dadosCustomFinal.preco_tabela = precoAgora.valor;
+      }
+      const categoriaAgora = tabelaAgora && planoEscolhido ? tabelaAgora.categoriaEm(planoEscolhido) : null;
+      if (categoriaAgora || categoriaPlano) dadosCustomFinal.plano_categoria = categoriaAgora || categoriaPlano;
+    }
     const statusFinal = vendedorTravaStatus ? STATUS_PADRAO : (form.status_venda || STATUS_PADRAO);
     const agora = new Date();
     const hojeLocal = `${agora.getFullYear()}-${String(agora.getMonth()+1).padStart(2,"0")}-${String(agora.getDate()).padStart(2,"0")}`;
-    const dataInstalacaoEfetiva = ["INSTALADA","BACKLOG"].includes(String(statusFinal).trim().toUpperCase()) ? (form.data_instalacao || hojeLocal) : (form.data_instalacao || null);
+    // 📅 15/11/2026: instalada sem data → hoje; "Aguardando…" salvo por quem não vê o campo (vendedor) → sem data de instalação
+    const dataInstalacaoEfetiva = statusContaComoInstalada(statusFinal) ? (form.data_instalacao || hojeLocal)
+      : statusAntesDaInstalacao(statusFinal) && !podeAjustarDataInstalacao(perm.grupoNome, perm.superAdmin || ehDono) ? null : (form.data_instalacao || null);
     const payload: any = {
       criado_por: perm.userEmail || null,
       equipe_id_criador: perm.equipeId || null,
       pdv_id: pdvId,
       equipe_comercial_id: equipeComercialId,
       fila_operacional_id: filaOperacionalId,
-      data_proposta: form.data_proposta || null,
+      // 📅 14/11/2026: "Data da venda" = dia do LANÇAMENTO (a hora fica no created_at). Ninguém digita;
+      //    só a Administração Geral corrige depois, na edição da venda.
+      data_proposta: hojeLocal,
       nome: up(form.nome || ""),
       cpf: form.cpf || "",
       data_nascimento: form.data_nascimento || null,
       nome_mae: up(form.nome_mae || ""),
       rg: up(form.rg || ""),
-      email: form.email || "",
+      email: String(form.email || "").trim(),
       endereco: up(form.endereco || ""),
       cep: form.cep || "",
       cidade: up(form.cidade || ""),
-      estado: up(form.estado || ""),
+      estado: normalizarUF(up(form.estado || "")),
       telefone1: form.telefone1 || "",
       telefone2: form.telefone2 || "",
       telefone3: form.telefone3 || "",
       vencimento: form.vencimento || "",
       forma_pagamento: form.forma_pagamento || "",
       plano: form.plano || "",
-      valor_plano: form.valor_plano ? Number(String(form.valor_plano).replace(/\./g, "").replace(",", ".")) : null,
+      // 13/11/2026: antes `.replace(/\./g, "")` transformava "89.99" em 8999
+      valor_plano: valorPlanoFinal,
       data_agendamento: form.data_agendamento || null,
       periodo_instalacao: form.periodo_instalacao || "",
       vendedor: form.vendedor || "",
@@ -781,7 +867,15 @@ function PropostaForm() {
     const onCh = (val: string) => setCampoCustom(slug, val);
     let input;
     if (opts?.tipo === "data") {
-      input = <input type="date" value={v} onChange={e => onCh(e.target.value)} style={inputStyleBase} />;
+      // ✅ 14/11/2026: nascimento do sócio — mesma regra do cliente (não futura, 18+)
+      const erroNasc = slug === "socio_nascimento" ? conferirNascimento(v) : null;
+      input = (
+        <>
+          <input type="date" value={v} max={slug === "socio_nascimento" ? new Date().toISOString().slice(0, 10) : undefined} onChange={e => onCh(e.target.value)}
+            style={{ ...inputStyleBase, ...(erroNasc ? { borderColor: "#fca5a5", background: "#fff7f7" } : {}) }} />
+          {erroNasc && <small data-aviso-nascimento="socio" style={{ color: "#dc2626", fontWeight: 700, marginTop: 4 }}>⚠️ {erroNasc}</small>}
+        </>
+      );
     } else if (opts?.cpf) {
       input = <input value={v} placeholder="000.000.000-00" onChange={e => onCh(mascaraCPF(e.target.value))} style={inputStyleBase} />;
     } else {
@@ -1150,17 +1244,75 @@ function PropostaForm() {
       // 🔍 Status: padrão AGUARDANDO AUDITORIA quando vazio
       const valorEfetivo = c.slug === "status_venda" ? (val || STATUS_PADRAO) : (val ?? "");
       let input;
-      if (c.tipo === "data") {
+      if (c.slug === "data_proposta") {
+        // 📅 14/11/2026: preenchida sozinha com o dia e a hora em que a venda for lançada.
+        input = <div data-data-venda-auto="1" style={{ ...inputStyleParaCampo(c), background: "#f3f4f6", color: "#374151", cursor: "not-allowed", display: "flex", alignItems: "center" }}>📅 Automática: dia e hora do lançamento</div>;
+      } else if (c.tipo === "data" && c.slug === "data_nascimento") {
+        // ✅ 14/11/2026: não aceita data futura nem cliente com menos de 18 anos
+        const erroNasc = conferirNascimento(valorEfetivo);
+        input = (
+          <>
+            <input type="date" value={valorEfetivo} max={new Date().toISOString().slice(0, 10)} onChange={e => set(e.target.value)}
+              style={{ ...inputStyleParaCampo(c), ...(erroNasc ? { borderColor: "#fca5a5", background: "#fff7f7" } : {}) }} />
+            {erroNasc && <small data-aviso-nascimento="1" style={{ color: "#dc2626", fontWeight: 700, marginTop: 4 }}>⚠️ {erroNasc}</small>}
+          </>
+        );
+      } else if (c.tipo === "data") {
         input = <input type="date" value={valorEfetivo} onChange={e => set(e.target.value)} style={inputStyleParaCampo(c)} />;
       } else if (c.tipo === "email") {
-        input = <input type="email" placeholder={c.placeholder || ""} value={valorEfetivo} onChange={e => set(e.target.value)} style={inputStyleParaCampo(c)} />;
+        // ✅ 14/11/2026: confere o formato e sugere o domínio certo ("gmail.con" → "gmail.com")
+        const avEmail = conferirEmail(valorEfetivo);
+        input = (
+          <>
+            <input type="email" placeholder={c.placeholder || ""} value={valorEfetivo} onChange={e => set(e.target.value.replace(/\s+/g, ""))}
+              style={{ ...inputStyleParaCampo(c), ...(avEmail ? { borderColor: avEmail.tipo === "erro" ? "#fca5a5" : "#fcd34d", background: avEmail.tipo === "erro" ? "#fff7f7" : "#fffbeb" } : {}) }} />
+            {avEmail?.tipo === "erro" && <small data-aviso-email="erro" style={{ color: "#dc2626", fontWeight: 700, marginTop: 4 }}>⚠️ {avEmail.texto}</small>}
+            {avEmail?.tipo === "sugestao" && (
+              <small data-aviso-email="sugestao" style={{ color: "#b45309", fontWeight: 700, marginTop: 4 }}>
+                ⚠️ {avEmail.texto}{" "}
+                <button type="button" onClick={() => set(avEmail.sugestao)}
+                  style={{ background: "#fef3c7", color: "#92400e", border: "1px solid #fcd34d", borderRadius: 6, padding: "1px 8px", fontSize: 11, fontWeight: 800, cursor: "pointer" }}>Corrigir</button>
+              </small>
+            )}
+          </>
+        );
+      } else if (c.slug === "estado") {
+        // ✅ 14/11/2026: UF vira lista (antes texto livre: "GOIAS", vazio…)
+        const uf = normalizarUF(valorEfetivo);
+        input = (
+          <select data-campo="estado" value={uf} onChange={e => set(e.target.value)} style={inputStyleParaCampo(c)}>
+            <option value="">Selecione...</option>
+            {uf && !(UFS as readonly string[]).includes(uf) && <option value={uf}>{uf} (confira)</option>}
+            {UFS.map(sg => <option key={sg} value={sg}>{sg} — {NOME_UF[sg]}</option>)}
+          </select>
+        );
       } else if (c.tipo === "numero") {
         input = <input type="number" placeholder={c.placeholder || ""} value={valorEfetivo} onChange={e => set(e.target.value)} style={inputStyleParaCampo(c)} />;
+      } else if (c.tipo === "moeda" && c.slug === "valor_plano" && precoTabela && !podeAlterarPreco) {
+        // 🔒 13/11/2026: preço fixo da tabela de planos (só Administração Geral altera)
+        input = (
+          <div data-preco-travado="1" title="Preço definido na tabela de planos (Configurações → Vendas). Só a Administração Geral altera."
+            style={{ ...inputStyleParaCampo(c), display: "flex", alignItems: "center", gap: 8, background: "#f9fafb", color: "#111827", fontWeight: 800, cursor: "not-allowed" }}>
+            <span>R$ {formatarValorBR(precoTabela.valor)}</span>
+            <span style={{ marginLeft: "auto", fontSize: 11, fontWeight: 500, color: "#9ca3af" }}>🔒 preço da tabela</span>
+          </div>
+        );
       } else if (c.tipo === "moeda") {
-        input = <input type="text" inputMode="decimal" placeholder={c.placeholder || "0,00"} value={valorEfetivo}
-          onChange={e => set(e.target.value)}
-          onBlur={e => set(mascaraMoeda(e.target.value))}
-          style={inputStyleParaCampo(c)} />;
+        const ehValorPlano = c.slug === "valor_plano";
+        input = (
+          <>
+            <input type="text" inputMode="decimal" placeholder={c.placeholder || "0,00"} value={valorEfetivo}
+              onChange={e => set(e.target.value)}
+              onBlur={e => set(mascaraMoeda(e.target.value))}
+              style={inputStyleParaCampo(c)} />
+            {ehValorPlano && precoTabela && podeAlterarPreco && (
+              <small style={{ color: "#6b7280", marginTop: 4 }}>Preço da tabela: R$ {formatarValorBR(precoTabela.valor)} · como administrador você pode alterar.</small>
+            )}
+            {ehValorPlano && !precoTabela && planoEscolhido && form.forma_pagamento && (
+              <small data-sem-preco="1" style={{ color: "#b45309", fontWeight: 700, marginTop: 4 }}>⚠️ Preço deste plano para esta forma de pagamento ainda não cadastrado — digite o valor.</small>
+            )}
+          </>
+        );
       } else if (c.tipo === "telefone") {
         input = <input type="tel" placeholder={c.placeholder || "(00) 00000-0000"} value={valorEfetivo}
           onChange={e => set(mascaraTelefone(e.target.value))}
@@ -1217,11 +1369,13 @@ function PropostaForm() {
         input = (
           <div style={{ position: "relative" }}>
             <input placeholder={c.placeholder || "00000-000"} value={valorEfetivo}
-              onChange={e => { const v = mascaraCEP(e.target.value); set(v); if (v.replace(/\D/g, "").length === 8) buscarCep(v); }}
+              onChange={e => { const v = mascaraCEP(e.target.value); set(v); setCepNaoAchado(false); if (v.replace(/\D/g, "").length === 8) buscarCep(v); }}
               style={inputStyleParaCampo(c)} />
             {buscandoCep && (
               <span style={{ position: "absolute", right: 12, top: "50%", transform: "translateY(-50%)", color: "#2563eb", fontSize: 11, fontWeight: 700 }}>🔍 Buscando...</span>
             )}
+            {!buscandoCep && cepNaoAchado && <small data-cep-nao-achado="1" style={{ color: "#b45309", fontWeight: 700, display: "block", marginTop: 4 }}>⚠️ CEP não encontrado — confira os números.</small>}
+            {!buscandoCep && !cepNaoAchado && String(valorEfetivo).replace(/\D/g, "").length < 8 && <small style={{ color: "#9ca3af", display: "block", marginTop: 4 }}>Digite o CEP: rua, bairro, cidade e UF são preenchidos sozinhos.</small>}
           </div>
         );
       } else {
@@ -1330,9 +1484,41 @@ function PropostaForm() {
         style={inputStyleParaCampo(c)} />;
     } else if (tipo === "data") {
       input = <input type="date" value={val || ""} onChange={e => set(e.target.value)} style={inputStyleParaCampo(c)} />;
+    } else if (tipo === "dropdown" && c.slug === SLUG_PLANO_ESCOLHIDO && tabelaPlanos?.algumaCategoria) {
+      // 💳 13/11/2026: primeiro a categoria (Fibra / Combo), depois só os planos dela.
+      //    Plano ainda sem categoria aparece nas duas listas (ninguém fica sem conseguir vender).
+      const opcoesCat = (c.opcoes || []).filter(op => {
+        if (!categoriaPlano) return false;
+        const cat = tabelaPlanos.categoriaEm(op);
+        return !cat || cat === categoriaPlano;
+      });
+      input = (
+        <div style={{ display: "flex", flexDirection: "column" as const, gap: 8 }}>
+          <select aria-label="Categoria do plano" data-campo="categoria_plano" value={categoriaPlano}
+            onChange={e => {
+              const nova = e.target.value as "" | Categoria;
+              setCategoriaPlano(nova);
+              // plano escolhido que não é da nova categoria é limpo
+              const atual = String(val || "");
+              const catAtual = atual ? tabelaPlanos.categoriaEm(atual) : null;
+              if (atual && (!nova || (catAtual && catAtual !== nova))) set("");
+              setDirty(true);
+            }}
+            style={inputStyleParaCampo(c)}>
+            <option value="">Selecione a categoria...</option>
+            <option value="fibra">Fibra</option>
+            <option value="combo">Combo (fibra + pós)</option>
+          </select>
+          <select aria-label={c.label} data-campo={c.slug} value={val || ""} onChange={e => set(e.target.value)} disabled={!categoriaPlano}
+            style={{ ...inputStyleParaCampo(c), ...(categoriaPlano ? {} : { background: "#f9fafb", color: "#9ca3af", cursor: "not-allowed" }) }}>
+            <option value="">{categoriaPlano ? "Selecione o plano..." : "Escolha a categoria primeiro"}</option>
+            {opcoesCat.map((op, i) => <option key={i} value={op}>{op}</option>)}
+          </select>
+        </div>
+      );
     } else if (tipo === "dropdown") {
       input = (
-        <select value={val || ""} onChange={e => set(e.target.value)} style={inputStyleParaCampo(c)}>
+        <select aria-label={c.label} data-campo={c.slug} value={val || ""} onChange={e => set(e.target.value)} style={inputStyleParaCampo(c)}>
           <option value="">Selecione...</option>
           {(c.opcoes || []).map((op, i) => <option key={i} value={op}>{op}</option>)}
         </select>
@@ -1673,6 +1859,10 @@ function PropostaForm() {
                   }
                 }
                 camposRender = out;
+              }
+              // 📅 15/11/2026: data de instalação só para BKO/gestor e só com status "Aguardando instalação" ou instalada (o vendedor usa o agendamento)
+              if (!(podeAjustarDataInstalacao(perm.grupoNome, perm.superAdmin || ehDono) && statusMostraDataInstalacao(form.status_venda))) {
+                camposRender = camposRender.filter((c: CampoUnificado) => !(c.origem === "fixo" && c.slug === "data_instalacao"));
               }
               // 🔗 A caixa de EQUIPE (campo do tipo "fila") aparece logo ANTES do Vendedor.
               camposRender = (() => {

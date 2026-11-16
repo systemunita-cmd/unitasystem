@@ -9,7 +9,7 @@ import { IntegracaoBancaria } from "./IntegracaoBancaria";
 import { RelatoriosFinanceiros } from "./RelatoriosFinanceiros";
 import { ConciliacaoAvancada } from "./ConciliacaoAvancada";
 import { ImportacaoFinanceira } from "./ImportacaoFinanceira";
-import { ConfiguracaoComissaoPlanos } from "./ConfiguracaoComissaoPlanos";
+import { carregarTabelaPlanos, montarTabelaPlanos, TabelaPlanos } from "../../../lib/planos_tabela";
 import { CaixaGeralAutomatico } from "./CaixaGeralAutomatico";
 import { usePermissao } from "../../../hooks/usePermissao";
 
@@ -30,14 +30,13 @@ const botao = { border: "1px solid #365f4b", borderRadius: 10, padding: "10px 15
 
 type Titulo = { id: string; tipo: string; descricao: string; valor: number; status: string; competencia: string; vencimento: string; categoria: string; centro_custo?: string; valor_conciliado?: number; origem_modulo?: string; origem_tipo?: string };
 type Fechamento = { competencia: string; status: string; entradas_snapshot: number; saidas_snapshot: number; saldo_snapshot: number };
-type Venda = { id: number; nome: string; vendedor: string; plano: string; dados_customizados?: Record<string, any>; data_instalacao: string; comissao_manual: number };
+type Venda = { id: number; nome: string; vendedor: string; plano: string; dados_customizados?: Record<string, any>; data_instalacao: string; comissao_manual: number; created_at: string };
 type Extrato = { id: string; data: string; descricao: string; valor: number; tipo: string; conciliado: boolean; titulo_id?: string; status_conciliacao?: string; valor_alocado?: number };
 type Alerta = { id: string; tipo: string; titulo: string; mensagem: string; vencimento: string; status: string };
 type IdentidadeVendedor = { id?: number | string; email: string; nome: string; fila: string; filaId?: number | string | null; filasAcesso?: (number | string)[] };
 type EquipeSupervisor = { id: number | string; nome: string; responsavel_usuario_id?: number | string | null };
 type FaixaComissao = { de: number; ate: number | null; valor: number };
 type RegraComissao = { id?: string; competencia: string; vendedor: string; modo: "por_plano" | "por_venda" | "faixas" | "valor_unico"; valor_por_venda: number; valor_unico: number; faixas: FaixaComissao[]; valores_por_plano: Record<string, number> };
-type PlanoComissao = { plano: string; valor_comissao: number; ativo: boolean };
 const normalizarPlano = (valor: string) => String(valor || "").trim().replace(/\s+/g, " ").toLocaleUpperCase("pt-BR").replace(/GLOBO PLAY/g, "GLOBOPLAY").replace(/PARAMOUNT\+/g, "PARAMOUNT").replace(/ MEGAS/g, " MEGA").replace(/ MB/g, " MEGA").replace(/ GB/g, " GIGA").replace(/ COM /g, " ").replace(/\s*\+\s*/g, " ").replace(/\s*-\s*/g, "-").replace(/\s+/g, " ").trim();
 const identidadeCanonicaVendedor = (valor: string) => {
   const chave = String(valor || "").trim().toLowerCase();
@@ -66,7 +65,8 @@ export function GestaoFinanceiraRH() {
   const [salvandoVenda, setSalvandoVenda] = useState<number | null>(null);
   const [regrasComissao, setRegrasComissao] = useState<RegraComissao[]>([]);
   const [salvandoRegra, setSalvandoRegra] = useState<string | null>(null);
-  const [planosComissao, setPlanosComissao] = useState<PlanoComissao[]>([]);
+  // Comissão por plano: tabela com vigência (Configurações → Vendas); cada venda usa o valor de quando foi lançada.
+  const [tabelaPlanos, setTabelaPlanos] = useState<TabelaPlanos>(() => montarTabelaPlanos([], []));
   const [salvandoPlanosInline, setSalvandoPlanosInline] = useState<string | null>(null);
 
   useEffect(() => {
@@ -91,11 +91,11 @@ export function GestaoFinanceiraRH() {
     const [t, f, v, e, a, r, pc] = await Promise.all([
       supabase.from("fin_titulos").select("id,tipo,descricao,valor,status,competencia,vencimento,categoria,centro_custo,valor_conciliado,origem_modulo,origem_tipo").order("vencimento"),
       supabase.from("fin_competencias").select("*").order("competencia", { ascending: false }),
-      supabase.from("proposta").select("id,nome,vendedor,plano,dados_customizados,data_instalacao,comissao_manual").in("status_venda", ["INSTALADA", "BACKLOG"]).gte("data_instalacao", `${comp}-01`).lt("data_instalacao", inicioProximaComp(comp)).order("vendedor"),
+      supabase.from("proposta").select("id,nome,vendedor,plano,dados_customizados,data_instalacao,comissao_manual,created_at").in("status_venda", ["INSTALADA", "BACKLOG"]).gte("data_instalacao", `${comp}-01`).lt("data_instalacao", inicioProximaComp(comp)).order("vendedor"),
       supabase.from("fin_extratos").select("*").order("data", { ascending: false }).limit(500),
       supabase.from("fin_alertas").select("*").neq("status", "resolvido").order("vencimento"),
       supabase.from("fin_comissao_regras").select("*").eq("competencia", comp),
-      supabase.from("fin_comissao_planos").select("plano,valor_comissao,ativo"),
+      carregarTabelaPlanos().then(tabela => ({ tabela, error: null as any })).catch((error: any) => ({ tabela: null, error })),
     ]);
     setTitulos((t.data || []).map((x: any) => ({ ...x, valor: Number(x.valor) || 0, competencia: x.competencia || (x.vencimento || "").slice(0, 7) })));
     setFechamentos((f.data || []) as Fechamento[]);
@@ -103,7 +103,7 @@ export function GestaoFinanceiraRH() {
     setExtratos((e.data || []).map((x: any) => ({ ...x, valor: Number(x.valor) || 0 })) as Extrato[]);
     setAlertas((a.data || []) as Alerta[]);
     setRegrasComissao((r.data || []).map((x: any) => ({ ...x, valor_por_venda: Number(x.valor_por_venda) || 0, valor_unico: Number(x.valor_unico) || 0, faixas: Array.isArray(x.faixas) ? x.faixas.map((f: any) => ({ de: Number(f.de) || 0, ate: f.ate === null || f.ate === "" ? null : Number(f.ate), valor: Number(f.valor) || 0 })) : [], valores_por_plano: Object.fromEntries(Object.entries(x.valores_por_plano || {}).map(([k,v]) => [k, Number(v) || 0])) })) as RegraComissao[]);
-    setPlanosComissao((pc.data || []).map((x: any) => ({ ...x, valor_comissao: Number(x.valor_comissao) || 0 })) as PlanoComissao[]);
+    if (pc.tabela) setTabelaPlanos(pc.tabela); else if (pc.error) setMsg(`Não foi possível carregar a tabela de planos: ${pc.error.message}`);
   };
   useEffect(() => { carregar(); supabase.rpc("gerar_alertas_financeiros"); }, [comp]);
 
@@ -171,19 +171,17 @@ export function GestaoFinanceiraRH() {
   };
 
   const porVendedor = useMemo(() => {
-    const mapaPlanos = new Map<string, number>();
-    [...planosComissao].sort((a,b) => Number(a.ativo) - Number(b.ativo)).forEach(x => mapaPlanos.set(normalizarPlano(x.plano), x.valor_comissao));
     const m: Record<string, { qtd: number; valor: number; valorPlano: number; vendas: Venda[] }> = {};
     vendas.forEach(v => {
       const k = identidadeCanonicaVendedor(v.vendedor) || "Sem vendedor";
       m[k] ||= { qtd: 0, valor: 0, valorPlano: 0, vendas: [] };
       m[k].qtd++;
       m[k].valor += v.comissao_manual;
-      m[k].valorPlano += mapaPlanos.get(normalizarPlano(v.plano)) || 0;
+      m[k].valorPlano += tabelaPlanos.comissaoEm(v.plano, v.created_at);
       m[k].vendas.push(v);
     });
     return Object.entries(m).sort((a, b) => b[1].qtd - a[1].qtd);
-  }, [vendas, planosComissao]);
+  }, [vendas, tabelaPlanos]);
 
   const comissoesSupervisor = useMemo(() => {
     const porIdentidade = new Map<string, IdentidadeVendedor>();
@@ -225,19 +223,15 @@ export function GestaoFinanceiraRH() {
     setSalvandoRegra(null);
   };
 
-  const valorPlano = (nomePlano: string) => {
-    const correspondentes = [...planosComissao]
-      .sort((a, b) => Number(a.ativo) - Number(b.ativo))
-      .filter(item => normalizarPlano(item.plano) === normalizarPlano(nomePlano));
-    return Number(correspondentes.at(-1)?.valor_comissao || 0);
-  };
+  // `instante` = quando a venda foi lançada (created_at): vale a comissão daquela época.
+  const valorPlano = (nomePlano: string, instante?: string | null) => tabelaPlanos.comissaoEm(nomePlano, instante);
 
-  const valorPlanoVendedor = (vendedor: string, nomePlano: string) => {
+  const valorPlanoVendedor = (vendedor: string, nomePlano: string, instante?: string | null) => {
     const regra = regraDoVendedor(vendedor);
     const chave = normalizarPlano(nomePlano);
     return Object.prototype.hasOwnProperty.call(regra.valores_por_plano || {}, chave)
       ? Number(regra.valores_por_plano[chave]) || 0
-      : valorPlano(nomePlano);
+      : valorPlano(nomePlano, instante);
   };
 
   const editarValorPlanoVendedor = (vendedor: string, nomePlano: string, valor: number) => {
@@ -271,7 +265,7 @@ export function GestaoFinanceiraRH() {
       const faixa = [...regra.faixas].sort((a,b) => b.de-a.de).find(f => grupo.qtd >= f.de && (f.ate == null || grupo.qtd <= f.ate));
       return grupo.qtd * Number(faixa?.valor || 0);
     }
-    return grupo.vendas.reduce((total,venda)=>total+valorPlanoVendedor(vendedor,venda.plano),0);
+    return grupo.vendas.reduce((total,venda)=>total+valorPlanoVendedor(vendedor,venda.plano,venda.created_at),0);
   };
   const editarComissaoLocal = (id: number, valor: number) => {
     setVendas(xs => xs.map(x => x.id === id ? { ...x, comissao_manual: valor } : x));
@@ -316,7 +310,10 @@ export function GestaoFinanceiraRH() {
       {aba === "rh" && <div style={card}><h3>Sincronização RH → Financeiro</h3><p style={{ color: "#64748b", fontSize: 12 }}>Cria a folha da competência com salário, VT, alimentação, benefícios, encargos e recalcula comissões elegíveis. Itens pagos não são alterados.</p><button disabled={ocupado || fechado} onClick={sincronizarRH} style={botao}>Sincronizar competência</button></div>}
 
       {aba === "comissoes" && <div style={{ display: "grid", gap: 16 }}>
-        <ConfiguracaoComissaoPlanos competencia={comp} podeEditar={podeEditarComissao} onMensagem={setMsg} onAtualizar={carregar} />
+        <div style={{ background: "#f8fbf9", border: "1px solid #dcebe2", borderRadius: 14, padding: "12px 16px", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
+          <p style={{ margin: 0, color: "#365f4b", fontSize: 12 }}><b>Tabela de comissão por plano</b> agora fica em Configurações › Vendas. Cada alteração vale só para vendas lançadas a partir dela — as vendas anteriores mantêm o valor da época.</p>
+          <a href="/crm/configuracoes?tab=vendas" style={{ ...botao, textDecoration: "none", minHeight: 34, padding: "8px 12px", fontSize: 11 }}>Abrir Configurações › Vendas</a>
+        </div>
         <div style={{ background: "linear-gradient(135deg,#f3f8f5 0%,#f3f8f5 100%)", border: "1px solid #dcebe2", borderRadius: 16, padding: "16px 18px", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
           <div><b style={{ color: "#294c3b", fontSize: 15 }}>Comissões por vendedor</b><p style={{ margin: "4px 0 0", color: "#78716c", fontSize: 12 }}>A edição é liberada ao completar 20 vendas instaladas na competência.</p></div>
           <span style={{ background: "#fff", border: "1px solid #dcebe2", borderRadius: 999, padding: "7px 12px", color: "#294c3b", fontSize: 11, fontWeight: 800 }}>{vendas.length} instalações em {mesNome(comp)}</span>
@@ -359,13 +356,18 @@ export function GestaoFinanceiraRH() {
                   </div>
                   <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(210px,1fr))", gap: 8, marginTop: 12 }}>
                     {nomesPlanos.map(nomePlano => {
-                      const quantidade = x.vendas.filter(item => (item.plano || "Plano não informado") === nomePlano).length;
+                      const vendasDoPlano = x.vendas.filter(item => (item.plano || "Plano não informado") === nomePlano);
+                      const quantidade = vendasDoPlano.length;
                       const semPlano = nomePlano === "Plano não informado";
-                      const valor = valorPlanoVendedor(vendedor, nomePlano);
+                      // Cada venda usa o valor da época em que foi lançada; o campo mostra o da venda mais recente.
+                      const maisRecente = vendasDoPlano.reduce((a, b) => (String(b.created_at || "") > String(a.created_at || "") ? b : a), vendasDoPlano[0]);
+                      const valor = valorPlanoVendedor(vendedor, nomePlano, maisRecente?.created_at);
+                      const totalPlano = vendasDoPlano.reduce((t, item) => t + valorPlanoVendedor(vendedor, nomePlano, item.created_at), 0);
+                      const valoresIguais = Math.abs(totalPlano - quantidade * valor) < 0.005;
                       return <div key={nomePlano} style={{ padding: 10, border: `1px solid ${semPlano ? "#fde68a" : "#dcebe2"}`, borderRadius: 11, background: semPlano ? "#fffbeb" : "#f8fbf9", fontSize: 10 }}>
                         <b style={{ display: "block", color: "#1e293b", marginBottom: 7 }}>{nomePlano}</b>
                         {podeEditarComissao && !semPlano ? <label style={{ display: "flex", alignItems: "center", gap: 7, marginBottom: 7 }}><span style={{ color: "#365f4b", fontWeight: 900 }}>R$</span><input type="number" min="0" step="0.01" value={valor} onChange={evento => editarValorPlanoVendedor(vendedor, nomePlano, Number(evento.target.value))} aria-label={`Valor de comissão do plano ${nomePlano}`} style={{ ...input, width: "100%", minHeight: 35, padding: "7px 9px", fontSize: 11, fontWeight: 800 }} /></label> : <span style={{ display: "block", color: semPlano ? "#a16207" : "#64748b", marginBottom: 7 }}>{semPlano ? "Corrija o plano no cadastro da venda" : `Comissão: ${moeda(valor)}`}</span>}
-                        <span style={{ color: "#64748b" }}>{quantidade} × {moeda(valor)} = <b style={{ color: "#294c3b" }}>{moeda(quantidade * valor)}</b></span>
+                        <span style={{ color: "#64748b" }}>{valoresIguais ? <>{quantidade} × {moeda(valor)}</> : <>{quantidade} venda(s) com valores da época</>} = <b style={{ color: "#294c3b" }}>{moeda(totalPlano)}</b></span>
                       </div>;
                     })}
                   </div>

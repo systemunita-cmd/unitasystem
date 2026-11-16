@@ -2,6 +2,8 @@
 export const dynamic = "force-dynamic";
 
 import { useState, useEffect, useMemo, useRef } from "react";
+import { IntervaloDatas } from "../../../components/IntervaloDatas";
+import { lerValorBR, formatarValorBR } from "../../../lib/planos_tabela";
 import { useRouter } from "next/navigation";
 import * as XLSX from "xlsx";
 import { supabase } from "../../../lib/supabase";
@@ -417,7 +419,8 @@ export default function CobrancaPage() {
             telefone2: "",
             telefone3: "",
             plano: c?.vars?.plano || "",
-            valor_plano: Number(String(c?.vars?.valor || "").replace(/[^\d,.-]/g, "").replace(/\./g, "").replace(",", ".")) || 0,
+            // 14/11/2026: antes apagava todo ponto ("89.99" virava 8999) — agora lê no formato brasileiro
+            valor_plano: (() => { const n = lerValorBR(String(c?.vars?.valor || "").replace(/[^\d,.]/g, "")); return n == null || Number.isNaN(n) ? 0 : n; })(),
             status_venda: "INSTALADO",
             data_instalacao: null,
             operadora: "",
@@ -646,7 +649,7 @@ export default function CobrancaPage() {
       telefone1: String(p.telefone1 || ""),
       plano: String(p.plano || ""),
       operadora: String((p as any).operadora || ""),
-      valor_plano: p.valor_plano != null ? String(p.valor_plano) : "",
+      valor_plano: p.valor_plano != null && Number.isFinite(Number(p.valor_plano)) ? formatarValorBR(Number(p.valor_plano)) : "",
       vencimento: String(p.vencimento || ""),
       forma_pagamento: String(p.forma_pagamento || ""),
       data_instalacao: String(p.data_instalacao || "").slice(0, 10),
@@ -656,6 +659,9 @@ export default function CobrancaPage() {
   };
   const salvarEdicaoCliente = async () => {
     if (!editCliente) return;
+    // 💲 14/11/2026: valor lido no formato brasileiro — antes "1.299,90" virava 1,30 (parseFloat parava no 2º ponto)
+    const valorLido = lerValorBR(editForm.valor_plano);
+    if (Number.isNaN(valorLido)) { alert(`Valor do plano inválido: "${editForm.valor_plano}". Use, por exemplo, 99,90.`); return; }
     setSalvandoEdit(true);
     const novoDados = { ...(editCliente.dados_customizados || {}) } as Record<string, any>;
     if (editForm.os.trim()) novoDados.os = editForm.os.trim(); else delete novoDados.os;
@@ -666,7 +672,7 @@ export default function CobrancaPage() {
       telefone1: editForm.telefone1.trim() || null,
       plano: editForm.plano.trim() || null,
       operadora: editForm.operadora.trim() || null,
-      valor_plano: editForm.valor_plano.trim() !== "" ? parseFloat(editForm.valor_plano.replace(",", ".")) || null : null,
+      valor_plano: valorLido,
       vencimento: editForm.vencimento.trim() || null,
       forma_pagamento: editForm.forma_pagamento.trim() || null,
       data_instalacao: editForm.data_instalacao.trim() || null,
@@ -2125,6 +2131,100 @@ export default function CobrancaPage() {
     );
   }
 
+  // 📱 14/11/2026 — CELULAR: a lista de clientes vira cartões (a tabela tinha 1.699 px = 4 telas para o lado).
+  //    Toque no cartão = abre as faturas (igual ao clique na linha). Os filtros das colunas ficam em "Filtros da lista".
+  const renderClientesCelular = () => {
+    const filtrosAtivos = [colNome, colOs, colCust, colFraude, colChurn, colSuporte, colDesconto].filter(Boolean).length;
+    const campo: React.CSSProperties = { width: "100%", boxSizing: "border-box", padding: "10px 12px", fontSize: 14, borderRadius: 10, border: "1px solid #e5e7eb", background: "#fff", outline: "none" };
+    const rotulo = (t: string) => <span style={{ fontSize: 10, fontWeight: 800, color: "#64748b", textTransform: "uppercase", letterSpacing: 0.4 }}>{t}</span>;
+    const selo = (txt: string, cor: string, bg: string, borda: string) => <span style={{ background: bg, color: cor, border: `1px solid ${borda}`, fontSize: 10, fontWeight: 800, padding: "2px 8px", borderRadius: 999, whiteSpace: "nowrap" }}>{txt}</span>;
+    return (
+      <div data-clientes-celular="1" style={{ display: "grid", gap: 10, padding: 10 }}>
+        <details data-filtros-lista="1" open={filtrosAtivos > 0} style={{ border: `1px solid ${filtrosAtivos ? "#93c5fd" : "#e5e7eb"}`, borderRadius: 12, padding: "10px 12px", background: filtrosAtivos ? "#f8fbff" : "#fff" }}>
+          <summary style={{ cursor: "pointer", fontSize: 13, fontWeight: 800, color: "#374151" }}>
+            Filtros da lista{filtrosAtivos ? <span style={{ marginLeft: 8, background: "#2563eb", color: "#fff", borderRadius: 999, padding: "1px 7px", fontSize: 11 }}>{filtrosAtivos}</span> : null}
+          </summary>
+          <div style={{ display: "grid", gap: 10, marginTop: 10 }}>
+            <label style={{ display: "grid", gap: 4 }}>{rotulo("Nome")}<input value={colNome} onChange={e => setColNome(e.target.value)} placeholder="filtrar nome" style={campo} /></label>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+              <label style={{ display: "grid", gap: 4 }}>{rotulo("OS")}<input value={colOs} onChange={e => setColOs(e.target.value)} placeholder="OS" style={campo} /></label>
+              <label style={{ display: "grid", gap: 4 }}>{rotulo("Custcode")}<input value={colCust} onChange={e => setColCust(e.target.value)} placeholder="custcode" style={campo} /></label>
+              <label style={{ display: "grid", gap: 4 }}>{rotulo("Fraude")}<select value={colFraude} onChange={e => setColFraude(e.target.value)} style={campo}><option value="">Todos</option><option value="sim">Sim</option><option value="nao">Não</option></select></label>
+              <label style={{ display: "grid", gap: 4 }}>{rotulo("Churn")}<select value={colChurn} onChange={e => setColChurn(e.target.value)} style={campo}><option value="">Todos</option><option value="sim">Sim</option><option value="nao">Não</option></select></label>
+              <label style={{ display: "grid", gap: 4 }}>{rotulo("Suporte")}<select value={colSuporte} onChange={e => setColSuporte(e.target.value)} style={campo}><option value="">Todos</option><option value="ativo">Ativo</option><option value="pendente">Pendente</option><option value="finalizado">Finalizado</option><option value="sem">Sem suporte</option></select></label>
+              <label style={{ display: "grid", gap: 4 }}>{rotulo("Desconto")}<select value={colDesconto} onChange={e => setColDesconto(e.target.value)} style={campo}><option value="">Todos</option><option value="ativo">Com desconto</option><option value="sem">Sem desconto</option></select></label>
+            </div>
+            {filtrosAtivos > 0 && (
+              <button onClick={() => { setColNome(""); setColOs(""); setColCust(""); setColFraude(""); setColChurn(""); setColSuporte(""); setColDesconto(""); }}
+                style={{ background: "#fef2f2", color: "#dc2626", border: "1px solid #fecaca", borderRadius: 10, padding: "10px", fontSize: 13, fontWeight: 700, cursor: "pointer" }}>✕ Limpar filtros da lista</button>
+            )}
+          </div>
+        </details>
+        {podeDisparar && clientesPagina.length > 0 && (
+          <label style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 13, color: "#374151", fontWeight: 600, padding: "2px 4px" }}>
+            <input type="checkbox" checked={clientesPagina.every(c => clientesSel.has(c.proposta.id))} onChange={selecionarTodosClientesPagina}
+              style={{ width: 22, height: 22, accentColor: "#2563eb" }} />
+            Selecionar os {clientesPagina.length} desta página
+          </label>
+        )}
+        {clientesPagina.map(c => {
+          const inad = c.situacao === "inadimplente";
+          const sup = c.suporte || suporteDaProposta(c.proposta);
+          const desc = c.desconto || descontoDaProposta(c.proposta);
+          const sel = clientesSel.has(c.proposta.id);
+          const os = c.proposta.dados_customizados?.os, cust = c.proposta.dados_customizados?.custcode;
+          return (
+            <div key={c.proposta.id} data-cartao-cliente={c.proposta.id} onClick={() => setModalCliente(c.proposta.id)} role="button" tabIndex={0}
+              style={{ background: sel ? "#eff6ff" : "#fff", border: "1px solid #e5e7eb", borderLeft: `4px solid ${inad ? "#dc2626" : "#16a34a"}`, borderRadius: 12, padding: 12,
+                display: "grid", gridTemplateColumns: podeDisparar ? "26px minmax(0, 1fr) auto" : "minmax(0, 1fr) auto", gap: 10, cursor: "pointer" }}>
+              {podeDisparar && (
+                <div onClick={e => e.stopPropagation()} style={{ paddingTop: 2 }}>
+                  <input type="checkbox" checked={sel} onChange={() => toggleSelCliente(c.proposta.id)} aria-label={`Selecionar ${c.proposta.nome}`}
+                    style={{ width: 22, height: 22, accentColor: "#2563eb" }} />
+                </div>
+              )}
+              <div style={{ minWidth: 0, display: "grid", gap: 4 }}>
+                <div style={{ color: "#1f2937", fontSize: 14, fontWeight: 800 }}>{c.proposta.nome || "—"}</div>
+                <div style={{ color: "#6b7280", fontSize: 11.5, fontFamily: "monospace", whiteSpace: "nowrap" }}>📞 {c.proposta.telefone1 || "—"}</div>
+                {c.proposta.telefone2 && <div style={{ color: "#9ca3af", fontSize: 11.5, fontFamily: "monospace", whiteSpace: "nowrap" }}>Tel. 2: {c.proposta.telefone2}</div>}
+                <div style={{ color: "#374151", fontSize: 12, fontWeight: 600 }}>{c.proposta.plano || "—"}</div>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: 4, marginTop: 2 }}>
+                  {inad ? selo("🔴 Inadimplente", "#dc2626", "#fef2f2", "#fecaca") : selo("✅ Em dia", "#16a34a", "#f0fdf4", "#bbf7d0")}
+                  {c.temFraude && selo("FRAUDE", "#b91c1c", "#fef2f2", "#fecaca")}
+                  {c.temChurn && selo("CHURN", "#c2410c", "#fff7ed", "#fed7aa")}
+                  {sup.meta.label !== "Sem suporte" && selo(sup.meta.label, sup.meta.color, sup.meta.bg, sup.meta.border)}
+                  {desc.ativo && selo("Desconto ativo", "#16a34a", "#f0fdf4", "#86efac")}
+                </div>
+                <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap", fontSize: 11.5, fontFamily: "monospace", marginTop: 2 }}>
+                  <span style={{ color: os ? "#7c3aed" : "#d1d5db", fontWeight: 700 }}>OS {os || "—"}</span>
+                  <span style={{ color: "#d1d5db" }}>·</span>
+                  <span style={{ color: cust ? "#2563eb" : "#d1d5db", fontWeight: 700 }}>Custcode {cust || "—"}</span>
+                  <button onClick={e => { e.stopPropagation(); abrirEdicaoCliente(c.proposta); }} aria-label="Editar OS / custcode" title="Editar OS / custcode"
+                    style={{ background: "#f8fafc", border: "1px solid #e5e7eb", borderRadius: 8, width: 32, height: 32, cursor: "pointer", fontSize: 13 }}>✏️</button>
+                </div>
+              </div>
+              <div style={{ textAlign: "right", display: "grid", gap: 3, alignContent: "start", minWidth: 96 }}>
+                <div style={{ color: c.totalAberto > 0 ? "#dc2626" : "#9ca3af", fontSize: 14, fontWeight: 800, whiteSpace: "nowrap" }}>{c.totalAberto > 0 ? formatBRL(c.totalAberto) : "—"}</div>
+                <div style={{ color: "#9ca3af", fontSize: 10 }}>{c.totalAberto > 0 ? "em aberto" : "nada em aberto"}</div>
+                <div style={{ display: "flex", gap: 5, justifyContent: "flex-end", fontSize: 11, fontWeight: 700, whiteSpace: "nowrap" }} title="Pagas · em aberto · a vencer">
+                  <span style={{ color: c.pagas > 0 ? "#16a34a" : "#d1d5db" }}>✅{c.pagas}</span>
+                  <span style={{ color: c.emAberto > 0 ? "#dc2626" : "#d1d5db" }}>🔴{c.emAberto}</span>
+                  <span style={{ color: c.aVencer > 0 ? "#d97706" : "#d1d5db" }}>⏳{c.aVencer}</span>
+                </div>
+                <div style={{ fontSize: 11, fontWeight: 700, whiteSpace: "nowrap" }}>
+                  {c.proxVenc ? <span style={{ color: c.proxDias <= 5 ? "#d97706" : "#2563eb" }}>{formatData(c.proxVenc)} · {c.proxDias === 0 ? "hoje" : `${c.proxDias}d`}</span>
+                    : c.atrasadas > 0 ? <span style={{ color: "#dc2626" }}>🔴 {c.atrasoMax}d em atraso</span>
+                    : <span style={{ color: "#16a34a" }}>tudo pago</span>}
+                </div>
+                <div style={{ color: "#2563eb", fontSize: 12, fontWeight: 800, marginTop: 4 }}>Ver faturas →</div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    );
+  };
+
   return (
     <div style={{ padding: isMobile ? 14 : 24, background: "#f8fafc", minHeight: "100vh", display: "flex", flexDirection: "column", gap: 14 }}>
       {/* HEADER */}
@@ -2389,7 +2489,7 @@ export default function CobrancaPage() {
                   const at = filtroStatus === f.k;
                   return (
                     <button key={f.k} onClick={() => { setFiltroStatus(f.k); setSelecionadasFat(new Set()); }}
-                      style={{ background: at ? `${f.cor}15` : "#ffffff", color: at ? f.cor : "#6b7280", border: `1px solid ${at ? f.cor : "#e5e7eb"}`, borderRadius: 20, padding: "5px 12px", fontSize: 12, cursor: "pointer", fontWeight: at ? 700 : 600, whiteSpace: "nowrap" }}>
+                      style={{ background: at ? `${f.cor}15` : "#ffffff", color: at ? f.cor : "#6b7280", border: `1px solid ${at ? f.cor : "#e5e7eb"}`, borderRadius: 20, padding: isMobile ? "9px 14px" : "5px 12px", fontSize: isMobile ? 13 : 12, cursor: "pointer", fontWeight: at ? 700 : 600, whiteSpace: "nowrap" }}>
                       {f.l}
                     </button>
                   );
@@ -2410,15 +2510,9 @@ export default function CobrancaPage() {
                   <button onClick={() => setFiltroMesFatura("")} style={{ background: "#fef2f2", color: "#dc2626", border: "1px solid #fecaca", borderRadius: 20, padding: "5px 12px", fontSize: 12, cursor: "pointer", fontWeight: 700 }}>✕ Limpar M{filtroMesFatura}</button>
                 )}
                 <span style={{ color: "#9ca3af", fontSize: 11, fontWeight: 700, marginLeft: 4 }}>ou período:</span>
-                <input type="date" value={dataInstInicio} max={dataInstFim || undefined}
-                  onChange={e => { setDataInstInicio(e.target.value); setSelecionadasFat(new Set()); }}
-                  title="Data inicial de instalação"
-                  style={{ ...inputStyle, padding: "6px 10px", width: "auto", borderColor: dataInstInicio ? "#bfdbfe" : "#e5e7eb", background: dataInstInicio ? "#eff6ff" : "#ffffff" }} />
-                <span style={{ color: "#9ca3af", fontSize: 11, fontWeight: 700 }}>até</span>
-                <input type="date" value={dataInstFim} min={dataInstInicio || undefined}
-                  onChange={e => { setDataInstFim(e.target.value); setSelecionadasFat(new Set()); }}
-                  title="Data final de instalação"
-                  style={{ ...inputStyle, padding: "6px 10px", width: "auto", borderColor: dataInstFim ? "#bfdbfe" : "#e5e7eb", background: dataInstFim ? "#eff6ff" : "#ffffff" }} />
+                {/* 📅 14/11/2026: um calendário só para início e fim */}
+                <IntervaloDatas de={dataInstInicio} ate={dataInstFim} ariaLabel="Período de instalação"
+                  onChange={(a, b) => { setDataInstInicio(a); setDataInstFim(b); setSelecionadasFat(new Set()); }} />
                 {mesInst && (
                   <button onClick={() => setMesInst("")} style={{ background: "#fef2f2", color: "#dc2626", border: "1px solid #fecaca", borderRadius: 20, padding: "5px 12px", fontSize: 12, cursor: "pointer", fontWeight: 700 }}>✕ Limpar mês</button>
                 )}
@@ -2480,6 +2574,7 @@ export default function CobrancaPage() {
                     </button>
                   </div>
                 ) : (
+                  isMobile ? renderClientesCelular() : (
                   <div style={{ overflowX: "auto", WebkitOverflowScrolling: "touch" }}>
                     <table style={{ width: "100%", borderCollapse: "collapse", minWidth: isMobile ? 820 : "auto" }}>
                       <thead>
@@ -2651,6 +2746,7 @@ export default function CobrancaPage() {
                       </tbody>
                     </table>
                   </div>
+                  )
                 )}
 
                 {/* 🆕 RODAPÉ DE PAGINAÇÃO (10 clientes por página) */}
@@ -3261,31 +3357,17 @@ export default function CobrancaPage() {
                     type="month"
                     value={exportMesInst}
                     onChange={(e) => setExportMesInst(e.target.value)}
-                    style={{ ...inputBase, maxWidth: 240 }}
+                    // 16/11/2026: "inputBase" não existia (a tela quebrava ao escolher "Mês de instalação")
+                    style={{ width: "100%", maxWidth: 240, boxSizing: "border-box", border: "1px solid #cbd5e1", borderRadius: 10, padding: "10px 12px", fontSize: 14, fontFamily: "inherit", color: "#0f172a", background: "#fff" }}
                   />
                 </div>
               )}
 
               {exportEscopo === "periodo" && (
-                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 12 }}>
-                  <div style={{ display: "grid", gap: 8 }}>
-                    <label style={{ color: "#334155", fontWeight: 900, fontSize: 13 }}>Data inicial</label>
-                    <input
-                      type="date"
-                      value={exportDataInicio}
-                      onChange={(e) => setExportDataInicio(e.target.value)}
-                      style={inputBase}
-                    />
-                  </div>
-                  <div style={{ display: "grid", gap: 8 }}>
-                    <label style={{ color: "#334155", fontWeight: 900, fontSize: 13 }}>Data final</label>
-                    <input
-                      type="date"
-                      value={exportDataFim}
-                      onChange={(e) => setExportDataFim(e.target.value)}
-                      style={inputBase}
-                    />
-                  </div>
+                <div style={{ display: "grid", gap: 8 }}>
+                  <label style={{ color: "#334155", fontWeight: 900, fontSize: 13 }}>Período</label>
+                  <IntervaloDatas de={exportDataInicio} ate={exportDataFim} larguraTotal ariaLabel="Período da exportação"
+                    onChange={(a, b) => { setExportDataInicio(a); setExportDataFim(b); }} />
                 </div>
               )}
 
@@ -3587,7 +3669,7 @@ export default function CobrancaPage() {
               </div>
               <div>
                 <label style={labelStyle}>💰 Valor do plano (R$)</label>
-                <input value={editForm.valor_plano || ""} onChange={e => setEditForm(f => ({ ...f, valor_plano: e.target.value }))} placeholder="ex: 119.99" style={{ ...inputStyle, fontFamily: "monospace" }} />
+                <input value={editForm.valor_plano || ""} onChange={e => setEditForm(f => ({ ...f, valor_plano: e.target.value }))} placeholder="ex: 119,99" inputMode="decimal" data-campo-moeda="valor_plano" style={{ ...inputStyle, fontFamily: "monospace" }} />
               </div>
               <div>
                 <label style={labelStyle}>📅 Vencimento (dia)</label>

@@ -2,6 +2,8 @@
 import { useState, useEffect, useMemo } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { supabase } from "../../lib/supabase";
+import { ConfigVendasPlanos } from "./_components/ConfigVendasPlanos";
+import { ConfigMotivosReprovacao } from "./_components/ConfigMotivosReprovacao";
 import { isSuperAdmin as ehSuperAdminMaster } from "../../lib/superAdmin";
 import GruposPermissaoSection from "../../components/GruposPermissaoSection";
 import { usePermissao } from "../../hooks/usePermissao";
@@ -73,7 +75,7 @@ type GrupoPermissao = {
   permissoes: Record<string, boolean>;
 };
 
-type Aba = "usuarios" | "equipes" | "filas" | "filas_operacionais" | "permissoes" | "geral";
+type Aba = "usuarios" | "equipes" | "filas" | "filas_operacionais" | "permissoes" | "vendas" | "geral";
 
 const CATEGORIAS_PERMISSAO = [
   { nome: "🎯 CRM", cor: "#16a34a", permissoes: [
@@ -407,6 +409,8 @@ export default function Configuracoes() {
     { id: "filas",      nome: "Equipes",      icone: "📋", cor: "#06b6d4", count: filasVisiveis.length,           podeVer: podeGerenciarFilas },
     { id: "filas_operacionais", nome: "Filas", icone: "📥", cor: "#0ea5e9", count: filasOperacionais.length, podeVer: podeGerenciarFilas },
     { id: "permissoes", nome: "Permissões", icone: "🔐", cor: "#8b5cf6", count: gruposPermissao.length, podeVer: podeGerenciarGrupos },
+    // 💳 13/11/2026: planos (comissão e preço com vigência) — só Administração Geral / dono / super admin
+    { id: "vendas",     nome: "Vendas",     icone: "💳", cor: "#16a34a", count: 0,                      podeVer: !!(perm.superAdmin || isSuperAdmin || isDono) },
     { id: "geral",      nome: "Geral",      icone: "⚙️", cor: "#f59e0b", count: 0,                      podeVer: podeConfigSistema },
   ];
   const abasVisiveis = abas.filter(a => a.podeVer);
@@ -595,6 +599,12 @@ export default function Configuracoes() {
               isMobile={isMobile}
               cardStyle={cardStyle}
             />
+          )}
+          {abaAtiva === "vendas" && (perm.superAdmin || isSuperAdmin || isDono) && (
+            <div style={{ display: "grid", gap: 16 }}>
+              <ConfigVendasPlanos isMobile={isMobile} cardStyle={cardStyle} IS={IS} podeGerenciar={!!(perm.superAdmin || isSuperAdmin || isDono)} />
+              <ConfigMotivosReprovacao isMobile={isMobile} cardStyle={cardStyle} IS={IS} podeGerenciar={!!(perm.superAdmin || isSuperAdmin || isDono)} />
+            </div>
           )}
           {abaAtiva === "geral" && (
             <AbaGeral

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { IntervaloDatas } from "../../../components/IntervaloDatas";
 import { useRouter } from "next/navigation";
 import { supabase } from "../../../lib/supabase";
 
@@ -187,8 +188,7 @@ export default function SuporteDashboard() {
           ))}
           {range === "custom" && (
             <>
-              <input type="date" value={dIni} onChange={e => setDIni(e.target.value)} style={{ ...inp, maxWidth: 150 }} />
-              <input type="date" value={dFim} onChange={e => setDFim(e.target.value)} style={{ ...inp, maxWidth: 150 }} />
+              <IntervaloDatas de={dIni} ate={dFim} ariaLabel="Período do painel do suporte" onChange={(a, b) => { setDIni(a); setDFim(b); }} />
             </>
           )}
         </div>

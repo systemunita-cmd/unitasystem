@@ -3136,7 +3136,7 @@ export default function FinanceiroLayolt() {
       </div>
 
       {/* CONTEÚDO */}
-      <div className="financeiro-content" style={{ flex: 1, overflowY: "auto", minWidth: 0, padding: isMobile ? "56px 12px 16px" : "28px 32px 40px" }}>
+      <div className="financeiro-content" style={{ flex: 1, overflowY: "auto", minWidth: 0, padding: isMobile ? "12px 12px 16px" : "28px 32px 40px" }}> {/* 📱 14/11/2026: era 56px em cima; a barra do topo do CRM já reserva esse espaço */}
         {aba === "resumo" ? (
           <ResumoSection />
         ) : aba === "geral-planilhas" ? (

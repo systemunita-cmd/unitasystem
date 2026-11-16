@@ -1,5 +1,6 @@
 "use client";
 import { useState, useEffect, useMemo } from "react";
+import { IntervaloDatas } from "../../components/IntervaloDatas";
 import { supabase } from "../../lib/supabase";
 import { useTemPermissao } from "../../hooks/useTemPermissao";
 
@@ -439,13 +440,11 @@ export function DashboardSection() {
 
             {periodo === "personalizado" && (
               <div style={{ display: "flex", gap: 12, marginTop: 14, flexWrap: "wrap", alignItems: "flex-end" }}>
-                <div style={{ flex: "1 1 180px", minWidth: 160 }}>
-                  <p style={{ color: "#6b7280", fontSize: 11, fontWeight: 700, textTransform: "uppercase", margin: "0 0 6px" }}>De</p>
-                  <input type="date" value={dataCustomInicio} max={dataCustomFim} onChange={e => setDataCustomInicio(e.target.value)} style={{ ...selectStyle, colorScheme: "light" }} />
-                </div>
-                <div style={{ flex: "1 1 180px", minWidth: 160 }}>
-                  <p style={{ color: "#6b7280", fontSize: 11, fontWeight: 700, textTransform: "uppercase", margin: "0 0 6px" }}>Até</p>
-                  <input type="date" value={dataCustomFim} min={dataCustomInicio} max={hojeStr} onChange={e => setDataCustomFim(e.target.value)} style={{ ...selectStyle, colorScheme: "light" }} />
+                <div style={{ flex: "1 1 260px", minWidth: 200 }}>
+                  <p style={{ color: "#6b7280", fontSize: 11, fontWeight: 700, textTransform: "uppercase", margin: "0 0 6px" }}>Período</p>
+                  {/* o painel não aceita data futura nem período vazio: limita ao dia de hoje e, ao limpar, volta para hoje */}
+                  <IntervaloDatas de={dataCustomInicio} ate={dataCustomFim} larguraTotal ariaLabel="Período do painel"
+                    onChange={(a, b) => { const fim = !b || b > hojeStr ? hojeStr : b; const ini = !a ? fim : a > fim ? fim : a; setDataCustomInicio(ini); setDataCustomFim(fim); }} />
                 </div>
                 <p style={{ color: "#9ca3af", fontSize: 11, margin: 0, paddingBottom: 12 }}>Escolha o intervalo que quer analisar</p>
               </div>

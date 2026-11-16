@@ -355,7 +355,10 @@ export function useTemPermissao(): RetornoUseTemPermissao {
     // Real-time: grupo do user, permissões explícitas OU o mapa booleano mudou
     if (!userId || !grupoId) return;
 
-    const nomeCanal = `permissoes_user_${userId.substring(0, 8)}_${Date.now()}`;
+    // 16/11/2026: + sufixo aleatório — com 2 telas usando o hook no mesmo milissegundo (ex.: menu + página),
+    //   o nome repetia, o supabase devolvia o canal já inscrito e o .on() estourava
+    //   ("cannot add postgres_changes callbacks … after subscribe()").
+    const nomeCanal = `permissoes_user_${userId.substring(0, 8)}_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
     const ch = supabase.channel(nomeCanal);
 
     ch.on("postgres_changes" as any, { event: "*", schema: "public", table: "usuarios" }, (payload: any) => {

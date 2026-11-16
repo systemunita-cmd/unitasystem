@@ -1,5 +1,6 @@
 "use client";
 import { useState, useEffect, useMemo, useCallback } from "react";
+import { IntervaloDatas } from "../../components/IntervaloDatas";
 import { useRouter } from "next/navigation";
 import {
   BarChart, Bar,
@@ -236,7 +237,7 @@ function camposMockTelecom(): CampoUni[] {
     { slug: "status_venda", label: "Status da Venda", tipo: "dropdown", origem: "fixo", visivel: true, ordem: 1, opcoes: ["GERADA", "AGUARDANDO AUDITORIA", "PENDENTE", "INSTALADA", "CANCELADA INTERNA", "CANCELADA EXTERNA"], obrigatorio: false } as any,
     { slug: "plano", label: "Plano", tipo: "dropdown", origem: "fixo", visivel: true, ordem: 2, opcoes: PLANOS_MOCK, obrigatorio: false } as any,
     { slug: "operadora", label: "Operadora", tipo: "dropdown", origem: "fixo", visivel: true, ordem: 3, opcoes: OPERADORAS_MOCK, obrigatorio: false } as any,
-    { slug: "data_proposta", label: "Data da Proposta", tipo: "data", origem: "fixo", visivel: true, ordem: 4, opcoes: null, obrigatorio: false } as any,
+    { slug: "data_proposta", label: "Data da venda", tipo: "data", origem: "fixo", visivel: true, ordem: 4, opcoes: null, obrigatorio: false } as any,
   ];
 }
 
@@ -908,12 +909,8 @@ export default function Funil() {
           {periodo === "custom" && (
             <div style={{ display: "flex", gap: 10, marginTop: 10, flexWrap: "wrap", alignItems: "flex-end", background: "#fdf2f8", border: "1px solid #fbcfe8", borderRadius: 10, padding: 12 }}>
               <div>
-                <label style={{ color: "#9d174d", fontSize: 10, fontWeight: 700, textTransform: "uppercase", display: "block", marginBottom: 5 }}>De</label>
-                <input type="date" value={dataInicio} max={dataFim || undefined} onChange={e => setDataInicio(e.target.value)} style={{ ...inputStyle, cursor: "text", borderColor: "#fbcfe8" }} />
-              </div>
-              <div>
-                <label style={{ color: "#9d174d", fontSize: 10, fontWeight: 700, textTransform: "uppercase", display: "block", marginBottom: 5 }}>Até</label>
-                <input type="date" value={dataFim} min={dataInicio || undefined} onChange={e => setDataFim(e.target.value)} style={{ ...inputStyle, cursor: "text", borderColor: "#fbcfe8" }} />
+                <label style={{ color: "#9d174d", fontSize: 10, fontWeight: 700, textTransform: "uppercase", display: "block", marginBottom: 5 }}>Período</label>
+                <IntervaloDatas de={dataInicio} ate={dataFim} ariaLabel="Período do funil" onChange={(a, b) => { setDataInicio(a); setDataFim(b); }} />
               </div>
               <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
                 {([
@@ -951,7 +948,7 @@ export default function Funil() {
           ))}
           <div>
             <p style={{ color: "#6b7280", fontSize: 10, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.5, margin: "0 0 6px" }}>🔍 Buscar</p>
-            <input placeholder="Nome, vendedor, status..." value={filtroBusca} onChange={e => setFiltroBusca(e.target.value)} style={{ ...inputStyle, width: "100%", cursor: "text", borderRadius: 20 }} />
+            <input placeholder="Nome, vendedor, status..." value={filtroBusca} onChange={e => setFiltroBusca(e.target.value)} style={{ ...inputStyle, width: "100%", boxSizing: "border-box", cursor: "text", borderRadius: 20 }} />
           </div>
         </div>
 

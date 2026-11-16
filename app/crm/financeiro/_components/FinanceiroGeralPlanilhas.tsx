@@ -2,14 +2,14 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "../../../lib/supabase";
+import { carregarTabelaPlanos, montarTabelaPlanos, normalizarPlano, TabelaPlanos } from "../../../lib/planos_tabela";
 import { ImportacaoFinanceira } from "./ImportacaoFinanceira";
 import { ConciliacaoAvancada } from "./ConciliacaoAvancada";
 
 type Aba = "pessoal" | "empresa" | "manual" | "conciliacao" | "salarios" | "ajuda" | "vendas" | "vendedores" | "comissao" | "colagem" | "supervisor";
 type Titulo = { id: string; competencia: string; tipo: string; descricao: string; valor: number; valor_conciliado: number; juros_multa: number; status: string; vencimento?: string; pago_em?: string; observacao?: string; categoria?: string; centro_custo?: string; planilha_grupo: "pessoal" | "empresa" };
 type Folha = { id: string; funcionario_id?: string; nome: string; cargo?: string; salario_cadastrado: number; salario_proporcional: number; base: number; proventos: number; comissao: number; bonus_meta: number; inss: number; irrf: number; outros: number; fgts: number; encargos_empresa: number; vale_transporte: number; vale_alimentacao: number; beneficios: number; desconto_horas: number; desconto_dsr: number; desconto_beneficios: number; desconto_vale_transporte: number; horas_previstas_min: number; horas_trabalhadas_min: number; saldo_banco_min: number; memoria_calculo?: Record<string, any>; status: string };
-type Venda = { id: number; nome: string; cpf?: string; vendedor: string; plano: string; dados_customizados?: Record<string, any>; data_instalacao: string; valor_plano: number; equipe_id?: number | string; equipe_id_criador?: number | string };
-type Plano = { id: string; plano: string; valor_comissao: number; ativo: boolean };
+type Venda = { id: number; nome: string; cpf?: string; vendedor: string; plano: string; created_at: string; dados_customizados?: Record<string, any>; data_instalacao: string; valor_plano: number; equipe_id?: number | string; equipe_id_criador?: number | string };
 type Funcionario = { id: string; nome: string; email?: string; user_email?: string; cargo?: string; status?: string; equipe_id?: number | string };
 type Equipe = { id: number | string; nome: string };
 type EquipeComercial = { id: number | string; nome: string; equipe_id?: number | string; responsavel_usuario_id?: number | string; valor_comissao_supervisor?: number | null };
@@ -37,7 +37,6 @@ const padraoRegras: Regras = { percentual_imposto_hsi: 10, percentual_desconto_s
 const dinheiro = (valor: number) => Number(valor || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 const numero = (valor: unknown) => Number(valor || 0);
 const chave = (valor: string) => String(valor || "").trim().replace(/\s+/g, " ").toLocaleUpperCase("pt-BR");
-const chavePlano = (valor: string) => chave(valor).replace(/GLOBO PLAY/g, "GLOBOPLAY").replace(/PARAMOUNT\+/g, "PARAMOUNT").replace(/ MEGAS/g, " MEGA").replace(/ MB/g, " MEGA").replace(/ GB/g, " GIGA").replace(/ COM /g, " ").replace(/\s*\+\s*/g, " ").replace(/\s*-\s*/g, "-").replace(/\s+/g, " ").trim();
 const planoResolvido = (item: { plano?: string; dados_customizados?: Record<string, any> }) => String(item.plano || item.dados_customizados?.plano_escolhido || item.dados_customizados?.plano || "").trim();
 const dataBR = (valor?: string) => valor ? new Date(`${valor.slice(0, 10)}T00:00:00`).toLocaleDateString("pt-BR") : "—";
 const proximaCompetencia = (competencia: string) => { const [ano, mes] = competencia.split("-").map(Number); const data = new Date(ano, mes, 1); return `${data.getFullYear()}-${String(data.getMonth() + 1).padStart(2, "0")}-01`; };
@@ -63,7 +62,10 @@ export function FinanceiroGeralPlanilhas() {
   const [titulos, setTitulos] = useState<Titulo[]>([]);
   const [folha, setFolha] = useState<Folha[]>([]);
   const [vendas, setVendas] = useState<Venda[]>([]);
-  const [planos, setPlanos] = useState<Plano[]>([]);
+  // Comissão por plano: tabela com vigência (Configurações → Vendas); cada venda usa o valor de quando foi lançada.
+  const [tabelaPlanos, setTabelaPlanos] = useState<TabelaPlanos>(() => montarTabelaPlanos([], []));
+  const [planosInativos, setPlanosInativos] = useState<Set<string>>(new Set());
+  const [planosCatalogo, setPlanosCatalogo] = useState<Set<string> | null>(null);
   const [funcionarios, setFuncionarios] = useState<Funcionario[]>([]);
   const [equipes, setEquipes] = useState<Equipe[]>([]);
   const [equipesComerciais, setEquipesComerciais] = useState<EquipeComercial[]>([]);
@@ -87,8 +89,10 @@ export function FinanceiroGeralPlanilhas() {
     const resultados = await Promise.all([
       supabase.from("fin_titulos").select("id,competencia,tipo,descricao,valor,valor_conciliado,juros_multa,status,vencimento,pago_em,observacao,categoria,centro_custo,planilha_grupo").eq("competencia", competencia).order("vencimento"),
       supabase.from("folha_itens").select("id,funcionario_id,nome,cargo,salario_cadastrado,salario_proporcional,base,proventos,comissao,bonus_meta,inss,irrf,outros,fgts,encargos_empresa,vale_transporte,vale_alimentacao,beneficios,desconto_horas,desconto_dsr,desconto_beneficios,desconto_vale_transporte,horas_previstas_min,horas_trabalhadas_min,saldo_banco_min,memoria_calculo,status").eq("competencia", competencia).order("nome"),
-      supabase.from("proposta").select("id,nome,cpf,vendedor,plano,dados_customizados,data_instalacao,valor_plano,equipe_id,equipe_id_criador").in("status_venda", ["INSTALADA", "BACKLOG"]).gte("data_instalacao", inicio).lt("data_instalacao", fim).order("data_instalacao"),
-      supabase.from("fin_comissao_planos").select("id,plano,valor_comissao,ativo").order("plano"),
+      supabase.from("proposta").select("id,nome,cpf,vendedor,plano,dados_customizados,data_instalacao,valor_plano,equipe_id,equipe_id_criador,created_at").in("status_venda", ["INSTALADA", "BACKLOG"]).gte("data_instalacao", inicio).lt("data_instalacao", fim).order("data_instalacao"),
+      carregarTabelaPlanos().then(tabela => ({ tabela, error: null as any })).catch((error: any) => ({ tabela: null, error })),
+      supabase.from("proposta_planos_status").select("plano_chave,ativo"),
+      supabase.from("proposta_campos_customizados").select("opcoes").eq("slug", "plano_escolhido").maybeSingle(),
       supabase.from("funcionarios").select("id,nome,email,user_email,cargo,status,equipe_id").order("nome"),
       supabase.from("equipes").select("id,nome").order("nome"),
       supabase.from("filas").select("id,nome,equipe_id,responsavel_usuario_id,valor_comissao_supervisor").eq("ativo",true).order("nome"),
@@ -97,27 +101,29 @@ export function FinanceiroGeralPlanilhas() {
       supabase.from("fin_extratos").select("id,data,descricao,valor,tipo,conciliado,titulo_id,status_conciliacao,valor_alocado").gte("data", inicio).lt("data", fim).order("data", { ascending: false }),
       supabase.from("fin_competencias").select("status").eq("competencia", competencia).maybeSingle(),
     ]);
-    const [t, f, v, p, fn, eq, filasEquipe, usuariosEquipe, rg, ex, fc] = resultados;
+    const [t, f, v, p, ps, cat, fn, eq, filasEquipe, usuariosEquipe, rg, ex, fc] = resultados;
     setTitulos((t.data || []).map((item: any) => ({ ...item, valor: numero(item.valor), valor_conciliado: numero(item.valor_conciliado), juros_multa: numero(item.juros_multa), planilha_grupo: item.planilha_grupo || "empresa" })));
     setFolha((f.data || []).map((item: any) => ({ ...item, salario_cadastrado:numero(item.salario_cadastrado), salario_proporcional:numero(item.salario_proporcional), base:numero(item.base), proventos:numero(item.proventos), comissao:numero(item.comissao), bonus_meta:numero(item.bonus_meta), inss:numero(item.inss), irrf:numero(item.irrf), outros:numero(item.outros), fgts:numero(item.fgts), encargos_empresa:numero(item.encargos_empresa), vale_transporte:numero(item.vale_transporte), vale_alimentacao:numero(item.vale_alimentacao), beneficios:numero(item.beneficios), desconto_horas:numero(item.desconto_horas), desconto_dsr:numero(item.desconto_dsr), desconto_beneficios:numero(item.desconto_beneficios), desconto_vale_transporte:numero(item.desconto_vale_transporte), horas_previstas_min:numero(item.horas_previstas_min), horas_trabalhadas_min:numero(item.horas_trabalhadas_min), saldo_banco_min:numero(item.saldo_banco_min) })));
     setVendas((v.data || []).map((item: any) => ({ ...item, plano: planoResolvido(item), valor_plano: numero(item.valor_plano) })));
-    setPlanos((p.data || []).map((item: any) => ({ ...item, valor_comissao: numero(item.valor_comissao) })));
+    if (p.tabela) setTabelaPlanos(p.tabela);
+    const opcoesCatalogo = (cat.data as any)?.opcoes;
+    setPlanosCatalogo(Array.isArray(opcoesCatalogo) ? new Set(opcoesCatalogo.map((o: any) => normalizarPlano(String(o)))) : null);
+    setPlanosInativos(new Set(((ps.data || []) as any[]).filter(i => i.ativo === false).map(i => normalizarPlano(i.plano_chave))));
     setFuncionarios((fn.data || []) as Funcionario[]); setEquipes((eq.data || []) as Equipe[]);
     setEquipesComerciais((filasEquipe.data || []) as EquipeComercial[]); setUsuariosComerciais((usuariosEquipe.data || []) as UsuarioComercial[]);
     setExtratos((ex.data || []).map((item: any) => ({ ...item, valor: numero(item.valor), valor_alocado: numero(item.valor_alocado) })) as Extrato[]);
     setFechado(fc.data?.status === "fechada");
     if (rg.data) setRegras({ percentual_imposto_hsi: numero(rg.data.percentual_imposto_hsi), percentual_desconto_supervisor: numero(rg.data.percentual_desconto_supervisor), valor_venda_supervisor: numero(rg.data.valor_venda_supervisor) });
     setAdmin(Boolean(permissao.data));
-    const erro = [t.error, f.error, v.error, p.error, fn.error, eq.error, filasEquipe.error, usuariosEquipe.error, rg.error, ex.error, fc.error, permissao.error, consolidacao.error].find(Boolean);
+    const erro = [t.error, f.error, v.error, p.error, ps.error, fn.error, eq.error, filasEquipe.error, usuariosEquipe.error, rg.error, ex.error, fc.error, permissao.error, consolidacao.error].find(Boolean);
     if (erro) setMensagem(erro.message.includes("fin_planilha_regras") || erro.message.includes("juros_multa") ? "Execute a migração da Aba Geral no Supabase e atualize esta tela." : erro.message);
     setCarregando(false);
   };
 
   useEffect(() => { setManual(atual => ({ ...atual, vencimento: `${competencia}-01` })); carregar(); }, [competencia]);
 
-  const mapaPlanos = useMemo(() => { const mapa = new Map<string, number>(); [...planos].sort((a,b) => Number(a.ativo) - Number(b.ativo)).forEach(item => mapa.set(chavePlano(item.plano), item.valor_comissao)); return mapa; }, [planos]);
   const contagemVendedor = useMemo(() => { const mapa = new Map<string, number>(); vendas.forEach(venda => mapa.set(chave(venda.vendedor), (mapa.get(chave(venda.vendedor)) || 0) + 1)); return mapa; }, [vendas]);
-  const valorComissaoVenda = (venda: Venda) => (contagemVendedor.get(chave(venda.vendedor)) || 0) >= 20 ? (mapaPlanos.get(chavePlano(venda.plano)) || 0) : 0;
+  const valorComissaoVenda = (venda: Venda) => (contagemVendedor.get(chave(venda.vendedor)) || 0) >= 20 ? tabelaPlanos.comissaoEm(venda.plano, venda.created_at) : 0;
   const mapaEquipes = useMemo(() => new Map(equipes.map(item => [String(item.id), item.nome])), [equipes]);
   const titulosPessoal = titulos.filter(item => item.planilha_grupo === "pessoal");
   const titulosEmpresa = titulos.filter(item => item.planilha_grupo !== "pessoal");
@@ -215,14 +221,14 @@ export function FinanceiroGeralPlanilhas() {
 
   const renderAjuda = () => <><ResumoCards itens={[{ rotulo: "Beneficiários", valor: String(folha.filter(i => i.vale_transporte || i.vale_alimentacao).length) }, { rotulo: "VT líquido", valor: dinheiro(soma(folha, i => i.vale_transporte)), tom: "azul" }, { rotulo: "Alimentação líquida", valor: dinheiro(soma(folha, i => i.vale_alimentacao)), tom: "verde" }, { rotulo: "Total líquido", valor: dinheiro(soma(folha, i => i.vale_transporte + i.vale_alimentacao)), tom: "verde" }]} /><div className="fg-aviso">A planilha descontava R$ 8,60 de VT e R$ 20/R$ 16/R$ 10 de alimentação por falta. No sistema, os valores vêm do cadastro individual e obedecem ao editor visual de dias completos, sábado, VT e VA do RH.</div><Tabela colunas={["Cargo", "Nome", "VT bruto", "Alimentação bruta", "Total bruto", "VT líquido", "Alimentação líquida", "Descontos/faltas", "Total líquido"]} vazio={!folha.length}>{folha.map(item => { const memoria = item.memoria_calculo || {}; const vtBruto = numero(memoria.vt_nominal ?? item.vale_transporte + item.desconto_vale_transporte); const vaBruto = numero(memoria.va_nominal ?? item.vale_alimentacao + item.desconto_beneficios); return <tr key={item.id}><td>{item.cargo || "—"}</td><td><b>{item.nome}</b></td><td className="numero">{dinheiro(vtBruto)}</td><td className="numero">{dinheiro(vaBruto)}</td><td className="numero">{dinheiro(vtBruto + vaBruto)}</td><td className="numero pago">{dinheiro(item.vale_transporte)}</td><td className="numero pago">{dinheiro(item.vale_alimentacao)}</td><td className="numero pendente">{dinheiro(item.desconto_beneficios + item.desconto_vale_transporte)}</td><td className="numero total">{dinheiro(item.vale_transporte + item.vale_alimentacao)}</td></tr>; })}</Tabela></>;
 
-  const renderVendas = (base = vendas) => <><ResumoCards itens={[{ rotulo: "Vendas instaladas", valor: String(base.length), tom: "verde" }, { rotulo: "Valor dos planos", valor: dinheiro(soma(base, i => i.valor_plano)), tom: "azul" }, { rotulo: "Comissão elegível", valor: dinheiro(soma(base, valorComissaoVenda)), tom: "verde" }, { rotulo: "Sem plano parametrizado", valor: String(base.filter(i => !mapaPlanos.has(chavePlano(i.plano))).length), tom: "vermelho" }]} /><Tabela colunas={["Instalação", "Vendedor", "Cliente", "CPF/CNPJ", "Plano", "Status instalação", "Valor plano", "Comissão"]} vazio={!base.length}>{base.map(item => <tr key={item.id}><td>{dataBR(item.data_instalacao)}</td><td><b>{item.vendedor || "Sem vendedor"}</b></td><td>{item.nome}</td><td>{item.cpf || "—"}</td><td>{item.plano || "—"}</td><td><span className="fg-pill entrada">Instalada</span></td><td className="numero">{dinheiro(item.valor_plano)}</td><td className="numero total">{dinheiro(valorComissaoVenda(item))}</td></tr>)}</Tabela></>;
+  const renderVendas = (base = vendas) => <><ResumoCards itens={[{ rotulo: "Vendas instaladas", valor: String(base.length), tom: "verde" }, { rotulo: "Valor dos planos", valor: dinheiro(soma(base, i => i.valor_plano)), tom: "azul" }, { rotulo: "Comissão elegível", valor: dinheiro(soma(base, valorComissaoVenda)), tom: "verde" }, { rotulo: "Sem plano parametrizado", valor: String(base.filter(i => !tabelaPlanos.vigenciaEm(i.plano, i.created_at)).length), tom: "vermelho" }]} /><Tabela colunas={["Instalação", "Vendedor", "Cliente", "CPF/CNPJ", "Plano", "Status instalação", "Valor plano", "Comissão"]} vazio={!base.length}>{base.map(item => <tr key={item.id}><td>{dataBR(item.data_instalacao)}</td><td><b>{item.vendedor || "Sem vendedor"}</b></td><td>{item.nome}</td><td>{item.cpf || "—"}</td><td>{item.plano || "—"}</td><td><span className="fg-pill entrada">Instalada</span></td><td className="numero">{dinheiro(item.valor_plano)}</td><td className="numero total">{dinheiro(valorComissaoVenda(item))}</td></tr>)}</Tabela></>;
 
   const renderVendedores = () => {
     const dados = funcionarios.filter(item => String(item.status || "ativo").toLowerCase() !== "inativo").map(item => { const nomes = [item.nome, item.email, item.user_email].map(chave); const instaladas = vendas.filter(venda => nomes.includes(chave(venda.vendedor))).length; return { ...item, instaladas }; }).sort((a, b) => b.instaladas - a.instaladas);
     return <><ResumoCards itens={[{ rotulo: "Vendedores/colaboradores ativos", valor: String(dados.length) }, { rotulo: "Com 20 ou mais", valor: String(dados.filter(i => i.instaladas >= 20).length), tom: "verde" }, { rotulo: "Instalações vinculadas", valor: String(soma(dados, i => i.instaladas)), tom: "azul" }]} /><Tabela colunas={["Vendedor", "E-mail", "Cargo", "Equipe", "Ativo", "Instaladas", "Meta 20", "Situação"]} vazio={!dados.length}>{dados.map(item => <tr key={item.id}><td><b>{item.nome}</b></td><td>{item.email || item.user_email || "—"}</td><td>{item.cargo || "—"}</td><td>{mapaEquipes.get(String(item.equipe_id || "")) || "Sem equipe"}</td><td><span className="fg-pill entrada">Sim</span></td><td className="numero total">{item.instaladas}</td><td>{Math.min(item.instaladas, 20)}/20</td><td><span className={`fg-pill ${item.instaladas >= 20 ? "entrada" : "saida"}`}>{item.instaladas >= 20 ? "Liberada" : `Faltam ${20 - item.instaladas}`}</span></td></tr>)}</Tabela></>;
   };
 
-  const renderPlanos = () => <><ResumoCards itens={[{ rotulo: "Planos cadastrados", valor: String(planos.length) }, { rotulo: "Planos ativos", valor: String(planos.filter(i => i.ativo).length), tom: "verde" }, { rotulo: "Sem comissão", valor: String(planos.filter(i => !i.valor_comissao).length), tom: "vermelho" }]} /><div className="fg-aviso">Esta tabela é a versão viva da aba COMISSAO_PARAM. Os valores continuam editáveis em Gestão Financeira + RH › Comissões.</div><Tabela colunas={["Plano", "Valor comissão", "Situação"]} vazio={!planos.length}>{planos.map(item => <tr key={item.id}><td><b>{item.plano}</b></td><td className="numero total">{dinheiro(item.valor_comissao)}</td><td><span className={`fg-pill ${item.ativo ? "entrada" : "saida"}`}>{item.ativo ? "Ativo" : "Inativo"}</span></td></tr>)}</Tabela></>;
+  const renderPlanos = () => { const planos = tabelaPlanos.atuais(); const noCatalogo = (plano: string) => !planosCatalogo || planosCatalogo.has(normalizarPlano(plano)); const ativo = (plano: string) => noCatalogo(plano) && !planosInativos.has(normalizarPlano(plano)); const situacao = (plano: string) => !noCatalogo(plano) ? "Fora do catálogo" : ativo(plano) ? "Ativo" : "Inativo"; const preco = (v: number | null) => v == null ? "—" : dinheiro(v); return <><ResumoCards itens={[{ rotulo: "Planos cadastrados", valor: String(planos.length) }, { rotulo: "Ativos no catálogo", valor: String(planos.filter(i => ativo(i.plano)).length), tom: "verde" }, { rotulo: "Sem comissão", valor: String(planos.filter(i => !i.comissao).length), tom: "vermelho" }]} /><div className="fg-aviso">Valores vigentes hoje. Para adicionar, inativar ou alterar planos use Configurações › Vendas — cada alteração vale só para vendas lançadas a partir dela; as vendas anteriores mantêm o valor da época.</div><Tabela colunas={["Plano", "Valor comissão", "Preço DACC", "Preço boleto", "Vale desde", "Situação"]} vazio={!planos.length}>{planos.map(item => <tr key={item.id}><td><b>{item.plano}</b></td><td className="numero total">{dinheiro(item.comissao)}</td><td className="numero">{preco(item.preco_dacc)}</td><td className="numero">{preco(item.preco_boleto)}</td><td>{item.origem === "carga_inicial" ? "Início" : new Date(item.vigente_desde).toLocaleDateString("pt-BR")}</td><td><span className={`fg-pill ${ativo(item.plano) ? "entrada" : "saida"}`}>{situacao(item.plano)}</span></td></tr>)}</Tabela></>; };
 
   const renderSupervisor = () => {
     const usuarioPorVendedor = new Map<string, UsuarioComercial>();

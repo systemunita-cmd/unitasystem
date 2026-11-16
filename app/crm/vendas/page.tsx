@@ -5,11 +5,18 @@ import * as XLSX from "xlsx";
 import { supabase } from "../../lib/supabase";
 import { usePermissao } from "../../hooks/usePermissao";
 import { useEquipeFiltro } from "../../hooks/useEquipeFiltro";
+import { useTemPermissao } from "../../hooks/useTemPermissao";
+import { podeAjustarDataInstalacao, statusAntesDaInstalacao, statusMostraDataInstalacao } from "../../lib/inicio_por_cargo";
 import { InadimplenciaComercial } from "./_components/InadimplenciaComercial";
+import { LixeiraVendas } from "./_components/LixeiraVendas";
+import { IntervaloDatas } from "../../components/IntervaloDatas";
 import { criarSincronizador, ordenarPropostas, aplicarAlteracoes } from "./_lib/sincronia_propostas";
 import { carregarTudoEmFatias } from "../../lib/carregar_em_fatias";
+import { carregarTabelaPlanos, normalizarPlano, tipoPrecoDaForma, lerValorBR, formatarValorBR, type TabelaPlanos } from "../../lib/planos_tabela";
+import { UFS, NOME_UF, normalizarUF, conferirEmail, conferirNascimento, buscarEnderecoPorCep, mascaraCEP } from "../../lib/validacao_cliente";
 import {
   STATUS_OPCOES,
+  SECOES_LABEL,
   montarCamposUnificados,
   type CampoUnificado,
   type ConfigCampoPadrao,
@@ -50,7 +57,7 @@ type Proposta = {
   updated_at?: string | null;
   atualizado_por?: string | null;
 };
-type Usuario = { email: string; nome: string; equipe_id?: string | null; fila_id?: number | string | null; equipes_acesso?: number[] | null; filas_acesso?: number[] | null; };
+type Usuario = { email: string; nome: string; ativo?: boolean | null; equipe_id?: string | null; fila_id?: number | string | null; equipes_acesso?: number[] | null; filas_acesso?: number[] | null; };
 type ChamadoSuporte = { id: number; proposta_id: number; observacoes?: string | null; solucao?: string | null; pendencia?: string | null; status: string; criado_por?: string | null; created_at: string };
 
 const SUPORTE_STATUS_META: Record<string, { label: string; cor: string; bg: string; border: string }> = {
@@ -184,7 +191,7 @@ function camposMockTelecom(): CampoUnificado[] {
     { slug: "valor_plano", label: "Valor", tipo: "moeda", origem: "fixo", visivel: true, ordem: 10, opcoes: null, obrigatorio: true } as any,
     { slug: "vencimento", label: "Vencimento", tipo: "dropdown", origem: "fixo", visivel: true, ordem: 11, opcoes: ["5", "10", "15", "20", "25"], obrigatorio: false } as any,
     { slug: "status_venda", label: "Status da Venda", tipo: "dropdown", origem: "fixo", visivel: true, ordem: 12, opcoes: ["GERADA", "AGUARDANDO AUDITORIA", "PENDENTE", "INSTALADA", "CANCELADA"], obrigatorio: true } as any,
-    { slug: "data_proposta", label: "Data da Proposta", tipo: "data", origem: "fixo", visivel: true, ordem: 13, opcoes: null, obrigatorio: false } as any,
+    { slug: "data_proposta", label: "Data da venda", tipo: "data", origem: "fixo", visivel: true, ordem: 13, opcoes: null, obrigatorio: false } as any,
   ];
 }
 
@@ -205,6 +212,25 @@ const iconeArquivo = (tipo: string): string => {
 };
 
 // Data local YYYY-MM-DD (evita o desvio de fuso do toISOString)
+// 📅 14/11/2026: data gravada → "dd/mm/aaaa" lendo SÓ o "AAAA-MM-DD" do começo.
+//    Serve para colunas date ("2026-11-16") e timestamp ("2026-11-16T00:00:00+00:00", ex.: data de agendamento,
+//    gravada à meia-noite UTC). Antes: new Date(valor + "T00:00:00") → "Invalid Date" nos timestamps.
+// 🔎 14/11/2026: buscas por texto só valem a partir de 3 letras ou números (antes filtrava com 1 letra
+//    e os funis de Nome/CPF mostravam uma lista para escolher). semAcentoBusca: compara sem acento/maiúscula.
+const MIN_BUSCA = 3;
+const tamanhoBusca = (v: any): number => String(v ?? "").replace(/[^0-9A-Za-zÀ-ÿ]/g, "").length;
+const semAcentoBusca = (v: any): string => String(v ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+// Campos em que o funil é um campo de DIGITAR (os demais — status, plano, vendedor, equipe, UF… — continuam com lista)
+const campoDeDigitar = (c: { slug: string; tipo: string }): boolean =>
+  ["texto", "textarea", "email", "telefone"].includes(String(c.tipo)) && !["estado", "plano", "operadora"].includes(c.slug);
+// ⛔ status de reprovação (aceita variações de caixa/acento)
+// ⛔ motivo "Outros": qualquer motivo cujo nome começa com "Outro" pede o texto escrito pela pessoa
+const ehMotivoOutros = (motivo: any): boolean => /^outros?\b/i.test(String(motivo ?? "").trim());
+const ehReprovada = (status: any): boolean => /^REPROVAD[AO]$/.test(String(status ?? "").trim().toUpperCase());
+const dataBR = (valor: any): string => {
+  const m = String(valor ?? "").match(/^(\d{4})-(\d{2})-(\d{2})/);
+  return m ? `${m[3]}/${m[2]}/${m[1]}` : String(valor ?? "");
+};
 const isoLocal = (d: Date): string =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
@@ -225,6 +251,8 @@ const fmtLogVal = (v: any): string => {
 export default function Vendas() {
   const router = useRouter();
   const { isDono, perfil, permissoes, isSuperAdmin, loading: carregandoPermissao } = usePermissao();
+  const permGrupo = useTemPermissao(); // 📅 15/11/2026: grupo (BKO/gestor) para a data de instalação
+  const podeDataInstalacao = podeAjustarDataInstalacao(permGrupo.grupoNome, isSuperAdmin || isDono);
   const [propostas, setPropostas] = useState<Proposta[]>([]);
   const propostasRef = useRef<Proposta[]>([]);
   const sincRef = useRef<ReturnType<typeof criarSincronizador<any>> | null>(null);
@@ -270,6 +298,17 @@ export default function Vendas() {
   // 🕘 Filtro por data da ÚLTIMA MODIFICAÇÃO (updated_at; venda nunca editada vale o cadastro)
   const [filtroModif, setFiltroModif] = useState<"qualquer" | "hoje" | "7d" | "30d">("qualquer");
   const [propostaVisualizando, setPropostaVisualizando] = useState<Proposta | null>(null);
+  const [verVaziosDetalhe, setVerVaziosDetalhe] = useState(false); // 👁️ detalhes: mostrar também os campos vazios
+  // 🏠 14/11/2026: /crm/vendas?abrir=ID abre os detalhes da venda (links da tela de Início do vendedor)
+  const abrirPeloLinkRef = useRef(false);
+  useEffect(() => {
+    if (abrirPeloLinkRef.current || propostas.length === 0) return;
+    const id = new URLSearchParams(window.location.search).get("abrir");
+    if (!id) { abrirPeloLinkRef.current = true; return; }
+    const p = propostas.find(x => String(x.id) === id);
+    if (p) { abrirPeloLinkRef.current = true; setPropostaVisualizando(p); }
+  }, [propostas]);
+  const [cepEdit, setCepEdit] = useState<{ status: "" | "buscando" | "nao_achou" | "erro"; endereco?: string }>({ status: "" });
   const [userEmail, setUserEmail] = useState<string>("");
   // 🛡️ Perfil de visibilidade do PRÓPRIO usuário logado, lido DIRETO da tabela
   //    usuarios (não depende do usuariosMap nem de flags derivadas). É o que
@@ -305,6 +344,63 @@ export default function Vendas() {
   const [carregandoLogs, setCarregandoLogs] = useState(false);
   const [logsTabelaFalta, setLogsTabelaFalta] = useState(false);
   const [showExportModal, setShowExportModal] = useState(false);
+  // 🗑️ 14/11/2026: lixeira de vendas. lixeiraAtiva = o banco já guarda as excluídas (migração aplicada);
+  //    podeVerLixeira = Administração Geral (conferido de novo pelo banco ao listar/restaurar).
+  const [lixeiraAtiva, setLixeiraAtiva] = useState(false);
+  const [podeVerLixeira, setPodeVerLixeira] = useState(false);
+  const [showLixeira, setShowLixeira] = useState(false);
+  // 🔽 balão de filtro da coluna (chave = origem-slug) e onde ele aparece na tela
+  const [filtroAberto, setFiltroAberto] = useState<string | null>(null);
+  const [filtrosCelularAbertos, setFiltrosCelularAbertos] = useState(false); // 📱 painel "Filtros" no celular
+  // 🏷️ categoria Fibra/Combo para o filtro: a venda nova grava plano_categoria; as antigas usam a tabela de planos
+  const [tabelaPlanosLista, setTabelaPlanosLista] = useState<TabelaPlanos | null>(null);
+  useEffect(() => { carregarTabelaPlanos().then(setTabelaPlanosLista).catch(() => {}); }, []);
+  const [posFiltro, setPosFiltro] = useState<{ left: number; top: number }>({ left: 0, top: 0 });
+  const LARGURA_BALAO_FILTRO = 260;
+  const posicionarBalao = (botao: Element) => {
+    const r = botao.getBoundingClientRect();
+    const left = Math.max(8, Math.min(r.left - 8, document.documentElement.clientWidth - LARGURA_BALAO_FILTRO - 8));
+    setPosFiltro({ left, top: r.bottom + 6 });
+  };
+  const abrirFiltroColuna = (chave: string, botao: Element) => {
+    if (filtroAberto === chave) { setFiltroAberto(null); return; }
+    posicionarBalao(botao); setFiltroAberto(chave);
+  };
+  useEffect(() => {
+    if (!filtroAberto) return;
+    const fora = (e: MouseEvent) => {
+      const alvo = e.target as Element | null;
+      if (alvo?.closest?.("[data-balao-filtro]") || alvo?.closest?.("[data-btn-filtro]")) return;
+      setFiltroAberto(null);
+    };
+    const tecla = (e: KeyboardEvent) => { if (e.key === "Escape") setFiltroAberto(null); };
+    const reposicionar = () => { const b = document.querySelector(`[data-btn-filtro="${filtroAberto}"]`); if (b) posicionarBalao(b); else setFiltroAberto(null); };
+    document.addEventListener("mousedown", fora);
+    document.addEventListener("keydown", tecla);
+    window.addEventListener("scroll", reposicionar, true);
+    window.addEventListener("resize", reposicionar);
+    return () => {
+      document.removeEventListener("mousedown", fora); document.removeEventListener("keydown", tecla);
+      window.removeEventListener("scroll", reposicionar, true); window.removeEventListener("resize", reposicionar);
+    };
+  }, [filtroAberto]);
+  // ⛔ 14/11/2026: motivos de reprovação (Configurações › Vendas). null = tabela ainda não existe no banco.
+  const [motivosReprovacao, setMotivosReprovacao] = useState<string[] | null>(null);
+  useEffect(() => {
+    supabase.from("venda_motivos_reprovacao").select("nome").eq("ativo", true).order("ordem").order("id")
+      .then(({ data, error }) => { if (!error) setMotivosReprovacao((data || []).map((m: any) => String(m.nome))); });
+  }, []);
+  useEffect(() => {
+    let vivo = true;
+    (async () => {
+      const ativa = await supabase.rpc("lixeira_propostas_ativa");
+      if (!vivo || ativa.error || ativa.data !== true) return;
+      setLixeiraAtiva(true);
+      const pode = await supabase.rpc("usuario_pode_gerenciar_lixeira");
+      if (vivo && !pode.error) setPodeVerLixeira(pode.data === true);
+    })();
+    return () => { vivo = false; };
+  }, []);
   const [exportCampos, setExportCampos] = useState<string[]>([]);
   const [exportando, setExportando] = useState(false);
 
@@ -576,6 +672,28 @@ export default function Vendas() {
     || !!permissoes?.vendas_todas || !!permissoes?.vendas_equipe
     || !!(permissoes as any)?.vendas_fila || !!permissoes?.usuarios_gerenciar;
   const podeEditarCamposCustom = isDono || perfil === "Administrador";
+  // 💳 13/11/2026: preço do plano é fixo — só Administração Geral / dono / super admin altera o valor de uma venda
+  const podeAlterarPrecoVenda = isDono || isSuperAdmin || perfil === "Administrador";
+  const [tabelaPlanosEdit, setTabelaPlanosEdit] = useState<TabelaPlanos | null>(null);
+  // Quem não é admin troca o plano ou a forma de pagamento na edição → o valor passa a ser o preço da
+  // tabela que valia QUANDO A VENDA FOI LANÇADA (created_at). Se não havia preço cadastrado naquele
+  // instante, o valor fica como estava. Venda em que plano e forma não mudaram: valor intocado.
+  const planoEdit = String(dadosCustomizadosEdit["plano_escolhido"] || form.plano || "").trim();
+  const formaEdit = String(form.forma_pagamento || "");
+  useEffect(() => {
+    if (!showModal || !propostaEditando || podeAlterarPrecoVenda || !tabelaPlanosEdit) return;
+    const planoOriginal = String((propostaEditando.dados_customizados as any)?.plano_escolhido || propostaEditando.plano || "").trim();
+    const mudouPlano = normalizarPlano(planoEdit) !== normalizarPlano(planoOriginal);
+    const mudouForma = formaEdit !== String(propostaEditando.forma_pagamento || "");
+    if (!mudouPlano && !mudouForma) {
+      // voltou ao plano/forma originais: valor original
+      setForm(f => (String(f.valor_plano ?? "") === String(propostaEditando.valor_plano ?? "") ? f : { ...f, valor_plano: propostaEditando.valor_plano }));
+      return;
+    }
+    const preco = tabelaPlanosEdit.precoEm(planoEdit, formaEdit, propostaEditando.created_at);
+    if (preco) setForm(f => (Number(f.valor_plano) === preco.valor ? f : { ...f, valor_plano: preco.valor }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [showModal, propostaEditando?.id, podeAlterarPrecoVenda, tabelaPlanosEdit, planoEdit, formaEdit]);
   const podeVerTudo = isDono || perfil === "Administrador" || !!permissoes?.vendas_equipe;
 
   // 🔑 Recorte de visibilidade — REESCRITO À PROVA DE FALHA:
@@ -717,6 +835,29 @@ export default function Vendas() {
     const u = usuariosMap.get((v || "").toLowerCase());
     return u?.nome || v;
   };
+  // 📶 14/11/2026: nome do plano mais curto SÓ NA EXIBIÇÃO da lista: "1 GIGA" → "1GB", "600 MEGA" → "600MB".
+  //    O nome gravado na venda e no catálogo não muda (é ele que liga a venda à tabela de comissão/preço).
+  const planoCurto = (nome: string): string => String(nome ?? "")
+    .replace(/\s*R\$\s*\d{1,3}(?:\.\d{3})*(?:,\d{1,2})?/gi, "")   // o valor já aparece embaixo do plano
+    .replace(/(\d+(?:[.,]\d+)?)\s*(?:MEGAS?|MB)\b/gi, "$1MB")
+    .replace(/(\d+(?:[.,]\d+)?)\s*(?:GIGAS?|GB)\b/gi, "$1GB")
+    .replace(/\bMEGAS?\b/gi, "MB")
+    .replace(/\bGIGAS?\b/gi, "GB")
+    .replace(/\s+/g, " ").replace(/[\s+\-]+$/, "").trim();
+  // 💳 forma de pagamento curta para a lista: "Débito Automático" → DACC; "Boleto"/"Boleto Bancário" → Boleto.
+  const formaCurta = (forma: string | null | undefined): string => {
+    const t = tipoPrecoDaForma(forma);
+    return t === "dacc" ? "DACC" : t === "boleto" ? "Boleto" : String(forma || "").trim();
+  };
+  // 👤 14/11/2026: na lista, só o 1º e o 2º nome, pulando preposições ("Maria de Souza Lima" → "Maria Souza").
+  //    E-mail (vendedor sem cadastro) fica como está. O nome completo aparece ao passar o mouse.
+  const PREPOSICOES_NOME = new Set(["de", "da", "do", "das", "dos", "e", "d", "del", "della", "di", "du", "van", "von"]);
+  const nomeCurtoVendedor = (v: string): string => {
+    const completo = nomeVendedor(v);
+    if (!completo || completo === "—" || completo.includes("@")) return completo;
+    const uteis = completo.trim().split(/\s+/).filter(p => !PREPOSICOES_NOME.has(p.toLowerCase().replace(/[’'.]/g, "")));
+    return uteis.slice(0, 2).join(" ") || completo;
+  };
 
   // Resolve id -> nome usando uma lista { id, nome } (cai pro próprio valor se não achar)
   const nomePorId = (lista: { id: any; nome: string }[], id: any): string => {
@@ -726,6 +867,8 @@ export default function Vendas() {
 
   // 🕘 Slug → label legível pros chips do histórico (usa o Editor de Proposta)
   const labelCampoLog = (slug: string): string => {
+    if (slug === "motivo_reprovacao") return "Motivo da reprovação";
+    if (slug === "motivo_reprovacao_detalhe") return "Motivo da reprovação (escrito)";
     const c = camposUnificados.find(x => x.slug === slug);
     return c?.label || slug;
   };
@@ -772,11 +915,33 @@ export default function Vendas() {
     if (c.slug === "status_venda") {
       if (!raw) return <span style={{ color: "#d1d5db" }}>—</span>;
       const m = statusMeta(raw);
-      return (
+      const selo = (
         <span style={{
           background: `${m.cor}15`, color: m.cor, border: `1px solid ${m.cor}40`,
           padding: "3px 10px", borderRadius: 10, fontSize: 10, fontWeight: 700, whiteSpace: "nowrap",
         }}>{m.emoji} {raw}</span>
+      );
+      // ⛔ 14/11/2026: motivo da reprovação embaixo do selo REPROVADA
+      const motivoBase = ehReprovada(raw) ? String(v.dados_customizados?.motivo_reprovacao || "").trim() : "";
+      const detalheOutros = ehMotivoOutros(motivoBase) ? String(v.dados_customizados?.motivo_reprovacao_detalhe || "").trim() : "";
+      const motivo = detalheOutros ? `Outros: ${detalheOutros.charAt(0) + detalheOutros.slice(1).toLowerCase()}` : motivoBase;
+      // 📅 agendamento (dia + período) embaixo do status. A data de instalação não aparece na lista
+      //    (decisão do usuário em 14/11); só o filtro dela continua, empilhado nesta coluna.
+      const juntasStatus = colunasJuntas.get("status_venda") || [];
+      const temAgend = juntasStatus.some(j => j.col.slug === "data_agendamento");
+      const agend = temAgend && v.data_agendamento ? dataBR(v.data_agendamento) : "";
+      const periodo = agend ? String((v as any).periodo_instalacao || "").trim() : "";
+      // ❌ 15/11/2026: data de cancelamento embaixo do selo (a coluna saiu da lista), só em venda cancelada
+      const temCancel = juntasStatus.some(j => j.col.slug === "data_cancelamento");
+      const cancelEm = temCancel && /CANCELADA/i.test(String(raw)) && v.data_cancelamento ? dataBR(v.data_cancelamento) : "";
+      // alinhado à esquerda: o selo fica sempre no mesmo lugar, com ou sem as linhas de baixo
+      return (
+        <span style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", whiteSpace: "nowrap" }}>
+          {selo}
+          {motivo && <span data-motivo-reprovacao="1" title={`Motivo da reprovação: ${motivo}`} style={{ marginTop: 4, paddingLeft: 2, color: "#b91c1c", fontSize: 10.5, fontWeight: 700, maxWidth: 220, overflow: "hidden", textOverflow: "ellipsis" }}>{motivo}</span>}
+          {cancelEm && <span data-cancelamento="1" title="Data de cancelamento" style={{ marginTop: 4, paddingLeft: 2, color: "#b91c1c", fontSize: 10.5, fontWeight: 700 }}>❌ Cancelada em {cancelEm}</span>}
+          {agend && <span data-agendamento="1" title="Data de agendamento" style={{ marginTop: 4, paddingLeft: 2, color: "#7c3aed", fontSize: 10.5, fontWeight: 700 }}>📅 {agend}{periodo ? ` · ${periodo}` : ""}</span>}
+        </span>
       );
     }
     if (c.slug === "valor_plano") {
@@ -787,10 +952,67 @@ export default function Vendas() {
       );
     }
     if (c.slug === "vendedor") {
-      return <span style={{ color: "#4b5563", fontSize: 12 }}>{nomeVendedor(raw)}</span>;
+      // 👥 14/11/2026: a Equipe da venda aparece embaixo do vendedor (a coluna Equipe saiu da lista).
+      const equipeVenda = colunaEquipeJunto ? v.dados_customizados?.[colunaEquipeJunto.slug] : null;
+      const nomeEquipe = equipeVenda ? (colunaEquipeJunto!.tipo === "fila" ? nomePorId(filas, equipeVenda) : colunaEquipeJunto!.tipo === "equipe" ? nomePorId(equipesParaNome, equipeVenda) : String(equipeVenda)) : "";
+      return (
+        <span title={nomeVendedor(raw)} style={{ display: "block", whiteSpace: "nowrap" }}>
+          <span style={{ color: "#374151", fontSize: 12, fontWeight: 600, display: "block" }}>{nomeCurtoVendedor(raw)}</span>
+          {colunaEquipeJunto && <span data-equipe-vendedor="1" style={{ color: "#6b7280", fontSize: 10.5, fontWeight: 700, display: "block", marginTop: 1, textTransform: "uppercase", letterSpacing: 0.3 }}>{nomeEquipe || "—"}</span>}
+        </span>
+      );
+    }
+    if (c.slug === "os") {
+      return <span style={{ color: "#4b5563", fontSize: 12, whiteSpace: "nowrap" }}>{raw == null || raw === "" ? "—" : String(raw)}</span>;
+    }
+    if (c.slug === "observacoes") {
+      // 💬 14/11/2026: observação vira um ícone — o texto aparece ao passar o mouse; clicar abre os detalhes.
+      const txt = String(raw ?? "").trim();
+      if (!txt) return <span style={{ color: "#e5e7eb" }}>—</span>;
+      return (
+        <button type="button" data-obs-icone="1" title={txt} aria-label={`Observação: ${txt}`} onClick={() => setPropostaVisualizando(v)}
+          style={{ background: "#fffbeb", border: "1px solid #fde68a", borderRadius: 8, padding: "3px 8px", cursor: "pointer", fontSize: 13, lineHeight: 1 }}>💬</button>
+      );
     }
     if (c.slug === "nome") {
-      return <span style={{ color: "#1f2937", fontSize: 13, fontWeight: 700 }}>{raw || <span style={{ color: "#d1d5db" }}>—</span>}</span>;
+      const juntas = colunasJuntas.get("nome") || [];
+      const cpf = juntas.some(j => j.col.slug === "cpf") ? v.cpf : undefined;
+      const uf = juntas.some(j => j.col.slug === "estado") ? (v as any).estado : undefined;
+      const temInfra = juntas.some(j => j.col.slug === "infra");
+      const infra = temInfra ? String(v.dados_customizados?.infra ?? "").trim() : "";
+      return (
+        <span style={{ display: "block", whiteSpace: "nowrap" }}>
+          <span style={{ color: "#1f2937", fontSize: 13, fontWeight: 700, display: "block" }}>{raw || <span style={{ color: "#d1d5db" }}>—</span>}</span>
+          {juntas.length > 0 && (
+            <span data-cpf-uf="1" style={{ display: "block", marginTop: 2, fontSize: 11.5, color: "#6b7280" }}>
+              {juntas.some(j => j.col.slug === "cpf") && <span style={{ fontFamily: "monospace" }}>{cpf || "—"}</span>}
+              {juntas.some(j => j.col.slug === "cpf") && juntas.some(j => j.col.slug === "estado") && <span style={{ color: "#d1d5db", margin: "0 6px" }}>|</span>}
+              {juntas.some(j => j.col.slug === "estado") && <span style={{ fontWeight: 700, color: "#4b5563" }}>{uf || "—"}</span>}
+              {temInfra && infra && <><span style={{ color: "#d1d5db", margin: "0 6px" }}>|</span><span data-infra="1" title="Infra" style={{ fontWeight: 700, color: "#0e7490" }}>{infra}</span></>}
+            </span>
+          )}
+        </span>
+      );
+    }
+    if ((c.slug === "plano_escolhido" || c.slug === "plano") && !colunasJuntas.has(c.slug) && raw != null && raw !== "") {
+      return <span title={String(raw)} style={{ color: "#4b5563", fontSize: 12, whiteSpace: "nowrap" }}>{planoCurto(String(raw))}</span>;
+    }
+    if ((c.slug === "plano_escolhido" || c.slug === "plano") && colunasJuntas.has(c.slug)) {
+      const valor = v.valor_plano;
+      return (
+        <span style={{ display: "block", whiteSpace: "nowrap" }}>
+          <span title={raw == null ? "" : String(raw)} style={{ color: "#374151", fontSize: 12, fontWeight: 600, display: "block" }}>{raw == null || raw === "" ? "—" : planoCurto(String(raw))}</span>
+          <span style={{ display: "block", marginTop: 1 }}>
+            <span data-valor-plano="1" style={{ color: "#16a34a", fontSize: 12, fontWeight: 800 }}>
+              {valor == null || (valor as any) === "" ? "—" : `R$ ${Number(valor || 0).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
+            </span>
+            {v.forma_pagamento && <>
+              <span style={{ color: "#d1d5db", margin: "0 6px" }}>|</span>
+              <span data-forma-pagamento="1" title={String(v.forma_pagamento)} style={{ color: formaCurta(v.forma_pagamento) === "DACC" ? "#2563eb" : "#b45309", fontSize: 11, fontWeight: 800 }}>{formaCurta(v.forma_pagamento)}</span>
+            </>}
+          </span>
+        </span>
+      );
     }
     if (c.slug === "cpf") {
       return <span style={{ color: "#6b7280", fontSize: 12, fontFamily: "monospace" }}>{raw || <span style={{ color: "#d1d5db" }}>—</span>}</span>;
@@ -799,9 +1021,11 @@ export default function Vendas() {
       // mostra a data + o HORÁRIO em que a venda foi cadastrada (created_at) —
       // desempata quando 2 vendedores sobem a mesma venda: vale quem subiu primeiro
       let dt = "—";
-      try { if (raw) dt = new Date(raw + "T00:00:00").toLocaleDateString("pt-BR"); } catch { dt = String(raw || "—"); }
+      try { if (raw) dt = dataBR(raw); } catch { dt = String(raw || "—"); }
       let hora = "";
-      try { if (v.created_at) hora = new Date(v.created_at).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", second: "2-digit" }); } catch { hora = ""; }
+      // 📅 14/11/2026: a hora é a do lançamento — só aparece quando a data é o próprio dia do lançamento
+      //    (vendas importadas/antigas têm "lançamento" = dia da importação, então a hora não vale para elas).
+      try { if (v.created_at && raw && isoLocal(new Date(v.created_at)) === String(raw).slice(0, 10)) hora = new Date(v.created_at).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", second: "2-digit" }); } catch { hora = ""; }
       return (
         <span style={{ whiteSpace: "nowrap" }}>
           <span style={{ color: "#6b7280", fontSize: 12, display: "block" }}>{dt}</span>
@@ -816,8 +1040,10 @@ export default function Vendas() {
 
     if (c.tipo === "data") {
       try {
+        const periodo = c.slug === "data_agendamento" ? String((v as any).periodo_instalacao || "").trim() : "";
         return <span style={{ color: "#6b7280", fontSize: 12, whiteSpace: "nowrap" }}>
-          {new Date(raw + "T00:00:00").toLocaleDateString("pt-BR")}
+          {dataBR(raw)}
+          {periodo && <span data-periodo="1" style={{ display: "block", color: "#7c3aed", fontSize: 10.5, fontWeight: 700, marginTop: 1 }}>{periodo}</span>}
         </span>;
       } catch { return <span style={{ color: "#4b5563", fontSize: 12 }}>{String(raw)}</span>; }
     }
@@ -856,8 +1082,25 @@ export default function Vendas() {
     return <span style={{ color: "#4b5563", fontSize: 12 }}>{String(raw)}</span>;
   };
 
+  // 🕘 14/11/2026: linha da última alteração embaixo da Data da venda (as duas colunas viraram uma).
+  //    Só aparece quando a venda foi mexida depois do lançamento.
+  const linhaUltimaAlteracao = (v: Proposta): ReactNode => {
+    if (!v.updated_at) return null;
+    const up = new Date(v.updated_at), ca = v.created_at ? new Date(v.created_at) : null;
+    if (Number.isNaN(up.getTime()) || (ca && Math.abs(up.getTime() - ca.getTime()) < 60_000)) return null;
+    const mesmoAno = up.getFullYear() === new Date().getFullYear();
+    const dt = up.toLocaleDateString("pt-BR", mesmoAno ? { day: "2-digit", month: "2-digit" } : { day: "2-digit", month: "2-digit", year: "2-digit" });
+    const hora = up.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+    return (
+      <span data-ultima-alteracao="1" title={`Última alteração: ${up.toLocaleString("pt-BR")}${v.atualizado_por ? ` por ${nomeVendedor(v.atualizado_por)}` : ""}`}
+        style={{ color: "#7c3aed", fontSize: 10.5, fontWeight: 700, display: "block", marginTop: 3, whiteSpace: "nowrap" }}>
+        ✏️ {dt} {hora}{v.atualizado_por ? ` · ${nomeCurtoVendedor(v.atualizado_por)}` : ""}
+      </span>
+    );
+  };
+
   // 🕘 Célula da coluna FIXA "Última alteração" (updated_at + quem mexeu;
-  //    venda nunca editada mostra o cadastro)
+  //    venda nunca editada mostra o cadastro) — só aparece sozinha quando a Data da venda não está na lista
   const renderUltimaAlteracao = (v: Proposta): ReactNode => {
     if (v.updated_at) {
       let dt = "—", hora = "";
@@ -869,7 +1112,7 @@ export default function Vendas() {
         <span style={{ whiteSpace: "nowrap" }}>
           <span style={{ color: "#1f2937", fontSize: 12, fontWeight: 700, display: "block" }}>{dt}</span>
           <span style={{ color: "#7c3aed", fontSize: 10.5, fontWeight: 700, display: "block", marginTop: 1 }}>
-            ✏️ {hora}{v.atualizado_por ? ` · ${nomeVendedor(v.atualizado_por)}` : ""}
+            ✏️ {hora}{v.atualizado_por ? ` · ${nomeCurtoVendedor(v.atualizado_por)}` : ""}
           </span>
         </span>
       );
@@ -939,18 +1182,18 @@ export default function Vendas() {
     });
   };
 
-  const renderFiltroColuna = (c: CampoUnificado): ReactNode => {
+  const renderFiltroColuna = (c: CampoUnificado, rotuloTodos = "Todos"): ReactNode => {
     const val = filtrosColuna[c.slug] ?? "";
 
     if (c.tipo === "data") {
       const de = filtrosColuna[`${c.slug}__de`] ?? "";
       const ate = filtrosColuna[`${c.slug}__ate`] ?? "";
       return (
-        <div style={{ display: "flex", flexDirection: "column", gap: 3 }}>
-          <input type="date" title="De (data inicial)" value={de} max={ate || undefined}
-            onChange={e => setarFiltroColuna(`${c.slug}__de`, e.target.value)} style={filtroInputStyle} />
-          <input type="date" title="Até (data final)" value={ate} min={de || undefined}
-            onChange={e => setarFiltroColuna(`${c.slug}__ate`, e.target.value)} style={filtroInputStyle} />
+        <div style={{ display: "flex", flexDirection: "column", gap: 3 }} data-filtro-data={c.slug}>
+          {rotuloTodos !== "Todos" && <span style={{ fontSize: 9.5, fontWeight: 800, color: "#64748b", textTransform: "uppercase", letterSpacing: 0.4, marginTop: 2 }}>{rotuloTodos}</span>}
+          {/* 📅 14/11/2026: um calendário só para início e fim */}
+          <IntervaloDatas de={de} ate={ate} larguraTotal ariaLabel={`Período de ${c.label}`}
+            onChange={(a, b) => { setarFiltroColuna(`${c.slug}__de`, a); setarFiltroColuna(`${c.slug}__ate`, b); }} />
         </div>
       );
     }
@@ -974,14 +1217,28 @@ export default function Vendas() {
         .filter(u => u.email || u.nome)
         .sort((a, b) => (a.nome || a.email || "").localeCompare(b.nome || b.email || ""));
       return (
-        <select value={val} onChange={e => setarFiltroColuna(c.slug, e.target.value)} style={filtroInputStyle}>
-          <option value="">Todos</option>
+        <select value={val} onChange={e => setarFiltroColuna(c.slug, e.target.value)} style={filtroInputStyle} aria-label="Filtrar vendedor">
+          <option value="">{rotuloTodos}</option>
           {vendedoresCadastrados.map(u => (
             <option key={u.email || u.nome} value={u.email || u.nome}>
               {u.nome || u.email}
             </option>
           ))}
         </select>
+      );
+    }
+
+    // 🔎 14/11/2026: campos de texto (nome, CPF, OS, telefone, observações…) = DIGITAR, filtra a partir de 3
+    if (campoDeDigitar(c)) {
+      const curto = !!val && tamanhoBusca(val) < MIN_BUSCA;
+      return (
+        <div style={{ display: "grid", gap: 3 }}>
+          {rotuloTodos !== "Todos" && <span style={{ fontSize: 9.5, fontWeight: 800, color: "#64748b", textTransform: "uppercase", letterSpacing: 0.4, marginTop: 2 }}>{rotuloTodos}</span>}
+          <input data-filtro-texto={c.slug} aria-label={`Pesquisar ${c.label}`} placeholder={`Digite ${c.slug === "cpf" ? "o CPF" : c.slug.startsWith("telefone") ? "o telefone" : ""}…`.replace("Digite …", "Digite para pesquisar…")}
+            value={val} onChange={e => setarFiltroColuna(c.slug, e.target.value)}
+            style={{ ...filtroInputStyle, width: "100%", boxSizing: "border-box", borderColor: val && !curto ? "#93c5fd" : undefined, background: val && !curto ? "#eff6ff" : undefined }} />
+          {curto && <small style={{ color: "#9ca3af", fontSize: 10.5, textTransform: "none", letterSpacing: 0, fontWeight: 500 }}>Digite pelo menos 3 letras ou números</small>}
+        </div>
       );
     }
 
@@ -995,18 +1252,19 @@ export default function Vendas() {
         if ((c.tipo as string) === "fila") return nomePorId(filas, op);
         if ((c.tipo as string) === "etiqueta") return nomePorId(etiquetas, op);
         if (c.slug === "vencimento") return `Dia ${op}`;
+        if (c.slug === "plano_escolhido" || c.slug === "plano") return planoCurto(op);
         return op;
       };
       return (
-        <select value={val} onChange={e => setarFiltroColuna(c.slug, e.target.value)} style={filtroInputStyle}>
-          <option value="">Todos</option>
+        <select value={val} onChange={e => setarFiltroColuna(c.slug, e.target.value)} style={filtroInputStyle} aria-label={`Filtrar ${c.label}`}>
+          <option value="">{rotuloTodos}</option>
           {distintos.map(op => <option key={op} value={op}>{rotulo(op)}</option>)}
         </select>
       );
     }
 
     // muitos valores distintos (nome, cpf, etc.) → busca por texto
-    return <input placeholder="filtrar..." value={val} onChange={e => setarFiltroColuna(c.slug, e.target.value)} style={filtroInputStyle} />;
+    return <input placeholder={rotuloTodos === "Todos" ? "filtrar..." : `${rotuloTodos}...`} value={val} onChange={e => setarFiltroColuna(c.slug, e.target.value)} style={filtroInputStyle} />;
   };
 
   // Avalia UM filtro de coluna isolado (slug + valor) sobre uma proposta.
@@ -1042,6 +1300,43 @@ export default function Vendas() {
     if (slug === "__suporte") {
       return suporteDaProposta(p).tipo === valor;
     }
+    // 🔽 14/11/2026 — filtros extras dos balões
+    if (slug === "__categoria_plano") {
+      const plano = String(p.dados_customizados?.plano_escolhido || p.plano || "");
+      const cat = String(p.dados_customizados?.plano_categoria || (plano ? tabelaPlanosLista?.categoriaEm(plano, p.created_at) : "") || "");
+      return valor === "__sem" ? !cat : cat === valor;
+    }
+    if (slug === "__forma_pagamento") {
+      const t = tipoPrecoDaForma(p.forma_pagamento);
+      return valor === "__sem" ? !t : t === valor;
+    }
+    if (slug === "__os_preenchida") {
+      const tem = String(p.dados_customizados?.os ?? "").replace(/[^0-9A-Za-z]/g, "") !== "";
+      return valor === "com" ? tem : !tem;
+    }
+    if (slug === "__obs_preenchida") {
+      const tem = String(p.dados_customizados?.observacoes ?? "").trim() !== "";
+      return valor === "com" ? tem : !tem;
+    }
+    if (slug === "__tipo_pessoa") {
+      return (propostaEhCnpj(p) ? "cnpj" : "cpf") === valor;
+    }
+    if (slug === "__alterado_por") {
+      const quem = String(p.atualizado_por || "").trim().toLowerCase();
+      if (valor === "__nunca") return !p.updated_at || !quem;
+      const u = usuarios.find(x => (x.email || "").toLowerCase() === valor.toLowerCase());
+      return !!quem && (quem === valor.toLowerCase() || (!!u?.nome && quem === u.nome.toLowerCase()));
+    }
+    if (slug === "__situacao_vendedor") {
+      const raw = String(p.vendedor || "").trim().toLowerCase();
+      const u = raw ? (usuariosMap.get(raw) || usuarios.find(x => (x.nome || "").trim().toLowerCase() === raw)) : undefined;
+      const sit = !u ? "sem_cadastro" : u.ativo === false ? "inativo" : "ativo";
+      return sit === valor;
+    }
+    if (slug === "__motivo_reprovacao") {
+      const mv = ehReprovada(p.status_venda) ? String(p.dados_customizados?.motivo_reprovacao || "").trim() : "";
+      return valor === "__sem" ? ehReprovada(p.status_venda) && !mv : mv === valor;
+    }
     const campo = camposUnificados.find(c => c.slug === slug);
     if (!campo) return true;
     const raw = campo.origem === "fixo" ? (p as any)[slug] : p.dados_customizados?.[slug];
@@ -1062,6 +1357,12 @@ export default function Vendas() {
     }
     if (campo.tipo === "dropdown" || campo.tipo === "data") {
       return String(raw ?? "") === valor;
+    }
+    if (campoDeDigitar(campo)) {
+      if (tamanhoBusca(valor) < MIN_BUSCA) return true; // ainda digitando: não filtra
+      const dig = valor.replace(/\D/g, "");
+      if (dig.length >= MIN_BUSCA && dig.length === valor.replace(/[\s.\-/()]/g, "").length) return String(raw ?? "").replace(/\D/g, "").includes(dig);
+      return semAcentoBusca(raw).includes(semAcentoBusca(valor.trim()));
     }
     return String(raw ?? "").toLowerCase().includes(valor.toLowerCase());
   };
@@ -1213,7 +1514,7 @@ export default function Vendas() {
   const fetchUsuarios = async (usouMock: boolean) => {
     let lista: Usuario[] = [];
     try {
-      const { data: us } = await supabase.from("usuarios").select("email, nome, equipe_id, fila_id, equipes_acesso, filas_acesso");
+      const { data: us } = await supabase.from("usuarios").select("email, nome, ativo, equipe_id, fila_id, equipes_acesso, filas_acesso");
       lista = (us || []) as Usuario[];
     } catch {
       // tabela não existe
@@ -1298,7 +1599,9 @@ export default function Vendas() {
     }
     setSlugsNaLista(slugsListaSet);
 
-    let camposFinais = montarCamposUnificados(configs, customs).filter(c => c.visivel).map(c => c.origem === "fixo" && c.slug === "plano" ? { ...c, opcoes: (c.opcoes || []).filter(opcao => !planosInativos.has(chaveStatusPlano(opcao))) } : c);
+    // 13/11/2026: inativos também saem do catálogo real ("plano_escolhido"); o plano já gravado numa
+    //    venda continua aparecendo na edição dela (marcado "inativo").
+    let camposFinais = montarCamposUnificados(configs, customs).filter(c => c.visivel).map(c => ((c.origem === "fixo" && c.slug === "plano") || (c.origem === "custom" && c.slug === "plano_escolhido")) ? { ...c, opcoes: (c.opcoes || []).filter(opcao => !planosInativos.has(chaveStatusPlano(opcao))) } : c);
     if (camposFinais.length === 0 && usouMock) {
       camposFinais = camposMockTelecom();
     }
@@ -1566,6 +1869,10 @@ export default function Vendas() {
     }
     setPropostaEditando(p);
     setForm({ ...p });
+    setCepEdit({ status: "" });
+    // 💳 tabela de planos para recalcular o preço se o plano/forma de pagamento mudar na edição
+    setTabelaPlanosEdit(null);
+    carregarTabelaPlanos().then(setTabelaPlanosEdit).catch(() => setTabelaPlanosEdit(null));
     setTipoEdit(propostaEhCnpj(p) ? "cnpj" : "cpf");
     // 🏢 Começa com TODO o dados_customizados original (preserva tipo_pessoa, cnpj_*, socio_*
     //    que não existem no Editor de Proposta e antes eram descartados ao salvar)
@@ -1587,11 +1894,51 @@ export default function Vendas() {
       const vazio = c.tipo === "checkbox" ? v !== true : (v === undefined || v === null || String(v).trim() === "");
       if (vazio) { alert(`O campo "${c.label}" é obrigatório.`); return; }
     }
+    // ✅ 14/11/2026: nascimento / e-mail / valor — só barra o que foi MEXIDO agora (dado antigo errado não trava outra edição)
+    {
+      const orig: any = propostaEditando;
+      if (tipoEdit !== "cnpj" && String(form.data_nascimento ?? "") !== String(orig.data_nascimento ?? "")) {
+        const erroNasc = conferirNascimento(form.data_nascimento);
+        if (erroNasc) { alert(`Data de nascimento: ${erroNasc}`); return; }
+      }
+      if (tipoEdit === "cnpj" && String(dadosCustomizadosEdit.socio_nascimento ?? "") !== String(orig.dados_customizados?.socio_nascimento ?? "")) {
+        const erroNasc = conferirNascimento(dadosCustomizadosEdit.socio_nascimento);
+        if (erroNasc) { alert(`Data de nascimento do sócio: ${erroNasc}`); return; }
+      }
+      if (String(form.email ?? "").trim() !== String(orig.email ?? "").trim()) {
+        const av = conferirEmail(form.email);
+        if (av?.tipo === "erro") { alert(av.texto); return; }
+        if (av?.tipo === "sugestao" && window.confirm(`O e-mail "${String(form.email).trim()}" parece estar errado.\n\n${av.texto}\n\nOK = corrigir para ${av.sugestao}\nCancelar = manter como está`)) {
+          form.email = av.sugestao; setForm(f => ({ ...f, email: av.sugestao }));
+        }
+      }
+      const valorLido = lerValorBR(form.valor_plano);
+      if (Number.isNaN(valorLido)) { alert(`Valor do plano inválido: "${form.valor_plano}". Use, por exemplo, 99,90.`); return; }
+    }
+    if (ehReprovada(form.status_venda) && motivosReprovacao && motivosReprovacao.length > 0 && !String(dadosCustomizadosEdit.motivo_reprovacao || "").trim()) {
+      alert("Escolha o motivo da reprovação.");
+      return;
+    }
+    if (ehReprovada(form.status_venda) && ehMotivoOutros(dadosCustomizadosEdit.motivo_reprovacao) && String(dadosCustomizadosEdit.motivo_reprovacao_detalhe || "").trim().length < 3) {
+      alert('Você escolheu "Outros": escreva o motivo da reprovação.');
+      return;
+    }
     setSalvando(true);
     try {
       const up = (v: any) => (typeof v === "string" ? textoLimpo(v) : v);
       // 🏢 Garante o tipo_pessoa e limpa campos CNPJ se virou CPF
       const dcFinal: Record<string, any> = { ...dadosCustomizadosEdit, tipo_pessoa: tipoEdit };
+      if (!ehReprovada(form.status_venda)) { delete dcFinal.motivo_reprovacao; delete dcFinal.motivo_reprovacao_detalhe; } // ⛔ motivo só existe em venda reprovada
+      if (!ehMotivoOutros(dcFinal.motivo_reprovacao)) delete dcFinal.motivo_reprovacao_detalhe;
+      else {
+        // "Outros": o texto escrito entra nas Observações (uma vez — só quando é novo ou mudou)
+        const detalhe = textoLimpo(String(dcFinal.motivo_reprovacao_detalhe || "").trim().replace(/\s+/g, " "));
+        dcFinal.motivo_reprovacao_detalhe = detalhe;
+        const antes = textoLimpo(String((propostaEditando.dados_customizados as any)?.motivo_reprovacao_detalhe || "").trim());
+        const linhaObs = `MOTIVO DA REPROVACAO: ${detalhe}`;
+        const obsAtual = String(dcFinal.observacoes || "").trim();
+        if (detalhe && detalhe !== antes && !obsAtual.includes(linhaObs)) dcFinal.observacoes = obsAtual ? `${obsAtual}\n${linhaObs}` : linhaObs;
+      }
       if (tipoEdit === "cpf") {
         for (const s of ["cnpj_nome_fantasia", "cnpj_inscricao_estadual", "socio_nome", "socio_cpf", "socio_rg", "socio_nascimento", "socio_nome_mae"]) {
           delete dcFinal[s];
@@ -1600,14 +1947,18 @@ export default function Vendas() {
       const statusContaComoInstalada = ["INSTALADA","BACKLOG"].includes(String(form.status_venda || "").trim().toUpperCase());
       const agora = new Date();
       const hojeLocal = `${agora.getFullYear()}-${String(agora.getMonth()+1).padStart(2,"0")}-${String(agora.getDate()).padStart(2,"0")}`;
-      const dataInstalacaoEfetiva = statusContaComoInstalada ? (form.data_instalacao || hojeLocal) : (form.data_instalacao || null);
+      // 📅 15/11/2026: instalada sem data → hoje; "Aguardando…" salvo por quem não vê o campo (vendedor) → sem data de instalação
+      const dataInstalacaoEfetiva = statusContaComoInstalada ? (form.data_instalacao || hojeLocal)
+        : statusAntesDaInstalacao(form.status_venda) && !podeDataInstalacao ? null : (form.data_instalacao || null);
       const payload: Record<string, any> = {
         data_proposta: form.data_proposta, nome: up(form.nome), cpf: form.cpf, rg: up(form.rg),
-        data_nascimento: form.data_nascimento, nome_mae: up(form.nome_mae), email: form.email,
-        endereco: up(form.endereco), cep: form.cep, cidade: up(form.cidade), estado: up(form.estado),
+        data_nascimento: form.data_nascimento, nome_mae: up(form.nome_mae), email: typeof form.email === "string" ? form.email.trim() : form.email,
+        endereco: up(form.endereco), cep: form.cep, cidade: up(form.cidade),
+        // UF: sigla ("GOIAS" → "GO"); se não mexeu e não era UF conhecida, fica como estava
+        estado: form.estado === (propostaEditando as any).estado && !(UFS as readonly string[]).includes(normalizarUF(form.estado)) ? form.estado : normalizarUF(up(form.estado)),
         telefone1: form.telefone1, telefone2: form.telefone2, telefone3: form.telefone3,
         vencimento: form.vencimento, forma_pagamento: form.forma_pagamento, plano: form.plano,
-        valor_plano: form.valor_plano ? Number(form.valor_plano) : null,
+        valor_plano: lerValorBR(form.valor_plano), // aceita "99,90" (valor digitado no formato brasileiro)
         data_agendamento: form.data_agendamento, periodo_instalacao: form.periodo_instalacao,
         vendedor: form.vendedor, status_venda: form.status_venda,
         data_instalacao: dataInstalacaoEfetiva, data_cancelamento: form.data_cancelamento,
@@ -1669,7 +2020,9 @@ export default function Vendas() {
       return;
     }
     if (!podeExcluir) { alert("Você não tem permissão para excluir!"); return; }
-    if (!confirm(`⚠️ Excluir a proposta de ${p.nome}?\n\nEsta ação NÃO pode ser desfeita.`)) return;
+    if (!confirm(lixeiraAtiva
+      ? `🗑️ Excluir a proposta de ${p.nome}?\n\nEla vai para a Lixeira (com faturas, suporte e inadimplência) e sai da lista, da comissão e da cobrança.\nA Administração Geral pode restaurá-la depois.`
+      : `⚠️ Excluir a proposta de ${p.nome}?\n\nEsta ação NÃO pode ser desfeita.`)) return;
     try {
       const { error } = await supabase.from("proposta").delete().eq("id", p.id);
       if (error) { alert("Erro ao excluir: " + error.message); return; }
@@ -1677,7 +2030,7 @@ export default function Vendas() {
       await gravarLog(p.id, "excluiu", [{ campo: "nome", de: p.nome || null, para: "(venda excluída)" }]);
       // ⚡ 12/11/2026: tira SÓ esta venda da lista (antes: recarregava as ~10 mil).
       await removerPropostaDaLista(p.id);
-      alert("✅ Proposta excluída!");
+      alert(lixeiraAtiva ? "✅ Proposta enviada para a lixeira." : "✅ Proposta excluída!");
     } catch (e: any) { alert("Erro: " + e.message); }
   };
 
@@ -1783,25 +2136,126 @@ export default function Vendas() {
         );
       }
 
+      if (c.slug === "data_proposta" && !podeAlterarPrecoVenda) {
+        // 📅 14/11/2026: Data da venda = dia do lançamento; só a Administração Geral corrige.
+        const txt = val ? dataBR(val) : "—";
+        const hora = (() => { try { const ca = propostaEditando?.created_at; return ca && isoLocal(new Date(ca)) === String(val).slice(0, 10) ? new Date(ca).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) : ""; } catch { return ""; } })();
+        return (
+          <div>{lab}
+            <input data-data-venda-travada="1" value={hora ? `${txt} às ${hora}` : txt} disabled title="Só a Administração Geral corrige a data da venda"
+              style={{ ...inputStyle, background: "#f3f4f6", color: "#374151", cursor: "not-allowed" }} />
+            <small style={{ color: "#9ca3af", fontSize: 10.5 }}>🔒 dia do lançamento</small>
+          </div>
+        );
+      }
       if (c.tipo === "data") {
-        const txtData = val ? new Date(String(val) + "T00:00:00").toLocaleDateString("pt-BR") : "";
+        const txtData = val ? dataBR(val) : "";
         const copiado = copiadoSlug === `fixo-${c.slug}`;
+        // ✅ 14/11/2026: nascimento — não pode ser futura nem de menor de 18
+        const erroNasc = c.slug === "data_nascimento" ? conferirNascimento(val) : null;
         return (
           <div>{lab}
             <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
-              <input type="date" value={val || ""} onChange={e => set(e.target.value)} style={{ ...inputStyle, flex: 1 }} />
+              <input type="date" value={val ? String(val).slice(0, 10) : ""} onChange={e => set(e.target.value)}
+                max={c.slug === "data_nascimento" ? isoLocal(new Date()) : undefined}
+                style={{ ...inputStyle, flex: 1, ...(erroNasc ? { borderColor: "#fca5a5", background: "#fff7f7" } : {}) }} />
               <button type="button" onClick={() => txtData && copiarValor(`fixo-${c.slug}`, txtData)}
                 title={txtData ? `Copiar ${txtData}` : "Sem data pra copiar"}
                 style={{ background: copiado ? "#f0fdf4" : "#eff6ff", color: copiado ? "#16a34a" : "#2563eb", border: `1px solid ${copiado ? "#bbf7d0" : "#bfdbfe"}`, borderRadius: 8, padding: "8px 10px", fontSize: 12, cursor: "pointer", fontWeight: 700, whiteSpace: "nowrap", flexShrink: 0 }}>
                 {copiado ? "✓" : "📋"}
               </button>
             </div>
+            {erroNasc && <small data-aviso-nascimento="1" style={{ color: "#dc2626", fontSize: 10.5, fontWeight: 700 }}>⚠️ {erroNasc}</small>}
           </div>
         );
       }
-      if (c.tipo === "email") return <div>{lab}<input type="email" placeholder={c.placeholder || ""} value={val} onChange={e => set(e.target.value)} style={inputStyle} /></div>;
+      if (c.tipo === "email") {
+        // ✅ 14/11/2026: confere o formato e sugere o domínio certo
+        const av = conferirEmail(val);
+        return (
+          <div>{lab}
+            <input type="email" placeholder={c.placeholder || ""} value={val} onChange={e => set(e.target.value.replace(/\s+/g, ""))}
+              style={{ ...inputStyle, ...(av ? { borderColor: av.tipo === "erro" ? "#fca5a5" : "#fcd34d", background: av.tipo === "erro" ? "#fff7f7" : "#fffbeb" } : {}) }} />
+            {av?.tipo === "erro" && <small data-aviso-email="erro" style={{ color: "#dc2626", fontSize: 10.5, fontWeight: 700 }}>⚠️ {av.texto}</small>}
+            {av?.tipo === "sugestao" && (
+              <small data-aviso-email="sugestao" style={{ color: "#b45309", fontSize: 10.5, fontWeight: 700 }}>
+                ⚠️ {av.texto}{" "}
+                <button type="button" onClick={() => set(av.sugestao)}
+                  style={{ background: "#fef3c7", color: "#92400e", border: "1px solid #fcd34d", borderRadius: 6, padding: "0 7px", fontSize: 10.5, fontWeight: 800, cursor: "pointer" }}>Corrigir</button>
+              </small>
+            )}
+          </div>
+        );
+      }
+      if (c.slug === "estado") {
+        // ✅ 14/11/2026: UF em lista. Valor antigo fora da lista ("GOIAS") já aparece convertido.
+        const uf = normalizarUF(val);
+        return (
+          <div>{lab}
+            <select data-campo="estado" value={uf} onChange={e => set(e.target.value)} style={inputStyle}>
+              <option value="">Selecione...</option>
+              {uf && !(UFS as readonly string[]).includes(uf) && <option value={uf}>{uf} (confira)</option>}
+              {UFS.map(sg => <option key={sg} value={sg}>{sg} — {NOME_UF[sg]}</option>)}
+            </select>
+          </div>
+        );
+      }
+      if (c.slug === "cep") {
+        // ✅ 14/11/2026: CEP completo → cidade e UF; rua/bairro entram se o endereço estiver vazio (senão, botão "Usar")
+        const buscar = async (cep: string) => {
+          setCepEdit({ status: "buscando" });
+          try {
+            const r = await buscarEnderecoPorCep(cep);
+            if (!r) { setCepEdit({ status: "nao_achou" }); return; }
+            const rua = r.logradouro ? `${r.logradouro}${r.bairro ? `, ${r.bairro}` : ""}` : "";
+            setForm(f => ({ ...f, cidade: r.cidade || f.cidade, estado: r.uf || f.estado, endereco: String(f.endereco || "").trim() ? f.endereco : (rua || f.endereco) }));
+            setCepEdit({ status: "", endereco: rua });
+          } catch { setCepEdit({ status: "erro" }); }
+        };
+        const ruaSugerida = cepEdit.endereco && String(form.endereco || "").trim().toUpperCase() !== cepEdit.endereco.toUpperCase() ? cepEdit.endereco : "";
+        return (
+          <div>{lab}
+            <input data-campo="cep" placeholder={c.placeholder || "00000-000"} value={val} inputMode="numeric"
+              onChange={e => { const v = mascaraCEP(e.target.value); set(v); setCepEdit({ status: "" }); if (v.replace(/\D/g, "").length === 8) buscar(v); }} style={inputStyle} />
+            {cepEdit.status === "buscando" && <small style={{ color: "#2563eb", fontSize: 10.5, fontWeight: 700 }}>🔍 Buscando o endereço...</small>}
+            {cepEdit.status === "nao_achou" && <small data-cep-nao-achado="1" style={{ color: "#b45309", fontSize: 10.5, fontWeight: 700 }}>⚠️ CEP não encontrado — confira os números.</small>}
+            {cepEdit.status === "erro" && <small style={{ color: "#b45309", fontSize: 10.5, fontWeight: 700 }}>Não deu para consultar o CEP agora.</small>}
+            {cepEdit.status === "" && ruaSugerida && (
+              <small data-cep-sugestao="1" style={{ color: "#4b5563", fontSize: 10.5 }}>
+                Endereço do CEP: <b>{ruaSugerida}</b>{" "}
+                <button type="button" onClick={() => setForm(f => ({ ...f, endereco: ruaSugerida }))}
+                  style={{ background: "#eff6ff", color: "#2563eb", border: "1px solid #bfdbfe", borderRadius: 6, padding: "0 7px", fontSize: 10.5, fontWeight: 800, cursor: "pointer" }}>Usar</button>
+              </small>
+            )}
+          </div>
+        );
+      }
       if (c.tipo === "numero") return <div>{lab}<input type="number" placeholder={c.placeholder || ""} value={val} onChange={e => set(e.target.value)} style={inputStyle} /></div>;
-      if (c.tipo === "moeda") return <div>{lab}<input type="number" step="0.01" placeholder={c.placeholder || ""} value={val} onChange={e => set(e.target.value)} style={inputStyle} /></div>;
+      if (c.tipo === "moeda" && c.slug === "valor_plano" && !podeAlterarPrecoVenda) {
+        // 🔒 13/11/2026: preço fixo — só Administração Geral altera o valor de uma venda.
+        //    Se o plano/forma de pagamento mudar aqui, o valor segue a tabela vigente quando a venda foi lançada.
+        return (
+          <div>{lab}
+            <input data-preco-travado="1" value={val === "" || val == null ? "" : Number.isNaN(lerValorBR(val)) ? String(val) : formatarValorBR(lerValorBR(val) as number)} disabled
+              title="Só a Administração Geral altera o valor de uma venda" style={{ ...inputStyle, background: "#f3f4f6", color: "#374151", cursor: "not-allowed", fontWeight: 700 }} />
+            <small style={{ color: "#9ca3af", fontSize: 10.5 }}>🔒 definido pela tabela de planos</small>
+          </div>
+        );
+      }
+      if (c.tipo === "moeda") {
+        // 💲 14/11/2026: valor no formato brasileiro ("99,90" — antes aparecia "99.9")
+        const mostrar = typeof val === "number" ? formatarValorBR(val) : String(val ?? "");
+        const invalido = mostrar.trim() !== "" && Number.isNaN(lerValorBR(mostrar));
+        return (
+          <div>{lab}
+            <input data-campo-moeda={c.slug} type="text" inputMode="decimal" placeholder="0,00" value={mostrar}
+              onChange={e => set(e.target.value.replace(/[^\d.,]/g, ""))}
+              onBlur={() => { const n = lerValorBR(mostrar); if (n != null && !Number.isNaN(n)) set(n); }}
+              style={{ ...inputStyle, ...(invalido ? { borderColor: "#fca5a5", background: "#fff7f7" } : {}) }} />
+            {invalido && <small style={{ color: "#dc2626", fontSize: 10.5, fontWeight: 700 }}>Use o formato 99,90</small>}
+          </div>
+        );
+      }
       if (c.tipo === "telefone") return <div>{lab}<input type="tel" placeholder={c.placeholder || ""} value={val} onChange={e => set(e.target.value)} style={inputStyle} /></div>;
       if (c.tipo === "dropdown") {
         const prefixoVenc = c.slug === "vencimento";
@@ -1813,6 +2267,35 @@ export default function Vendas() {
               {val && !(c.opcoes || []).includes(String(val)) && <option value={String(val)}>{String(val)} (inativo)</option>}
               {(c.opcoes || []).map(op => <option key={op} value={op}>{prefixoVenc ? `Dia ${op}` : ehStatus ? `${statusMeta(op).emoji} ${op}` : op}</option>)}
             </select>
+            {ehStatus && ehReprovada(val) && motivosReprovacao && (() => {
+              const atual = String(dadosCustomizadosEdit.motivo_reprovacao || "");
+              return (
+                <div style={{ marginTop: 8 }}>
+                  <label style={{ color: "#b91c1c", fontSize: 10, textTransform: "uppercase", letterSpacing: 0.5, display: "block", marginBottom: 5, fontWeight: 700 }}>
+                    Motivo da reprovação<span style={{ color: "#dc2626", marginLeft: 4 }}>*</span>
+                  </label>
+                  <select data-campo="motivo_reprovacao" aria-label="Motivo da reprovação" value={atual}
+                    onChange={e => setDadosCustomizadosEdit(prev => ({ ...prev, motivo_reprovacao: e.target.value }))}
+                    style={{ ...inputStyle, borderColor: atual ? undefined : "#fca5a5", background: atual ? undefined : "#fff7f7" }}>
+                    <option value="">Selecione o motivo...</option>
+                    {atual && !motivosReprovacao.includes(atual) && <option value={atual}>{atual} (inativo)</option>}
+                    {motivosReprovacao.map(m => <option key={m} value={m}>{m}</option>)}
+                  </select>
+                  {ehMotivoOutros(atual) && (() => {
+                    const detalhe = String(dadosCustomizadosEdit.motivo_reprovacao_detalhe || "");
+                    return (
+                      <div style={{ marginTop: 6 }}>
+                        <input data-campo="motivo_reprovacao_detalhe" aria-label="Escreva o motivo da reprovação" value={detalhe} maxLength={120} autoFocus
+                          placeholder="Escreva o motivo (curto e claro)"
+                          onChange={e => setDadosCustomizadosEdit(prev => ({ ...prev, motivo_reprovacao_detalhe: e.target.value }))}
+                          style={{ ...inputStyle, borderColor: detalhe.trim().length >= 3 ? undefined : "#fca5a5", background: detalhe.trim().length >= 3 ? undefined : "#fff7f7" }} />
+                        <small style={{ color: "#9ca3af", fontSize: 10.5 }}>Vai também para as Observações da venda.</small>
+                      </div>
+                    );
+                  })()}
+                </div>
+              );
+            })()}
           </div>
         );
       }
@@ -1863,12 +2346,12 @@ export default function Vendas() {
     if (c.tipo === "numero") return <div>{lab}<input type="number" placeholder={c.placeholder || ""} value={val || ""} onChange={e => set(e.target.value)} style={inputStyle} /></div>;
     if (c.tipo === "moeda") return <div>{lab}<input type="number" step="0.01" placeholder={c.placeholder || "0,00"} value={val || ""} onChange={e => set(e.target.value)} style={inputStyle} /></div>;
     if (c.tipo === "data") {
-      const txtData = val ? new Date(String(val) + "T00:00:00").toLocaleDateString("pt-BR") : "";
+      const txtData = val ? dataBR(val) : "";
       const copiado = copiadoSlug === `custom-${c.slug}`;
       return (
         <div>{lab}
           <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
-            <input type="date" value={val || ""} onChange={e => set(e.target.value)} style={{ ...inputStyle, flex: 1 }} />
+            <input type="date" value={val ? String(val).slice(0, 10) : ""} onChange={e => set(e.target.value)} style={{ ...inputStyle, flex: 1 }} />
             <button type="button" onClick={() => txtData && copiarValor(`custom-${c.slug}`, txtData)}
               title={txtData ? `Copiar ${txtData}` : "Sem data pra copiar"}
               style={{ background: copiado ? "#f0fdf4" : "#eff6ff", color: copiado ? "#16a34a" : "#2563eb", border: `1px solid ${copiado ? "#bbf7d0" : "#bfdbfe"}`, borderRadius: 8, padding: "8px 10px", fontSize: 12, cursor: "pointer", fontWeight: 700, whiteSpace: "nowrap", flexShrink: 0 }}>
@@ -1879,8 +2362,10 @@ export default function Vendas() {
       );
     }
     if (c.tipo === "dropdown") return (
-      <div>{lab}<select value={val || ""} onChange={e => set(e.target.value)} style={inputStyle}>
+      <div>{lab}<select aria-label={c.label} value={val || ""} onChange={e => set(e.target.value)} style={inputStyle}>
         <option value="">Selecione...</option>
+        {/* 13/11/2026: valor gravado que não está mais na lista (ex.: plano inativado) continua visível */}
+        {val && !(c.opcoes || []).includes(String(val)) && <option value={String(val)}>{String(val)} (inativo)</option>}
         {(c.opcoes || []).map((op, i) => <option key={i} value={op}>{op}</option>)}
       </select></div>
     );
@@ -2005,7 +2490,7 @@ export default function Vendas() {
     .filter(p => {
       // 🔎 Busca geral: varre QUALQUER dado do cliente (nome, cpf, telefones,
       //    email, endereço, cidade, rg, vendedor e todos os campos customizados).
-      if (!buscaDebounced) return true;
+      if (!buscaDebounced || tamanhoBusca(buscaDebounced) < MIN_BUSCA) return true; // 🔎 só com 3+ letras/números
       const q = buscaDebounced.toLowerCase().trim();
       const soDigitos = q.replace(/\D/g, "");
       // usa o índice pré-montado (mesmos campos e mesma regra de antes — ver indiceBusca)
@@ -2020,7 +2505,7 @@ export default function Vendas() {
     .filter(p => {
       // 🔎 Se há busca por nome/CPF/vendedor, IGNORA o filtro de data —
       //    procura em qualquer período. Sem busca, o filtro de data vale normal.
-      if (buscaDebounced.trim()) return true;
+      if (tamanhoBusca(buscaDebounced) >= MIN_BUSCA) return true;
       if (!filtroDataInicio && !filtroDataFim) return true;
       // passa se a DATA DA PROPOSTA *ou* a data de CADASTRO (created_at, em hora
       // local) cair no período — venda que subiu hoje nunca some do "Hoje"
@@ -2059,23 +2544,346 @@ export default function Vendas() {
 
   // 📊 Colunas a renderizar
   const COLUNAS_LEGADO = ["nome", "cpf", "vendedor", "plano", "valor_plano", "status_venda", "data_proposta"];
-  const colunasTabela = slugsNaLista.size > 0
+  const colunasTabelaTodas = slugsNaLista.size > 0
     ? camposUnificados.filter(c => slugsNaLista.has(c.slug))
     : camposUnificados.filter(c => COLUNAS_LEGADO.includes(c.slug));
+  // 🧩 14/11/2026: colunas que viram uma linha embaixo de outra (lista mais enxuta).
+  //    Só junta quando as duas estão na lista; os filtros das colunas juntadas ficam empilhados na coluna principal.
+  //    • Vendedor  ← Equipe (campo personalizado "equipe")
+  //    • Nome      ← CPF · UF
+  //    • Plano     ← Valor do plano
+  const AGRUPAR_COLUNAS: { principal: string[]; juntas: { slug: string; fixo: boolean; rotulo: string }[] }[] = [
+    { principal: ["vendedor"], juntas: [{ slug: "equipe", fixo: false, rotulo: "Equipe: todas" }] },
+    { principal: ["nome"], juntas: [{ slug: "cpf", fixo: true, rotulo: "CPF" }, { slug: "estado", fixo: true, rotulo: "UF: todas" }, { slug: "infra", fixo: false, rotulo: "Infra: todas" }] },
+    { principal: ["plano_escolhido", "plano"], juntas: [{ slug: "valor_plano", fixo: true, rotulo: "Valor: todos" }] },
+    //    • Status    ← Agendamento (dia + período). Instalação: coluna sai da lista, só o filtro fica aqui.
+    //                ← Cancelamento (15/11/2026): a data aparece embaixo do selo só quando a venda está cancelada.
+    { principal: ["status_venda"], juntas: [{ slug: "data_agendamento", fixo: true, rotulo: "Agendamento" }, { slug: "data_instalacao", fixo: true, rotulo: "Instalação" }, { slug: "data_cancelamento", fixo: true, rotulo: "Cancelamento" }] },
+  ];
+  const colunasJuntas = new Map<string, { col: CampoUnificado; rotulo: string }[]>();
+  for (const g of AGRUPAR_COLUNAS) {
+    const principal = g.principal.map(sl => colunasTabelaTodas.find(c => c.slug === sl)).find(Boolean);
+    if (!principal) continue;
+    const juntas = g.juntas
+      .map(j => ({ col: colunasTabelaTodas.find(c => c.slug === j.slug && (c.origem === "fixo") === j.fixo), rotulo: j.rotulo }))
+      .filter(j => j.col && j.col !== principal) as { col: CampoUnificado; rotulo: string }[];
+    if (juntas.length) colunasJuntas.set(principal.slug, juntas);
+  }
+  const opcoesMotivoFiltro = (() => {
+    const set = new Set<string>(motivosReprovacao || []);
+    for (const p of propostasNoEscopo) { const m = ehReprovada(p.status_venda) ? String(p.dados_customizados?.motivo_reprovacao || "").trim() : ""; if (m) set.add(m); }
+    return [...set];
+  })();
+  const colunasEscondidas = new Set([...colunasJuntas.values()].flat().map(j => j.col));
+  const colunaEquipeJunto = colunasJuntas.get("vendedor")?.[0]?.col || null;
+  const colunasTabela = colunasTabelaTodas.filter(c => !colunasEscondidas.has(c));
 
   // 🕘 Coluna FIXA "Última alteração" — entra SEMPRE, colada na Data da Proposta
   //    (se a Data da Proposta não estiver visível, vira a primeira coluna)
   const COL_ULT_ALT: any = { slug: "__ultima_alteracao", label: "🕘 Última Alteração", origem: "fixo", especial: "ultima" };
+  const ultimaNaData = colunasTabela.some(c => c.slug === "data_proposta");
   const COL_SUPORTE: any = { slug: "__suporte", label: "Suporte", origem: "fixo", especial: "suporte" };
   const colunasRender: any[] = (() => {
     const arr: any[] = [...colunasTabela];
-    const idx = arr.findIndex(c => c.slug === "data_proposta");
-    if (idx >= 0) arr.splice(idx + 1, 0, COL_ULT_ALT);
-    else arr.unshift(COL_ULT_ALT);
-    const idxUlt = arr.findIndex(c => c.slug === "__ultima_alteracao");
-    arr.splice(idxUlt >= 0 ? idxUlt + 1 : 1, 0, COL_SUPORTE);
+    // 🕘 14/11/2026: com a Data da venda na lista, a última alteração vai para baixo dela (mesma coluna)
+    if (!ultimaNaData) arr.unshift(COL_ULT_ALT);
+    // 🛟 14/11/2026: coluna Suporte saiu da lista (pedido do usuário). O filtro "Suporte: Todos / Ativo / …"
+    //    da barra de cima continua; COL_SUPORTE fica definido para voltar fácil se precisar.
+    void COL_SUPORTE;
     return arr;
   })();
+
+  // 🔽 14/11/2026: filtros de coluna abrem num balão pelo funil ao lado do nome (antes: linha fixa embaixo do cabeçalho).
+  //    Quais chaves de filtrosColuna pertencem a cada coluna (inclui as colunas juntadas e o motivo da reprovação).
+  const filtroConta = (k: string): boolean => {
+    const v = filtrosColuna[k]; if (!v) return false;
+    const campo = camposUnificados.find(x => x.slug === k);
+    return !campo || !campoDeDigitar(campo) || tamanhoBusca(v) >= MIN_BUSCA;
+  };
+  const chavesFiltroDaColuna = (c: any): string[] => {
+    if (c.especial === "ultima" || (c.slug === "data_proposta" && ultimaNaData && c.origem === "fixo")) {
+      const ult = ["__ultima_alteracao__de", "__ultima_alteracao__ate", "__alterado_por"];
+      return c.especial === "ultima" ? ult : [c.slug, `${c.slug}__de`, `${c.slug}__ate`, ...ult];
+    }
+    if (c.especial === "suporte") return ["__suporte"];
+    const de = (x: any) => [x.slug, `${x.slug}__de`, `${x.slug}__ate`];
+    const lista = [...de(c), ...(colunasJuntas.get(c.slug) || []).flatMap(j => de(j.col))];
+    if (c.slug === "status_venda") lista.push("__motivo_reprovacao");
+    for (const k of EXTRAS_FILTRO[c.slug] || []) lista.push(k);
+    return lista;
+  };
+  // filtros extras por coluna (chaves "__…" tratadas em passaUmFiltroColuna)
+  const EXTRAS_FILTRO: Record<string, string[]> = {
+    plano_escolhido: ["__categoria_plano", "__forma_pagamento"], plano: ["__categoria_plano", "__forma_pagamento"],
+    os: ["__os_preenchida"], observacoes: ["__obs_preenchida"], nome: ["__tipo_pessoa"], vendedor: ["__situacao_vendedor"],
+  };
+  const selectExtra = (chave: string, rotulo: string, opcoes: [string, string][]) => (
+    <div key={chave} style={{ display: "grid", gap: 3 }}>
+      <span style={{ fontSize: 9.5, fontWeight: 800, color: "#64748b", textTransform: "uppercase", letterSpacing: 0.4, marginTop: 2 }}>{rotulo}</span>
+      <select data-filtro={chave.replace(/^__/, "")} aria-label={`Filtrar ${rotulo}`} value={filtrosColuna[chave] || ""} onChange={e => setarFiltroColuna(chave, e.target.value)} style={filtroInputStyle}>
+        <option value="">Todos</option>
+        {opcoes.map(([v, t]) => <option key={v} value={v}>{t}</option>)}
+      </select>
+    </div>
+  );
+  const filtrosExtrasDaColuna = (c: any): ReactNode => {
+    if (c.especial === "ultima" || (c.slug === "data_proposta" && ultimaNaData && c.origem === "fixo")) {
+      const emails = new Set<string>();
+      for (const p of propostasNoEscopo) if (p.atualizado_por) emails.add(String(p.atualizado_por).toLowerCase());
+      const ops = [...emails].map(e => [e, nomeVendedor(e)] as [string, string]).sort((a, b) => a[1].localeCompare(b[1], "pt-BR"));
+      return selectExtra("__alterado_por", "Alterado por", [["__nunca", "Nunca alterada"], ...ops]);
+    }
+    const extras = EXTRAS_FILTRO[c.slug] || [];
+    return <>{extras.map(k =>
+      k === "__categoria_plano" ? selectExtra(k, "Categoria", [["fibra", "Fibra"], ["combo", "Combo (fibra + pós)"], ["__sem", "Sem categoria"]])
+      : k === "__forma_pagamento" ? selectExtra(k, "Forma de pagamento", [["dacc", "DACC (débito automático)"], ["boleto", "Boleto"], ["__sem", "Não informada"]])
+      : k === "__os_preenchida" ? selectExtra(k, "OS", [["com", "Com OS"], ["sem", "Sem OS"]])
+      : k === "__obs_preenchida" ? selectExtra(k, "Observação", [["com", "Com observação"], ["sem", "Sem observação"]])
+      : k === "__tipo_pessoa" ? selectExtra(k, "Tipo", [["cpf", "CPF (pessoa física)"], ["cnpj", "CNPJ (empresa)"]])
+      : k === "__situacao_vendedor" ? selectExtra(k, "Situação do vendedor", [["ativo", "Ativo"], ["inativo", "Inativo"], ["sem_cadastro", "Sem cadastro"]])
+      : null)}</>;
+  };
+  const conteudoFiltroColuna = (c: any): ReactNode => (
+    (c.slug === "data_proposta" && ultimaNaData && c.origem === "fixo")
+      ? (
+        <div style={{ display: "grid", gap: 4 }}>
+          <span style={{ fontSize: 9.5, fontWeight: 800, color: "#64748b", textTransform: "uppercase", letterSpacing: 0.4 }}>Data da venda</span>
+          {renderFiltroColuna(c)}
+          <span style={{ fontSize: 9.5, fontWeight: 800, color: "#64748b", textTransform: "uppercase", letterSpacing: 0.4, marginTop: 4 }}>Última alteração</span>
+          <div data-filtro-data="__ultima_alteracao">
+            <IntervaloDatas de={filtrosColuna["__ultima_alteracao__de"] ?? ""} ate={filtrosColuna["__ultima_alteracao__ate"] ?? ""} larguraTotal ariaLabel="Período da última alteração"
+              onChange={(a, b) => { setarFiltroColuna("__ultima_alteracao__de", a); setarFiltroColuna("__ultima_alteracao__ate", b); }} />
+          </div>
+        </div>
+      )
+    : c.especial === "ultima"
+                      ? (
+                        <div style={{ display: "flex", flexDirection: "column", gap: 3 }} data-filtro-data="__ultima_alteracao">
+                          <IntervaloDatas de={filtrosColuna["__ultima_alteracao__de"] ?? ""} ate={filtrosColuna["__ultima_alteracao__ate"] ?? ""} larguraTotal ariaLabel="Período da última alteração"
+                            onChange={(a, b) => { setarFiltroColuna("__ultima_alteracao__de", a); setarFiltroColuna("__ultima_alteracao__ate", b); }} />
+                        </div>
+                      )
+                      : c.especial === "suporte"
+                        ? (() => {
+                          const valSup = filtrosColuna["__suporte"] ?? "";
+                          const metaSup = valSup ? SUPORTE_STATUS_META[valSup] : { cor: "#2563eb", bg: "#eff6ff", border: "#bfdbfe" };
+                          return (
+                            <select value={valSup} onChange={e => setarFiltroColuna("__suporte", e.target.value)}
+                              style={{
+                                ...filtroInputStyle,
+                                background: metaSup.bg,
+                                color: metaSup.cor,
+                                borderColor: metaSup.border,
+                                fontWeight: 800,
+                              }}>
+                              <option value="">Todos</option>
+                              <option value="ativo">Ativo</option>
+                              <option value="pendente">Pendente</option>
+                              <option value="finalizado">Finalizado</option>
+                              <option value="sem">Sem suporte</option>
+                            </select>
+                          );
+                        })()
+                      : c.slug === "status_venda"
+                        ? <div style={{ display: "grid", gap: 4 }}>
+                            {renderFiltroColuna(c)}
+                            {motivosReprovacao && <select data-filtro="motivo_reprovacao" aria-label="Filtrar motivo da reprovação" value={filtrosColuna.__motivo_reprovacao || ""}
+                              onChange={e => setarFiltroColuna("__motivo_reprovacao", e.target.value)} style={filtroInputStyle}>
+                              <option value="">Motivo: todos</option>
+                              <option value="__sem">Reprovada sem motivo</option>
+                              {opcoesMotivoFiltro.map(m => <option key={m} value={m}>{m}</option>)}
+                            </select>}
+                            {(colunasJuntas.get(c.slug) || []).map(j => <div key={j.col.slug}>{renderFiltroColuna(j.col, j.rotulo)}</div>)}
+                          </div>
+                      : colunasJuntas.has(c.slug)
+                        ? <div style={{ display: "grid", gap: 4 }}>
+                            {renderFiltroColuna(c, c.slug === "vendedor" ? "Vendedor: todos" : c.slug === "nome" ? "Nome" : "Plano: todos")}
+                            {colunasJuntas.get(c.slug)!.map(j => <div key={j.col.slug}>{renderFiltroColuna(j.col, j.rotulo)}</div>)}
+                          </div>
+                        : renderFiltroColuna(c)
+  );
+
+  // 📱 14/11/2026: filtros gerais da barra de cima viram funções — no computador ficam na barra,
+  //    no celular vão para o bloco "Geral" do painel Filtros (a barra fica só com busca + período).
+  const elFiltroStatus = () => (
+    <select value={filtroStatus} onChange={e => setFiltroStatus(e.target.value)} style={{ ...inputStyle, maxWidth: 220 }}
+      disabled={!cargaCompleta} title={!cargaCompleta ? "Aguarde: carregando as demais vendas" : undefined}>
+      <option value="todos">Status: Todos</option>
+      {statusOpcoesFiltro.map(s => <option key={s} value={s}>{statusMeta(s).emoji} {s}</option>)}
+    </select>
+  );
+  const elFiltroSuporte = () => (
+    <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
+      {([
+        { k: "todos", l: "Suporte: Todos", cor: "#2563eb", bg: "#eff6ff", border: "#bfdbfe" },
+        { k: "ativo", l: "Ativo", cor: SUPORTE_STATUS_META.ativo.cor, bg: SUPORTE_STATUS_META.ativo.bg, border: SUPORTE_STATUS_META.ativo.border },
+        { k: "pendente", l: "Pendente", cor: SUPORTE_STATUS_META.pendente.cor, bg: SUPORTE_STATUS_META.pendente.bg, border: SUPORTE_STATUS_META.pendente.border },
+        { k: "finalizado", l: "Finalizado", cor: SUPORTE_STATUS_META.finalizado.cor, bg: SUPORTE_STATUS_META.finalizado.bg, border: SUPORTE_STATUS_META.finalizado.border },
+        { k: "sem", l: "Sem suporte", cor: SUPORTE_STATUS_META.sem.cor, bg: SUPORTE_STATUS_META.sem.bg, border: SUPORTE_STATUS_META.sem.border },
+      ] as { k: "todos" | "ativo" | "pendente" | "finalizado" | "sem"; l: string; cor: string; bg: string; border: string }[]).map(o => {
+        const at = filtroSuporte === o.k;
+        return (
+          <button key={o.k} onClick={() => setFiltroSuporte(o.k)}
+            style={{
+              background: at ? o.cor : o.bg,
+              color: at ? "#ffffff" : o.cor,
+              border: `1px solid ${at ? o.cor : o.border}`,
+              borderRadius: 20,
+              padding: "7px 13px",
+              fontSize: 12,
+              fontWeight: 800,
+              cursor: "pointer",
+              whiteSpace: "nowrap",
+              boxShadow: at ? `0 4px 10px ${o.cor}30` : "none",
+            }}>
+            {o.l}
+          </button>
+        );
+      })}
+    </div>
+  );
+  const elFiltroDesconto = () => (
+    <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
+      {([
+        { k: "todos", l: DESCONTO_META.todos.label, cor: DESCONTO_META.todos.cor, bg: DESCONTO_META.todos.bg, border: DESCONTO_META.todos.border },
+        { k: "ativo", l: "Ativo", cor: DESCONTO_META.ativo.cor, bg: DESCONTO_META.ativo.bg, border: DESCONTO_META.ativo.border },
+        { k: "sem", l: "Sem desconto", cor: DESCONTO_META.sem.cor, bg: DESCONTO_META.sem.bg, border: DESCONTO_META.sem.border },
+      ] as { k: "todos" | "ativo" | "sem"; l: string; cor: string; bg: string; border: string }[]).map(o => {
+        const at = filtroDesconto === o.k;
+        return (
+          <button key={o.k} onClick={() => setFiltroDesconto(o.k)}
+            style={{
+              background: at ? o.cor : o.bg,
+              color: at ? "#ffffff" : o.cor,
+              border: `1px solid ${at ? o.cor : o.border}`,
+              borderRadius: 20,
+              padding: "7px 13px",
+              fontSize: 12,
+              fontWeight: 800,
+              cursor: "pointer",
+              whiteSpace: "nowrap",
+              boxShadow: at ? `0 4px 10px ${o.cor}30` : "none",
+            }}>
+            {o.l}
+          </button>
+        );
+      })}
+    </div>
+  );
+  const elFiltroModif = () => (
+    <select value={filtroModif} onChange={e => setFiltroModif(e.target.value as "qualquer" | "hoje" | "7d" | "30d")}
+      style={{ ...inputStyle, maxWidth: 250, borderColor: filtroModif !== "qualquer" ? "#bfdbfe" : "#e5e7eb", background: filtroModif !== "qualquer" ? "#eff6ff" : "#ffffff", fontWeight: filtroModif !== "qualquer" ? 700 : 400 }}>
+      <option value="qualquer">🕘 Modificação: qualquer data</option>
+      <option value="hoje">🕘 Modificadas hoje</option>
+      <option value="7d">🕘 Modificadas nos últimos 7 dias</option>
+      <option value="30d">🕘 Modificadas nos últimos 30 dias</option>
+    </select>
+  );
+  const totalFiltrosGerais = (filtroStatus !== "todos" ? 1 : 0) + (filtroSuporte !== "todos" ? 1 : 0) + (filtroDesconto !== "todos" ? 1 : 0) + (filtroModif !== "qualquer" ? 1 : 0);
+
+  // 📱 14/11/2026 — CELULAR: cada venda é um cartão em 3 colunas
+  //    [dados: cliente, CPF | UF | Infra, plano + valor | forma, vendedor · equipe, data]  [status + motivo + agendamento]  [ver / editar / lixeira]
+  //    Usa os MESMOS desenhos das células da tabela (renderCelulaTabela), então o que aparece é igual ao computador.
+  //    Os filtros dos funis ficam no painel "Filtros" (o cabeçalho da tabela não existe no celular).
+  const colunaLista = (...slugs: string[]) => slugs.map(sl => colunasTabelaTodas.find(c => c.slug === sl)).find(Boolean) || null;
+  const totalFiltrosColuna = colunasRender.reduce((t: number, c: any) => t + chavesFiltroDaColuna(c).filter(filtroConta).length, 0);
+  const totalFiltrosCelular = () => totalFiltrosColuna + totalFiltrosGerais;
+  const renderListaCelular = (): ReactNode => {
+    const cNome = colunaLista("nome"), cPlano = colunaLista("plano_escolhido", "plano"), cVend = colunaLista("vendedor");
+    const cStatus = colunaLista("status_venda"), cData = colunaLista("data_proposta");
+    const btnAcao = (bg: string, cor: string, borda: string): React.CSSProperties => ({ background: bg, color: cor, border: `1px solid ${borda}`, borderRadius: 10, width: 38, height: 38, fontSize: 15, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", padding: 0 });
+    return (
+      <div data-lista-celular="1" style={{ display: "grid", gap: 10, paddingBottom: 96 }}>
+        <style>{`
+          [data-lista-celular] .vc-dados span { white-space: normal !important; }
+          [data-lista-celular] .vc-dados [data-cpf-uf], [data-lista-celular] .vc-dados [data-cpf-uf] span { white-space: nowrap !important; }
+          [data-lista-celular] .vc-status span { white-space: normal !important; }
+          [data-lista-celular] .vc-status [data-motivo-reprovacao] { max-width: 118px !important; }
+        `}</style>
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 48px", gap: 8 }}>
+        <button type="button" data-btn-filtros-celular="1" onClick={() => setFiltrosCelularAbertos(true)}
+          style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8, background: totalFiltrosCelular() ? "#2563eb" : "#fff", color: totalFiltrosCelular() ? "#fff" : "#2563eb",
+            border: "1px solid #bfdbfe", borderRadius: 12, padding: "11px 14px", fontSize: 14, fontWeight: 800, cursor: "pointer" }}>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill={totalFiltrosCelular() ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 5h18l-7 8.5V19l-4 2v-7.5L3 5z" /></svg>
+          Filtros{totalFiltrosCelular() ? ` (${totalFiltrosCelular()})` : ""}
+        </button>
+        <button type="button" onClick={recarregarTudo} disabled={atualizando} aria-label="Atualizar vendas" title="Atualizar"
+          style={{ border: "1px solid #bfdbfe", background: "#fff", color: "#2563eb", borderRadius: 12, fontSize: 18, cursor: atualizando ? "wait" : "pointer" }}>
+          <span style={{ display: "inline-block", animation: atualizando ? "giraAtualiza 0.8s linear infinite" : "none" }}>🔄</span>
+        </button>
+        </div>
+        {(telaCarregando || aguardandoTudo) ? (
+          <div style={{ ...cardStyle, padding: 28, textAlign: "center", color: "#6b7280", fontSize: 13 }}>⏳ Carregando...</div>
+        ) : propostasFiltradas.length === 0 ? (
+          <div style={{ ...cardStyle, padding: 28, textAlign: "center", color: "#6b7280", fontSize: 13 }}>
+            {busca || filtroStatus !== "todos" || totalFiltrosColuna ? "Nenhum resultado pros filtros" : podeVerTudo ? "Nenhuma proposta cadastrada ainda" : "Você ainda não cadastrou nenhuma proposta"}
+          </div>
+        ) : propostasPagina.map(v => (
+          <div key={v.id} data-cartao-venda={v.id}
+            style={{ ...cardStyle, padding: 12, display: "grid", gridTemplateColumns: "minmax(0, 1fr) auto 38px", gap: 10, alignItems: "start" }}>
+            <div className="vc-dados" style={{ display: "grid", gap: 6, minWidth: 0 }}>
+              {cNome && <div>{renderCelulaTabela(cNome, v)}</div>}
+              {cPlano && <div>{renderCelulaTabela(cPlano, v)}</div>}
+              {cVend && <div>{renderCelulaTabela(cVend, v)}</div>}
+              {cData && <div style={{ fontSize: 11 }}>{renderCelulaTabela(cData, v)}{linhaUltimaAlteracao(v)}</div>}
+            </div>
+            <div className="vc-status" style={{ maxWidth: 124 }}>{cStatus ? renderCelulaTabela(cStatus, v) : null}</div>
+            <div style={{ display: "grid", gap: 6 }}>
+              <button onClick={() => setPropostaVisualizando(v)} title="Visualizar" aria-label={`Ver venda de ${v.nome}`} style={btnAcao("#ecfeff", "#0891b2", "#a5f3fc")}>👁️</button>
+              <button onClick={() => abrirEditar(v)} title="Editar" aria-label={`Editar venda de ${v.nome}`} style={btnAcao("#eff6ff", "#2563eb", "#bfdbfe")}>✏️</button>
+              {podeExcluir && <button onClick={() => excluir(v)} title="Excluir" aria-label={`Excluir venda de ${v.nome}`} style={btnAcao("#fef2f2", "#dc2626", "#fecaca")}>🗑️</button>}
+            </div>
+          </div>
+        ))}
+      </div>
+    );
+  };
+  // 📱 painel de filtros do celular: os mesmos filtros dos funis, um bloco por coluna
+  const renderPainelFiltrosCelular = (): ReactNode => {
+    if (!filtrosCelularAbertos) return null;
+    const colunas = colunasRender.filter((c: any) => c.slug !== "__acoes");
+    return (
+      <div onClick={() => setFiltrosCelularAbertos(false)} style={{ position: "fixed", inset: 0, background: "rgba(15,23,42,0.45)", zIndex: 2060, display: "flex", alignItems: "flex-end" }}>
+        <div onClick={e => e.stopPropagation()} role="dialog" aria-label="Filtros" data-painel-filtros-celular="1"
+          style={{ background: "#fff", width: "100%", maxHeight: "85vh", borderRadius: "18px 18px 0 0", display: "flex", flexDirection: "column", boxShadow: "0 -10px 30px rgba(0,0,0,0.15)" }}>
+          <div style={{ padding: "14px 16px", borderBottom: "1px solid #e5e7eb", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+            <b style={{ fontSize: 16, color: "#1f2937" }}>Filtros{totalFiltrosCelular() ? ` (${totalFiltrosCelular()})` : ""}</b>
+            <button type="button" onClick={() => setFiltrosCelularAbertos(false)} aria-label="Fechar filtros" style={{ border: "none", background: "#f3f4f6", borderRadius: 10, width: 36, height: 36, fontSize: 18, cursor: "pointer" }}>×</button>
+          </div>
+          <div style={{ overflowY: "auto", padding: "8px 16px", display: "grid", gap: 8 }}>
+            <details data-grupo-filtro="__geral" open style={{ border: `1px solid ${totalFiltrosGerais ? "#93c5fd" : "#e5e7eb"}`, borderRadius: 12, padding: "10px 12px", background: totalFiltrosGerais ? "#f8fbff" : "#fff" }}>
+              <summary style={{ cursor: "pointer", fontSize: 13, fontWeight: 800, color: "#374151", listStyle: "revert" }}>
+                Geral{totalFiltrosGerais ? <span style={{ marginLeft: 8, background: "#2563eb", color: "#fff", borderRadius: 999, padding: "1px 7px", fontSize: 11 }}>{totalFiltrosGerais}</span> : null}
+              </summary>
+              <div data-filtros-gerais="1" style={{ display: "grid", gap: 10, marginTop: 10 }}>
+                {elFiltroStatus()}
+                {elFiltroModif()}
+                {elFiltroSuporte()}
+                {elFiltroDesconto()}
+              </div>
+            </details>
+            {colunas.map((c: any) => {
+              const n = chavesFiltroDaColuna(c).filter(filtroConta).length;
+              return (
+                <details key={`${c.origem}-${c.slug}`} data-grupo-filtro={c.slug} open={n > 0} style={{ border: `1px solid ${n ? "#93c5fd" : "#e5e7eb"}`, borderRadius: 12, padding: "10px 12px", background: n ? "#f8fbff" : "#fff" }}>
+                  <summary style={{ cursor: "pointer", fontSize: 13, fontWeight: 800, color: "#374151", listStyle: "revert" }}>
+                    {c.label}{n ? <span style={{ marginLeft: 8, background: "#2563eb", color: "#fff", borderRadius: 999, padding: "1px 7px", fontSize: 11 }}>{n}</span> : null}
+                  </summary>
+                  <div style={{ display: "grid", gap: 6, marginTop: 10 }}>{conteudoFiltroColuna(c)}{filtrosExtrasDaColuna(c)}</div>
+                </details>
+              );
+            })}
+          </div>
+          <div style={{ padding: "12px 16px", borderTop: "1px solid #e5e7eb", display: "flex", gap: 10 }}>
+            <button type="button" disabled={!totalFiltrosCelular()} onClick={() => { setFiltrosColuna({}); setFiltroStatus("todos"); setFiltroSuporte("todos"); setFiltroDesconto("todos"); setFiltroModif("qualquer"); }}
+              style={{ flex: 1, border: "1px solid #fecaca", background: totalFiltrosCelular() ? "#fef2f2" : "#f9fafb", color: totalFiltrosCelular() ? "#dc2626" : "#cbd5e1", borderRadius: 12, padding: "12px", fontSize: 14, fontWeight: 700 }}>Limpar</button>
+            <button type="button" onClick={() => setFiltrosCelularAbertos(false)}
+              style={{ flex: 2, border: "none", background: "#2563eb", color: "#fff", borderRadius: 12, padding: "12px", fontSize: 14, fontWeight: 800 }}>Ver {propostasFiltradas.length.toLocaleString("pt-BR")} venda(s)</button>
+          </div>
+        </div>
+      </div>
+    );
+  };
 
   // Opções de filtro por coluna = valores distintos presentes nas propostas.
   // Colunas com mais de 150 distintos viram busca por texto, então paramos de
@@ -2177,6 +2985,7 @@ export default function Vendas() {
 
   const colunasExportaveis = [
     ...colunasRender.map(c => ({ slug: c.slug, label: String(c.label || c.slug), campo: c })),
+    ...(colunasRender.includes(COL_ULT_ALT) ? [] : [{ slug: COL_ULT_ALT.slug, label: "Última Alteração", campo: COL_ULT_ALT }]),
     { slug: "__desconto_ativo", label: "Desconto ativo", campo: { slug: "__desconto_ativo", label: "Desconto ativo", origem: "fixo", especial: "desconto" } as any },
   ];
 
@@ -2209,8 +3018,16 @@ export default function Vendas() {
     if (c.tipo === "fila") return nomePorId(filas, raw);
     if (c.tipo === "etiqueta") return nomePorId(etiquetas, raw);
     if (c.tipo === "checkbox") return raw === true ? "Sim" : "Não";
-    if (c.tipo === "data" || c.slug === "data_proposta") {
-      try { return raw ? new Date(String(raw) + "T00:00:00").toLocaleDateString("pt-BR") : ""; } catch { return String(raw || ""); }
+    if (c.slug === "data_proposta") {
+      // 📅 14/11/2026: Data da venda com a hora do lançamento (quando é o mesmo dia)
+      try {
+        const txt = raw ? dataBR(raw) : "";
+        const ca = (p as any).created_at;
+        return txt && ca && isoLocal(new Date(ca)) === String(raw).slice(0, 10) ? `${txt} ${new Date(ca).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}` : txt;
+      } catch { return String(raw || ""); }
+    }
+    if (c.tipo === "data") {
+      try { return raw ? dataBR(raw) : ""; } catch { return String(raw || ""); }
     }
     if (c.tipo === "arquivo") return Array.isArray(raw) ? raw.map((a: any) => a?.nome || a?.url || "").filter(Boolean).join(", ") : "";
     if (typeof raw === "object") return JSON.stringify(raw);
@@ -2292,6 +3109,8 @@ export default function Vendas() {
                 {camposUnificados.map(c => {
                   // 🏢 No CNPJ, esconde os campos de pessoa física (viram dados do sócio)
                   if (tipoEdit === "cnpj" && c.origem === "fixo" && ["rg", "data_nascimento", "nome_mae"].includes(c.slug)) return null;
+                  // 📅 15/11/2026: data de instalação só para BKO/gestor e só com status "Aguardando instalação" ou instalada (o vendedor usa o agendamento)
+                  if (c.origem === "fixo" && c.slug === "data_instalacao" && !(podeDataInstalacao && statusMostraDataInstalacao(form.status_venda))) return null;
                   const out = (
                     <div key={`${c.origem}-${c.slug}`} style={c.larguraTotal || c.tipo === "textarea" ? { gridColumn: "1 / -1" } : undefined}>
                       {renderCampoModal(c)}
@@ -2319,12 +3138,19 @@ export default function Vendas() {
                             ["socio_rg", "RG do Sócio", "text"],
                             ["socio_nascimento", "Data de Nascimento", "date"],
                             ["socio_nome_mae", "Nome da Mãe", "text"],
-                          ] as [string, string, string][]).map(([slug, label, tipo]) => (
-                            <div key={slug}>
-                              <label style={{ color: "#6b7280", fontSize: 10, textTransform: "uppercase", letterSpacing: 0.5, display: "block", marginBottom: 5, fontWeight: 700 }}>{label}</label>
-                              <input type={tipo} value={dadosCustomizadosEdit[slug] ?? ""} onChange={e => setDadosCustomizadosEdit(prev => ({ ...prev, [slug]: e.target.value }))} style={inputStyle} />
-                            </div>
-                          ))}
+                          ] as [string, string, string][]).map(([slug, label, tipo]) => {
+                            // ✅ 14/11/2026: nascimento do sócio — mesma regra do cliente (não futura, 18+)
+                            const erroNasc = slug === "socio_nascimento" ? conferirNascimento(dadosCustomizadosEdit[slug]) : null;
+                            return (
+                              <div key={slug}>
+                                <label style={{ color: "#6b7280", fontSize: 10, textTransform: "uppercase", letterSpacing: 0.5, display: "block", marginBottom: 5, fontWeight: 700 }}>{label}</label>
+                                <input type={tipo} data-campo={slug} value={dadosCustomizadosEdit[slug] ?? ""} max={slug === "socio_nascimento" ? isoLocal(new Date()) : undefined}
+                                  onChange={e => setDadosCustomizadosEdit(prev => ({ ...prev, [slug]: e.target.value }))}
+                                  style={{ ...inputStyle, ...(erroNasc ? { borderColor: "#fca5a5", background: "#fff7f7" } : {}) }} />
+                                {erroNasc && <small data-aviso-nascimento="socio" style={{ color: "#dc2626", fontSize: 10.5, fontWeight: 700 }}>⚠️ {erroNasc}</small>}
+                              </div>
+                            );
+                          })}
                         </div>
                       </div>,
                     ];
@@ -2354,6 +3180,43 @@ export default function Vendas() {
       )}
 
       {/* ═══ MODAL EXPORTAR EXCEL ═══ */}
+      {renderPainelFiltrosCelular()}
+      {filtroAberto && (() => {
+        const c = colunasRender.find((x: any) => `${x.origem}-${x.slug}` === filtroAberto);
+        if (!c) return null;
+        const chaves = chavesFiltroDaColuna(c);
+        const ativos = chaves.filter(filtroConta).length;
+        return (
+          <div data-balao-filtro="1" role="dialog" aria-label={`Filtros de ${c.label}`}
+            style={{ position: "fixed", left: posFiltro.left, top: posFiltro.top, width: LARGURA_BALAO_FILTRO, boxSizing: "border-box", maxHeight: "70vh", overflowY: "auto", zIndex: 2050,
+              background: "#fff", border: "1px solid #e5e7eb", borderRadius: 12, boxShadow: "0 12px 32px rgba(15,23,42,0.16)", padding: 12, display: "grid", gap: 10 }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
+              <b style={{ fontSize: 11, color: "#374151", textTransform: "uppercase", letterSpacing: 0.5 }}>Filtrar: {c.label}</b>
+              <button type="button" onClick={() => setFiltroAberto(null)} aria-label="Fechar filtro" style={{ border: "none", background: "transparent", color: "#9ca3af", fontSize: 18, lineHeight: 1, cursor: "pointer" }}>×</button>
+            </div>
+            <div style={{ display: "grid", gap: 6 }}>{conteudoFiltroColuna(c)}{filtrosExtrasDaColuna(c)}</div>
+            <div style={{ display: "flex", justifyContent: "space-between", gap: 8, borderTop: "1px solid #f1f5f9", paddingTop: 8 }}>
+              <button type="button" disabled={!ativos} onClick={() => chaves.forEach(k => filtrosColuna[k] && setarFiltroColuna(k, ""))}
+                style={{ border: "1px solid #fecaca", background: ativos ? "#fef2f2" : "#f9fafb", color: ativos ? "#dc2626" : "#cbd5e1", borderRadius: 8, padding: "6px 10px", fontSize: 11, fontWeight: 700, cursor: ativos ? "pointer" : "default" }}>
+                Limpar{ativos ? ` (${ativos})` : ""}
+              </button>
+              <button type="button" onClick={() => setFiltroAberto(null)}
+                style={{ border: "none", background: "#2563eb", color: "#fff", borderRadius: 8, padding: "6px 14px", fontSize: 11, fontWeight: 700, cursor: "pointer" }}>Pronto</button>
+            </div>
+          </div>
+        );
+      })()}
+
+      {showLixeira && (
+        <LixeiraVendas
+          onFechar={() => setShowLixeira(false)}
+          onRestaurada={async (id, nome) => {
+            await gravarLog(id, "restaurou", [{ campo: "nome", de: "(venda excluída)", para: nome || null }]);
+            await atualizarPropostaNaLista(id);
+          }}
+        />
+      )}
+
       {showExportModal && (
         <div onClick={() => !exportando && setShowExportModal(false)}
           style={{ position: "fixed", inset: 0, background: "rgba(15,23,42,0.5)", backdropFilter: "blur(4px)", zIndex: 2100, display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }}>
@@ -2521,6 +3384,17 @@ export default function Vendas() {
             Exportar Excel
           </button>
 
+          {podeVerLixeira && (
+            <button onClick={() => setShowLixeira(true)} title="Vendas excluídas — ver e restaurar"
+              style={{
+                flex: isMobile ? 1 : "0 0 auto",
+                background: "#fef2f2", color: "#b91c1c", border: "1px solid #fecaca",
+                borderRadius: 10, padding: "10px 18px", fontSize: 13, cursor: "pointer", fontWeight: 700, whiteSpace: "nowrap",
+              }}>
+              🗑️ Lixeira
+            </button>
+          )}
+
           {podeEditarCamposCustom && (
             <button onClick={() => router.push("/crm/editor-proposta")} title="Configurar campos da proposta"
               style={{
@@ -2546,7 +3420,13 @@ export default function Vendas() {
       </div>
 
       {/* ═══ KPIs QUICK STATS ═══ */}
-      <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr 1fr" : "repeat(5, 1fr)", gap: isMobile ? 10 : 12 }}>
+      {isMobile && <style>{`
+        [data-kpis-celular] > div { flex: 0 0 auto; min-width: 124px; padding: 10px 12px !important; grid-column: auto !important; }
+        [data-kpis-celular] > div > p:nth-child(2) { font-size: 18px !important; }
+      `}</style>}
+      <div data-kpis-celular={isMobile ? "1" : undefined} style={isMobile
+        ? { display: "flex", gap: 8, overflowX: "auto", paddingBottom: 4, scrollSnapType: "x proximity" }
+        : { display: "grid", gridTemplateColumns: "repeat(5, 1fr)", gap: 12 }}>
         <div style={{ ...cardStyle, padding: 14, borderTop: "3px solid #2563eb" }}>
           <p style={{ color: "#6b7280", fontSize: 10, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.5, margin: 0 }}>📊 Visíveis</p>
           <p style={{ color: "#2563eb", fontSize: 22, fontWeight: 800, margin: "4px 0 0", letterSpacing: -0.5 }}>{numCard(totalVisivel)}</p>
@@ -2579,69 +3459,15 @@ export default function Vendas() {
 
       {/* ═══ FILTROS ═══ */}
       <div style={{ ...cardStyle, padding: 14, display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
+        <span style={{ display: "grid", gap: 3, flex: "1 1 200px", maxWidth: isMobile ? "none" : 360 }}>
         <input placeholder="🔍 Buscar por nome, CPF, vendedor..." value={busca} onChange={e => setBusca(e.target.value)}
-          style={{ ...inputStyle, maxWidth: 360, flex: "1 1 200px", borderRadius: 20 }} />
-        <select value={filtroStatus} onChange={e => setFiltroStatus(e.target.value)} style={{ ...inputStyle, maxWidth: 220 }}
-          disabled={!cargaCompleta} title={!cargaCompleta ? "Aguarde: carregando as demais vendas" : undefined}>
-          <option value="todos">Status: Todos</option>
-          {statusOpcoesFiltro.map(s => <option key={s} value={s}>{statusMeta(s).emoji} {s}</option>)}
-        </select>
-        <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
-          {([
-            { k: "todos", l: "Suporte: Todos", cor: "#2563eb", bg: "#eff6ff", border: "#bfdbfe" },
-            { k: "ativo", l: "Ativo", cor: SUPORTE_STATUS_META.ativo.cor, bg: SUPORTE_STATUS_META.ativo.bg, border: SUPORTE_STATUS_META.ativo.border },
-            { k: "pendente", l: "Pendente", cor: SUPORTE_STATUS_META.pendente.cor, bg: SUPORTE_STATUS_META.pendente.bg, border: SUPORTE_STATUS_META.pendente.border },
-            { k: "finalizado", l: "Finalizado", cor: SUPORTE_STATUS_META.finalizado.cor, bg: SUPORTE_STATUS_META.finalizado.bg, border: SUPORTE_STATUS_META.finalizado.border },
-            { k: "sem", l: "Sem suporte", cor: SUPORTE_STATUS_META.sem.cor, bg: SUPORTE_STATUS_META.sem.bg, border: SUPORTE_STATUS_META.sem.border },
-          ] as { k: "todos" | "ativo" | "pendente" | "finalizado" | "sem"; l: string; cor: string; bg: string; border: string }[]).map(o => {
-            const at = filtroSuporte === o.k;
-            return (
-              <button key={o.k} onClick={() => setFiltroSuporte(o.k)}
-                style={{
-                  background: at ? o.cor : o.bg,
-                  color: at ? "#ffffff" : o.cor,
-                  border: `1px solid ${at ? o.cor : o.border}`,
-                  borderRadius: 20,
-                  padding: "7px 13px",
-                  fontSize: 12,
-                  fontWeight: 800,
-                  cursor: "pointer",
-                  whiteSpace: "nowrap",
-                  boxShadow: at ? `0 4px 10px ${o.cor}30` : "none",
-                }}>
-                {o.l}
-              </button>
-            );
-          })}
-        </div>
-        {/* 📅 Toggles de periodo rapido (padrao = Hoje) */}
-        <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
-          {([
-            { k: "todos", l: DESCONTO_META.todos.label, cor: DESCONTO_META.todos.cor, bg: DESCONTO_META.todos.bg, border: DESCONTO_META.todos.border },
-            { k: "ativo", l: "Ativo", cor: DESCONTO_META.ativo.cor, bg: DESCONTO_META.ativo.bg, border: DESCONTO_META.ativo.border },
-            { k: "sem", l: "Sem desconto", cor: DESCONTO_META.sem.cor, bg: DESCONTO_META.sem.bg, border: DESCONTO_META.sem.border },
-          ] as { k: "todos" | "ativo" | "sem"; l: string; cor: string; bg: string; border: string }[]).map(o => {
-            const at = filtroDesconto === o.k;
-            return (
-              <button key={o.k} onClick={() => setFiltroDesconto(o.k)}
-                style={{
-                  background: at ? o.cor : o.bg,
-                  color: at ? "#ffffff" : o.cor,
-                  border: `1px solid ${at ? o.cor : o.border}`,
-                  borderRadius: 20,
-                  padding: "7px 13px",
-                  fontSize: 12,
-                  fontWeight: 800,
-                  cursor: "pointer",
-                  whiteSpace: "nowrap",
-                  boxShadow: at ? `0 4px 10px ${o.cor}30` : "none",
-                }}>
-                {o.l}
-              </button>
-            );
-          })}
-        </div>
-        <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
+          style={{ ...inputStyle, maxWidth: isMobile ? "none" : 360, width: "100%", boxSizing: "border-box", borderRadius: 20 }} />
+          {busca.trim() && tamanhoBusca(busca) < MIN_BUSCA && <small data-aviso-busca="1" style={{ color: "#9ca3af", fontSize: 11, paddingLeft: 12 }}>Digite pelo menos 3 letras ou números</small>}
+        </span>
+        {!isMobile && elFiltroStatus()}
+        {!isMobile && elFiltroSuporte()}
+        {!isMobile && elFiltroDesconto()}
+        <div data-periodo-rapido="1" style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: isMobile ? "nowrap" : "wrap", overflowX: isMobile ? "auto" : undefined, width: isMobile ? "100%" : undefined, paddingBottom: isMobile ? 2 : undefined }}>
           {([
             { k: "hoje", l: "Hoje" },
             { k: "7d", l: "7 dias" },
@@ -2658,24 +3484,13 @@ export default function Vendas() {
             );
           })}
           {rangeRapido === "custom" && (
-            <div style={{ display: "flex", alignItems: "center", gap: 8, background: "#f9fafb", border: "1px solid #e5e7eb", borderRadius: 10, padding: "5px 12px" }}>
-              <span style={{ color: "#6b7280", fontSize: 11, whiteSpace: "nowrap", fontWeight: 600 }}>📅 De:</span>
-              <input type="date" value={filtroDataInicio} onChange={e => setFiltroDataInicio(e.target.value)} max={filtroDataFim || undefined}
-                style={{ background: "transparent", border: "none", color: "#1f2937", fontSize: 12, padding: "5px 0", outline: "none", fontWeight: 600 }} />
-              <span style={{ color: "#6b7280", fontSize: 11, whiteSpace: "nowrap", fontWeight: 600 }}>Até:</span>
-              <input type="date" value={filtroDataFim} onChange={e => setFiltroDataFim(e.target.value)} min={filtroDataInicio || undefined}
-                style={{ background: "transparent", border: "none", color: "#1f2937", fontSize: 12, padding: "5px 0", outline: "none", fontWeight: 600 }} />
-            </div>
+            <span data-periodo-personalizado="1" style={{ flex: "0 0 auto" }}>
+              <IntervaloDatas de={filtroDataInicio} ate={filtroDataFim} ariaLabel="Período personalizado (data da venda)"
+                onChange={(a, b) => { setFiltroDataInicio(a); setFiltroDataFim(b); }} />
+            </span>
           )}
         </div>
-        {/* 🕘 Filtro por DATA DA ÚLTIMA MODIFICAÇÃO (updated_at; sem edição, vale o cadastro) */}
-        <select value={filtroModif} onChange={e => setFiltroModif(e.target.value as "qualquer" | "hoje" | "7d" | "30d")}
-          style={{ ...inputStyle, maxWidth: 250, borderColor: filtroModif !== "qualquer" ? "#bfdbfe" : "#e5e7eb", background: filtroModif !== "qualquer" ? "#eff6ff" : "#ffffff", fontWeight: filtroModif !== "qualquer" ? 700 : 400 }}>
-          <option value="qualquer">🕘 Modificação: qualquer data</option>
-          <option value="hoje">🕘 Modificadas hoje</option>
-          <option value="7d">🕘 Modificadas nos últimos 7 dias</option>
-          <option value="30d">🕘 Modificadas nos últimos 30 dias</option>
-        </select>
+        {!isMobile && elFiltroModif()}
         {(busca || filtroStatus !== "todos" || filtroSuporte !== "todos" || filtroDesconto !== "todos" || rangeRapido !== "hoje" || filtroModif !== "qualquer" || filaFiltro || Object.keys(filtrosColuna).length > 0) && (
           <button onClick={() => { setBusca(""); setFiltroStatus("todos"); setFiltroSuporte("todos"); setFiltroDesconto("todos"); setFiltrosColuna({}); setFiltroModif("qualquer"); setFilaFiltro(""); aplicarRange("hoje"); }}
             style={{ background: "#fef2f2", border: "1px solid #fecaca", color: "#dc2626", borderRadius: 10, padding: "8px 14px", fontSize: 12, cursor: "pointer", fontWeight: 700 }}>
@@ -2684,7 +3499,8 @@ export default function Vendas() {
         )}
       </div>
 
-      {/* ═══ TABELA ═══ */}
+      {/* ═══ TABELA (computador) / CARTÕES (celular) ═══ */}
+      {isMobile ? renderListaCelular() : (
       <div style={{ ...cardStyle, overflow: "hidden" }}>
         {tabelaTransborda && (
           <div ref={topScrollerRef}
@@ -2718,55 +3534,33 @@ export default function Vendas() {
             style={{ width: "100%", borderCollapse: "collapse", minWidth: isMobile ? 720 : "auto" }}>
             <thead>
               <tr style={{ background: "#f9fafb" }}>
-                {colunasRender.map(c => (
-                  <th key={`th-${c.origem}-${c.slug}`}
+                {colunasRender.map(c => {
+                  const chave = `${c.origem}-${c.slug}`;
+                  const ativos = chavesFiltroDaColuna(c).filter(filtroConta).length;
+                  const aberto = filtroAberto === chave;
+                  return (
+                  <th key={`th-${chave}`}
                     style={{ padding: "12px 16px", color: "#6b7280", fontSize: 11, textAlign: "left", textTransform: "uppercase", letterSpacing: 0.5, whiteSpace: "nowrap", fontWeight: 700, borderBottom: "1px solid #e5e7eb" }}>
-                    {c.label}
+                    <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+                      {c.label}
+                      <button type="button" data-btn-filtro={chave} aria-label={`Filtrar ${c.label}`} title={ativos ? `${ativos} filtro(s) ativo(s)` : `Filtrar ${c.label}`}
+                        onClick={e => { e.stopPropagation(); abrirFiltroColuna(chave, e.currentTarget); }}
+                        style={{
+                          display: "inline-flex", alignItems: "center", gap: 3, border: `1px solid ${ativos || aberto ? "#93c5fd" : "transparent"}`,
+                          background: ativos ? "#2563eb" : aberto ? "#eff6ff" : "transparent", color: ativos ? "#fff" : aberto ? "#2563eb" : "#9ca3af",
+                          borderRadius: 6, padding: "2px 4px", cursor: "pointer", lineHeight: 1,
+                        }}>
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill={ativos ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 5h18l-7 8.5V19l-4 2v-7.5L3 5z" /></svg>
+                        {ativos > 0 && <span style={{ fontSize: 9.5, fontWeight: 800 }}>{ativos}</span>}
+                      </button>
+                    </span>
                   </th>
-                ))}
+                  );
+                })}
                 <th key="th-acoes"
                   style={{ padding: "12px 16px", color: "#6b7280", fontSize: 11, textAlign: "left", textTransform: "uppercase", letterSpacing: 0.5, whiteSpace: "nowrap", fontWeight: 700, borderBottom: "1px solid #e5e7eb" }}>
                   Ações
                 </th>
-              </tr>
-              <tr style={{ background: "#fbfbfc" }}>
-                {colunasRender.map(c => (
-                  <th key={`fil-${c.origem}-${c.slug}`}
-                    style={{ padding: "6px 12px", borderBottom: "1px solid #e5e7eb" }}>
-                    {c.especial === "ultima"
-                      ? (
-                        <div style={{ display: "flex", flexDirection: "column", gap: 3 }}>
-                          <input type="date" title="De (data inicial)" value={filtrosColuna["__ultima_alteracao__de"] ?? ""} max={filtrosColuna["__ultima_alteracao__ate"] || undefined}
-                            onChange={e => setarFiltroColuna("__ultima_alteracao__de", e.target.value)} style={filtroInputStyle} />
-                          <input type="date" title="Até (data final)" value={filtrosColuna["__ultima_alteracao__ate"] ?? ""} min={filtrosColuna["__ultima_alteracao__de"] || undefined}
-                            onChange={e => setarFiltroColuna("__ultima_alteracao__ate", e.target.value)} style={filtroInputStyle} />
-                        </div>
-                      )
-                      : c.especial === "suporte"
-                        ? (() => {
-                          const valSup = filtrosColuna["__suporte"] ?? "";
-                          const metaSup = valSup ? SUPORTE_STATUS_META[valSup] : { cor: "#2563eb", bg: "#eff6ff", border: "#bfdbfe" };
-                          return (
-                            <select value={valSup} onChange={e => setarFiltroColuna("__suporte", e.target.value)}
-                              style={{
-                                ...filtroInputStyle,
-                                background: metaSup.bg,
-                                color: metaSup.cor,
-                                borderColor: metaSup.border,
-                                fontWeight: 800,
-                              }}>
-                              <option value="">Todos</option>
-                              <option value="ativo">Ativo</option>
-                              <option value="pendente">Pendente</option>
-                              <option value="finalizado">Finalizado</option>
-                              <option value="sem">Sem suporte</option>
-                            </select>
-                          );
-                        })()
-                      : renderFiltroColuna(c)}
-                  </th>
-                ))}
-                <th key="fil-acoes" style={{ padding: "6px 12px", borderBottom: "1px solid #e5e7eb" }}></th>
               </tr>
             </thead>
             <tbody>
@@ -2801,6 +3595,7 @@ export default function Vendas() {
                     {colunasRender.map(c => (
                       <td key={`td-${c.origem}-${c.slug}`} style={{ padding: "12px 16px" }}>
                         {c.especial === "ultima" ? renderUltimaAlteracao(v) : c.especial === "suporte" ? renderSuporteTabela(v) : renderCelulaTabela(c, v)}
+                        {c.slug === "data_proposta" && c.origem === "fixo" && ultimaNaData && linhaUltimaAlteracao(v)}
                       </td>
                     ))}
                     <td style={{ padding: "12px 16px" }}>
@@ -2822,6 +3617,7 @@ export default function Vendas() {
           </table>
         </div>
       </div>
+      )}
 
       {propostasFiltradas.length > POR_PAGINA && (
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, marginTop: 12, flexWrap: "wrap" as const }}>
@@ -2907,49 +3703,79 @@ export default function Vendas() {
                 </div>
               </div>
 
-              <ViewSection
-                titulo="📋 Informações"
-                campos={(() => {
-                  const ehCnpj = propostaEhCnpj(propostaVisualizando);
-                  const dc = propostaVisualizando.dados_customizados || {};
-                  // bloco extra de CNPJ/sócio, inserido logo após o campo CNPJ
-                  const extrasCnpj: [string, any][] = [];
-                  if (ehCnpj) {
-                    for (const [slug, label] of Object.entries(LABELS_CNPJ)) {
-                      let v = dc[slug];
-                      if (slug === "socio_nascimento" && v) {
-                        try { v = new Date(String(v) + "T00:00:00").toLocaleDateString("pt-BR"); } catch { /* mantém */ }
-                      }
-                      extrasCnpj.push([label, v ?? ""]);
+              {(() => {
+                // 👁️ 14/11/2026: detalhes em blocos (Dados da proposta / Pessoais / Endereço / Contato / Plano / Agendamento /
+                //    Observações), escondendo os campos vazios — o botão no fim mostra os vazios se precisar.
+                const pv: any = propostaVisualizando;
+                const ehCnpj = propostaEhCnpj(propostaVisualizando);
+                const dc = propostaVisualizando.dados_customizados || {};
+                const vazio = (v: any) => v === "" || v === null || v === undefined || (typeof v === "string" && (v.trim() === "" || v.trim() === "—"));
+                const secaoDe = (idx: number): string => {
+                  const c = camposUnificados[idx];
+                  if (c.origem === "fixo") return c.secao || "proposta";
+                  if (c.tipo === "textarea") return "observacoes";
+                  for (let i = idx - 1; i >= 0; i--) if (camposUnificados[i].origem === "fixo" && camposUnificados[i].secao) return camposUnificados[i].secao!;
+                  return "personalizado";
+                };
+                type Linha = { label: string; valor: any; largo?: boolean };
+                const grupos = new Map<string, Linha[]>();
+                const add = (sec: string, l: Linha) => { if (!grupos.has(sec)) grupos.set(sec, []); grupos.get(sec)!.push(l); };
+                let vazios = 0;
+                camposUnificados.forEach((c, idx) => {
+                  if (c.slug === "status_venda" || c.slug === "valor_plano" || c.slug === "vendedor" || (c.tipo as string) === "arquivo") return;
+                  let v = c.origem === "fixo" ? pv[c.slug] : dc[c.slug];
+                  if (c.tipo === "checkbox") v = v === true ? "Sim" : "";
+                  else if (c.tipo === "moeda" && !vazio(v)) v = `R$ ${Number(v).toFixed(2).replace(".", ",")}`;
+                  else if (c.slug === "data_proposta" && !vazio(v)) {
+                    try { const ca = pv.created_at; v = dataBR(v) + (ca && isoLocal(new Date(ca)) === String(pv.data_proposta).slice(0, 10) ? ` às ${new Date(ca).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}` : ""); } catch { /* mantém */ }
+                  }
+                  else if (c.tipo === "data" && !vazio(v)) v = dataBR(v);
+                  else if (c.tipo === "vendedor" && v) v = nomeVendedor(v);
+                  else if ((c.tipo as string) === "equipe" && v) v = nomePorId(equipesParaNome, v);
+                  else if ((c.tipo as string) === "fila" && v) v = nomePorId(filas, v);
+                  else if ((c.tipo as string) === "etiqueta" && v) v = nomePorId(etiquetas, v);
+                  else if ((c.tipo as string) === "usuario" && v) v = nomeVendedor(String(v));
+                  else if (c.slug === "data_nascimento" && !vazio(v)) v = dataBR(v);
+                  let label = c.label;
+                  if (ehCnpj && c.origem === "fixo") {
+                    if (c.slug === "cpf") label = "CNPJ";
+                    else if (c.slug === "nome") label = "Razão Social";
+                    else if (["rg", "data_nascimento", "nome_mae"].includes(c.slug)) return; // são do sócio no CNPJ
+                  }
+                  if (c.slug === "data_nascimento" && !vazio(pv.data_nascimento)) {
+                    const id = (() => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(pv.data_nascimento)); if (!m) return null; const h = new Date(); let a = h.getFullYear() - +m[1]; if (h.getMonth() + 1 < +m[2] || (h.getMonth() + 1 === +m[2] && h.getDate() < +m[3])) a--; return a; })();
+                    if (id != null && id >= 0) v = `${v} (${id} anos)`;
+                  }
+                  if (vazio(v) && !verVaziosDetalhe) { vazios++; return; }
+                  const sec = secaoDe(idx);
+                  const txt = vazio(v) ? "" : String(v);
+                  add(sec, { label, valor: txt, largo: c.tipo === "textarea" || !!c.larguraTotal });
+                  // 🏢 logo após o CNPJ, Nome Fantasia / Inscrição / Sócio
+                  if (ehCnpj && c.origem === "fixo" && c.slug === "cpf") {
+                    for (const [slug, lab] of Object.entries(LABELS_CNPJ)) {
+                      let x = dc[slug];
+                      if (slug === "socio_nascimento" && x) { try { x = dataBR(x); } catch { /* mantém */ } }
+                      if (vazio(x) && !verVaziosDetalhe) { vazios++; continue; }
+                      add(sec, { label: lab, valor: x ?? "" });
                     }
                   }
-                  const linhas: [string, any][] = [];
-                  for (const c of camposUnificados) {
-                    if (c.slug === "status_venda" || c.slug === "valor_plano" || c.slug === "vendedor" || (c.tipo as string) === "arquivo") continue;
-                    let v = c.origem === "fixo" ? (propostaVisualizando as any)[c.slug] : propostaVisualizando.dados_customizados?.[c.slug];
-                    if (c.tipo === "checkbox") v = v === true ? "Sim" : v === false ? "Não" : "";
-                    else if (c.tipo === "moeda" && v) v = `R$ ${Number(v).toFixed(2).replace(".", ",")}`;
-                    else if (c.tipo === "data" && v) v = new Date(v + "T00:00:00").toLocaleDateString("pt-BR");
-                    else if (c.tipo === "vendedor" && v) v = nomeVendedor(v);
-                    else if ((c.tipo as string) === "equipe" && v) v = nomePorId(equipesParaNome, v);
-                    else if ((c.tipo as string) === "fila" && v) v = nomePorId(filas, v);
-                    else if ((c.tipo as string) === "etiqueta" && v) v = nomePorId(etiquetas, v);
-                    else if ((c.tipo as string) === "usuario" && v) v = nomeVendedor(String(v));
-                    let label = c.label;
-                    if (ehCnpj && c.origem === "fixo") {
-                      if (c.slug === "cpf") label = "CNPJ";
-                      else if (c.slug === "nome") label = "Razão Social";
-                      else if (["rg", "data_nascimento", "nome_mae"].includes(c.slug)) continue; // são do sócio no CNPJ
-                    }
-                    linhas.push([label, v]);
-                    // 🏢 logo após o CNPJ, despeja Nome Fantasia / Inscrição / Sócio
-                    if (ehCnpj && c.origem === "fixo" && c.slug === "cpf") {
-                      linhas.push(...extrasCnpj);
-                    }
-                  }
-                  return linhas;
-                })()}
-              />
+                });
+                const ordem = ["proposta", "pessoais", "endereco", "contato", "plano", "agendamento", "personalizado", "observacoes"];
+                const titulo = (k: string) => k === "observacoes" ? "📝 Observações" : k === "personalizado" ? "⚙️ Outros dados" : (SECOES_LABEL as any)[k]?.titulo || k;
+                const secoes = [...grupos.entries()].sort((a, b) => ordem.indexOf(a[0]) - ordem.indexOf(b[0]));
+                return (
+                  <>
+                    {secoes.map(([k, linhas]) => <ViewSection key={k} titulo={titulo(k)} cor={(SECOES_LABEL as any)[k]?.cor} campos={linhas} />)}
+                    {(vazios > 0 || verVaziosDetalhe) && (
+                      <button type="button" data-ver-vazios="1" onClick={() => setVerVaziosDetalhe(x => !x)}
+                        style={{ alignSelf: "flex-start", background: "none", border: "none", color: "#6b7280", fontSize: 12, fontWeight: 700, cursor: "pointer", padding: 0, textDecoration: "underline" }}>
+                        {verVaziosDetalhe ? "Esconder campos vazios" : `Mostrar ${vazios} campo${vazios === 1 ? "" : "s"} vazio${vazios === 1 ? "" : "s"}`}
+                      </button>
+                    )}
+                  </>
+                );
+              })()}
+
 
               {camposUnificados.filter(c => (c.tipo as string) === "arquivo").map(c => {
                 const arquivos: AnexoMeta[] = Array.isArray(propostaVisualizando.dados_customizados?.[c.slug])
@@ -3065,7 +3891,7 @@ export default function Vendas() {
       {/* ═══ BOTÕES FLUTUANTES 🔄↑↓ ═══ */}
       <div style={{
         position: "fixed", right: 16, bottom: 20, zIndex: 1500,
-        display: "flex", flexDirection: "column", gap: 6,
+        display: isMobile ? "none" : "flex", flexDirection: "column", gap: 6, // 📱 no celular cobriam os botões dos cartões; o 🔄 fica ao lado de "Filtros"
       }}>
         <style>{`@keyframes giraAtualiza { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }`}</style>
         <button onClick={recarregarTudo} disabled={atualizando}
@@ -3108,31 +3934,32 @@ export default function Vendas() {
   );
 }
 
-function ViewSection({ titulo, campos }: { titulo: string; campos: [string, any][] }) {
-  const todosVazios = campos.every(([, v]) => !v && v !== false);
+type LinhaView = { label: string; valor: any; largo?: boolean };
+function ViewSection({ titulo, campos, cor }: { titulo: string; campos: LinhaView[]; cor?: string }) {
+  const todosVazios = campos.every(({ valor: v }) => !v && v !== false);
   return (
-    <div>
-      <h3 style={{ color: "#6b7280", fontSize: 11, fontWeight: 700, margin: "0 0 10px", textTransform: "uppercase", letterSpacing: 0.5 }}>{titulo}</h3>
+    <div data-secao-detalhe={titulo}>
+      <h3 style={{ color: cor || "#6b7280", fontSize: 11, fontWeight: 800, margin: "0 0 8px", textTransform: "uppercase", letterSpacing: 0.5 }}>{titulo}</h3>
       {todosVazios ? (
         <p style={{ color: "#9ca3af", fontSize: 12, margin: 0, fontStyle: "italic" }}>Nenhuma informação cadastrada</p>
       ) : (
         <div style={{
-          display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
-          gap: 14, background: "#f9fafb", padding: 16, borderRadius: 12,
-          border: "1px solid #e5e7eb",
+          display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))",
+          gap: 12, background: "#f9fafb", padding: 14, borderRadius: 12,
+          border: "1px solid #e5e7eb", borderLeft: cor ? `3px solid ${cor}` : "1px solid #e5e7eb",
         }}>
-          {campos.map(([label, valor]) => (
-            <div key={label}>
-              <p style={{ color: "#9ca3af", fontSize: 10, margin: 0, textTransform: "uppercase", letterSpacing: 0.3, fontWeight: 700 }}>{label}</p>
-              <p style={{
-                color: valor || valor === false ? "#1f2937" : "#d1d5db",
-                fontSize: 13, margin: "3px 0 0", wordBreak: "break-word",
-                fontWeight: valor || valor === false ? 600 : 400,
-              }}>
-                {valor !== "" && valor !== null && valor !== undefined ? String(valor) : "—"}
-              </p>
-            </div>
-          ))}
+          {campos.map(({ label, valor, largo }) => {
+            const tem = valor !== "" && valor !== null && valor !== undefined;
+            return (
+              <div key={label} style={largo ? { gridColumn: "1 / -1" } : undefined}>
+                <p style={{ color: "#9ca3af", fontSize: 10, margin: 0, textTransform: "uppercase", letterSpacing: 0.3, fontWeight: 700 }}>{label}</p>
+                <p style={{
+                  color: tem ? "#1f2937" : "#d1d5db", fontSize: 13, margin: "3px 0 0", wordBreak: "break-word",
+                  whiteSpace: largo ? "pre-wrap" : undefined, fontWeight: tem ? 600 : 400,
+                }}>{tem ? String(valor) : "—"}</p>
+              </div>
+            );
+          })}
         </div>
       )}
     </div>

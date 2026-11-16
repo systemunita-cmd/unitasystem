@@ -1,6 +1,7 @@
 "use client";
 import { useState, useEffect, useRef } from "react";
 import { supabase } from "../../lib/supabase";
+import { avisarEntradaRegistrada } from "../../lib/ponto_eventos";
 
 // ═══════════════════════════════════════════════════════════════════════
 // 🕐 Bater Ponto — página lateral do CRM (por login)
@@ -28,6 +29,8 @@ const TIPO_COR: Record<string, string> = {
 };
 
 type Func = { id: string; nome: string; cargo: string };
+// 🔓 16/11/2026: depois da Entrada, avisa a trava do CRM para liberar sozinho (ver lib/ponto_eventos.ts)
+const avisarEntrada = avisarEntradaRegistrada;
 async function inserirPonto(payload: Record<string, any>) {
   let resultado = await supabase.from("ponto_registros").insert(payload);
   if (resultado.error && /funcionario_id/i.test(resultado.error.message || "")) {
@@ -260,6 +263,7 @@ export default function BaterPontoPage() {
     setFoto("");
     setUltima({ tipo, hora: hora(agora.toISOString()), comGps: !!loc });
     carregarBatidasHoje(func.nome);
+    avisarEntrada(tipo);
   };
 
   // 🛰️ Bate ponto SÓ com GPS (sem selfie) — pra usuários internos.
@@ -294,6 +298,7 @@ export default function BaterPontoPage() {
     }
     setUltima({ tipo, hora: hora(agora.toISOString()), comGps: true });
     carregarBatidasHoje(func.nome);
+    avisarEntrada(tipo);
   };
 
   const proximoTipo = TIPOS[batidasHoje.length] || "Marcação";

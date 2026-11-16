@@ -1,5 +1,6 @@
 "use client";
 import { useState, useEffect } from "react";
+import { IntervaloDatas } from "../../components/IntervaloDatas";
 import { supabase } from "../../lib/supabase";
 import { useTemPermissao } from "../../hooks/useTemPermissao";
 import * as XLSX from "xlsx";
@@ -320,12 +321,8 @@ export function RelatoriosSection() {
           {periodo === "customizado" && (
             <div style={{ display: "flex", gap: 12, marginTop: 14 }}>
               <div style={{ flex: 1 }}>
-                <label style={{ color: "#6b7280", fontSize: 10, fontWeight: 700, display: "block", marginBottom: 4, textTransform: "uppercase" }}>De:</label>
-                <input type="date" value={dataInicio} onChange={e => setDataInicio(e.target.value)} style={{ ...IS, colorScheme: "light" }} />
-              </div>
-              <div style={{ flex: 1 }}>
-                <label style={{ color: "#6b7280", fontSize: 10, fontWeight: 700, display: "block", marginBottom: 4, textTransform: "uppercase" }}>Até:</label>
-                <input type="date" value={dataFim} onChange={e => setDataFim(e.target.value)} style={{ ...IS, colorScheme: "light" }} />
+                <label style={{ color: "#6b7280", fontSize: 10, fontWeight: 700, display: "block", marginBottom: 4, textTransform: "uppercase" }}>Período:</label>
+                <IntervaloDatas de={dataInicio} ate={dataFim} larguraTotal ariaLabel="Período do relatório" onChange={(a, b) => { setDataInicio(a); setDataFim(b); }} />
               </div>
             </div>
           )}

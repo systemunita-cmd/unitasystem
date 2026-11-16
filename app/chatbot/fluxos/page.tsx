@@ -289,19 +289,8 @@ function TVarComponent({
     : variaveis;
 
 
-  // 🛡️ Guard visual
-  if (perm.carregando) {
-    return <div style={{ padding: 32, color: "#6b7280", fontSize: 13, textAlign: "center" }}>⏳ Verificando permissões...</div>;
-  }
-  if (!podeAcessarFluxos) {
-    return (
-      <div style={{ padding: 48, textAlign: "center" }}>
-        <div style={{ fontSize: 48, marginBottom: 12 }}>🔒</div>
-        <h2 style={{ color: "#1f2937", fontSize: 18, fontWeight: 700, margin: "0 0 6px" }}>Sem acesso a Fluxos</h2>
-        <p style={{ color: "#9ca3af", fontSize: 12 }}>Grupo: <b>{perm.grupoNome || "(sem grupo)"}</b></p>
-      </div>
-    );
-  }
+  // 16/11/2026: aqui havia uma cópia do "guard" de permissão da página (perm / podeAcessarFluxos não existem
+  //   neste componente → ReferenceError ao abrir qualquer campo com "+ Variável"). A página já tem o guard dela.
   return (
     <div key={`tvar-${idSuffix}`}>
       <label style={LS}>{label}</label>
@@ -1341,7 +1330,7 @@ function saida(obj) {
         { key: "data_cancelamento", label: "Data de cancelamento" },
         { key: "operadora", label: "Operadora" },
         { key: "vendedor", label: "Vendedor" },
-        { key: "data_proposta", label: "Data da proposta" },
+        { key: "data_proposta", label: "Data da venda" },
       ];
       const mapeamento: Record<string,string> = d.mapeamento || {};
       const updateMap = (campo: string, varName: string) => {

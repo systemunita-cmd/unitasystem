@@ -37,7 +37,7 @@ export const STATUS_OPCOES = ["PENDENTE", "AGUARDANDO AUDITORIA", "CANCELADA", "
 
 export const CAMPOS_FIXOS: CampoFixoDef[] = [
   // 📋 Dados da Proposta
-  { slug: "data_proposta",      labelPadrao: "Data da Proposta",      tipo: "data",     secaoPadrao: "proposta",     obrigatorioPadrao: false, ordemPadrao: 1 },
+  { slug: "data_proposta",      labelPadrao: "Data da venda",         tipo: "data",     secaoPadrao: "proposta",     obrigatorioPadrao: false, ordemPadrao: 1 },
   { slug: "operadora",          labelPadrao: "Operadora",             tipo: "texto",    secaoPadrao: "proposta",     obrigatorioPadrao: false, ordemPadrao: 2, placeholderPadrao: "Ex: Claro, Vivo, Tim..." },
   { slug: "vendedor",           labelPadrao: "Vendedor",              tipo: "vendedor", secaoPadrao: "proposta",     obrigatorioPadrao: true,  ordemPadrao: 3 },
 
