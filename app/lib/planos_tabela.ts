@@ -62,6 +62,9 @@ export type TabelaPlanos = {
   vigenciaEm: (plano: string, instante?: string | Date | null) => VigenciaPlano | null;
   categoriaEm: (plano: string, instante?: string | Date | null) => Categoria | null;
   precoEm: (plano: string, forma: string | null | undefined, instante?: string | Date | null) => { valor: number; vigencia: VigenciaPlano } | null;
+  /** Preço para trocar o valor de uma venda já lançada: o que valia em `instante`; se naquela data o plano
+   *  ainda não tinha preço cadastrado, o 1º preço cadastrado depois dela. null = plano sem preço para essa forma. */
+  precoParaVenda: (plano: string, forma: string | null | undefined, instante?: string | Date | null) => { valor: number; vigencia: VigenciaPlano } | null;
   /** Comissão do plano para uma venda lançada em `instante` (0 se o plano não tem valor cadastrado). */
   comissaoEm: (plano: string, instante?: string | Date | null) => number;
   /** Valor vigente agora de cada plano (um por chave), para listagens. */
@@ -90,10 +93,23 @@ export function montarTabelaPlanos(vigencias: any[], categorias: any[]): TabelaP
     const valor = v ? (tipo === "dacc" ? v.preco_dacc : v.preco_boleto) : null;
     return v && valor != null ? { valor, vigencia: v } : null;
   };
+  // 16/11/2026: os preços só começaram a ser cadastrados depois que a tabela foi criada (a carga inicial,
+  //   "desde 1900", veio sem preço). Venda lançada antes do 1º preço → usa o 1º preço cadastrado depois dela.
+  const precoParaVenda = (plano: string, forma: string | null | undefined, instante?: string | Date | null) => {
+    const exato = precoEm(plano, forma, instante);
+    if (exato) return exato;
+    const tipo = tipoPrecoDaForma(forma);
+    if (!plano || !tipo) return null;
+    const depois = (vig.get(normalizarPlano(plano)) || [])
+      .filter(v => new Date(v.vigente_desde).getTime() > ms(instante) && (tipo === "dacc" ? v.preco_dacc : v.preco_boleto) != null)
+      .sort((a, b) => new Date(a.vigente_desde).getTime() - new Date(b.vigente_desde).getTime())[0];
+    if (!depois) return null;
+    return { valor: (tipo === "dacc" ? depois.preco_dacc : depois.preco_boleto) as number, vigencia: depois };
+  };
   const comissaoEm = (plano: string, instante?: string | Date | null) => vigenciaEm(plano, instante)?.comissao ?? 0;
   const atuais = () => [...vig.keys()].map(k => (vig.get(k) || []).find(v => new Date(v.vigente_desde).getTime() <= Date.now())).filter(Boolean)
     .sort((a, b) => a!.plano.localeCompare(b!.plano, "pt-BR")) as VigenciaPlano[];
-  return { vigenciaEm, categoriaEm, precoEm, comissaoEm, atuais, algumaCategoria: categorias.length > 0 };
+  return { vigenciaEm, categoriaEm, precoEm, precoParaVenda, comissaoEm, atuais, algumaCategoria: categorias.length > 0 };
 }
 
 export async function carregarTabelaPlanos(): Promise<TabelaPlanos> {

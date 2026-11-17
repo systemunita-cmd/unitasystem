@@ -675,25 +675,36 @@ export default function Vendas() {
   // 💳 13/11/2026: preço do plano é fixo — só Administração Geral / dono / super admin altera o valor de uma venda
   const podeAlterarPrecoVenda = isDono || isSuperAdmin || perfil === "Administrador";
   const [tabelaPlanosEdit, setTabelaPlanosEdit] = useState<TabelaPlanos | null>(null);
-  // Quem não é admin troca o plano ou a forma de pagamento na edição → o valor passa a ser o preço da
-  // tabela que valia QUANDO A VENDA FOI LANÇADA (created_at). Se não havia preço cadastrado naquele
-  // instante, o valor fica como estava. Venda em que plano e forma não mudaram: valor intocado.
+  // 💳 16/11/2026 (bug: trocava Débito → Boleto e o valor do débito ficava):
+  //   Trocou o plano ou a forma de pagamento na edição → o valor passa a ser o preço da tabela
+  //   (o que valia quando a venda foi lançada; se naquela data o plano ainda não tinha preço, o 1º preço
+  //   cadastrado depois — `precoParaVenda`). Vale para TODOS (antes só para quem não é admin; o admin
+  //   continua podendo ajustar o valor depois).
+  //   Sem preço cadastrado para o plano/forma → o campo de valor é liberado com aviso para conferir.
+  //   Plano e forma iguais aos da venda: valor intocado.
+  const [semPrecoTabelaEdit, setSemPrecoTabelaEdit] = useState(false);
   const planoEdit = String(dadosCustomizadosEdit["plano_escolhido"] || form.plano || "").trim();
   const formaEdit = String(form.forma_pagamento || "");
   useEffect(() => {
-    if (!showModal || !propostaEditando || podeAlterarPrecoVenda || !tabelaPlanosEdit) return;
+    if (!showModal || !propostaEditando || !tabelaPlanosEdit) { setSemPrecoTabelaEdit(false); return; }
     const planoOriginal = String((propostaEditando.dados_customizados as any)?.plano_escolhido || propostaEditando.plano || "").trim();
     const mudouPlano = normalizarPlano(planoEdit) !== normalizarPlano(planoOriginal);
     const mudouForma = formaEdit !== String(propostaEditando.forma_pagamento || "");
     if (!mudouPlano && !mudouForma) {
       // voltou ao plano/forma originais: valor original
+      setSemPrecoTabelaEdit(false);
       setForm(f => (String(f.valor_plano ?? "") === String(propostaEditando.valor_plano ?? "") ? f : { ...f, valor_plano: propostaEditando.valor_plano }));
       return;
     }
-    const preco = tabelaPlanosEdit.precoEm(planoEdit, formaEdit, propostaEditando.created_at);
-    if (preco) setForm(f => (Number(f.valor_plano) === preco.valor ? f : { ...f, valor_plano: preco.valor }));
+    const preco = tabelaPlanosEdit.precoParaVenda(planoEdit, formaEdit, propostaEditando.created_at);
+    if (preco) {
+      setSemPrecoTabelaEdit(false);
+      setForm(f => (Number(f.valor_plano) === preco.valor ? f : { ...f, valor_plano: preco.valor }));
+    } else {
+      setSemPrecoTabelaEdit(!!tipoPrecoDaForma(formaEdit)); // DACC/boleto sem preço cadastrado → libera o campo
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [showModal, propostaEditando?.id, podeAlterarPrecoVenda, tabelaPlanosEdit, planoEdit, formaEdit]);
+  }, [showModal, propostaEditando?.id, tabelaPlanosEdit, planoEdit, formaEdit]);
   const podeVerTudo = isDono || perfil === "Administrador" || !!permissoes?.vendas_equipe;
 
   // 🔑 Recorte de visibilidade — REESCRITO À PROVA DE FALHA:
@@ -2231,6 +2242,22 @@ export default function Vendas() {
         );
       }
       if (c.tipo === "numero") return <div>{lab}<input type="number" placeholder={c.placeholder || ""} value={val} onChange={e => set(e.target.value)} style={inputStyle} /></div>;
+      if (c.tipo === "moeda" && c.slug === "valor_plano" && semPrecoTabelaEdit) {
+        // ⚠️ 16/11/2026: trocou plano/forma e não há preço cadastrado → campo liberado (para todos) com aviso
+        const mostrar = typeof val === "number" ? formatarValorBR(val) : String(val ?? "");
+        const invalido = mostrar.trim() !== "" && Number.isNaN(lerValorBR(mostrar));
+        return (
+          <div>{lab}
+            <input data-campo-moeda={c.slug} data-sem-preco-tabela="1" type="text" inputMode="decimal" placeholder="0,00" value={mostrar}
+              onChange={e => set(e.target.value.replace(/[^\d.,]/g, ""))}
+              onBlur={() => { const n = lerValorBR(mostrar); if (n != null && !Number.isNaN(n)) set(n); }}
+              style={{ ...inputStyle, borderColor: "#f59e0b", background: "#fffbeb" }} />
+            <small style={{ color: "#b45309", fontSize: 10.5, fontWeight: 700 }}>
+              ⚠️ Sem preço na tabela para {formaEdit || "essa forma"}. Confira e digite o valor certo{invalido ? " (formato 99,90)" : ""}.
+            </small>
+          </div>
+        );
+      }
       if (c.tipo === "moeda" && c.slug === "valor_plano" && !podeAlterarPrecoVenda) {
         // 🔒 13/11/2026: preço fixo — só Administração Geral altera o valor de uma venda.
         //    Se o plano/forma de pagamento mudar aqui, o valor segue a tabela vigente quando a venda foi lançada.
