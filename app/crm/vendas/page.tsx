@@ -381,6 +381,11 @@ export default function Vendas() {
   // 🏷️ categoria Fibra/Combo para o filtro: a venda nova grava plano_categoria; as antigas usam a tabela de planos
   const [tabelaPlanosLista, setTabelaPlanosLista] = useState<TabelaPlanos | null>(null);
   useEffect(() => { carregarTabelaPlanos().then(setTabelaPlanosLista).catch(() => {}); }, []);
+  // 20/11/2026: Fibra/Combo — a tabela de planos manda (igual aos detalhes); sem ela, a categoria gravada na venda
+  const categoriaDaVenda = (p: Proposta): string => {
+    const plano = String(p.dados_customizados?.plano_escolhido || p.plano || "").trim();
+    return String((plano ? tabelaPlanosLista?.categoriaEm(plano, p.created_at) : "") || p.dados_customizados?.plano_categoria || "");
+  };
   const [posFiltro, setPosFiltro] = useState<{ left: number; top: number }>({ left: 0, top: 0 });
   const LARGURA_BALAO_FILTRO = 260;
   const posicionarBalao = (botao: Element) => {
@@ -1359,9 +1364,16 @@ export default function Vendas() {
     }
     // 🔽 14/11/2026 — filtros extras dos balões
     if (slug === "__categoria_plano") {
-      const plano = String(p.dados_customizados?.plano_escolhido || p.plano || "");
-      const cat = String(p.dados_customizados?.plano_categoria || (plano ? tabelaPlanosLista?.categoriaEm(plano, p.created_at) : "") || "");
+      const cat = categoriaDaVenda(p);
       return valor === "__sem" ? !cat : cat === valor;
+    }
+    // 📱 20/11/2026: linha móvel do combo (só vendas combo entram; "__sem" = combo sem a informação)
+    if (slug === "__movel_status" || slug === "__movel_tipo" || slug === "__movel_chip") {
+      if (categoriaDaVenda(p) !== "combo") return false;
+      const campo = slug.slice(2), dcm = p.dados_customizados || {};
+      const v = String(dcm[campo] ?? "").trim();
+      // "Não informado" só conta onde o campo vale (ex.: Migração não tem chip)
+      return valor === "__sem" ? (!v && camposMovelVisiveis(dcm).includes(campo)) : v === valor;
     }
     if (slug === "__forma_pagamento") {
       const t = tipoPrecoDaForma(p.forma_pagamento);
@@ -2809,7 +2821,8 @@ export default function Vendas() {
   };
   // filtros extras por coluna (chaves "__…" tratadas em passaUmFiltroColuna)
   const EXTRAS_FILTRO: Record<string, string[]> = {
-    plano_escolhido: ["__categoria_plano", "__forma_pagamento"], plano: ["__categoria_plano", "__forma_pagamento"],
+    plano_escolhido: ["__categoria_plano", "__forma_pagamento", "__movel_status", "__movel_tipo", "__movel_chip"],
+    plano: ["__categoria_plano", "__forma_pagamento", "__movel_status", "__movel_tipo", "__movel_chip"],
     os: ["__os_preenchida"], observacoes: ["__obs_preenchida"], nome: ["__tipo_pessoa"], vendedor: ["__situacao_vendedor"],
   };
   const selectExtra = (chave: string, rotulo: string, opcoes: [string, string][]) => (
@@ -2832,6 +2845,9 @@ export default function Vendas() {
     return <>{extras.map(k =>
       k === "__categoria_plano" ? selectExtra(k, "Categoria", [["fibra", "Fibra"], ["combo", "Combo (fibra + pós)"], ["__sem", "Sem categoria"]])
       : k === "__forma_pagamento" ? selectExtra(k, "Forma de pagamento", [["dacc", "DACC (débito automático)"], ["boleto", "Boleto"], ["__sem", "Não informada"]])
+      : k === "__movel_status" ? selectExtra(k, "📱 Status do móvel (combo)", [...MOVEL_STATUS.map(s => [s, s[0] + s.slice(1).toLowerCase()] as [string, string]), ["__sem", "Não informado"]])
+      : k === "__movel_tipo" ? selectExtra(k, "📱 Tipo da linha (combo)", [...MOVEL_TIPO.map(s => [s, s[0] + s.slice(1).toLowerCase()] as [string, string]), ["__sem", "Não informado"]])
+      : k === "__movel_chip" ? selectExtra(k, "📱 Chip (combo)", [["FÍSICO", "Físico"], ["E-SIM DIGITAL", "E-SIM Digital"], ["__sem", "Não informado"]])
       : k === "__os_preenchida" ? selectExtra(k, "OS", [["com", "Com OS"], ["sem", "Sem OS"]])
       : k === "__obs_preenchida" ? selectExtra(k, "Observação", [["com", "Com observação"], ["sem", "Sem observação"]])
       : k === "__tipo_pessoa" ? selectExtra(k, "Tipo", [["cpf", "CPF (pessoa física)"], ["cnpj", "CNPJ (empresa)"]])
