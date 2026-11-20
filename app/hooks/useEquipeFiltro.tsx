@@ -212,29 +212,40 @@ export function useEquipeFiltro(_workspaceId?: string) {
         >
           Empresa/PDV
         </span>
-        <select
-          value={equipeId}
-          onChange={(e) => setEquipeId(e.target.value)}
-          style={{
-            background: "transparent",
-            border: "none",
-            outline: "none",
-            color: equipeId ? "#2563eb" : "#1f2937",
-            fontSize: 13,
-            fontWeight: 700,
-            cursor: equipes.length === 0 ? "not-allowed" : "pointer",
-            padding: "4px 0",
-            minWidth: 140,
-          }}
-          disabled={equipes.length === 0}
-        >
-          <option value="">🌐 Todos os Empresas/PDVs</option>
-          {equipes.map((eq) => (
-            <option key={eq.id} value={eq.id}>
-              {eq.nome}
-            </option>
-          ))}
-        </select>
+        {/* 19/11/2026: sem a borda/visual nativo do navegador (no Chrome do Windows aparecia uma borda escura);
+            seta própria (▾) e nenhum contorno ao clicar */}
+        <span style={{ position: "relative", display: "inline-flex", alignItems: "center" }}>
+          <select
+            data-seletor-pdv="1"
+            value={equipeId}
+            onChange={(e) => setEquipeId(e.target.value)}
+            style={{
+              background: "transparent",
+              border: "none",
+              outline: "none",
+              boxShadow: "none",
+              appearance: "none",
+              WebkitAppearance: "none",
+              MozAppearance: "none",
+              color: equipeId ? "#2563eb" : "#1f2937",
+              fontSize: 13,
+              fontWeight: 700,
+              cursor: equipes.length === 0 ? "not-allowed" : "pointer",
+              padding: "4px 18px 4px 0",
+              minWidth: 140,
+              fontFamily: "inherit",
+            }}
+            disabled={equipes.length === 0}
+          >
+            <option value="">🌐 Todos os Empresas/PDVs</option>
+            {equipes.map((eq) => (
+              <option key={eq.id} value={eq.id}>
+                {eq.nome}
+              </option>
+            ))}
+          </select>
+          <span aria-hidden="true" style={{ position: "absolute", right: 2, pointerEvents: "none", color: "#6b7280", fontSize: 11 }}>▾</span>
+        </span>
       </div>
     );
   };

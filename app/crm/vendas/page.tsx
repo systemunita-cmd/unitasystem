@@ -13,6 +13,7 @@ import { IntervaloDatas } from "../../components/IntervaloDatas";
 import { criarSincronizador, ordenarPropostas, aplicarAlteracoes } from "./_lib/sincronia_propostas";
 import { carregarTudoEmFatias } from "../../lib/carregar_em_fatias";
 import { carregarTabelaPlanos, normalizarPlano, tipoPrecoDaForma, lerValorBR, formatarValorBR, type TabelaPlanos } from "../../lib/planos_tabela";
+import { MOVEL_STATUS, MOVEL_TIPO, MOVEL_CHIP, MOVEL_ENVIADO, APARELHOS_ESIM, ROTULO_MOVEL, camposMovelVisiveis, linhasMovel, limparMovel, mascaraTelefoneMovel, APARELHO_OUTRO, faltaAparelhoOutro } from "../../lib/movel_combo";
 import { UFS, NOME_UF, normalizarUF, conferirEmail, conferirNascimento, buscarEnderecoPorCep, mascaraCEP } from "../../lib/validacao_cliente";
 import {
   STATUS_OPCOES,
@@ -203,7 +204,30 @@ const formatarTamanhoArquivo = (bytes: number): string => {
   return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
 };
 
+// 👁️ 19/11/2026: que tipo de visualização o arquivo aceita na própria tela (pelo tipo ou pela extensão)
+type TipoVisual = "imagem" | "pdf" | "audio" | "video" | null;
+const tipoVisualAnexo = (a: { tipo?: string; nome?: string; url?: string }): TipoVisual => {
+  const t = String(a.tipo || "").toLowerCase();
+  const ext = (String(a.nome || a.url || "").toLowerCase().split("?")[0].match(/\.([a-z0-9]+)$/) || [])[1] || "";
+  if (t.startsWith("image/") || ["jpg", "jpeg", "png", "gif", "webp", "bmp", "heic"].includes(ext)) return "imagem";
+  if (t.includes("pdf") || ext === "pdf") return "pdf";
+  if (t.startsWith("audio/") || ["ogg", "oga", "opus", "mp3", "m4a", "wav", "aac", "amr"].includes(ext)) return "audio";
+  if (t.startsWith("video/") || ["mp4", "webm", "mov", "3gp"].includes(ext)) return "video";
+  return null;
+};
+/** Baixa de verdade (o link "download" não funciona em arquivo de outro domínio, ele abria em outra aba). */
+const baixarAnexo = async (a: { url: string; nome: string }) => {
+  try {
+    const r = await fetch(a.url); if (!r.ok) throw new Error(String(r.status));
+    const blob = await r.blob(); const u = URL.createObjectURL(blob);
+    const link = document.createElement("a"); link.href = u; link.download = a.nome || "arquivo"; document.body.appendChild(link); link.click(); link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(u), 10_000);
+  } catch { window.open(a.url, "_blank", "noopener"); }
+};
+
 const iconeArquivo = (tipo: string): string => {
+  if (tipo?.startsWith("audio/")) return "🎵";
+  if (tipo?.startsWith("video/")) return "🎬";
   if (tipo?.startsWith("image/")) return "🖼️";
   if (tipo?.includes("pdf")) return "📄";
   if (tipo?.includes("word") || tipo?.includes("document")) return "📝";
@@ -242,6 +266,8 @@ const textoLimpo = (v: string): string =>
 // 🕘 Valor formatado pros chips do histórico (curto, sem estourar o card)
 const fmtLogVal = (v: any): string => {
   if (v === null || v === undefined || v === "") return "—";
+  // 📅 19/11/2026: data no formato brasileiro ("2026-11-22" ou "2026-11-22T00:00:00+00:00" → "22/11/2026")
+  if (typeof v === "string" && /^\d{4}-\d{2}-\d{2}(?:$|[T ])/.test(v)) return dataBR(v);
   let s = typeof v === "object" ? JSON.stringify(v) : String(v);
   if (s.length > 48) s = s.slice(0, 45) + "...";
   return s;
@@ -685,6 +711,11 @@ export default function Vendas() {
   const [semPrecoTabelaEdit, setSemPrecoTabelaEdit] = useState(false);
   const planoEdit = String(dadosCustomizadosEdit["plano_escolhido"] || form.plano || "").trim();
   const formaEdit = String(form.forma_pagamento || "");
+  // 📱 20/11/2026: plano combo (fibra + pós) → o card do plano ganha os dados da linha móvel.
+  //    Categoria pela tabela de planos (acompanha se trocar o plano na edição); sem tabela, a gravada na venda.
+  const categoriaEdit: string | null = (planoEdit && tabelaPlanosEdit ? tabelaPlanosEdit.categoriaEm(planoEdit, propostaEditando?.created_at) : null)
+    || ((dadosCustomizadosEdit as any).plano_categoria as string) || null;
+  const ehComboEdit = categoriaEdit === "combo";
   useEffect(() => {
     if (!showModal || !propostaEditando || !tabelaPlanosEdit) { setSemPrecoTabelaEdit(false); return; }
     const planoOriginal = String((propostaEditando.dados_customizados as any)?.plano_escolhido || propostaEditando.plano || "").trim();
@@ -991,9 +1022,17 @@ export default function Vendas() {
       const uf = juntas.some(j => j.col.slug === "estado") ? (v as any).estado : undefined;
       const temInfra = juntas.some(j => j.col.slug === "infra");
       const infra = temInfra ? String(v.dados_customizados?.infra ?? "").trim() : "";
+      // 💬 19/11/2026: observação (coluna saiu da lista) — ícone do lado do nome; texto no passar do mouse, clique abre os detalhes
+      const obs = juntas.some(j => j.col.slug === "observacoes") ? String(v.dados_customizados?.observacoes ?? "").trim() : "";
       return (
         <span style={{ display: "block", whiteSpace: "nowrap" }}>
-          <span style={{ color: "#1f2937", fontSize: 13, fontWeight: 700, display: "block" }}>{raw || <span style={{ color: "#d1d5db" }}>—</span>}</span>
+          <span style={{ color: "#1f2937", fontSize: 13, fontWeight: 700, display: "block" }}>
+            {raw || <span style={{ color: "#d1d5db" }}>—</span>}
+            {obs && (
+              <button type="button" data-obs-icone="1" title={obs} aria-label={`Observação: ${obs}`} onClick={() => setPropostaVisualizando(v)}
+                style={{ marginLeft: 6, background: "#fffbeb", border: "1px solid #fde68a", borderRadius: 6, padding: "0 5px", cursor: "pointer", fontSize: 11, lineHeight: "16px", verticalAlign: "1px" }}>💬</button>
+            )}
+          </span>
           {juntas.length > 0 && (
             <span data-cpf-uf="1" style={{ display: "block", marginTop: 2, fontSize: 11.5, color: "#6b7280" }}>
               {juntas.some(j => j.col.slug === "cpf") && <span style={{ fontFamily: "monospace" }}>{cpf || "—"}</span>}
@@ -1036,11 +1075,18 @@ export default function Vendas() {
       let hora = "";
       // 📅 14/11/2026: a hora é a do lançamento — só aparece quando a data é o próprio dia do lançamento
       //    (vendas importadas/antigas têm "lançamento" = dia da importação, então a hora não vale para elas).
-      try { if (v.created_at && raw && isoLocal(new Date(v.created_at)) === String(raw).slice(0, 10)) hora = new Date(v.created_at).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", second: "2-digit" }); } catch { hora = ""; }
+      let horaCompleta = "";
+      try {
+        if (v.created_at && raw && isoLocal(new Date(v.created_at)) === String(raw).slice(0, 10)) {
+          hora = new Date(v.created_at).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+          horaCompleta = new Date(v.created_at).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+        }
+      } catch { hora = ""; }
+      // 🕐 19/11/2026: hora na MESMA linha da data, como na linha da alteração ("19/11/2026 19:51"); segundos no passar do mouse
       return (
-        <span style={{ whiteSpace: "nowrap" }}>
-          <span style={{ color: "#6b7280", fontSize: 12, display: "block" }}>{dt}</span>
-          {hora && <span style={{ color: "#2563eb", fontSize: 10.5, fontWeight: 700, display: "block", marginTop: 1 }}>⏰ {hora}</span>}
+        <span data-data-venda="1" title={horaCompleta ? `Lançada em ${dt} às ${horaCompleta}` : undefined} style={{ whiteSpace: "nowrap", display: "block", fontSize: 12 }}>
+          <span style={{ color: "#6b7280" }}>{dt}</span>
+          {hora && <span style={{ color: "#2563eb", fontWeight: 700 }}> {hora}</span>}
         </span>
       );
     }
@@ -1858,6 +1904,45 @@ export default function Vendas() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [propostaVisualizando?.id, modoDemo]);
 
+  // 👁️ 19/11/2026: anexo aberto na própria tela (foto, PDF, áudio, vídeo)
+  //    Galeria (19/11/2026): com mais de um arquivo, setas ‹ › (ou ← → do teclado) e miniaturas embaixo, tipo WhatsApp.
+  const [galeriaAnexos, setGaleriaAnexos] = useState<{ lista: AnexoMeta[]; i: number } | null>(null);
+  const anexoAberto = galeriaAnexos ? galeriaAnexos.lista[galeriaAnexos.i] || null : null;
+  const abrirGaleria = (lista: AnexoMeta[], i: number) => setGaleriaAnexos({ lista, i });
+  const fecharGaleria = () => setGaleriaAnexos(null);
+  const toqueAnexoRef = useRef<number | null>(null); // 📱 arrastar o dedo para o lado troca de arquivo
+  const irParaAnexo = (passo: number) => setGaleriaAnexos(g => (g && g.lista.length > 1 ? { ...g, i: (g.i + passo + g.lista.length) % g.lista.length } : g));
+  useEffect(() => {
+    if (!galeriaAnexos) return;
+    const tecla = (e: KeyboardEvent) => {
+      if (e.key === "Escape") { e.stopPropagation(); fecharGaleria(); }
+      else if (e.key === "ArrowRight") { e.preventDefault(); irParaAnexo(1); }
+      else if (e.key === "ArrowLeft") { e.preventDefault(); irParaAnexo(-1); }
+    };
+    window.addEventListener("keydown", tecla, true);
+    return () => window.removeEventListener("keydown", tecla, true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [!!galeriaAnexos]);
+  useEffect(() => { setGaleriaAnexos(null); }, [propostaVisualizando?.id]);
+
+  // 💬 19/11/2026: comentários da venda (proposta_logs, acao = "comentario", detalhes = { texto })
+  const [textoComentario, setTextoComentario] = useState("");
+  const [enviandoComentario, setEnviandoComentario] = useState(false);
+  useEffect(() => { setTextoComentario(""); }, [propostaVisualizando?.id]);
+  const enviarComentario = async (p: Proposta | null) => {
+    const texto = textoComentario.trim().replace(/\s+\n/g, "\n");
+    if (!p || !texto || enviandoComentario) return;
+    if (modoDemo) { alert("Modo demonstração: comentário não é gravado."); return; }
+    setEnviandoComentario(true);
+    const { data, error } = await supabase.from("proposta_logs")
+      .insert({ proposta_id: p.id, usuario: userEmail || null, acao: "comentario", detalhes: { texto } })
+      .select("*").single();
+    setEnviandoComentario(false);
+    if (error) { alert(`Não foi possível gravar o comentário: ${error.message}`); return; }
+    setTextoComentario("");
+    setLogsProposta(prev => [...prev, data].sort((a: any, b: any) => String(b.created_at).localeCompare(String(a.created_at))));
+  };
+
   // 🕘 Grava uma linha de log (não pode travar a operação principal se falhar)
   const gravarLog = async (propostaId: number, acao: string, detalhes: any) => {
     try {
@@ -1873,7 +1958,55 @@ export default function Vendas() {
     }
   };
 
-  const abrirEditar = (p: Proposta) => {
+  // ✏️ 19/11/2026: o ✏️ de cada bloco dos detalhes abre a edição JÁ no 1º campo daquele bloco
+  const [focoEdit, setFocoEdit] = useState<string | null>(null);
+  useEffect(() => {
+    if (!showModal || !focoEdit) return;
+    const t = window.setTimeout(() => {
+      const alvo = document.querySelector(`[data-campo-edit="${focoEdit}"]`) as HTMLElement | null;
+      if (alvo) {
+        alvo.scrollIntoView({ block: "center", behavior: "smooth" });
+        const campo = alvo.querySelector("input:not([disabled]), select:not([disabled]), textarea:not([disabled])") as HTMLElement | null;
+        campo?.focus({ preventScroll: true });
+        // (19/11/2026: sem borda extra em volta do campo — encostava no rótulo; o próprio campo já fica selecionado)
+      }
+      setFocoEdit(null);
+    }, 350);
+    return () => window.clearTimeout(t);
+  }, [showModal, focoEdit]);
+
+  // ✏️ 19/11/2026: editar SÓ um bloco (o ✏️ de cada bloco dos detalhes). null = formulário inteiro.
+  //   "status" = Status da venda + datas de instalação e cancelamento (o motivo da reprovação vem junto do status).
+  const [blocoEdit, setBlocoEdit] = useState<string | null>(null);
+  // ✏️ 19/11/2026: edição do bloco DENTRO dos detalhes (sem abrir outra janela). true = a janela "Editar" não aparece;
+  //   os campos do bloco aparecem no próprio bloco, com Salvar/Cancelar ali.
+  const [edicaoInline, setEdicaoInline] = useState(false);
+  const [salvoInline, setSalvoInline] = useState<string | null>(null);
+  const cancelarEdicaoInline = () => { setEdicaoInline(false); setBlocoEdit(null); setShowModal(false); setPropostaEditando(null); };
+  const CAMPOS_BLOCO_STATUS = ["status_venda", "data_instalacao", "data_cancelamento"];
+  const secaoDoCampo = (idx: number): string => {
+    const c = camposUnificados[idx];
+    if (!c) return "personalizado";
+    if (c.origem === "fixo") return c.secao || "proposta";
+    if (c.tipo === "textarea") return "observacoes";
+    for (let i = idx - 1; i >= 0; i--) if (camposUnificados[i].origem === "fixo" && camposUnificados[i].secao) return camposUnificados[i].secao!;
+    return "personalizado";
+  };
+  const campoNoBlocoEdit = (idx: number): boolean => {
+    if (!blocoEdit) return true;
+    const c = camposUnificados[idx];
+    if (blocoEdit === "status") return c.origem === "fixo" && CAMPOS_BLOCO_STATUS.includes(c.slug);
+    return secaoDoCampo(idx) === blocoEdit;
+  };
+  const tituloBlocoEdit = (k: string | null): string =>
+    !k ? "" : k === "status" ? "Status" : k === "observacoes" ? "Observações" : k === "personalizado" ? "Outros dados"
+      : String((SECOES_LABEL as any)[k]?.titulo || k).replace(/^\W+\s*/u, "");
+
+  const abrirEditar = (p: Proposta, foco?: string, bloco?: string) => {
+    setFocoEdit(foco || null);
+    setBlocoEdit(bloco || null);
+    setEdicaoInline(false); // quem edita dentro dos detalhes liga de novo logo depois
+    setSalvoInline(null);
     if (modoDemo) {
       alert("⚠️ Modo demonstração ativo. Edição desabilitada até a tabela 'proposta' ser criada.");
       return;
@@ -1899,8 +2032,9 @@ export default function Vendas() {
 
   const salvar = async () => {
     if (!propostaEditando) return;
-    for (const c of camposUnificados) {
+    for (const [idxC, c] of camposUnificados.entries()) {
       if (!c.obrigatorio) continue;
+      if (!campoNoBlocoEdit(idxC)) continue; // ✏️ editando só um bloco: só cobra os obrigatórios do bloco
       const v = c.origem === "fixo" ? form[c.slug] : dadosCustomizadosEdit[c.slug];
       const vazio = c.tipo === "checkbox" ? v !== true : (v === undefined || v === null || String(v).trim() === "");
       if (vazio) { alert(`O campo "${c.label}" é obrigatório.`); return; }
@@ -1934,6 +2068,10 @@ export default function Vendas() {
       alert('Você escolheu "Outros": escreva o motivo da reprovação.');
       return;
     }
+    if (ehComboEdit && (!blocoEdit || blocoEdit === "plano") && faltaAparelhoOutro(dadosCustomizadosEdit)) {
+      alert('Você escolheu "Outro" no aparelho: digite qual é o aparelho.');
+      return;
+    }
     setSalvando(true);
     try {
       const up = (v: any) => (typeof v === "string" ? textoLimpo(v) : v);
@@ -1950,6 +2088,8 @@ export default function Vendas() {
         const obsAtual = String(dcFinal.observacoes || "").trim();
         if (detalhe && detalhe !== antes && !obsAtual.includes(linhaObs)) dcFinal.observacoes = obsAtual ? `${obsAtual}\n${linhaObs}` : linhaObs;
       }
+      // 📱 20/11/2026: dados do móvel só valem no combo e só os que combinam com as escolhas (ex.: rastreio só se enviado)
+      limparMovel(dcFinal, categoriaEdit ? ehComboEdit : null);
       if (tipoEdit === "cpf") {
         for (const s of ["cnpj_nome_fantasia", "cnpj_inscricao_estadual", "socio_nome", "socio_cpf", "socio_rg", "socio_nascimento", "socio_nome_mae"]) {
           delete dcFinal[s];
@@ -2018,9 +2158,18 @@ export default function Vendas() {
       // ⚡ 12/11/2026: atualiza SÓ esta venda na lista (antes: recarregava as ~10 mil).
       //    Relê a venda do banco (já com o que os gatilhos ajustaram, ex.: data de instalação).
       await atualizarPropostaNaLista(propostaEditando.id);
-      setShowModal(false);
-      setPropostaEditando(null);
-      alert("✅ Proposta atualizada!");
+      if (edicaoInline) {
+        // ✏️ editou um bloco nos detalhes: continua nos detalhes, já com os dados novos
+        const { data: atual } = await supabase.from("proposta").select("*").eq("id", propostaEditando.id).maybeSingle();
+        if (atual) setPropostaVisualizando(atual as any);
+        setSalvoInline(tituloBlocoEdit(blocoEdit));
+        window.setTimeout(() => setSalvoInline(null), 2500);
+        cancelarEdicaoInline();
+      } else {
+        setShowModal(false);
+        setPropostaEditando(null);
+        alert("✅ Proposta atualizada!");
+      }
     } catch (e: any) { alert("Erro: " + e.message); }
     setSalvando(false);
   };
@@ -2581,7 +2730,9 @@ export default function Vendas() {
   //    • Plano     ← Valor do plano
   const AGRUPAR_COLUNAS: { principal: string[]; juntas: { slug: string; fixo: boolean; rotulo: string }[] }[] = [
     { principal: ["vendedor"], juntas: [{ slug: "equipe", fixo: false, rotulo: "Equipe: todas" }] },
-    { principal: ["nome"], juntas: [{ slug: "cpf", fixo: true, rotulo: "CPF" }, { slug: "estado", fixo: true, rotulo: "UF: todas" }, { slug: "infra", fixo: false, rotulo: "Infra: todas" }] },
+    //    • Nome      ← OS (19/11/2026): a coluna OS sai da lista; só o FILTRO dela fica aqui (não aparece na célula)
+    //    • Nome      ← Observações (19/11/2026): a coluna sai; o 💬 aparece do lado do nome do cliente
+    { principal: ["nome"], juntas: [{ slug: "cpf", fixo: true, rotulo: "CPF" }, { slug: "estado", fixo: true, rotulo: "UF: todas" }, { slug: "infra", fixo: false, rotulo: "Infra: todas" }, { slug: "os", fixo: false, rotulo: "OS" }, { slug: "observacoes", fixo: false, rotulo: "Observação" }] },
     { principal: ["plano_escolhido", "plano"], juntas: [{ slug: "valor_plano", fixo: true, rotulo: "Valor: todos" }] },
     //    • Status    ← Agendamento (dia + período). Instalação: coluna sai da lista, só o filtro fica aqui.
     //                ← Cancelamento (15/11/2026): a data aparece embaixo do selo só quando a venda está cancelada.
@@ -2610,7 +2761,7 @@ export default function Vendas() {
   const COL_ULT_ALT: any = { slug: "__ultima_alteracao", label: "🕘 Última Alteração", origem: "fixo", especial: "ultima" };
   const ultimaNaData = colunasTabela.some(c => c.slug === "data_proposta");
   const COL_SUPORTE: any = { slug: "__suporte", label: "Suporte", origem: "fixo", especial: "suporte" };
-  const colunasRender: any[] = (() => {
+  const colunasRenderTodas: any[] = (() => {
     const arr: any[] = [...colunasTabela];
     // 🕘 14/11/2026: com a Data da venda na lista, a última alteração vai para baixo dela (mesma coluna)
     if (!ultimaNaData) arr.unshift(COL_ULT_ALT);
@@ -2619,6 +2770,21 @@ export default function Vendas() {
     void COL_SUPORTE;
     return arr;
   })();
+  // 🏢 19/11/2026: coluna PDV só aparece quando, nas vendas da lista (período/filtros escolhidos), há algum
+  //    PDV diferente do padrão "UNITA TELECOM" (ex.: "UNITA GYN" em set/out). Com filtro de PDV ativo ela
+  //    continua aparecendo (para dar para limpar). O Excel continua saindo com a coluna PDV.
+  const PDV_PADRAO = "UNITA TELECOM";
+  const ehColunaPdv = (c: any) => c.origem !== "fixo" && c.slug === "pdv";
+  const colunaPdv = colunasRenderTodas.find(ehColunaPdv);
+  const mostrarColunaPdv = !colunaPdv
+    || [colunaPdv.slug, `${colunaPdv.slug}__de`, `${colunaPdv.slug}__ate`].some(k => !!filtrosColuna[k])
+    || propostasFiltradas.some(p => {
+      const val = p.dados_customizados?.[colunaPdv.slug];
+      if (val === null || val === undefined || String(val).trim() === "") return false;
+      const nome = colunaPdv.tipo === "equipe" ? nomePorId(equipesParaNome, val) : String(val);
+      return textoLimpo(String(nome || val)).trim() !== PDV_PADRAO;
+    });
+  const colunasRender: any[] = mostrarColunaPdv ? colunasRenderTodas : colunasRenderTodas.filter(c => !ehColunaPdv(c));
 
   // 🔽 14/11/2026: filtros de coluna abrem num balão pelo funil ao lado do nome (antes: linha fixa embaixo do cabeçalho).
   //    Quais chaves de filtrosColuna pertencem a cada coluna (inclui as colunas juntadas e o motivo da reprovação).
@@ -2637,6 +2803,8 @@ export default function Vendas() {
     const lista = [...de(c), ...(colunasJuntas.get(c.slug) || []).flatMap(j => de(j.col))];
     if (c.slug === "status_venda") lista.push("__motivo_reprovacao");
     for (const k of EXTRAS_FILTRO[c.slug] || []) lista.push(k);
+    // 19/11/2026: filtros extras das colunas juntadas vão junto (ex.: "Com/Sem OS" no funil do Nome)
+    for (const j of colunasJuntas.get(c.slug) || []) for (const k of EXTRAS_FILTRO[j.col.slug] || []) lista.push(k);
     return lista;
   };
   // filtros extras por coluna (chaves "__…" tratadas em passaUmFiltroColuna)
@@ -2660,7 +2828,7 @@ export default function Vendas() {
       const ops = [...emails].map(e => [e, nomeVendedor(e)] as [string, string]).sort((a, b) => a[1].localeCompare(b[1], "pt-BR"));
       return selectExtra("__alterado_por", "Alterado por", [["__nunca", "Nunca alterada"], ...ops]);
     }
-    const extras = EXTRAS_FILTRO[c.slug] || [];
+    const extras = [...(EXTRAS_FILTRO[c.slug] || []), ...(colunasJuntas.get(c.slug) || []).flatMap(j => EXTRAS_FILTRO[j.col.slug] || [])];
     return <>{extras.map(k =>
       k === "__categoria_plano" ? selectExtra(k, "Categoria", [["fibra", "Fibra"], ["combo", "Combo (fibra + pós)"], ["__sem", "Sem categoria"]])
       : k === "__forma_pagamento" ? selectExtra(k, "Forma de pagamento", [["dacc", "DACC (débito automático)"], ["boleto", "Boleto"], ["__sem", "Não informada"]])
@@ -2857,7 +3025,6 @@ export default function Vendas() {
             <div className="vc-status" style={{ maxWidth: 124 }}>{cStatus ? renderCelulaTabela(cStatus, v) : null}</div>
             <div style={{ display: "grid", gap: 6 }}>
               <button onClick={() => setPropostaVisualizando(v)} title="Visualizar" aria-label={`Ver venda de ${v.nome}`} style={btnAcao("#ecfeff", "#0891b2", "#a5f3fc")}>👁️</button>
-              <button onClick={() => abrirEditar(v)} title="Editar" aria-label={`Editar venda de ${v.nome}`} style={btnAcao("#eff6ff", "#2563eb", "#bfdbfe")}>✏️</button>
               {podeExcluir && <button onClick={() => excluir(v)} title="Excluir" aria-label={`Excluir venda de ${v.nome}`} style={btnAcao("#fef2f2", "#dc2626", "#fecaca")}>🗑️</button>}
             </div>
           </div>
@@ -3010,9 +3177,173 @@ export default function Vendas() {
     return { instaladas, aguardando, canceladas, ticketMedio, receita, receitaAguardando };
   }, [propostasFiltradas]);
 
+  // ✏️ 19/11/2026: campos da edição separados em funções — usados na janela "Editar" e DENTRO dos detalhes
+  //    (editar um bloco ali mesmo). Mesmos campos, mesmo estado (form / dadosCustomizadosEdit) e o mesmo salvar().
+  const renderSeletorTipoEdicao = (): ReactNode => (
+    <>
+              {/* 🏢 Seletor de tipo de pessoa — igual à tela de criação (editando um bloco: só no de Dados pessoais) */}
+              <div style={{ display: !blocoEdit || blocoEdit === "pessoais" ? "flex" : "none", gap: 10, alignItems: "center", flexWrap: "wrap", marginBottom: 16 }}>
+                <span style={{ fontSize: 11, fontWeight: 800, color: "#9ca3af", letterSpacing: 0.3 }}>TIPO DE CLIENTE</span>
+                {(["cpf", "cnpj"] as const).map(t => {
+                  const ativo = tipoEdit === t;
+                  return (
+                    <button key={t} type="button" onClick={() => {
+                      setTipoEdit(t);
+                      setDadosCustomizadosEdit(prev => ({ ...prev, tipo_pessoa: t }));
+                    }}
+                      style={{
+                        padding: "8px 16px", borderRadius: 10, cursor: "pointer",
+                        fontSize: 13, fontWeight: 700,
+                        border: ativo ? "2px solid #2563eb" : "1px solid #e5e7eb",
+                        background: ativo ? "#eff6ff" : "#fff",
+                        color: ativo ? "#1d4ed8" : "#6b7280",
+                      }}>
+                      {t === "cpf" ? "👤 CPF (Pessoa Física)" : "🏢 CNPJ (Pessoa Jurídica)"}
+                    </button>
+                  );
+                })}
+              </div>
+    </>
+  );
+  const painelEdicaoInline = (): ReactNode => (
+    <div data-edicao-inline={blocoEdit || ""} style={{ background: "#fff", border: "2px solid #93c5fd", borderRadius: 12, padding: 14 }}>
+      {renderSeletorTipoEdicao()}
+      {renderGradeEdicao()}
+      <div style={{ display: "flex", gap: 8, justifyContent: "flex-end", marginTop: 14 }}>
+        <button type="button" data-cancelar-inline="1" onClick={cancelarEdicaoInline}
+          style={{ background: "#fff", color: "#6b7280", border: "1px solid #e5e7eb", borderRadius: 9, padding: "8px 18px", fontSize: 12.5, cursor: "pointer", fontWeight: 600 }}>Cancelar</button>
+        <button type="button" data-salvar-inline="1" onClick={salvar} disabled={salvando}
+          style={{ background: salvando ? "#1e40af" : "linear-gradient(135deg, #2563eb 0%, #3b82f6 100%)", color: "#fff", border: "none", borderRadius: 9, padding: "8px 22px", fontSize: 12.5, cursor: salvando ? "not-allowed" : "pointer", fontWeight: 700 }}>
+          {salvando ? "⏳ Salvando..." : "💾 Salvar"}
+        </button>
+      </div>
+    </div>
+  );
+  // 📱 20/11/2026: bloco "Linha móvel" do combo, logo depois do último campo do plano
+  const ultimoIdxPlano = (() => { let u = -1; camposUnificados.forEach((_, i) => { if (secaoDoCampo(i) === "plano") u = i; }); return u; })();
+  const blocoMovelEdicao = (): ReactNode => {
+    const d = dadosCustomizadosEdit;
+    const vis = camposMovelVisiveis(d);
+    const lab = (t: string) => <label style={{ color: "#6b7280", fontSize: 10, textTransform: "uppercase", letterSpacing: 0.5, display: "block", marginBottom: 5, fontWeight: 700 }}>{t}</label>;
+    const muda = (slug: string, v: string) => setDadosCustomizadosEdit(prev => ({ ...prev, [slug]: v }));
+    const sel = (slug: string, ops: string[]) => (
+      <select data-campo={slug} value={d[slug] ?? ""} onChange={e => muda(slug, e.target.value)} style={inputStyle}>
+        <option value="">Selecione…</option>
+        {ops.map(o => <option key={o} value={o}>{o}</option>)}
+      </select>
+    );
+    const txt = (slug: string, ph: string) => (
+      <input data-campo={slug} value={d[slug] ?? ""} placeholder={ph} onChange={e => muda(slug, e.target.value.toUpperCase().trim())} style={inputStyle} />
+    );
+    return (
+      <div key="bloco_movel" data-bloco-movel="1" style={{ gridColumn: "1 / -1", border: "1px dashed #bfdbfe", borderRadius: 12, padding: 14, background: "#f8faff", marginTop: 4 }}>
+        <div style={{ fontSize: 11, fontWeight: 800, color: "#2563eb", letterSpacing: 0.3, marginBottom: 10 }}>📱 LINHA MÓVEL (COMBO)</div>
+        <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr" : "1fr 1fr 1fr", gap: 12 }}>
+          <div data-campo-edit="movel_status">{lab(ROTULO_MOVEL.movel_status)}{sel("movel_status", MOVEL_STATUS)}</div>
+          {vis.includes("movel_iccid") && <div data-campo-edit="movel_iccid">{lab(ROTULO_MOVEL.movel_iccid + " (opcional)")}{txt("movel_iccid", "Número do chip")}</div>}
+          <div data-campo-edit="movel_tipo">{lab(ROTULO_MOVEL.movel_tipo)}{sel("movel_tipo", MOVEL_TIPO)}</div>
+          {vis.includes("movel_numero_portabilidade") && (
+            <div data-campo-edit="movel_numero_portabilidade">
+              {lab(ROTULO_MOVEL.movel_numero_portabilidade)}
+              <input data-campo="movel_numero_portabilidade" inputMode="tel" value={d.movel_numero_portabilidade ?? ""} placeholder="(62) 99999-9999"
+                onChange={e => muda("movel_numero_portabilidade", mascaraTelefoneMovel(e.target.value))} style={inputStyle} />
+            </div>
+          )}
+          {vis.includes("movel_chip") && <div data-campo-edit="movel_chip">{lab(ROTULO_MOVEL.movel_chip)}{sel("movel_chip", MOVEL_CHIP)}</div>}
+          {vis.includes("movel_aparelho") && (
+            <div data-campo-edit="movel_aparelho" style={isMobile ? undefined : { gridColumn: "span 2" }}>
+              {lab(ROTULO_MOVEL.movel_aparelho)}
+              <select data-campo="movel_aparelho" value={d.movel_aparelho ?? ""} onChange={e => muda("movel_aparelho", e.target.value)} style={inputStyle}>
+                <option value="">Selecione o aparelho…</option>
+                {APARELHOS_ESIM.map(([marca, lista]) => (
+                  <optgroup key={marca} label={marca}>
+                    {lista.map(a => <option key={a} value={`${marca} ${a}`}>{a}</option>)}
+                  </optgroup>
+                ))}
+                {d.movel_aparelho && d.movel_aparelho !== APARELHO_OUTRO && !APARELHOS_ESIM.some(([m, l]) => l.some(a => `${m} ${a}` === d.movel_aparelho)) && <option value={d.movel_aparelho}>{d.movel_aparelho}</option>}
+                <option value={APARELHO_OUTRO}>Outro</option>
+              </select>
+            </div>
+          )}
+          {vis.includes("movel_aparelho_outro") && (
+            <div data-campo-edit="movel_aparelho_outro">
+              {lab(ROTULO_MOVEL.movel_aparelho_outro)}
+              <input data-campo="movel_aparelho_outro" value={d.movel_aparelho_outro ?? ""} placeholder="Digite o modelo do aparelho"
+                onChange={e => muda("movel_aparelho_outro", e.target.value.toUpperCase())}
+                style={{ ...inputStyle, ...(faltaAparelhoOutro(d) ? { borderColor: "#fca5a5", background: "#fff7f7" } : {}) }} />
+            </div>
+          )}
+          {vis.includes("movel_enviado") && <div data-campo-edit="movel_enviado">{lab(ROTULO_MOVEL.movel_enviado)}{sel("movel_enviado", MOVEL_ENVIADO)}</div>}
+          {vis.includes("movel_rastreio") && <div data-campo-edit="movel_rastreio">{lab(ROTULO_MOVEL.movel_rastreio + " (opcional)")}{txt("movel_rastreio", "Ex.: AA123456789BR")}</div>}
+        </div>
+      </div>
+    );
+  };
+  const renderGradeEdicao = (): ReactNode => (
+              <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr" : "1fr 1fr 1fr", gap: 12 }}>
+                {ehComboEdit && ultimoIdxPlano < 0 && (!blocoEdit || blocoEdit === "plano") && blocoMovelEdicao()}
+                {camposUnificados.map((c, idxCampo) => {
+                  // ✏️ 19/11/2026: editando só um bloco → só os campos dele
+                  if (!campoNoBlocoEdit(idxCampo)) return null;
+                  // 🏢 No CNPJ, esconde os campos de pessoa física (viram dados do sócio)
+                  if (tipoEdit === "cnpj" && c.origem === "fixo" && ["rg", "data_nascimento", "nome_mae"].includes(c.slug)) return null;
+                  // 📅 15/11/2026: data de instalação só para BKO/gestor e só com status "Aguardando instalação" ou instalada (o vendedor usa o agendamento)
+                  if (c.origem === "fixo" && c.slug === "data_instalacao" && !(podeDataInstalacao && statusMostraDataInstalacao(form.status_venda))) return null;
+                  const out = (
+                    <div key={`${c.origem}-${c.slug}`} data-campo-edit={c.slug} style={c.larguraTotal || c.tipo === "textarea" ? { gridColumn: "1 / -1" } : undefined}>
+                      {renderCampoModal(c)}
+                    </div>
+                  );
+                  // 🏢 logo após o CPF/CNPJ, injeta Nome Fantasia + Inscrição Estadual
+                  //    e o bloco DADOS DO SÓCIO — tudo junto, na mesma posição da criação
+                  if (tipoEdit === "cnpj" && c.origem === "fixo" && c.slug === "cpf") {
+                    return [
+                      out,
+                      <div key="cnpj_nome_fantasia">
+                        <label style={{ color: "#6b7280", fontSize: 10, textTransform: "uppercase", letterSpacing: 0.5, display: "block", marginBottom: 5, fontWeight: 700 }}>Nome Fantasia</label>
+                        <input value={dadosCustomizadosEdit.cnpj_nome_fantasia ?? ""} onChange={e => setDadosCustomizadosEdit(prev => ({ ...prev, cnpj_nome_fantasia: e.target.value }))} style={inputStyle} />
+                      </div>,
+                      <div key="cnpj_inscricao_estadual">
+                        <label style={{ color: "#6b7280", fontSize: 10, textTransform: "uppercase", letterSpacing: 0.5, display: "block", marginBottom: 5, fontWeight: 700 }}>Inscrição Estadual</label>
+                        <input value={dadosCustomizadosEdit.cnpj_inscricao_estadual ?? ""} onChange={e => setDadosCustomizadosEdit(prev => ({ ...prev, cnpj_inscricao_estadual: e.target.value }))} style={inputStyle} />
+                      </div>,
+                      <div key="bloco_socio" style={{ gridColumn: "1 / -1", border: "1px dashed #bfdbfe", borderRadius: 12, padding: 14, background: "#f8faff", marginTop: 4 }}>
+                        <div style={{ fontSize: 11, fontWeight: 800, color: "#2563eb", letterSpacing: 0.3, marginBottom: 10 }}>👤 DADOS DO SÓCIO</div>
+                        <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr" : "1fr 1fr 1fr", gap: 12 }}>
+                          {([
+                            ["socio_nome", "Nome do Sócio", "text"],
+                            ["socio_cpf", "CPF do Sócio", "text"],
+                            ["socio_rg", "RG do Sócio", "text"],
+                            ["socio_nascimento", "Data de Nascimento", "date"],
+                            ["socio_nome_mae", "Nome da Mãe", "text"],
+                          ] as [string, string, string][]).map(([slug, label, tipo]) => {
+                            // ✅ 14/11/2026: nascimento do sócio — mesma regra do cliente (não futura, 18+)
+                            const erroNasc = slug === "socio_nascimento" ? conferirNascimento(dadosCustomizadosEdit[slug]) : null;
+                            return (
+                              <div key={slug}>
+                                <label style={{ color: "#6b7280", fontSize: 10, textTransform: "uppercase", letterSpacing: 0.5, display: "block", marginBottom: 5, fontWeight: 700 }}>{label}</label>
+                                <input type={tipo} data-campo={slug} value={dadosCustomizadosEdit[slug] ?? ""} max={slug === "socio_nascimento" ? isoLocal(new Date()) : undefined}
+                                  onChange={e => setDadosCustomizadosEdit(prev => ({ ...prev, [slug]: e.target.value }))}
+                                  style={{ ...inputStyle, ...(erroNasc ? { borderColor: "#fca5a5", background: "#fff7f7" } : {}) }} />
+                                {erroNasc && <small data-aviso-nascimento="socio" style={{ color: "#dc2626", fontSize: 10.5, fontWeight: 700 }}>⚠️ {erroNasc}</small>}
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>,
+                    ];
+                  }
+                  if (ehComboEdit && idxCampo === ultimoIdxPlano) return [out, blocoMovelEdicao()];
+                  return out;
+                })}
+              </div>
+  );
+
   const colunasExportaveis = [
-    ...colunasRender.map(c => ({ slug: c.slug, label: String(c.label || c.slug), campo: c })),
-    ...(colunasRender.includes(COL_ULT_ALT) ? [] : [{ slug: COL_ULT_ALT.slug, label: "Última Alteração", campo: COL_ULT_ALT }]),
+    // 19/11/2026: o Excel usa TODAS as colunas da lista, inclusive as juntadas em outra (CPF, UF, Infra, Equipe,
+    //   valor, agendamento, instalação, cancelamento, OS) — desde 14/11 elas tinham saído da exportação sem querer.
+    ...(ultimaNaData ? [] : [COL_ULT_ALT]).concat(colunasTabelaTodas).map((c: any) => ({ slug: c.slug, label: String(c.label || c.slug), campo: c })),
+    ...(ultimaNaData ? [{ slug: COL_ULT_ALT.slug, label: "Última Alteração", campo: COL_ULT_ALT }] : []),
     { slug: "__desconto_ativo", label: "Desconto ativo", campo: { slug: "__desconto_ativo", label: "Desconto ativo", origem: "fixo", especial: "desconto" } as any },
   ];
 
@@ -3090,7 +3421,7 @@ export default function Vendas() {
       <InadimplenciaComercial />
 
       {/* ═══ MODAL EDITAR ═══ */}
-      {showModal && propostaEditando && (
+      {showModal && propostaEditando && !edicaoInline && (
         <div onClick={() => { setShowModal(false); setPropostaEditando(null); }}
           style={{ position: "fixed", inset: 0, background: "rgba(15,23,42,0.5)", backdropFilter: "blur(4px)", zIndex: 2000, display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }}>
           <div onClick={e => e.stopPropagation()}
@@ -3103,88 +3434,23 @@ export default function Vendas() {
             <div style={{ padding: "18px 24px", borderBottom: "1px solid #e5e7eb", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
               <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
                 <div style={{ width: 36, height: 36, borderRadius: 10, background: "#eff6ff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 16 }}>✏️</div>
-                <h2 style={{ color: "#1f2937", fontSize: 17, fontWeight: 700, margin: 0 }}>Editar Proposta <span style={{ color: "#9ca3af", fontWeight: 500 }}>#{propostaEditando.id}</span></h2>
+                <h2 style={{ color: "#1f2937", fontSize: 17, fontWeight: 700, margin: 0 }}>
+                  {blocoEdit ? <>Editar {tituloBlocoEdit(blocoEdit)}</> : "Editar Proposta"} <span style={{ color: "#9ca3af", fontWeight: 500 }}>#{propostaEditando.id}</span>
+                </h2>
+                {blocoEdit && (
+                  <button type="button" data-editar-tudo="1" onClick={() => setBlocoEdit(null)}
+                    style={{ background: "none", border: "none", color: "#2563eb", fontSize: 12, fontWeight: 700, cursor: "pointer", textDecoration: "underline", padding: 0 }}>
+                    Editar tudo
+                  </button>
+                )}
               </div>
               <button onClick={() => { setShowModal(false); setPropostaEditando(null); }}
                 style={{ background: "#f3f4f6", border: "none", color: "#6b7280", fontSize: 16, cursor: "pointer", width: 32, height: 32, borderRadius: 8, display: "flex", alignItems: "center", justifyContent: "center" }}>✕</button>
             </div>
 
             <div style={{ padding: 24, overflowY: "auto", flex: 1 }}>
-              {/* 🏢 Seletor de tipo de pessoa — igual à tela de criação */}
-              <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap", marginBottom: 16 }}>
-                <span style={{ fontSize: 11, fontWeight: 800, color: "#9ca3af", letterSpacing: 0.3 }}>TIPO DE CLIENTE</span>
-                {(["cpf", "cnpj"] as const).map(t => {
-                  const ativo = tipoEdit === t;
-                  return (
-                    <button key={t} type="button" onClick={() => {
-                      setTipoEdit(t);
-                      setDadosCustomizadosEdit(prev => ({ ...prev, tipo_pessoa: t }));
-                    }}
-                      style={{
-                        padding: "8px 16px", borderRadius: 10, cursor: "pointer",
-                        fontSize: 13, fontWeight: 700,
-                        border: ativo ? "2px solid #2563eb" : "1px solid #e5e7eb",
-                        background: ativo ? "#eff6ff" : "#fff",
-                        color: ativo ? "#1d4ed8" : "#6b7280",
-                      }}>
-                      {t === "cpf" ? "👤 CPF (Pessoa Física)" : "🏢 CNPJ (Pessoa Jurídica)"}
-                    </button>
-                  );
-                })}
-              </div>
-              <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr" : "1fr 1fr 1fr", gap: 12 }}>
-                {camposUnificados.map(c => {
-                  // 🏢 No CNPJ, esconde os campos de pessoa física (viram dados do sócio)
-                  if (tipoEdit === "cnpj" && c.origem === "fixo" && ["rg", "data_nascimento", "nome_mae"].includes(c.slug)) return null;
-                  // 📅 15/11/2026: data de instalação só para BKO/gestor e só com status "Aguardando instalação" ou instalada (o vendedor usa o agendamento)
-                  if (c.origem === "fixo" && c.slug === "data_instalacao" && !(podeDataInstalacao && statusMostraDataInstalacao(form.status_venda))) return null;
-                  const out = (
-                    <div key={`${c.origem}-${c.slug}`} style={c.larguraTotal || c.tipo === "textarea" ? { gridColumn: "1 / -1" } : undefined}>
-                      {renderCampoModal(c)}
-                    </div>
-                  );
-                  // 🏢 logo após o CPF/CNPJ, injeta Nome Fantasia + Inscrição Estadual
-                  //    e o bloco DADOS DO SÓCIO — tudo junto, na mesma posição da criação
-                  if (tipoEdit === "cnpj" && c.origem === "fixo" && c.slug === "cpf") {
-                    return [
-                      out,
-                      <div key="cnpj_nome_fantasia">
-                        <label style={{ color: "#6b7280", fontSize: 10, textTransform: "uppercase", letterSpacing: 0.5, display: "block", marginBottom: 5, fontWeight: 700 }}>Nome Fantasia</label>
-                        <input value={dadosCustomizadosEdit.cnpj_nome_fantasia ?? ""} onChange={e => setDadosCustomizadosEdit(prev => ({ ...prev, cnpj_nome_fantasia: e.target.value }))} style={inputStyle} />
-                      </div>,
-                      <div key="cnpj_inscricao_estadual">
-                        <label style={{ color: "#6b7280", fontSize: 10, textTransform: "uppercase", letterSpacing: 0.5, display: "block", marginBottom: 5, fontWeight: 700 }}>Inscrição Estadual</label>
-                        <input value={dadosCustomizadosEdit.cnpj_inscricao_estadual ?? ""} onChange={e => setDadosCustomizadosEdit(prev => ({ ...prev, cnpj_inscricao_estadual: e.target.value }))} style={inputStyle} />
-                      </div>,
-                      <div key="bloco_socio" style={{ gridColumn: "1 / -1", border: "1px dashed #bfdbfe", borderRadius: 12, padding: 14, background: "#f8faff", marginTop: 4 }}>
-                        <div style={{ fontSize: 11, fontWeight: 800, color: "#2563eb", letterSpacing: 0.3, marginBottom: 10 }}>👤 DADOS DO SÓCIO</div>
-                        <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr" : "1fr 1fr 1fr", gap: 12 }}>
-                          {([
-                            ["socio_nome", "Nome do Sócio", "text"],
-                            ["socio_cpf", "CPF do Sócio", "text"],
-                            ["socio_rg", "RG do Sócio", "text"],
-                            ["socio_nascimento", "Data de Nascimento", "date"],
-                            ["socio_nome_mae", "Nome da Mãe", "text"],
-                          ] as [string, string, string][]).map(([slug, label, tipo]) => {
-                            // ✅ 14/11/2026: nascimento do sócio — mesma regra do cliente (não futura, 18+)
-                            const erroNasc = slug === "socio_nascimento" ? conferirNascimento(dadosCustomizadosEdit[slug]) : null;
-                            return (
-                              <div key={slug}>
-                                <label style={{ color: "#6b7280", fontSize: 10, textTransform: "uppercase", letterSpacing: 0.5, display: "block", marginBottom: 5, fontWeight: 700 }}>{label}</label>
-                                <input type={tipo} data-campo={slug} value={dadosCustomizadosEdit[slug] ?? ""} max={slug === "socio_nascimento" ? isoLocal(new Date()) : undefined}
-                                  onChange={e => setDadosCustomizadosEdit(prev => ({ ...prev, [slug]: e.target.value }))}
-                                  style={{ ...inputStyle, ...(erroNasc ? { borderColor: "#fca5a5", background: "#fff7f7" } : {}) }} />
-                                {erroNasc && <small data-aviso-nascimento="socio" style={{ color: "#dc2626", fontSize: 10.5, fontWeight: 700 }}>⚠️ {erroNasc}</small>}
-                              </div>
-                            );
-                          })}
-                        </div>
-                      </div>,
-                    ];
-                  }
-                  return out;
-                })}
-              </div>
+              {renderSeletorTipoEdicao()}
+              {renderGradeEdicao()}
             </div>
 
             <div style={{ display: "flex", gap: 10, justifyContent: "flex-end", padding: "14px 24px", borderTop: "1px solid #e5e7eb", background: "#f9fafb" }}>
@@ -3629,8 +3895,7 @@ export default function Vendas() {
                       <div style={{ display: "flex", gap: 6 }}>
                         <button onClick={() => setPropostaVisualizando(v)} title="Visualizar"
                           style={{ background: "#ecfeff", color: "#0891b2", border: "1px solid #a5f3fc", borderRadius: 8, padding: "5px 11px", fontSize: 11, cursor: "pointer", fontWeight: 600 }}>👁️</button>
-                        <button onClick={() => abrirEditar(v)} title="Editar"
-                          style={{ background: "#eff6ff", color: "#2563eb", border: "1px solid #bfdbfe", borderRadius: 8, padding: "5px 11px", fontSize: 11, cursor: "pointer", fontWeight: 600 }}>✏️</button>
+                        {/* ✏️ 19/11/2026: botão Editar saiu da lista — a edição é feita pelos detalhes (👁️), com ✏️ em cada bloco */}
                         {podeExcluir && (
                           <button onClick={() => excluir(v)} title="Excluir"
                             style={{ background: "#fef2f2", color: "#dc2626", border: "1px solid #fecaca", borderRadius: 8, padding: "5px 11px", fontSize: 11, cursor: "pointer", fontWeight: 600 }}>🗑️</button>
@@ -3671,7 +3936,7 @@ export default function Vendas() {
 
       {/* ═══ MODAL DE VISUALIZAÇÃO ═══ */}
       {propostaVisualizando && (
-        <div onClick={() => setPropostaVisualizando(null)}
+        <div onClick={() => { if (edicaoInline) cancelarEdicaoInline(); setPropostaVisualizando(null); }}
           style={{ position: "fixed", inset: 0, background: "rgba(15,23,42,0.5)", backdropFilter: "blur(4px)", zIndex: 2000, display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }}>
           <div onClick={e => e.stopPropagation()}
             style={{
@@ -3696,7 +3961,7 @@ export default function Vendas() {
                     padding: "8px 14px", fontSize: 12, fontWeight: 700, cursor: "pointer",
                     boxShadow: "0 4px 12px rgba(37,99,235,0.3)",
                   }}>✏️ Editar</button>
-                <button onClick={() => setPropostaVisualizando(null)}
+                <button onClick={() => { if (edicaoInline) cancelarEdicaoInline(); setPropostaVisualizando(null); }}
                   style={{ background: "#f3f4f6", color: "#6b7280", border: "1px solid #e5e7eb", borderRadius: 10, padding: "8px 14px", fontSize: 12, cursor: "pointer", fontWeight: 600 }}>✕ Fechar</button>
               </div>
             </div>
@@ -3709,7 +3974,10 @@ export default function Vendas() {
                   border: "1px solid #e5e7eb",
                   borderLeft: `4px solid ${statusMeta(propostaVisualizando.status_venda).cor}`,
                 }}>
-                  <p style={{ color: "#6b7280", fontSize: 10, margin: 0, textTransform: "uppercase", fontWeight: 700, letterSpacing: 0.5 }}>Status</p>
+                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6 }}>
+                    <p style={{ color: "#6b7280", fontSize: 10, margin: 0, textTransform: "uppercase", fontWeight: 700, letterSpacing: 0.5 }}>Status</p>
+                    {!edicaoInline && <BotaoEditarBloco rotulo="Status" onClick={() => { const p = propostaVisualizando; abrirEditar(p, "status_venda", "status"); setEdicaoInline(true); }} />}
+                  </div>
                   <p style={{ color: statusMeta(propostaVisualizando.status_venda).cor, fontSize: 14, margin: "5px 0 0", fontWeight: 700 }}>{propostaVisualizando.status_venda ? `${statusMeta(propostaVisualizando.status_venda).emoji} ${propostaVisualizando.status_venda}` : "—"}</p>
                 </div>
                 <div style={{
@@ -3730,6 +3998,9 @@ export default function Vendas() {
                 </div>
               </div>
 
+              {/* ✏️ 19/11/2026: editando o Status ali mesmo (status + datas de instalação/cancelamento) */}
+              {edicaoInline && blocoEdit === "status" && propostaEditando && painelEdicaoInline()}
+              {salvoInline && <div data-salvo-inline="1" style={{ background: "#f0fdf4", border: "1px solid #bbf7d0", color: "#15803d", borderRadius: 10, padding: "8px 12px", fontSize: 12.5, fontWeight: 700 }}>✅ {salvoInline} salvo</div>}
               {(() => {
                 // 👁️ 14/11/2026: detalhes em blocos (Dados da proposta / Pessoais / Endereço / Contato / Plano / Agendamento /
                 //    Observações), escondendo os campos vazios — o botão no fim mostra os vazios se precisar.
@@ -3787,12 +4058,35 @@ export default function Vendas() {
                     }
                   }
                 });
+                // 📱 20/11/2026: combo → dados da linha móvel no card do plano
+                {
+                  const planoPv = String(dc.plano_escolhido || pv.plano || "").trim();
+                  // a tabela de planos manda (igual à edição); sem ela, a categoria gravada na venda
+                  const catPv = String((planoPv ? tabelaPlanosLista?.categoriaEm(planoPv, pv.created_at) : "") || dc.plano_categoria || "");
+                  if (catPv === "combo") {
+                    const lm = linhasMovel(dc);
+                    if (lm.length === 0) add("plano", { label: ROTULO_MOVEL.movel_status, valor: verVaziosDetalhe ? "" : "Não informado" });
+                    for (const l of lm) add("plano", l); // aparelho ao lado do chip (sem ocupar a linha inteira)
+                  }
+                }
                 const ordem = ["proposta", "pessoais", "endereco", "contato", "plano", "agendamento", "personalizado", "observacoes"];
                 const titulo = (k: string) => k === "observacoes" ? "📝 Observações" : k === "personalizado" ? "⚙️ Outros dados" : (SECOES_LABEL as any)[k]?.titulo || k;
                 const secoes = [...grupos.entries()].sort((a, b) => ordem.indexOf(a[0]) - ordem.indexOf(b[0]));
+                // ✏️ 19/11/2026: 1º campo de cada bloco (contando os vazios) — o ✏️ do bloco abre a edição nele
+                const primeiroDoBloco = new Map<string, string>();
+                camposUnificados.forEach((c, idx) => {
+                  if (c.slug === "valor_plano" || c.slug === "vendedor" || (c.tipo as string) === "arquivo") return;
+                  if (ehCnpj && c.origem === "fixo" && ["rg", "data_nascimento", "nome_mae"].includes(c.slug)) return;
+                  const sec = c.slug === "status_venda" ? "agendamento" : secaoDe(idx);
+                  if (!primeiroDoBloco.has(sec)) primeiroDoBloco.set(sec, c.slug);
+                });
+                const pvAtual = propostaVisualizando;
+                const editarBloco = (k: string) => () => { abrirEditar(pvAtual, primeiroDoBloco.get(k), k); setEdicaoInline(true); };
                 return (
                   <>
-                    {secoes.map(([k, linhas]) => <ViewSection key={k} titulo={titulo(k)} cor={(SECOES_LABEL as any)[k]?.cor} campos={linhas} />)}
+                    {secoes.map(([k, linhas]) => <ViewSection key={k} titulo={titulo(k)} cor={(SECOES_LABEL as any)[k]?.cor} campos={linhas}
+                      onEditar={edicaoInline ? undefined : editarBloco(k)}
+                      edicao={edicaoInline && blocoEdit === k && propostaEditando ? painelEdicaoInline() : undefined} />)}
                     {(vazios > 0 || verVaziosDetalhe) && (
                       <button type="button" data-ver-vazios="1" onClick={() => setVerVaziosDetalhe(x => !x)}
                         style={{ alignSelf: "flex-start", background: "none", border: "none", color: "#6b7280", fontSize: 12, fontWeight: 700, cursor: "pointer", padding: 0, textDecoration: "underline" }}>
@@ -3814,22 +4108,61 @@ export default function Vendas() {
                       <p style={{ color: "#9ca3af", fontSize: 12, margin: 0, fontStyle: "italic" as const }}>Nenhum arquivo anexado</p>
                     ) : (
                       <div style={{ display: "flex", flexDirection: "column" as const, gap: 6 }}>
-                        {arquivos.map((a, i) => (
-                          <a key={i} href={a.url} target="_blank" rel="noopener noreferrer" download
-                            style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 12px", background: "#f9fafb", border: "1px solid #e5e7eb", borderRadius: 8, textDecoration: "none" }}>
-                            <span style={{ fontSize: 20 }}>{iconeArquivo(a.tipo)}</span>
-                            <div style={{ flex: 1, minWidth: 0 }}>
-                              <p style={{ color: "#1f2937", fontSize: 12, margin: 0, fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" as const }}>{a.nome}</p>
-                              <p style={{ color: "#9ca3af", fontSize: 10, margin: "1px 0 0" }}>{formatarTamanhoArquivo(a.tamanho)}</p>
+                        {arquivos.map((a, i) => {
+                          // 👁️ 19/11/2026: clicar no arquivo ou em "Visualizar" abre na própria tela; "Baixar" baixa de verdade
+                          const visual = tipoVisualAnexo(a);
+                          const abrir = () => (visual ? abrirGaleria(arquivos, i) : baixarAnexo(a));
+                          return (
+                            <div key={i} data-anexo={a.nome}
+                              style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 12px", background: "#f9fafb", border: "1px solid #e5e7eb", borderRadius: 8 }}>
+                              <span style={{ fontSize: 20 }}>{iconeArquivo(a.tipo)}</span>
+                              <button type="button" onClick={abrir} title={visual ? "Visualizar" : "Baixar"}
+                                style={{ flex: 1, minWidth: 0, background: "none", border: "none", padding: 0, textAlign: "left", cursor: "pointer", fontFamily: "inherit" }}>
+                                <p style={{ color: "#1f2937", fontSize: 12, margin: 0, fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" as const }}>{a.nome}</p>
+                                <p style={{ color: "#9ca3af", fontSize: 10, margin: "1px 0 0" }}>{formatarTamanhoArquivo(a.tamanho)}</p>
+                              </button>
+                              {visual && (
+                                <button type="button" data-visualizar-anexo="1" onClick={() => abrirGaleria(arquivos, i)}
+                                  style={{ background: "#ecfeff", color: "#0e7490", border: "1px solid #a5f3fc", borderRadius: 7, padding: "4px 10px", fontSize: 11, fontWeight: 700, cursor: "pointer" }}>👁️ Visualizar</button>
+                              )}
+                              <button type="button" data-baixar-anexo="1" onClick={() => baixarAnexo(a)}
+                                style={{ background: "#eff6ff", color: "#2563eb", border: "1px solid #bfdbfe", borderRadius: 7, padding: "4px 10px", fontSize: 11, fontWeight: 700, cursor: "pointer" }}>⬇️ Baixar</button>
                             </div>
-                            <span style={{ color: "#2563eb", fontSize: 11, fontWeight: 700 }}>Baixar</span>
-                          </a>
-                        ))}
+                          );
+                        })}
                       </div>
                     )}
                   </div>
                 );
               })}
+
+              {/* ═══ 💬 COMENTÁRIOS (19/11/2026) — gravados em proposta_logs com acao = "comentario" ═══ */}
+              <div data-comentarios="1">
+                <h3 style={{ color: "#6b7280", fontSize: 11, fontWeight: 700, margin: "0 0 10px", textTransform: "uppercase", letterSpacing: 0.5 }}>💬 Comentários</h3>
+                <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                  {logsProposta.filter((l: any) => l.acao === "comentario").slice().reverse().map((l: any) => ( /* mais antigo primeiro, como uma conversa */
+                    <div key={l.id} data-comentario={l.id} style={{ background: "#fffbeb", border: "1px solid #fde68a", borderRadius: 10, padding: "9px 12px" }}>
+                      <div style={{ display: "flex", justifyContent: "space-between", gap: 8, flexWrap: "wrap" }}>
+                        <b style={{ color: "#92400e", fontSize: 12 }}>{nomeVendedor(l.usuario || "")}</b>
+                        <span style={{ color: "#9ca3af", fontSize: 11 }}>{l.created_at ? new Date(l.created_at).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", year: "2-digit", hour: "2-digit", minute: "2-digit" }) : ""}</span>
+                      </div>
+                      <div style={{ color: "#1f2937", fontSize: 13, marginTop: 3, whiteSpace: "pre-wrap", wordBreak: "break-word" }}>{String(l.detalhes?.texto ?? "")}</div>
+                    </div>
+                  ))}
+                  {!carregandoLogs && !logsProposta.some((l: any) => l.acao === "comentario") && (
+                    <p style={{ color: "#9ca3af", fontSize: 12, margin: 0, fontStyle: "italic" }}>Nenhum comentário ainda.</p>
+                  )}
+                  <div style={{ display: "flex", gap: 8, alignItems: "flex-end" }}>
+                    <textarea data-novo-comentario="1" value={textoComentario} onChange={e => setTextoComentario(e.target.value)} maxLength={1000} rows={2}
+                      placeholder="Escreva um comentário sobre esta venda…"
+                      style={{ flex: 1, border: "1px solid #e5e7eb", borderRadius: 10, padding: "8px 10px", fontSize: 13, fontFamily: "inherit", resize: "vertical", minHeight: 40 }} />
+                    <button type="button" data-enviar-comentario="1" disabled={enviandoComentario || !textoComentario.trim()} onClick={() => enviarComentario(propostaVisualizando)}
+                      style={{ background: textoComentario.trim() ? "#2563eb" : "#cbd5e1", color: "#fff", border: "none", borderRadius: 10, padding: "9px 14px", fontSize: 12.5, fontWeight: 700, cursor: textoComentario.trim() ? "pointer" : "default", whiteSpace: "nowrap" }}>
+                      {enviandoComentario ? "Enviando…" : "Comentar"}
+                    </button>
+                  </div>
+                </div>
+              </div>
 
               {/* ═══ 🕘 HISTÓRICO DE ALTERAÇÕES (quem mexeu na venda) ═══ */}
               <div>
@@ -3844,7 +4177,7 @@ export default function Vendas() {
                     <p style={{ color: "#9ca3af", fontSize: 12, margin: 0 }}>⏳ Carregando histórico...</p>
                   ) : (
                     <>
-                      {logsProposta.map((l: any) => {
+                      {logsProposta.filter((l: any) => l.acao !== "comentario").map((l: any) => {
                         const quando = l.created_at ? new Date(l.created_at).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", year: "2-digit", hour: "2-digit", minute: "2-digit" }) : "";
                         const dets: any[] = Array.isArray(l.detalhes) ? l.detalhes : [];
                         const ehExclusao = l.acao === "excluiu";
@@ -3874,7 +4207,7 @@ export default function Vendas() {
                           </div>
                         );
                       })}
-                      {!logsTabelaFalta && logsProposta.length === 0 && (
+                      {!logsTabelaFalta && !logsProposta.some((l: any) => l.acao !== "comentario") && (
                         <p style={{ color: "#9ca3af", fontSize: 12, margin: 0, fontStyle: "italic" }}>Nenhuma edição registrada — os logs valem pras edições feitas a partir de agora.</p>
                       )}
                       {/* 📌 Cadastro da venda (sempre o evento mais antigo) */}
@@ -3894,6 +4227,80 @@ export default function Vendas() {
           </div>
         </div>
       )}
+
+      {/* ═══ 👁️ VISUALIZAR ANEXO NA PRÓPRIA TELA (19/11/2026) ═══ */}
+      {anexoAberto && (() => {
+        const visual = tipoVisualAnexo(anexoAberto);
+        return (
+          <div data-visualizador-anexo="1" onClick={fecharGaleria}
+            style={{ position: "fixed", inset: 0, background: "rgba(15,23,42,0.75)", zIndex: 2200, display: "flex", alignItems: "center", justifyContent: "center", padding: isMobile ? 10 : 24 }}>
+            <div onClick={e => e.stopPropagation()}
+              style={{ background: "#fff", borderRadius: 14, width: visual === "audio" && galeriaAnexos!.lista.length === 1 ? "min(520px, 100%)" : "min(1000px, 100%)", maxHeight: "94vh", display: "flex", flexDirection: "column", overflow: "hidden", boxShadow: "0 20px 50px rgba(0,0,0,0.3)" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 14px", borderBottom: "1px solid #e5e7eb" }}>
+                <span style={{ fontSize: 18 }}>{iconeArquivo(anexoAberto.tipo)}</span>
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div style={{ fontSize: 13, fontWeight: 700, color: "#1f2937", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{anexoAberto.nome}</div>
+                  <div style={{ fontSize: 10.5, color: "#9ca3af" }}>
+                    {formatarTamanhoArquivo(anexoAberto.tamanho)}
+                    {galeriaAnexos!.lista.length > 1 && <span data-contador-anexo="1"> · {galeriaAnexos!.i + 1} de {galeriaAnexos!.lista.length}</span>}
+                  </div>
+                </div>
+                <button type="button" onClick={() => baixarAnexo(anexoAberto)}
+                  style={{ background: "#eff6ff", color: "#2563eb", border: "1px solid #bfdbfe", borderRadius: 8, padding: "6px 12px", fontSize: 12, fontWeight: 700, cursor: "pointer" }}>⬇️ Baixar</button>
+                <button type="button" data-fechar-anexo="1" onClick={fecharGaleria} aria-label="Fechar"
+                  style={{ background: "#f3f4f6", border: "none", color: "#6b7280", fontSize: 15, width: 32, height: 32, borderRadius: 8, cursor: "pointer" }}>✕</button>
+              </div>
+              <div data-area-anexo="1"
+                onTouchStart={e => { toqueAnexoRef.current = e.touches[0]?.clientX ?? null; }}
+                onTouchEnd={e => { const x0 = toqueAnexoRef.current; toqueAnexoRef.current = null; const x1 = e.changedTouches[0]?.clientX; if (x0 == null || x1 == null) return; const dx = x1 - x0; if (Math.abs(dx) > 50) irParaAnexo(dx < 0 ? 1 : -1); }}
+                style={{ position: "relative", flex: 1, minHeight: 0, overflow: "auto", background: visual === "audio" || !visual ? "#fff" : "#0f172a", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                {visual === "imagem" && <img key={anexoAberto.url} src={anexoAberto.url} alt={anexoAberto.nome} style={{ maxWidth: "100%", maxHeight: galeriaAnexos!.lista.length > 1 ? "68vh" : "80vh", objectFit: "contain", display: "block" }} />}
+                {visual === "pdf" && <iframe key={anexoAberto.url} src={anexoAberto.url} title={anexoAberto.nome} style={{ width: "100%", height: galeriaAnexos!.lista.length > 1 ? "68vh" : "80vh", border: "none", background: "#fff" }} />}
+                {visual === "video" && <video key={anexoAberto.url} src={anexoAberto.url} controls autoPlay style={{ maxWidth: "100%", maxHeight: "68vh", display: "block" }} />}
+                {visual === "audio" && (
+                  <div style={{ padding: "22px 60px", width: "100%", boxSizing: "border-box" }}>
+                    <audio key={anexoAberto.url} data-player-audio="1" src={anexoAberto.url} controls autoPlay style={{ width: "100%" }} />
+                    <p style={{ fontSize: 11, color: "#9ca3af", margin: "8px 0 0", textAlign: "center" }}>Se o áudio não tocar neste aparelho, use "Baixar".</p>
+                  </div>
+                )}
+                {!visual && (
+                  <div style={{ padding: 40, textAlign: "center", color: "#6b7280", fontSize: 13 }}>
+                    <div style={{ fontSize: 36 }}>{iconeArquivo(anexoAberto.tipo)}</div>
+                    Este tipo de arquivo não dá para mostrar na tela. Use "Baixar".
+                  </div>
+                )}
+                {/* ‹ › setas (só com mais de um arquivo) */}
+                {galeriaAnexos!.lista.length > 1 && (
+                  <>
+                    <button type="button" data-anexo-anterior="1" aria-label="Arquivo anterior" onClick={() => irParaAnexo(-1)}
+                      style={{ position: "absolute", left: 10, top: "50%", transform: "translateY(-50%)", width: 42, height: 42, borderRadius: 999, border: "none", background: "rgba(255,255,255,0.92)", color: "#0f172a", fontSize: 24, fontWeight: 700, cursor: "pointer", boxShadow: "0 2px 8px rgba(0,0,0,0.3)", lineHeight: 1 }}>‹</button>
+                    <button type="button" data-anexo-proximo="1" aria-label="Próximo arquivo" onClick={() => irParaAnexo(1)}
+                      style={{ position: "absolute", right: 10, top: "50%", transform: "translateY(-50%)", width: 42, height: 42, borderRadius: 999, border: "none", background: "rgba(255,255,255,0.92)", color: "#0f172a", fontSize: 24, fontWeight: 700, cursor: "pointer", boxShadow: "0 2px 8px rgba(0,0,0,0.3)", lineHeight: 1 }}>›</button>
+                  </>
+                )}
+              </div>
+              {/* miniaturas embaixo, tipo WhatsApp */}
+              {galeriaAnexos!.lista.length > 1 && (
+                <div data-miniaturas-anexo="1" style={{ display: "flex", gap: 8, padding: "10px 12px", overflowX: "auto", borderTop: "1px solid #e5e7eb", background: "#f8fafc" }}>
+                  {galeriaAnexos!.lista.map((m, k) => {
+                    const atual = k === galeriaAnexos!.i;
+                    const ehImg = tipoVisualAnexo(m) === "imagem";
+                    return (
+                      <button type="button" key={k} data-miniatura={k} title={m.nome} onClick={() => setGaleriaAnexos(g => (g ? { ...g, i: k } : g))}
+                        style={{ flexShrink: 0, width: 64, height: 64, borderRadius: 9, padding: 0, overflow: "hidden", cursor: "pointer", background: "#fff",
+                          border: atual ? "3px solid #2563eb" : "1px solid #e5e7eb", opacity: atual ? 1 : 0.75, display: "flex", alignItems: "center", justifyContent: "center" }}>
+                        {ehImg
+                          ? <img src={m.url} alt="" loading="lazy" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
+                          : <span style={{ fontSize: 24 }}>{iconeArquivo(m.tipo)}</span>}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          </div>
+        );
+      })()}
 
       {/* ═══ TOASTS DE NOVA PROPOSTA ═══ */}
       {notifs.length > 0 && (
@@ -3962,12 +4369,24 @@ export default function Vendas() {
 }
 
 type LinhaView = { label: string; valor: any; largo?: boolean };
-function ViewSection({ titulo, campos, cor }: { titulo: string; campos: LinhaView[]; cor?: string }) {
+function BotaoEditarBloco({ onClick, rotulo }: { onClick: () => void; rotulo: string }) {
+  return (
+    <button type="button" data-editar-bloco={rotulo} onClick={onClick} title={`Editar ${rotulo}`} aria-label={`Editar ${rotulo}`}
+      style={{ background: "#eff6ff", color: "#2563eb", border: "1px solid #bfdbfe", borderRadius: 7, padding: "2px 8px", fontSize: 10.5, fontWeight: 800, cursor: "pointer", textTransform: "none", letterSpacing: 0 }}>
+      ✏️ Editar
+    </button>
+  );
+}
+
+function ViewSection({ titulo, campos, cor, onEditar, edicao }: { titulo: string; campos: LinhaView[]; cor?: string; onEditar?: () => void; edicao?: ReactNode }) {
   const todosVazios = campos.every(({ valor: v }) => !v && v !== false);
   return (
     <div data-secao-detalhe={titulo}>
-      <h3 style={{ color: cor || "#6b7280", fontSize: 11, fontWeight: 800, margin: "0 0 8px", textTransform: "uppercase", letterSpacing: 0.5 }}>{titulo}</h3>
-      {todosVazios ? (
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, margin: "0 0 8px" }}>
+        <h3 style={{ color: cor || "#6b7280", fontSize: 11, fontWeight: 800, margin: 0, textTransform: "uppercase", letterSpacing: 0.5 }}>{titulo}</h3>
+        {onEditar && <BotaoEditarBloco onClick={onEditar} rotulo={titulo.replace(/^\W+\s*/u, "")} />}
+      </div>
+      {edicao ? edicao : todosVazios ? (
         <p style={{ color: "#9ca3af", fontSize: 12, margin: 0, fontStyle: "italic" }}>Nenhuma informação cadastrada</p>
       ) : (
         <div style={{
