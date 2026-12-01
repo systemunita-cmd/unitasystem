@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { SoftphoneProvider } from "./hooks/useSoftphone";
 import { Softphone } from "./components/Softphone";
+import { AtualizacaoAutomatica } from "./components/AtualizacaoAutomatica";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -41,6 +42,7 @@ export default function RootLayout({
         <SoftphoneProvider>
           {children}
           <Softphone />
+          <AtualizacaoAutomatica />
         </SoftphoneProvider>
       </body>
     </html>
