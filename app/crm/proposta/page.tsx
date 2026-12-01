@@ -15,7 +15,7 @@ import {
 } from "../../lib/campos_proposta_definicao";
 import { carregarTabelaPlanos, lerValorBR, formatarValorBR, type TabelaPlanos, type Categoria } from "../../lib/planos_tabela";
 import { UFS, NOME_UF, normalizarUF, conferirEmail, conferirNascimento } from "../../lib/validacao_cliente";
-import { podeAjustarDataInstalacao, statusContaComoInstalada, statusAntesDaInstalacao, statusMostraDataInstalacao } from "../../lib/inicio_por_cargo";
+import { cargoSemStatusNemExclusao, podeAjustarDataInstalacao, statusContaComoInstalada, statusAntesDaInstalacao, statusMostraDataInstalacao } from "../../lib/inicio_por_cargo";
 
 // 💳 13/11/2026: catálogo de planos que o vendedor escolhe (campo personalizado)
 const SLUG_PLANO_ESCOLHIDO = "plano_escolhido";
@@ -687,7 +687,8 @@ function PropostaForm() {
     const agora = new Date();
     const hojeLocal = `${agora.getFullYear()}-${String(agora.getMonth()+1).padStart(2,"0")}-${String(agora.getDate()).padStart(2,"0")}`;
     // 📅 15/11/2026: instalada sem data → hoje; "Aguardando…" salvo por quem não vê o campo (vendedor) → sem data de instalação
-    const dataInstalacaoEfetiva = statusContaComoInstalada(statusFinal) ? (form.data_instalacao || hojeLocal)
+    // 🔒 status travado → a venda nasce sem instalação/cancelamento (ex.: rascunho antigo com outro status)
+    const dataInstalacaoEfetiva = vendedorTravaStatus ? null : statusContaComoInstalada(statusFinal) ? (form.data_instalacao || hojeLocal)
       : statusAntesDaInstalacao(statusFinal) && !podeAjustarDataInstalacao(perm.grupoNome, perm.superAdmin || ehDono) ? null : (form.data_instalacao || null);
     const payload: any = {
       criado_por: perm.userEmail || null,
@@ -719,10 +720,10 @@ function PropostaForm() {
       data_agendamento: form.data_agendamento || null,
       periodo_instalacao: form.periodo_instalacao || "",
       vendedor: form.vendedor || "",
-      // 🔒 Vendedor sempre grava AGUARDANDO AUDITORIA, ignorando qualquer valor no form.
+      // 🔒 Vendedor e supervisor sempre gravam AGUARDANDO AUDITORIA, ignorando qualquer valor no form.
       status_venda: statusFinal,
       data_instalacao: dataInstalacaoEfetiva,
-      data_cancelamento: form.data_cancelamento || null,
+      data_cancelamento: vendedorTravaStatus ? null : (form.data_cancelamento || null),
       operadora: form.operadora || "",
       dados_customizados: dadosCustomFinal,
     };
@@ -992,10 +993,11 @@ function PropostaForm() {
   const filaForcada = (!ehAdminGeralProp && minhasFilasIds.length === 1 && minhasEquipesAcesso.length <= 1) ? minhasFilasIds[0] : null;
   const travadoFila = filaForcada !== null;
 
-  // 🔒 Vendedor (atendente) NÃO escolhe o status ao criar: fica travado em
-  //    "AGUARDANDO AUDITORIA". Supervisor/admin/super/dono escolhem normal.
+  // 🔒 Vendedor e SUPERVISOR (30/11/2026) NÃO escolhem o status ao criar: fica travado em
+  //    "AGUARDANDO AUDITORIA". Vale pelo cargo (grupo), seja qual for o `role` antigo.
   //    Definido AQUI (após todos os useState) pra não usar ehAdmin antes da hora.
-  const vendedorTravaStatus = !ehAdmin && !ehAdminGeralProp && !ehDono && !perm.superAdmin;
+  const vendedorTravaStatus = cargoSemStatusNemExclusao(perm.grupoNome, perm.superAdmin || ehDono || ehAdminGeralProp)
+    || (!ehAdmin && !ehAdminGeralProp && !ehDono && !perm.superAdmin);
 
   // 👨‍💼 Quem pode ESCOLHER o vendedor (não trava no próprio usuário):
   //   super admin / admin geral / dono / Administrador, ou quem tem permissão de
@@ -1242,7 +1244,7 @@ function PropostaForm() {
         );
       }
       // 🔍 Status: padrão AGUARDANDO AUDITORIA quando vazio
-      const valorEfetivo = c.slug === "status_venda" ? (val || STATUS_PADRAO) : (val ?? "");
+      const valorEfetivo = c.slug === "status_venda" ? (vendedorTravaStatus ? STATUS_PADRAO : (val || STATUS_PADRAO)) : (val ?? "");
       let input;
       if (c.slug === "data_proposta") {
         // 📅 14/11/2026: preenchida sozinha com o dia e a hora em que a venda for lançada.
@@ -1861,7 +1863,7 @@ function PropostaForm() {
                 camposRender = out;
               }
               // 📅 15/11/2026: data de instalação só para BKO/gestor e só com status "Aguardando instalação" ou instalada (o vendedor usa o agendamento)
-              if (!(podeAjustarDataInstalacao(perm.grupoNome, perm.superAdmin || ehDono) && statusMostraDataInstalacao(form.status_venda))) {
+              if (!(podeAjustarDataInstalacao(perm.grupoNome, perm.superAdmin || ehDono) && statusMostraDataInstalacao(vendedorTravaStatus ? STATUS_PADRAO : form.status_venda))) {
                 camposRender = camposRender.filter((c: CampoUnificado) => !(c.origem === "fixo" && c.slug === "data_instalacao"));
               }
               // 🔗 A caixa de EQUIPE (campo do tipo "fila") aparece logo ANTES do Vendedor.

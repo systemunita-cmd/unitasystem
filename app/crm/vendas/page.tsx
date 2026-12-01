@@ -6,7 +6,7 @@ import { supabase } from "../../lib/supabase";
 import { usePermissao } from "../../hooks/usePermissao";
 import { useEquipeFiltro } from "../../hooks/useEquipeFiltro";
 import { useTemPermissao } from "../../hooks/useTemPermissao";
-import { podeAjustarDataInstalacao, statusAntesDaInstalacao, statusMostraDataInstalacao } from "../../lib/inicio_por_cargo";
+import { cargoSemStatusNemExclusao, podeAjustarDataInstalacao, statusAntesDaInstalacao, statusMostraDataInstalacao } from "../../lib/inicio_por_cargo";
 import { InadimplenciaComercial } from "./_components/InadimplenciaComercial";
 import { LixeiraVendas } from "./_components/LixeiraVendas";
 import { IntervaloDatas } from "../../components/IntervaloDatas";
@@ -279,6 +279,9 @@ export default function Vendas() {
   const { isDono, perfil, permissoes, isSuperAdmin, loading: carregandoPermissao } = usePermissao();
   const permGrupo = useTemPermissao(); // 📅 15/11/2026: grupo (BKO/gestor) para a data de instalação
   const podeDataInstalacao = podeAjustarDataInstalacao(permGrupo.grupoNome, isSuperAdmin || isDono);
+  // 🔒 vendedor e supervisor não editam (nem o status) nem excluem vendas já lançadas
+  const bloqueadoPorCargo = cargoSemStatusNemExclusao(permGrupo.grupoNome, isSuperAdmin || isDono);
+  const AVISO_SEM_EDICAO = "Vendedor e supervisor não podem editar a venda depois de lançada.";
   const [propostas, setPropostas] = useState<Proposta[]>([]);
   const propostasRef = useRef<Proposta[]>([]);
   const sincRef = useRef<ReturnType<typeof criarSincronizador<any>> | null>(null);
@@ -698,10 +701,10 @@ export default function Vendas() {
   };
 
   // 🗑️ Excluir: só o VENDEDOR comum (que vê apenas as próprias vendas) NÃO pode.
-  //    Supervisor (fila), gerente (equipe), admin, dono e super podem.
-  const podeExcluir = isDono || isSuperAdmin || perfil === "Administrador"
+  //    Supervisor também não (30/11/2026). Os demais seguem as permissões do grupo.
+  const podeExcluir = !bloqueadoPorCargo && (isDono || isSuperAdmin || perfil === "Administrador"
     || !!permissoes?.vendas_todas || !!permissoes?.vendas_equipe
-    || !!(permissoes as any)?.vendas_fila || !!permissoes?.usuarios_gerenciar;
+    || !!(permissoes as any)?.vendas_fila || !!permissoes?.usuarios_gerenciar);
   const podeEditarCamposCustom = isDono || perfil === "Administrador";
   // 💳 13/11/2026: preço do plano é fixo — só Administração Geral / dono / super admin altera o valor de uma venda
   const podeAlterarPrecoVenda = isDono || isSuperAdmin || perfil === "Administrador";
@@ -2015,6 +2018,7 @@ export default function Vendas() {
       : String((SECOES_LABEL as any)[k]?.titulo || k).replace(/^\W+\s*/u, "");
 
   const abrirEditar = (p: Proposta, foco?: string, bloco?: string) => {
+    if (bloqueadoPorCargo) { alert(AVISO_SEM_EDICAO); return; } // 🔒 01/12/2026
     setFocoEdit(foco || null);
     setBlocoEdit(bloco || null);
     setEdicaoInline(false); // quem edita dentro dos detalhes liga de novo logo depois
@@ -2043,6 +2047,7 @@ export default function Vendas() {
   };
 
   const salvar = async () => {
+    if (bloqueadoPorCargo) { alert(AVISO_SEM_EDICAO); return; } // 🔒 01/12/2026
     if (!propostaEditando) return;
     for (const [idxC, c] of camposUnificados.entries()) {
       if (!c.obrigatorio) continue;
@@ -3944,7 +3949,7 @@ export default function Vendas() {
 
       {/* Avisos rodapé */}
       {!podeExcluir && propostas.length > 0 && (
-        <p style={{ color: "#9ca3af", fontSize: 11, fontStyle: "italic", margin: 0 }}>🔒 Vendedores não podem excluir propostas — somente supervisores, gerentes e administradores.</p>
+        <p style={{ color: "#9ca3af", fontSize: 11, fontStyle: "italic", margin: 0 }}>🔒 {bloqueadoPorCargo ? "Vendedores e supervisores não podem editar nem excluir vendas depois de lançadas." : "Você não tem permissão para excluir vendas."}</p>
       )}
       {!podeVerTudo && (
         <p style={{ color: "#9ca3af", fontSize: 11, fontStyle: "italic", margin: 0 }}>👤 Você só vê suas próprias propostas. Pra ver as da equipe, peça ao admin para habilitar <b style={{ color: "#6b7280" }}>"Ver vendas da equipe"</b>.</p>
@@ -3970,13 +3975,13 @@ export default function Vendas() {
                 </div>
               </div>
               <div style={{ display: "flex", gap: 8 }}>
-                <button onClick={() => { const p = propostaVisualizando; setPropostaVisualizando(null); abrirEditar(p); }}
+                {!bloqueadoPorCargo && <button onClick={() => { const p = propostaVisualizando; setPropostaVisualizando(null); abrirEditar(p); }}
                   style={{
                     background: "linear-gradient(135deg, #2563eb 0%, #3b82f6 100%)",
                     color: "white", border: "none", borderRadius: 10,
                     padding: "8px 14px", fontSize: 12, fontWeight: 700, cursor: "pointer",
                     boxShadow: "0 4px 12px rgba(37,99,235,0.3)",
-                  }}>✏️ Editar</button>
+                  }}>✏️ Editar</button>}
                 <button onClick={() => { if (edicaoInline) cancelarEdicaoInline(); setPropostaVisualizando(null); }}
                   style={{ background: "#f3f4f6", color: "#6b7280", border: "1px solid #e5e7eb", borderRadius: 10, padding: "8px 14px", fontSize: 12, cursor: "pointer", fontWeight: 600 }}>✕ Fechar</button>
               </div>
@@ -3992,7 +3997,7 @@ export default function Vendas() {
                 }}>
                   <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6 }}>
                     <p style={{ color: "#6b7280", fontSize: 10, margin: 0, textTransform: "uppercase", fontWeight: 700, letterSpacing: 0.5 }}>Status</p>
-                    {!edicaoInline && <BotaoEditarBloco rotulo="Status" onClick={() => { const p = propostaVisualizando; abrirEditar(p, "status_venda", "status"); setEdicaoInline(true); }} />}
+                    {!edicaoInline && !bloqueadoPorCargo && <BotaoEditarBloco rotulo="Status" onClick={() => { const p = propostaVisualizando; abrirEditar(p, "status_venda", "status"); setEdicaoInline(true); }} />}
                   </div>
                   <p style={{ color: statusMeta(propostaVisualizando.status_venda).cor, fontSize: 14, margin: "5px 0 0", fontWeight: 700 }}>{propostaVisualizando.status_venda ? `${statusMeta(propostaVisualizando.status_venda).emoji} ${propostaVisualizando.status_venda}` : "—"}</p>
                 </div>
@@ -4101,7 +4106,7 @@ export default function Vendas() {
                 return (
                   <>
                     {secoes.map(([k, linhas]) => <ViewSection key={k} titulo={titulo(k)} cor={(SECOES_LABEL as any)[k]?.cor} campos={linhas}
-                      onEditar={edicaoInline ? undefined : editarBloco(k)}
+                      onEditar={edicaoInline || bloqueadoPorCargo ? undefined : editarBloco(k)}
                       edicao={edicaoInline && blocoEdit === k && propostaEditando ? painelEdicaoInline() : undefined} />)}
                     {(vazios > 0 || verVaziosDetalhe) && (
                       <button type="button" data-ver-vazios="1" onClick={() => setVerVaziosDetalhe(x => !x)}

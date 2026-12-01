@@ -27,5 +27,14 @@ export const statusMostraDataInstalacao = (status: any) =>
 export const podeAjustarDataInstalacao = (grupoNome: any, superAdmin = false) =>
   superAdmin || ehGrupoGestor(grupoNome) || normalizarNome(grupoNome) === "bko";
 
+// ── 🔒 30/11/2026: vendedor e supervisor não alteram o STATUS da venda nem EXCLUEM vendas ──
+//   Vale pelo cargo (grupo), mesmo que o grupo tenha "ver vendas da fila/equipe/todas" marcado.
+//   Sem grupo e sem ser admin → também fica bloqueado.
+export const cargoSemStatusNemExclusao = (grupoNome: any, superAdmin = false): boolean => {
+  if (superAdmin) return false;
+  const n = normalizarNome(grupoNome);
+  return !n || GRUPOS_VENDEDOR.has(n) || n.includes("vendedor") || n.includes("supervisor");
+};
+
 /** Primeira tela depois do login, conforme o cargo. */
 export const telaInicialDoGrupo = (grupoNome: any) => (ehGrupoVendedor(grupoNome) ? "/crm/inicio" : "/crm/dashboard");
