@@ -431,7 +431,7 @@ export function DespesasSection() {
           <span style={{ color: COR_TEXTO, fontSize: 13, fontWeight: 700 }}>
             Lançar a folha do mês como despesa:
           </span>
-          <select
+          <select className="u-select u-select--sm"
             value={compFolha}
             onChange={(e) => setCompFolha(e.target.value)}
             style={{
@@ -742,7 +742,7 @@ export function DespesasSection() {
               </Campo>
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14 }}>
                 <Campo label="Tipo de despesa">
-                  <select
+                  <select className="u-select"
                     value={form.categoria}
                     onChange={(e) => set("categoria", e.target.value)}
                     style={inputStyle}
@@ -774,7 +774,7 @@ export function DespesasSection() {
                   />
                 </Campo>
                 <Campo label="Status">
-                  <select
+                  <select className="u-select"
                     value={form.status}
                     onChange={(e) => set("status", e.target.value)}
                     style={inputStyle}

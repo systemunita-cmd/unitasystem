@@ -488,7 +488,7 @@ export function FeriasSection() {
                   />
                 </Campo>
                 <Campo label="Status">
-                  <select
+                  <select className="u-select"
                     value={form.status}
                     onChange={(e) => set("status", e.target.value as StatusF)}
                     style={inputStyle}

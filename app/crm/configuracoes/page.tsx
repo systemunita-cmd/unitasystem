@@ -4,6 +4,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { supabase } from "../../lib/supabase";
 import { ConfigVendasPlanos } from "./_components/ConfigVendasPlanos";
 import { ConfigMotivosReprovacao } from "./_components/ConfigMotivosReprovacao";
+import { ClassificacaoComercial } from "./_components/ClassificacaoComercial";
 import { isSuperAdmin as ehSuperAdminMaster } from "../../lib/superAdmin";
 import GruposPermissaoSection from "../../components/GruposPermissaoSection";
 import { usePermissao } from "../../hooks/usePermissao";
@@ -73,6 +74,7 @@ type GrupoPermissao = {
   nome: string;
   descricao: string;
   permissoes: Record<string, boolean>;
+  icone?: string | null; // coluna existente em grupos_permissao
 };
 
 type Aba = "usuarios" | "equipes" | "filas" | "filas_operacionais" | "permissoes" | "vendas" | "geral";
@@ -247,8 +249,9 @@ export default function Configuracoes() {
   const podeGerenciarGrupos = isDono || isSuperAdmin || perm.superAdmin || perfil === "Administrador"
     || !!permissoes?.grupos_permissao
     || novoPodeVerGrupos || novoPodeCrudGrupos;
+  // Etapa 07: removida a leitura de `permissoes.configuracoes_sistema` — usePermissao só copia as chaves
+  // conhecidas de PERMISSOES_ZERO, então ela era sempre undefined (condição morta, erro TS2339).
   const podeConfigSistema = isDono || isSuperAdmin || perm.superAdmin || perfil === "Administrador"
-    || !!permissoes?.configuracoes_sistema
     || novoPodeConfigGeral;
   const algumaPermissao = podeGerenciarUsuarios || podeGerenciarFilas || podeGerenciarGrupos || podeConfigSistema;
 
@@ -587,6 +590,9 @@ export default function Configuracoes() {
               onRefetch={fetchFilas}
             />
           )}
+          {abaAtiva === "filas" && (
+            <div style={{ marginTop: 16 }}><ClassificacaoComercial filas={filas} usuarios={usuariosVisiveis} cardStyle={cardStyle} isMobile={isMobile} /></div>
+          )}
           {abaAtiva === "filas_operacionais" && (
             <AbaFilasOperacionais filas={filasOperacionais} equipes={filasVisiveis} isMobile={isMobile} IS={IS} cardStyle={cardStyle} labelStyle={labelStyle} podeGerenciar={podeGerenciarFilas} onRefetch={fetchFilasOperacionais} />
           )}
@@ -635,7 +641,7 @@ function deriveRoleFromGrupo(nomeGrupo: string): "admin" | "supervisor" | "atend
 
 function AbaUsuarios({ usuarios, equipes, filas, filasOperacionais, canais, gruposPermissao, equipeById, isMobile, IS, cardStyle, labelStyle, podeGerenciar, onRefetch }: any) {
   const [busca, setBusca] = useState("");
-  const [filtroRole, setFiltroRole] = useState<"todos" | "admin" | "supervisor" | "atendente">("todos");
+  const [filtroRole, setFiltroRole] = useState<string>("todos"); // "todos" | role | "grupo:<id>" (Etapa 07: o tipo antigo não previa grupo:<id>)
   const [filtroEquipe, setFiltroEquipe] = useState<string>("todas");
   const [showForm, setShowForm] = useState(false);
   const [editandoUsuario, setEditandoUsuario] = useState<Usuario | null>(null);
@@ -863,14 +869,14 @@ function AbaUsuarios({ usuarios, equipes, filas, filasOperacionais, canais, grup
       <div style={{ ...cardStyle, padding: 14, display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
         <input placeholder="🔍 Buscar por nome ou e-mail..." value={busca} onChange={e => setBusca(e.target.value)}
           style={{ ...IS, flex: "1 1 240px", maxWidth: 400, borderRadius: 20 }} />
-        <select value={filtroRole} onChange={e => setFiltroRole(e.target.value)}
+        <select className="u-select" value={filtroRole} onChange={e => setFiltroRole(e.target.value)}
             style={{ ...IS, maxWidth: 220 }}>
             <option value="todos">Cargo: Todos</option>
             {gruposPermissao.map((g: any) => (
               <option key={g.id} value={`grupo:${g.id}`}>{g.icone || "👥"} {g.nome}</option>
             ))}
           </select>
-        <select value={filtroEquipe} onChange={e => setFiltroEquipe(e.target.value)} style={{ ...IS, maxWidth: 200 }}>
+        <select className="u-select" value={filtroEquipe} onChange={e => setFiltroEquipe(e.target.value)} style={{ ...IS, maxWidth: 200 }}>
           <option value="todas">Empresa/PDV: Todos</option>
           <option value="sem">Sem equipe</option>
           {equipes.map((eq: Equipe) => (
@@ -911,7 +917,7 @@ function AbaUsuarios({ usuarios, equipes, filas, filasOperacionais, canais, grup
               <label style={{ ...labelStyle, color: "#7c3aed", fontSize: 12 }}>
                 🛡️ CARGO / GRUPO DE PERMISSÃO *
               </label>
-              <select value={formUsuario.grupo_id}
+              <select className="u-select" value={formUsuario.grupo_id}
                 onChange={e => setFormUsuario({ ...formUsuario, grupo_id: e.target.value })}
                 style={{ ...IS, borderColor: formUsuario.grupo_id ? "#a78bfa" : "#e5e7eb", borderWidth: 2, fontWeight: 700 }}>
                 <option value="">— Selecione o cargo do usuário —</option>
@@ -1043,7 +1049,7 @@ function AbaUsuarios({ usuarios, equipes, filas, filasOperacionais, canais, grup
 
             <div style={{ gridColumn: isMobile ? "1" : "span 2" }}>
               <label style={labelStyle}>📥 Fila operacional</label>
-              <select value={formUsuario.fila_operacional_id} onChange={e => setFormUsuario({ ...formUsuario, fila_operacional_id: e.target.value })} style={IS}>
+              <select className="u-select" value={formUsuario.fila_operacional_id} onChange={e => setFormUsuario({ ...formUsuario, fila_operacional_id: e.target.value })} style={IS}>
                 <option value="">— Sem fila operacional específica —</option>
                 {filasOperacionaisDisponiveis.map((f: FilaOperacional) => <option key={f.id} value={f.id}>{f.nome}</option>)}
               </select>
@@ -1618,14 +1624,14 @@ function AbaFilas({ filas, equipes, equipeById, usuarios, isMobile, IS, cardStyl
             </div>
             <div>
               <label style={labelStyle}>🏢 Empresa/PDV</label>
-              <select value={formFila.equipe_id} onChange={e => setFormFila({ ...formFila, equipe_id: e.target.value })} style={IS}>
+              <select className="u-select" value={formFila.equipe_id} onChange={e => setFormFila({ ...formFila, equipe_id: e.target.value })} style={IS}>
                 <option value="">Sem Empresa/PDV (global)</option>
                 {equipes.map((eq: Equipe) => <option key={eq.id} value={eq.id.toString()}>{eq.icone} {eq.nome}</option>)}
               </select>
             </div>
             <div>
               <label style={labelStyle}>Responsável por esta equipe</label>
-              <select value={formFila.responsavel_usuario_id} onChange={e => setFormFila({ ...formFila, responsavel_usuario_id: e.target.value })} style={IS}>
+              <select className="u-select" value={formFila.responsavel_usuario_id} onChange={e => setFormFila({ ...formFila, responsavel_usuario_id: e.target.value })} style={IS}>
                 <option value="">Sem responsável</option>
                 {usuarios.filter((u: Usuario) => u.ativo !== false).sort((a: Usuario,b: Usuario) => a.nome.localeCompare(b.nome,"pt-BR")).map((u: Usuario) => <option key={u.id || u.email} value={String(u.id)}>{u.nome} · {u.email}</option>)}
               </select>
@@ -1959,7 +1965,7 @@ function AbaFilasOperacionais({ filas, equipes, isMobile, IS, cardStyle, labelSt
   const nomeEquipe = (id:number) => equipes.find((e:Fila)=>String(e.id)===String(id))?.nome || "Equipe não encontrada";
   return <div style={{display:"grid",gap:16}}>
     <div style={{...cardStyle,padding:14,display:"flex",justifyContent:"space-between",alignItems:"center",gap:12}}><div><b style={{color:"#0f172a"}}>Filas operacionais</b><p style={{margin:"3px 0 0",fontSize:11,color:"#64748b"}}>Terceiro nível: Empresa/PDV → Equipe → Fila.</p></div><button onClick={abrirNovo} style={{background:"#0ea5e9",color:"#fff",border:0,borderRadius:10,padding:"10px 16px",fontWeight:800,cursor:"pointer"}}>+ Nova Fila</button></div>
-    {aberto && <div style={{...cardStyle,padding:20,borderTop:"3px solid #0ea5e9"}}><div style={{display:"grid",gridTemplateColumns:isMobile?"1fr":"1fr 1fr 1fr",gap:12}}><label style={labelStyle}>Nome *<input value={form.nome} onChange={e=>setForm({...form,nome:e.target.value})} style={IS}/></label><label style={labelStyle}>Equipe *<select value={form.equipe_id} onChange={e=>setForm({...form,equipe_id:e.target.value})} style={IS}><option value="">Selecione...</option>{equipes.map((e:Fila)=><option key={e.id} value={e.id}>{e.nome}</option>)}</select></label><label style={labelStyle}>Descrição<input value={form.descricao} onChange={e=>setForm({...form,descricao:e.target.value})} style={IS}/></label></div><div style={{display:"flex",justifyContent:"flex-end",gap:8,marginTop:14}}><button onClick={()=>setAberto(false)} style={{padding:"9px 16px",border:"1px solid #cbd5e1",borderRadius:9,background:"#fff"}}>Cancelar</button><button onClick={salvar} disabled={salvando} style={{padding:"9px 18px",border:0,borderRadius:9,background:"#0ea5e9",color:"#fff",fontWeight:800}}>{salvando?"Salvando...":"Salvar fila"}</button></div></div>}
+    {aberto && <div style={{...cardStyle,padding:20,borderTop:"3px solid #0ea5e9"}}><div style={{display:"grid",gridTemplateColumns:isMobile?"1fr":"1fr 1fr 1fr",gap:12}}><label style={labelStyle}>Nome *<input value={form.nome} onChange={e=>setForm({...form,nome:e.target.value})} style={IS}/></label><label style={labelStyle}>Equipe *<select className="u-select" value={form.equipe_id} onChange={e=>setForm({...form,equipe_id:e.target.value})} style={IS}><option value="">Selecione...</option>{equipes.map((e:Fila)=><option key={e.id} value={e.id}>{e.nome}</option>)}</select></label><label style={labelStyle}>Descrição<input value={form.descricao} onChange={e=>setForm({...form,descricao:e.target.value})} style={IS}/></label></div><div style={{display:"flex",justifyContent:"flex-end",gap:8,marginTop:14}}><button onClick={()=>setAberto(false)} style={{padding:"9px 16px",border:"1px solid #cbd5e1",borderRadius:9,background:"#fff"}}>Cancelar</button><button onClick={salvar} disabled={salvando} style={{padding:"9px 18px",border:0,borderRadius:9,background:"#0ea5e9",color:"#fff",fontWeight:800}}>{salvando?"Salvando...":"Salvar fila"}</button></div></div>}
     <div style={{...cardStyle,overflow:"hidden"}}><table style={{width:"100%",borderCollapse:"collapse"}}><thead><tr style={{background:"#f8fafc"}}>{["Fila","Equipe","Descrição","Ações"].map(h=><th key={h} style={{padding:12,textAlign:"left",fontSize:10,color:"#64748b"}}>{h}</th>)}</tr></thead><tbody>{filas.map((item:FilaOperacional)=><tr key={item.id} style={{borderTop:"1px solid #e2e8f0"}}><td style={{padding:12,fontWeight:800}}>{item.nome}</td><td style={{padding:12}}>{nomeEquipe(item.equipe_id)}</td><td style={{padding:12,color:"#64748b"}}>{item.descricao||"—"}</td><td style={{padding:12}}><button onClick={()=>abrirEditar(item)} style={{marginRight:6}}>Editar</button><button onClick={()=>desativar(item)} style={{color:"#dc2626"}}>Desativar</button></td></tr>)}</tbody></table>{!filas.length&&<p style={{padding:30,textAlign:"center",color:"#94a3b8"}}>Nenhuma fila cadastrada.</p>}</div>
   </div>;
 }

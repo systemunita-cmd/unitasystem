@@ -276,7 +276,7 @@ export default function Suporte() {
       <div style={{ ...card, padding: 12 }}>
         <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
           <input placeholder="🔍 Nome, CPF, OS, telefone ou suporte..." value={busca} onChange={e => { setBusca(e.target.value); setPagina(1); }} style={{ ...inp, maxWidth: 360, flex: "1 1 220px", borderRadius: 20 }} />
-          <select value={filtroStatusChamado} onChange={e => { setFiltroStatusChamado(e.target.value as any); setPagina(1); }} style={{ ...inp, maxWidth: 190 }}>
+          <select className="u-select" value={filtroStatusChamado} onChange={e => { setFiltroStatusChamado(e.target.value as any); setPagina(1); }} style={{ ...inp, maxWidth: 190 }}>
             <option value="todos">Suporte: Todos</option>
             <option value="sem">Sem chamado</option>
             {STATUS_OPCOES.map(s => <option key={s} value={s}>{s}</option>)}
@@ -340,7 +340,7 @@ export default function Suporte() {
                       </div>
                       <div>
                         <label style={{ fontSize: 10, fontWeight: 800, color: "#6b7280", textTransform: "uppercase" }}>Status</label>
-                        <select value={form.status} onChange={e => setForm(f => ({ ...f, status: e.target.value }))} style={inp}>{STATUS_OPCOES.map(s => <option key={s}>{s}</option>)}</select>
+                        <select className="u-select" value={form.status} onChange={e => setForm(f => ({ ...f, status: e.target.value }))} style={inp}>{STATUS_OPCOES.map(s => <option key={s}>{s}</option>)}</select>
                       </div>
                     </div>
                     <div style={{ display: "flex", justifyContent: "flex-end" }}>
@@ -353,7 +353,7 @@ export default function Suporte() {
                         {meus.map(c => (
                           <div key={c.id} style={{ background: "#fff", border: "1px solid #e5e7eb", borderRadius: 10, padding: "10px 12px" }}>
                             <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", marginBottom: 4 }}>
-                              <select value={c.status} onChange={e => mudarStatus(c, e.target.value)} style={{ border: `1px solid ${corStatus(c.status)}`, color: corStatus(c.status), borderRadius: 8, padding: "3px 8px", fontSize: 11, fontWeight: 800, background: "#fff" }}>{STATUS_OPCOES.map(s => <option key={s}>{s}</option>)}</select>
+                              <select className="u-select u-select--cor u-select--sm" value={c.status} onChange={e => mudarStatus(c, e.target.value)} style={{ border: `1px solid ${corStatus(c.status)}`, color: corStatus(c.status), borderRadius: 8, padding: "3px 8px", fontSize: 11, fontWeight: 800, background: "#fff" }}>{STATUS_OPCOES.map(s => <option key={s}>{s}</option>)}</select>
                               <span style={{ color: "#9ca3af", fontSize: 10.5 }}>{new Date(c.created_at).toLocaleString("pt-BR")} · {String(c.criado_por || "").split("@")[0]}</span>
                             </div>
                             <p style={{ margin: 0, fontSize: 12, color: "#1f2937" }}><b>Obs:</b> {c.observacoes || "-"}</p>

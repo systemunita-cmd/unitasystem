@@ -29,7 +29,11 @@
     ".next/dev/types/**/*.ts",
     "**/*.mts",
     "**/*.ts",
-    "**/*.tsx"
+    "**/*.tsx",
+    ".next/alt3001/types/**/*.ts",
+    ".next/alt3001/dev/types/**/*.ts",
+    ".next-verificacao/types/**/*.ts",
+    ".next-verificacao/dev/types/**/*.ts"
   ],
   "exclude": [
     "node_modules"

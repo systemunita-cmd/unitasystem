@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useState, useEffect, Fragment } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { supabase } from "../lib/supabase";
 import AuthGuard from "../components/AuthGuard";
@@ -40,6 +40,11 @@ export default function CRMLayout({ children }: { children: React.ReactNode }) {
   const [isMobile, setIsMobile] = useState(false);
   const [menuMobileAberto, setMenuMobileAberto] = useState(false);
   const [secoesAberto, setSecoesAberto] = useState(false);
+
+  // 💰 Submenu da Cobrança: já vem aberto quando se está numa tela da Cobrança
+  const naCobranca = pathname === "/crm/cobranca" || !!pathname?.startsWith("/crm/cobranca/");
+  const [cobrancaAberta, setCobrancaAberta] = useState(naCobranca);
+  useEffect(() => { setCobrancaAberta(naCobranca); }, [naCobranca]);
 
   // 🖥️ Recolher menu no DESKTOP (tela cheia). So esconde as barras; o conteudo preenche pelo flex.
   const [menuColapsado, setMenuColapsado] = useState(true);
@@ -224,6 +229,14 @@ export default function CRMLayout({ children }: { children: React.ReactNode }) {
   const naCRM = crmSubItens.some((i) => pathname?.startsWith(i.path));
 
   const isActive = (path: string) => pathname === path || pathname?.startsWith(path + "/");
+
+  // 💰 Submenu da Cobrança (abre embaixo do botão): cada item respeita a permissão da sua tela.
+  //    A planilha é aberta pelo botão "Atualizar planilha" dentro das telas.
+  const cobrancaVeTudo = perm.superAdmin || perm.grupoNome === "Administração Geral";
+  const cobrancaSubItens = [
+    { path: "/crm/cobranca/dashboard", icon: "📊", label: "Dashboard", slug: "cobranca_dashboard.acessar" },
+    { path: "/crm/cobranca/negociacoes", icon: "🤝", label: "Negociações", slug: "cobranca_negociacoes.acessar" },
+  ].filter((i) => cobrancaVeTudo || perm.escopo(i.slug as any) !== "none");
 
   // 🛡️ Label/ícone: prioriza o NOME DO GRUPO. Fallback pro role legado.
   const roleLabel =
@@ -709,13 +722,36 @@ export default function CRMLayout({ children }: { children: React.ReactNode }) {
               { cond: podeVerConfiguracoes, path: "/crm/configuracoes", icon: "\u2699\uFE0F", label: "Configurações", bg: "#f8fafc", bgA: "#f1f5f9", bd: "#e2e8f0", bdA: "#64748b", color: "#475569" },
             ].filter((m) => m.cond).map((m) => {
               const ativo = m.crm ? naCRM : isActive(m.path);
+              const subItens = m.path === "/crm/cobranca" ? cobrancaSubItens : [];
+              const temSub = subItens.length > 0;
               return (
-                <button key={m.path} onClick={() => navegarPara(m.path)}
+                <Fragment key={m.path}>
+                <button onClick={() => { if (temSub) setCobrancaAberta((v) => !v); else navegarPara(m.path); }}
+                  aria-expanded={temSub ? cobrancaAberta : undefined}
                   onMouseEnter={(e) => { if (!ativo) { e.currentTarget.style.background = m.bgA; e.currentTarget.style.boxShadow = "0 2px 6px rgba(0,0,0,0.08)"; } }}
                   onMouseLeave={(e) => { if (!ativo) { e.currentTarget.style.background = m.bg; e.currentTarget.style.boxShadow = "none"; } }}
                   style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 14px", background: ativo ? m.bgA : m.bg, border: `1px solid ${ativo ? m.bdA : m.bd}`, borderRadius: 10, cursor: "pointer", color: m.color, fontSize: 13, fontWeight: 700, textAlign: "left", width: "100%", fontFamily: "inherit", transition: "all 0.15s" }}>
                   <span>{m.icon}</span> {m.label}
+                  {temSub && (
+                    <span aria-hidden="true" style={{ marginLeft: "auto", fontSize: 10, transition: "transform 0.15s", transform: cobrancaAberta ? "rotate(180deg)" : "none" }}>▼</span>
+                  )}
                 </button>
+                {temSub && cobrancaAberta && (
+                  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginLeft: 20, paddingLeft: 8, borderLeft: `2px solid ${m.bd}` }}>
+                    {subItens.map((s) => {
+                      const subAtivo = isActive(s.path);
+                      return (
+                        <button key={s.path} onClick={() => navegarPara(s.path)}
+                          onMouseEnter={(e) => { if (!subAtivo) e.currentTarget.style.background = "#f3f4f6"; }}
+                          onMouseLeave={(e) => { if (!subAtivo) e.currentTarget.style.background = "transparent"; }}
+                          style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 10px", background: subAtivo ? m.bg : "transparent", border: "none", borderRadius: 8, cursor: "pointer", color: subAtivo ? m.color : "#4b5563", fontSize: 12.5, fontWeight: subAtivo ? 700 : 500, textAlign: "left", width: "100%", fontFamily: "inherit", transition: "background 0.1s" }}>
+                          <span>{s.icon}</span> {s.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+                </Fragment>
               );
             })}
           </div>

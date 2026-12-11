@@ -841,14 +841,14 @@ export default function Funil() {
           <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr" : "1fr 1fr", gap: 12, marginBottom: 16 }}>
             <div>
               <label style={{ color: "#6b7280", fontSize: 10, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.5, display: "block", marginBottom: 6 }}>🏷️ Campo de Status</label>
-              <select value={config.campoStatus} onChange={e => { const auto = autoDetectarConfig(campos); salvarConfigFunil({ ...config, campoStatus: e.target.value, statusInstalado: [], statusCancInterno: [], statusCancExterno: [], statusCancOutro: [] }); void auto; }} style={{ ...inputStyle, width: "100%" }}>
+              <select className="u-select" value={config.campoStatus} onChange={e => { const auto = autoDetectarConfig(campos); salvarConfigFunil({ ...config, campoStatus: e.target.value, statusInstalado: [], statusCancInterno: [], statusCancExterno: [], statusCancOutro: [] }); void auto; }} style={{ ...inputStyle, width: "100%" }}>
                 {camposStatusDisp.length === 0 && <option value={config.campoStatus}>{config.campoStatus}</option>}
                 {camposStatusDisp.map(c => <option key={c.slug} value={c.slug}>{c.label}</option>)}
               </select>
             </div>
             <div>
               <label style={{ color: "#6b7280", fontSize: 10, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.5, display: "block", marginBottom: 6 }}>📅 Campo de Data</label>
-              <select value={config.campoData} onChange={e => salvarConfigFunil({ ...config, campoData: e.target.value })} style={{ ...inputStyle, width: "100%" }}>
+              <select className="u-select" value={config.campoData} onChange={e => salvarConfigFunil({ ...config, campoData: e.target.value })} style={{ ...inputStyle, width: "100%" }}>
                 <option value="">Data de criação (padrão)</option>
                 {camposDataDisp.map(c => <option key={c.slug} value={c.slug}>{c.label}</option>)}
               </select>
@@ -932,7 +932,7 @@ export default function Funil() {
         <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr" : `repeat(${Math.min(4, 2 + dimensoesDisponiveis.slice(0, 2).length)}, 1fr)`, gap: 10, alignItems: "end" }}>
           <div>
             <p style={{ color: "#6b7280", fontSize: 10, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.5, margin: "0 0 6px" }}>👤 Vendedor</p>
-            <select value={filtroVendedor} onChange={e => setFiltroVendedor(e.target.value)} style={{ ...inputStyle, width: "100%" }}>
+            <select className="u-select" value={filtroVendedor} onChange={e => setFiltroVendedor(e.target.value)} style={{ ...inputStyle, width: "100%" }}>
               <option value="todos">Todos</option>
               {vendedoresUnicos.map(v => <option key={v} value={v}>{nomeVendedor(v)}</option>)}
             </select>
@@ -940,7 +940,7 @@ export default function Funil() {
           {dimensoesDisponiveis.slice(0, 2).map(dim => (
             <div key={dim.slug}>
               <p style={{ color: "#6b7280", fontSize: 10, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.5, margin: "0 0 6px" }}>{dim.label}</p>
-              <select value={filtrosDim[dim.slug] || ""} onChange={e => setFiltrosDim(f => ({ ...f, [dim.slug]: e.target.value }))} style={{ ...inputStyle, width: "100%" }}>
+              <select className="u-select" value={filtrosDim[dim.slug] || ""} onChange={e => setFiltrosDim(f => ({ ...f, [dim.slug]: e.target.value }))} style={{ ...inputStyle, width: "100%" }}>
                 <option value="">Todos</option>
                 {(dim.opcoes && dim.opcoes.length ? dim.opcoes : Array.from(new Set(propostas.map(p => lerTexto(p, dim)).filter(Boolean)))).map(o => <option key={o} value={o}>{o}</option>)}
               </select>

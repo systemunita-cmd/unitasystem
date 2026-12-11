@@ -383,7 +383,6 @@ export default function CobrancaAtualizacao() {
         </div>
         <div style={{ display: "flex", gap: 8 }}>
           <button onClick={() => router.push("/crm/cobranca/dashboard")} style={btnSec}>📊 Dashboard</button>
-          <button onClick={() => router.push("/crm/cobranca")} style={btnSec}>← Cobrança</button>
         </div>
       </div>
 
@@ -427,7 +426,7 @@ export default function CobrancaAtualizacao() {
               return (
                 <div key={d.key}>
                   <label style={label}>{d.label}{d.obrig && <span style={{ color: "#dc2626" }}> *</span>}</label>
-                  <select value={idx} onChange={e => setMapCols(m => ({ ...m, [d.key]: Number(e.target.value) }))} style={{ ...input, width: "100%", borderColor: ok || !d.obrig ? "#e5e7eb" : "#fecaca" }}>
+                  <select className="u-select" value={idx} onChange={e => setMapCols(m => ({ ...m, [d.key]: Number(e.target.value) }))} style={{ ...input, width: "100%", borderColor: ok || !d.obrig ? "#e5e7eb" : "#fecaca" }}>
                     <option value={-1}>— não usar —</option>
                     {cabecalhos.map((h: string, i: number) => <option key={i} value={i}>{h}</option>)}
                   </select>

@@ -737,7 +737,7 @@ export default function TemplatesPage() {
               {/* Canal */}
               <div>
                 <label style={{ color: "#6b7280", fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.5, display: "block", marginBottom: 6 }}>Canal WABA *</label>
-                <select value={form.canalId} onChange={e => setForm(p => ({ ...p, canalId: e.target.value }))} style={IS}>
+                <select className="u-select" value={form.canalId} onChange={e => setForm(p => ({ ...p, canalId: e.target.value }))} style={IS}>
                   <option value="">Selecione o canal</option>
                   {canais.map(c => (<option key={c.id} value={c.id}>{c.nome} (WABA: {c.waba_id})</option>))}
                 </select>
@@ -760,14 +760,14 @@ export default function TemplatesPage() {
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
                 <div>
                   <label style={{ color: "#6b7280", fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.5, display: "block", marginBottom: 6 }}>Categoria *</label>
-                  <select value={form.categoria} onChange={e => setForm(p => ({ ...p, categoria: e.target.value }))} style={IS}>
+                  <select className="u-select" value={form.categoria} onChange={e => setForm(p => ({ ...p, categoria: e.target.value }))} style={IS}>
                     {CATEGORIAS.map(c => (<option key={c.v} value={c.v}>{c.l}</option>))}
                   </select>
                   <p style={{ color: "#9ca3af", fontSize: 10, margin: "4px 0 0" }}>{CATEGORIAS.find(c => c.v === form.categoria)?.d}</p>
                 </div>
                 <div>
                   <label style={{ color: "#6b7280", fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.5, display: "block", marginBottom: 6 }}>Idioma *</label>
-                  <select value={form.idioma} onChange={e => setForm(p => ({ ...p, idioma: e.target.value }))} style={IS}>
+                  <select className="u-select" value={form.idioma} onChange={e => setForm(p => ({ ...p, idioma: e.target.value }))} style={IS}>
                     {IDIOMAS.map(i => (<option key={i.v} value={i.v}>{i.l}</option>))}
                   </select>
                 </div>
@@ -776,7 +776,7 @@ export default function TemplatesPage() {
               {/* HEADER */}
               <div style={{ background: "#f9fafb", border: "1px solid #e5e7eb", borderRadius: 12, padding: 16 }}>
                 <p style={{ color: "#6b7280", fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.5, margin: "0 0 10px" }}>HEADER (opcional)</p>
-                <select value={form.headerTipo} onChange={e => setForm(p => ({ ...p, headerTipo: e.target.value as any }))} style={{ ...IS, marginBottom: 10 }}>
+                <select className="u-select" value={form.headerTipo} onChange={e => setForm(p => ({ ...p, headerTipo: e.target.value as any }))} style={{ ...IS, marginBottom: 10 }}>
                   <option value="none">Sem cabeçalho</option>
                   <option value="text">📝 Texto</option>
                   <option value="image">🖼️ Imagem</option>
@@ -820,7 +820,7 @@ export default function TemplatesPage() {
                 {form.botoes.map((b, i) => (
                   <div key={i} style={{ background: "#ffffff", border: "1px solid #e5e7eb", borderRadius: 10, padding: 12, marginBottom: 8 }}>
                     <div style={{ display: "grid", gridTemplateColumns: "140px 1fr auto", gap: 8, alignItems: "center" }}>
-                      <select value={b.type} onChange={e => atualizarBotao(i, "type", e.target.value)} style={{ ...IS, fontSize: 12, padding: "8px 10px" }}>
+                      <select className="u-select" value={b.type} onChange={e => atualizarBotao(i, "type", e.target.value)} style={{ ...IS, fontSize: 12, padding: "8px 10px" }}>
                         <option value="QUICK_REPLY">Resposta Rápida</option>
                         <option value="URL">Link (URL)</option>
                         <option value="PHONE_NUMBER">Telefone</option>

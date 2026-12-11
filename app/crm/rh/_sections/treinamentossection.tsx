@@ -394,7 +394,7 @@ export function TreinamentosSection() {
                   />
                 </Campo>
                 <Campo label="Modalidade">
-                  <select
+                  <select className="u-select"
                     value={form.modalidade}
                     onChange={(e) => set("modalidade", e.target.value)}
                     style={inputStyle}
@@ -434,7 +434,7 @@ export function TreinamentosSection() {
                 </Campo>
               </div>
               <Campo label="Status">
-                <select
+                <select className="u-select"
                   value={form.status}
                   onChange={(e) => set("status", e.target.value as StatusT)}
                   style={inputStyle}

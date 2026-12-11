@@ -36,3 +36,47 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+/* ─── Seletor padrão do Grupo Unita (classe .u-select) ─────────────────────
+   09/12/2026 (v3.4/v3.5): o <select> nativo (appearance: auto) tem a seta e a área
+   dela desenhadas pelo navegador/Windows, que ignoram o estilo da página (fundo
+   cinza na seta no hover, contorno azul irregular na ponta). Aqui a seta é própria
+   (SVG) e os estados são nossos.
+
+   Uso:  <select className="u-select">            padrão
+         <select className="u-select u-select--sm">  campos compactos (filtros de tabela)
+         <select className="u-select u-select--cor"> fundo/borda com SIGNIFICADO definidos
+                                                    no style (filtro ativo, cor da etapa…)
+         <select className="u-select u-select--sem-borda"> dentro de uma "pílula" que já
+                                                    tem borda (ex.: seletor Empresa/PDV)
+   - Altura, padding vertical, fonte e largura continuam vindo do style de cada tela
+     (acompanham os inputs do mesmo formulário). A classe impõe: aparência, seta,
+     espaço da seta, borda, arredondamento, fundo, hover, foco, aberto e desabilitado.
+   - !important + "html select" porque muitos selects usam objetos de estilo inline
+     compartilhados com inputs, e alguns módulos têm CSS próprio com !important.
+   - Cores por variável: um módulo com paleta própria (ex.: Financeiro, verde) define
+     --u-foco / --u-foco-anel / --u-borda no container, sem duplicar regras.
+   - Foco: borda + anel (box-shadow) — alternativa visível ao outline nativo. */
+html select.u-select {
+  -webkit-appearance: none !important; -moz-appearance: none !important; appearance: none !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23475569' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important; background-position: right 11px center !important; background-size: 14px 14px !important;
+  padding-right: 34px !important; border-radius: var(--u-raio, 10px) !important;
+  min-height: 36px; padding-top: 6px; padding-bottom: 6px; padding-left: 11px; line-height: 1.25;
+  color: #0f172a; cursor: pointer; text-overflow: ellipsis;
+  transition: border-color .15s, box-shadow .15s, background-color .15s;
+}
+html select.u-select:not(.u-select--cor):not(.u-select--sem-borda) {
+  background-color: var(--u-fundo, #ffffff) !important; border: 1px solid var(--u-borda, #cbd5e1) !important;
+}
+html select.u-select:not(.u-select--cor):not(.u-select--sem-borda):hover:not(:disabled) { border-color: var(--u-borda-hover, #94a3b8) !important; }
+html select.u-select--sem-borda { background-color: transparent !important; border: 1px solid transparent !important; padding-right: 22px !important; background-position: right 2px center !important; }
+html select.u-select--sm { min-height: 30px; padding-right: 28px !important; background-position: right 8px center !important; background-size: 12px 12px !important; border-radius: var(--u-raio-sm, 8px) !important; }
+html select.u-select:focus, html select.u-select:not(.u-select--cor):not(.u-select--sem-borda):focus { outline: none !important; border-color: var(--u-foco, #2563eb) !important; }  /* também o estado aberto */
+html select.u-select:focus-visible { outline: none !important; box-shadow: 0 0 0 3px var(--u-foco-anel, rgba(37, 99, 235, 0.28)) !important; }
+html select.u-select:disabled, html select.u-select:not(.u-select--cor):not(.u-select--sem-borda):disabled {
+  cursor: not-allowed !important; color: #94a3b8 !important; background-color: #f1f5f9 !important; border-color: #e2e8f0 !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23cbd5e1' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E") !important;
+}
+html select.u-select--sem-borda:disabled { background-color: transparent !important; border-color: transparent !important; }  /* a pílula em volta já mostra o estado */
+html select.u-select::-ms-expand { display: none; }
+html select.u-select option { color: #0f172a; background: #ffffff; }

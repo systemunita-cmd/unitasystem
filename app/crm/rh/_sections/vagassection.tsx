@@ -457,7 +457,7 @@ export function VagasSection() {
                   />
                 </Campo>
                 <Campo label="Regime">
-                  <select
+                  <select className="u-select"
                     value={form.regime}
                     onChange={(e) => set("regime", e.target.value)}
                     style={inputStyle}
@@ -489,7 +489,7 @@ export function VagasSection() {
                 </Campo>
               </div>
               <Campo label="Status">
-                <select
+                <select className="u-select"
                   value={form.status}
                   onChange={(e) => set("status", e.target.value as StatusV)}
                   style={inputStyle}

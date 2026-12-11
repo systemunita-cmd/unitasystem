@@ -288,7 +288,7 @@ export function GestaoFinanceiraRH() {
       <div style={{ background: "linear-gradient(135deg,#ffffff 0%,#f3f8f5 100%)", border: "1px solid #dcebe2", borderRadius: 18, padding: "20px 22px", boxShadow: "0 12px 32px rgba(63,98,18,.07)" }}><span style={{ display: "inline-block", background: "#e6f1eb", color: "#294c3b", borderRadius: 999, padding: "5px 9px", fontSize: 10, fontWeight: 900, letterSpacing: ".06em" }}>CENTRAL FINANCEIRA</span><h1 style={{ margin: "9px 0 0", fontSize: 25 }}>Gestão Financeira + RH</h1><p style={{ color: "#64748b", fontSize: 12, margin: "5px 0 0" }}>Competências, folha, comissões, conciliação e planejamento em um só lugar.</p></div>
       <div className="fin-gestao-nav">
         <div className="fin-gestao-nav-identidade"><small>ÁREA ATUAL</small><b>{nomesAba[aba]}</b></div>
-        <label><span>Navegar para</span><select value={aba} onChange={e => setAba(e.target.value)}>
+        <label><span>Navegar para</span><select className="u-select" value={aba} onChange={e => setAba(e.target.value)}>
           <optgroup label="Visão financeira"><option value="caixa">Caixa geral</option><option value="competencias">Competências</option><option value="relatorios">Relatórios</option></optgroup>
           <optgroup label="Operação"><option value="rh">RH integrado</option><option value="comissoes">Comissões</option><option value="importacao">Importação</option><option value="conciliacao">Conciliação</option></optgroup>
           <optgroup label="Planejamento"><option value="projecao">Fluxo projetado</option><option value="alertas">Alertas</option><option value="metas">Metas e inadimplência</option></optgroup>

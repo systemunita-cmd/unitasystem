@@ -209,7 +209,7 @@ export function CandidatosSection() {
           onChange={(e) => setBusca(e.target.value)}
           style={{ ...inputStyle, flex: "1 1 280px", maxWidth: 460, borderRadius: 20 }}
         />
-        <select
+        <select className="u-select"
           value={filtroEtapa}
           onChange={(e) => setFiltroEtapa(e.target.value)}
           style={{ ...inputStyle, maxWidth: 200 }}
@@ -275,7 +275,7 @@ export function CandidatosSection() {
                     <td style={{ padding: "12px 16px", color: "#4b5563", fontSize: 12 }}>{c.vaga}</td>
                     <td style={{ padding: "12px 16px", color: "#6b7280", fontSize: 12 }}>{c.origem}</td>
                     <td style={{ padding: "12px 16px" }}>
-                      <select
+                      <select className="u-select u-select--cor u-select--sm"
                         value={c.etapa}
                         onChange={(e) => mudarEtapa(c, e.target.value)}
                         style={{
@@ -372,7 +372,7 @@ export function CandidatosSection() {
               </Campo>
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14 }}>
                 <Campo label="Vaga">
-                  <select value={form.vaga} onChange={(e) => set("vaga", e.target.value)} style={inputStyle}>
+                  <select className="u-select" value={form.vaga} onChange={(e) => set("vaga", e.target.value)} style={inputStyle}>
                     <option value="">— Selecione a vaga —</option>
                     {vagas.map((v) => (
                       <option key={v.titulo} value={v.titulo}>
@@ -408,7 +408,7 @@ export function CandidatosSection() {
                 </Campo>
               </div>
               <Campo label="Etapa">
-                <select value={form.etapa} onChange={(e) => set("etapa", e.target.value)} style={inputStyle}>
+                <select className="u-select" value={form.etapa} onChange={(e) => set("etapa", e.target.value)} style={inputStyle}>
                   {ETAPAS.map((et) => (
                     <option key={et} value={et}>
                       {et}

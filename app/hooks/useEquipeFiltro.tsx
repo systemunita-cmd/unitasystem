@@ -213,9 +213,11 @@ export function useEquipeFiltro(_workspaceId?: string) {
           Empresa/PDV
         </span>
         {/* 19/11/2026: sem a borda/visual nativo do navegador (no Chrome do Windows aparecia uma borda escura);
-            seta própria (▾) e nenhum contorno ao clicar */}
+            seta própria e nenhum contorno ao clicar.
+            10/12/2026 (v3.5): seta e foco vêm da classe .u-select--sem-borda (globals.css) —
+            o foco pelo teclado agora aparece (borda + anel azul); o ▾ manual saiu. */}
         <span style={{ position: "relative", display: "inline-flex", alignItems: "center" }}>
-          <select
+          <select className="u-select u-select--sem-borda"
             data-seletor-pdv="1"
             value={equipeId}
             onChange={(e) => setEquipeId(e.target.value)}
@@ -244,7 +246,6 @@ export function useEquipeFiltro(_workspaceId?: string) {
               </option>
             ))}
           </select>
-          <span aria-hidden="true" style={{ position: "absolute", right: 2, pointerEvents: "none", color: "#6b7280", fontSize: 11 }}>▾</span>
         </span>
       </div>
     );

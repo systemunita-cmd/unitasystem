@@ -332,7 +332,7 @@ export function RelatoriosSection() {
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 12 }}>
           <div>
             <label style={{ color: "#6b7280", fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.5, display: "block", marginBottom: 6 }}>Status</label>
-            <select value={filtroStatus} onChange={e => setFiltroStatus(e.target.value)} style={IS}>
+            <select className="u-select" value={filtroStatus} onChange={e => setFiltroStatus(e.target.value)} style={IS}>
               <option value="todos">Todos</option>
               <option value="aberto">💬 Aberto</option>
               <option value="pendente">⏳ Pendente</option>
@@ -343,7 +343,7 @@ export function RelatoriosSection() {
           {equipes.length > 0 && !travadoEquipe && (
             <div>
               <label style={{ color: "#6b7280", fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.5, display: "block", marginBottom: 6 }}>👥 Equipe</label>
-              <select value={filtroEquipe}
+              <select className="u-select" value={filtroEquipe}
                 onChange={e => {
                   const nova = e.target.value;
                   setFiltroEquipe(nova);
@@ -364,21 +364,21 @@ export function RelatoriosSection() {
           )}
           <div>
             <label style={{ color: "#6b7280", fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.5, display: "block", marginBottom: 6 }}>Fila</label>
-            <select value={filtroFila} onChange={e => setFiltroFila(e.target.value)} style={IS}>
+            <select className="u-select" value={filtroFila} onChange={e => setFiltroFila(e.target.value)} style={IS}>
               <option value="todas">Todas</option>
               {filasFiltradas.map(f => <option key={f} value={f}>{f}</option>)}
             </select>
           </div>
           <div>
             <label style={{ color: "#6b7280", fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.5, display: "block", marginBottom: 6 }}>Atendente</label>
-            <select value={filtroAtendente} onChange={e => setFiltroAtendente(e.target.value)} style={IS}>
+            <select className="u-select" value={filtroAtendente} onChange={e => setFiltroAtendente(e.target.value)} style={IS}>
               <option value="todos">Todos</option>
               {atendentes.map(a => <option key={a} value={a}>{a === "BOT" ? "🤖 BOT" : a}</option>)}
             </select>
           </div>
           <div>
             <label style={{ color: "#6b7280", fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.5, display: "block", marginBottom: 6 }}>Etiqueta</label>
-            <select value={filtroEtiqueta} onChange={e => setFiltroEtiqueta(e.target.value)} style={IS}>
+            <select className="u-select" value={filtroEtiqueta} onChange={e => setFiltroEtiqueta(e.target.value)} style={IS}>
               <option value="todas">Todas</option>
               {etiquetas.map(e => <option key={e.id} value={e.id.toString()}>{e.icone} {e.nome}</option>)}
             </select>

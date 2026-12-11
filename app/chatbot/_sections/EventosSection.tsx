@@ -177,7 +177,7 @@ export function EventosSection() {
           <h2 style={{ margin: 0, fontSize: 18, color: "#0f172a" }}>{editando.nome}</h2>
           <p style={{ color: "#64748b", fontSize: 12 }}>Variáveis usam o formato {"{{nome}}"}, {"{{valor}}"} e {"{{vencimento}}"}.</p>
           <label style={{ display: "grid", gap: 6, fontSize: 12, fontWeight: 800, color: "#334155" }}>Canal
-            <select value={canalId} onChange={e => setCanalId(e.target.value)} style={{ border: "1px solid #cbd5e1", borderRadius: 11, padding: 11, background: "white" }}>
+            <select className="u-select" value={canalId} onChange={e => setCanalId(e.target.value)} style={{ border: "1px solid #cbd5e1", borderRadius: 11, padding: 11, background: "white" }}>
               <option value="">Selecione</option>{canais.map(c => <option key={c.id} value={c.id}>{c.nome} · {c.tipo} · {c.status}</option>)}
             </select>
           </label>

@@ -331,7 +331,7 @@ export function RoletaSection() {
                 {equipes.length > 0 && !travadoEquipe && (
                   <div style={{ padding: "10px 14px", borderBottom: "1px solid #f3f4f6", background: "#fafbfc", display: "flex", alignItems: "center", gap: 8, position: "sticky", top: 0, zIndex: 1 }}>
                     <span style={{ color: "#a855f7", fontSize: 11, fontWeight: 700, whiteSpace: "nowrap" }}>👥 Equipe</span>
-                    <select value={filtroEquipeUsuarios} onChange={e => setFiltroEquipeUsuarios(e.target.value)}
+                    <select className="u-select u-select--sm" value={filtroEquipeUsuarios} onChange={e => setFiltroEquipeUsuarios(e.target.value)}
                       style={{ ...inputStyle, padding: "6px 10px", fontSize: 12, flex: 1, cursor: "pointer" }}>
                       <option value="todas">Todas as equipes</option>
                       {equipes.map(eq => <option key={eq.id} value={String(eq.id)}>{eq.nome}</option>)}

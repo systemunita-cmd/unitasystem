@@ -1,7 +1,7 @@
 "use client";
 export const dynamic = "force-dynamic";
 
-import { useState, useEffect, useMemo, useRef } from "react";
+import { Fragment, useState, useEffect, useMemo, useRef } from "react";
 import { IntervaloDatas } from "../../../components/IntervaloDatas";
 import { lerValorBR, formatarValorBR } from "../../../lib/planos_tabela";
 import { useRouter } from "next/navigation";
@@ -9,6 +9,7 @@ import * as XLSX from "xlsx";
 import { supabase } from "../../../lib/supabase";
 import { useTemPermissao } from "../../../hooks/useTemPermissao";
 import { ChatSection } from "../../../chatbot/_sections/ChatSection";
+import { situacaoDaVenda, cicloDaVenda, vencimentoEmAberto, faturaEmAbertoMaisAntiga, STATUS_ABERTOS, CICLO as CICLO_COBRANCA, contarSituacoes, rotuloSituacao, SITUACOES, type SituacaoVenda, type EstadoM } from "../../../lib/cobranca_indicadores";
 
 // ═══════════════════════════════════════════════════════════════════════════
 // 💰 COBRANÇA — UnitaSystem
@@ -32,6 +33,7 @@ type Proposta = {
   status_venda?: string | null;
   data_instalacao?: string | null;
   operadora?: string | null;
+  estado?: string | null;
   cpf?: string | null;
   dados_customizados?: Record<string, any> | null;
   created_at: string;
@@ -59,6 +61,8 @@ const buscaMatch = (p: Proposta, termo: string): boolean => {
     || (p.telefone1 || "").includes(termo)
     || (p.telefone2 || "").includes(termo)
     || (p.telefone3 || "").includes(termo)
+    // telefone digitado/colado formatado, ex.: "(62) 99999-0000" — compara só os dígitos
+    || (dig.length >= 8 && [p.telefone1, p.telefone2, p.telefone3].some(x => String(x || "").replace(/\D/g, "").includes(dig)))
     || (p.plano || "").toLowerCase().includes(t)
     || String(p.cpf || "").toLowerCase().includes(t)
     || (dig.length > 0 && cpfDig.includes(dig))
@@ -303,6 +307,343 @@ const CAMPOS_PLANILHA = [
   { key: "plano",    label: "📦 Plano / produto",         obrigatorio: false },
   { key: "codigo",   label: "🔖 Código / identificador",  obrigatorio: false },
 ] as const;
+
+// ═══════════════════════════════════════════════════════════════════════════
+// 10/12/2026 — Acompanhamento de vendas (aba "Do CRM"): ícones, cores e estilos
+// ═══════════════════════════════════════════════════════════════════════════
+const ICONES: Record<string, string> = {
+  check: "M20 6 9 17l-5-5",
+  clock: "M12 7v5l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z",
+  alert: "M12 8v5M12 16.5v.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z",
+  dash: "M7 12h10",
+  chevron: "m9 6 6 6-6 6",
+  search: "M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-3.5-3.5",
+  filtro: "M4 6h16M7 12h10M10 18h4",
+  download: "M12 4v11M7 10l5 5 5-5M5 20h14",
+  grafico: "M4 20V11M10 20V5M16 20v-8M21 20H3",
+  upload: "M12 16V4M7 9l5-5 5 5M5 20h14",
+  x: "M6 6l12 12M18 6 6 18",
+  users: "M16 20v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 20v-1a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8",
+  ok: "M22 11.1V12a10 10 0 1 1-5.9-9.1M22 4 12 14l-3-3",
+  ciclo: "M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5",
+  carteira: "M3 7h18v13H3zM3 7l3-4h12l3 4M16 14h2",
+  editar: "M4 20h4L19 9l-4-4L4 16v4z",
+  enviar: "M22 2 11 13M22 2l-7 20-4-9-9-4 20-7z",
+  info: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v5M12 8v.01",
+  copiar: "M9 9h11v11H9zM5 15H4V4h11v1",
+  voltar: "m15 6-6 6 6 6",
+  bandeira: "M5 21V4M5 4h11l-2 4 2 4H5",
+};
+function Ico({ n, s = 16, w = 2 }: { n: string; s?: number; w?: number }) {
+  return (
+    <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={w}
+      strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false" style={{ flexShrink: 0 }}>
+      <path d={ICONES[n] || ""} />
+    </svg>
+  );
+}
+
+const COR_SIT: Record<SituacaoVenda, { cor: string; bg: string; borda: string }> = {
+  adimplente: { cor: "#15803d", bg: "#f0fdf4", borda: "#cfe9d8" },
+  andamento:  { cor: "#1d4ed8", bg: "#eff6ff", borda: "#d3e1fb" },
+  vencido:    { cor: "#b91c1c", bg: "#fef2f2", borda: "#f5d0d0" },
+  churn:      { cor: "#7e22ce", bg: "#faf5ff", borda: "#e7d6f7" },
+  fraude:     { cor: "#be123c", bg: "#fff1f2", borda: "#f7d0d8" },
+};
+const COR_M: Record<EstadoM, { cor: string; bg: string; borda: string; icone: string; rotulo: string }> = {
+  paga:        { cor: "#15803d", bg: "#f0fdf4", borda: "#bbf7d0", icone: "check", rotulo: "Paga" },
+  aberta:      { cor: "#b45309", bg: "#fffbeb", borda: "#fde68a", icone: "clock", rotulo: "Em aberto, ainda não venceu" },
+  vencida:     { cor: "#b91c1c", bg: "#fef2f2", borda: "#fecaca", icone: "alert", rotulo: "Vencida" },
+  inexistente: { cor: "#94a3b8", bg: "#f8fafc", borda: "#e2e8f0", icone: "dash",  rotulo: "Fatura não existe" },
+};
+const TRILHA_M: Record<EstadoM, { fundo: string; borda: string; icone: string; estilo?: string }> = {
+  paga:        { fundo: "#16a34a", borda: "#16a34a", icone: "#fff" },
+  aberta:      { fundo: "#fffbeb", borda: "#f59e0b", icone: "#b45309" },
+  vencida:     { fundo: "#fef2f2", borda: "#ef4444", icone: "#dc2626" },
+  inexistente: { fundo: "#fff",    borda: "#cbd5e1", icone: "#94a3b8", estilo: "dashed" },
+};
+const formatarTelefone = (t?: string | null) => {
+  const d = String(t || "").replace(/\D/g, "").replace(/^55(?=\d{10,11}$)/, "");
+  if (d.length === 11) return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
+  if (d.length === 10) return `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`;
+  return String(t || "").trim();
+};
+const separarPlano = (p?: string | null) => {
+  const t = String(p || "").trim();
+  if (!t) return null;
+  const i = t.indexOf("+");
+  return i > 0 ? { base: t.slice(0, i).trim(), extra: t.slice(i + 1).trim() } : { base: t, extra: "" };
+};
+const ufDe = (e?: string | null) => { const u = String(e || "").trim().toUpperCase(); return /^[A-Z]{2}$/.test(u) ? u : ""; };
+const ROTULO_M: Record<EstadoM, string> = { paga: "Paga", aberta: "A vencer", vencida: "Vencida", inexistente: "Sem fatura" };
+const COR_DATA: Record<"futuro" | "hoje" | "vencido", string> = { futuro: "#64748b", hoje: "#b45309", vencido: "#b91c1c" };
+const ROTULO_DATA: Record<"futuro" | "hoje" | "vencido", string> = { futuro: "vencimento futuro", hoje: "vence hoje", vencido: "vencimento já passou" };
+const MESES_CURTOS = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
+const rotuloMesRef = (ref: string) => { const [y, m] = ref.split("-"); return `${MESES_CURTOS[Number(m) - 1]}/${y.slice(2)}`; };
+const dataCompleta = (d: Date | null | undefined) => (d && !isNaN(d.getTime()) ? d.toLocaleDateString("pt-BR") : "—");
+const STATUS_NEGOCIACAO = new Set(["promessa", "negociacao", "acordo", "juridico", "protestada", "nao_pagara", "paga_parcial"]);
+
+const CSS_ACOMP = `
+.acp{--acp-azul:#2563eb;--acp-tx:#0f172a;--acp-tx2:#475569;--acp-tx3:#64748b;--acp-borda:#e2e8f0}
+.acp-card{background:#fff;border:1px solid var(--acp-borda);border-radius:12px;box-shadow:0 1px 2px rgba(15,23,42,.04)}
+.acp-btn{display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 14px;border-radius:9px;font-size:13px;font-weight:600;cursor:pointer;border:1px solid var(--acp-borda);background:#fff;color:#334155;white-space:nowrap;font-family:inherit}
+.acp-btn:hover{background:#f8fafc;border-color:#cbd5e1}
+.acp-btn--pri{background:var(--acp-azul);border-color:var(--acp-azul);color:#fff}
+.acp-btn--pri:hover{background:#1d4ed8;border-color:#1d4ed8}
+.acp-btn:disabled{opacity:.5;cursor:not-allowed}
+.acp-btn[aria-expanded=true]{background:#eff6ff;border-color:#93c5fd;color:#1d4ed8}
+.acp-chip{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 14px;border-radius:999px;border:1px solid var(--acp-borda);background:#fff;color:#334155;font-size:13.5px;font-weight:600;cursor:pointer;white-space:nowrap;font-family:inherit}
+.acp-chip:hover{border-color:#cbd5e1;background:#f8fafc}
+.acp-chip[aria-pressed=true]{background:var(--acp-azul);border-color:var(--acp-azul);color:#fff;box-shadow:0 2px 6px rgba(37,99,235,.25)}
+.acp-chip[aria-pressed=true] .acp-ponto{box-shadow:0 0 0 2px #fff}
+.acp-chip .acp-n{font-size:12.5px;font-weight:700;color:var(--acp-tx3);font-variant-numeric:tabular-nums}
+.acp-chip[aria-pressed=true] .acp-n{color:#dbeafe}
+.acp-tab{height:42px;padding:0 2px;margin-right:24px;border:none;background:none;font-size:14px;font-weight:600;color:var(--acp-tx3);cursor:pointer;border-bottom:2px solid transparent;display:inline-flex;align-items:center;gap:8px;font-family:inherit;white-space:nowrap}
+.acp-tab[aria-selected=true]{color:#1d4ed8;border-bottom-color:var(--acp-azul)}
+.acp-tab:hover{color:var(--acp-tx)}
+.acp-abrir{width:32px;height:32px;border-radius:8px;border:1px solid transparent;background:transparent;color:var(--acp-tx3);display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.acp-abrir:hover{background:#eff6ff;color:var(--acp-azul);border-color:#bfdbfe}
+.acp-pg{min-width:32px;height:32px;padding:0 8px;border-radius:8px;border:1px solid var(--acp-borda);background:#fff;color:#334155;font-size:13px;font-weight:600;cursor:pointer;font-variant-numeric:tabular-nums;font-family:inherit}
+.acp-pg:hover:not(:disabled){background:#f8fafc}
+.acp-pg[aria-current=page]{background:var(--acp-azul);border-color:var(--acp-azul);color:#fff}
+.acp-pg:disabled{opacity:.45;cursor:not-allowed}
+.acp-busca{position:relative;flex:1 1 300px;min-width:240px}
+.acp-busca svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:#94a3b8}
+.acp-input,.acp-txt{height:38px;border:1px solid var(--acp-borda);border-radius:9px;font-size:13px;color:var(--acp-tx);background:#fff;outline:none;width:100%;box-sizing:border-box;font-family:inherit}
+.acp-input{padding:0 12px 0 34px}
+.acp-txt{padding:0 10px}
+.acp-input:focus,.acp-txt:focus{border-color:var(--acp-azul);box-shadow:0 0 0 3px rgba(37,99,235,.18)}
+.acp-btn:focus-visible,.acp-chip:focus-visible,.acp-tab:focus-visible,.acp-abrir:focus-visible,.acp-pg:focus-visible,.acp-lnk:focus-visible{outline:2px solid var(--acp-azul);outline-offset:2px}
+.acp-tabela{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed}
+.acp-tabela th{position:sticky;top:var(--acp-sticky,0px);z-index:3;background:#f8fafc;color:#475569;font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;text-align:left;padding:11px 10px;border-bottom:1px solid var(--acp-borda);white-space:nowrap}
+.acp-tabela th.acp-c,.acp-tabela td.acp-c{text-align:center;padding-left:6px;padding-right:6px}
+.acp-tabela td{padding:11px 10px;border-bottom:1px solid #eef2f6;vertical-align:middle}
+.acp-tabela th:first-child,.acp-tabela td:first-child{padding-left:14px}
+.acp-tabela th:last-child,.acp-tabela td:last-child{padding-right:8px;padding-left:0}
+.acp-tabela tbody tr:last-child td{border-bottom:none}
+.acp-row{cursor:pointer;transition:background .12s}
+.acp-row:hover,.acp-row:focus-within{background:#f5f8fd}
+.acp-row:hover td:first-child{box-shadow:inset 3px 0 0 #93c5fd}
+.acp-row[data-sel="1"]{background:#eef4ff}
+.acp-row[data-sel="1"] td:first-child{box-shadow:inset 3px 0 0 var(--acp-azul)}
+.acp-m{position:relative;display:inline-flex;align-items:center;gap:4px;height:26px;padding:0 8px 0 6px;border-radius:7px;border:1px solid;font-size:12px;font-weight:700;outline:none;cursor:default;font-variant-numeric:tabular-nums}
+.acp-m--g{height:30px;width:100%;max-width:120px;box-sizing:border-box;justify-content:center;padding:0 8px;gap:6px;border-radius:8px;font-size:13px;font-weight:600;white-space:nowrap}
+.acp-trilha{display:inline-flex;align-items:flex-start}
+.acp-trilha-l{width:12px;height:2px;margin-top:11px;border-radius:2px;background:#e2e8f0}
+.acp-trilha-l[data-ok="1"]{background:#86efac}
+.acp-step{position:relative;display:inline-flex;flex-direction:column;align-items:center;gap:3px;outline:none;cursor:default}
+.acp-step-o{width:24px;height:24px;border-radius:50%;border:1.5px solid;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box}
+.acp-step-l{font-size:10.5px;font-weight:700;color:#64748b;letter-spacing:.03em;line-height:1}
+.acp-step:focus-visible .acp-step-o{box-shadow:0 0 0 3px rgba(37,99,235,.35)}
+.acp-step:hover .acp-tip,.acp-step:focus .acp-tip{opacity:1;visibility:visible}
+.acp-tel{display:inline-flex;align-items:center;gap:2px;max-width:100%;min-width:0}
+.acp-copiar{width:0;height:22px;padding:0;flex:none;overflow:hidden;border-radius:6px;border:none;background:transparent;color:#94a3b8;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;opacity:0;transition:opacity .12s}
+.acp-row:hover .acp-copiar,.acp-row:focus-within .acp-copiar,.acp-copiar[data-ok="1"]{opacity:1;width:22px}
+.acp-copiar:hover{background:#eff6ff;color:var(--acp-azul)}
+.acp-copiar:focus-visible{outline:2px solid var(--acp-azul);outline-offset:1px}
+.acp-sit2{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.acp-cel{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.acp-m:focus-visible,.acp-dt:focus-visible{box-shadow:0 0 0 3px rgba(37,99,235,.35);border-radius:6px}
+.acp-tip{position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);background:#0f172a;color:#e2e8f0;font-size:12px;font-weight:500;line-height:1.55;padding:8px 10px;border-radius:8px;white-space:nowrap;box-shadow:0 8px 20px rgba(15,23,42,.25);opacity:0;visibility:hidden;transition:opacity .12s;z-index:30;pointer-events:none;text-align:left}
+.acp-tip b{color:#fff;font-weight:700}
+.acp-m:hover .acp-tip,.acp-m:focus .acp-tip,.acp-dt:hover .acp-tip,.acp-dt:focus .acp-tip{opacity:1;visibility:visible}
+.acp-dt{position:relative;outline:none;display:inline-block}
+.acp-dt .acp-tip{left:auto;right:0;transform:none}
+.acp-num{font-variant-numeric:tabular-nums}
+.acp-lnk{background:none;border:none;padding:0;color:var(--acp-azul);font-weight:600;font-size:13px;cursor:pointer;font-family:inherit}
+.acp-lnk:hover{text-decoration:underline}
+.acp-sec{padding:16px 20px;border-bottom:1px solid #f1f5f9}
+.acp-sec h3{margin:0 0 10px;font-size:12px;font-weight:700;color:var(--acp-tx3);text-transform:uppercase;letter-spacing:.04em}
+.acp-dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 16px;margin:0}
+.acp-dl dt{font-size:12px;color:var(--acp-tx3);margin:0 0 2px}
+.acp-dl dd{margin:0;font-size:13.5px;color:var(--acp-tx);font-weight:600;word-break:break-word}
+.acp-tag{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 8px;border-radius:6px;font-size:12px;font-weight:600}
+.acp-sit{display:inline-flex;align-items:center;gap:7px;height:28px;padding:0 11px;border-radius:999px;border:1px solid;font-size:13px;font-weight:600;white-space:nowrap}
+.acp-kpi-n{font-size:clamp(22px,1.75vw,30px);font-weight:700;letter-spacing:-.02em;line-height:1.15;white-space:nowrap}
+@media (max-width:600px){.acp-kpi-n{letter-spacing:-.03em}}
+@media (max-width:767px){.acp-dl{grid-template-columns:1fr 1fr}}
+.cc-raiz{position:fixed;inset:0;z-index:300;display:flex;align-items:center;justify-content:center;padding:4vh 3vw}
+.cc-fundo{position:absolute;inset:0;background:rgba(15,23,42,.45)}
+.cc-modal{position:relative;width:min(94vw,1160px);max-height:92vh;background:#fff;border-radius:16px;box-shadow:0 28px 70px rgba(15,23,42,.24),0 2px 8px rgba(15,23,42,.06);display:flex;flex-direction:column;color:#0f172a;overflow:hidden}
+.cc-cab{flex:none;display:flex;align-items:center;gap:16px;padding:16px 24px 14px;border-bottom:1px solid #e9eef4}
+.cc-nome{margin:0;font-size:22px;line-height:1.25;font-weight:700;letter-spacing:-.02em;color:#0f172a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cc-linha-sit{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;margin-top:5px;font-size:14px;color:#475569}
+.cc-linha-sit>span:not(.acp-sit2){position:relative}
+.cc-flag{font-weight:600}
+.cc-cab-acoes{display:flex;align-items:center;gap:8px;flex:none}
+.cc-nav{display:inline-flex;align-items:center;gap:2px;height:36px;padding:0 2px;border:1px solid #e2e8f0;border-radius:10px;background:#fff}
+.cc-nav-btn{width:32px;height:30px;border:none;background:transparent;border-radius:7px;color:#334155;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.cc-nav-btn:hover:not(:disabled){background:#eff6ff;color:#1d4ed8}
+.cc-nav-btn:disabled{color:#cbd5e1;cursor:default}
+.cc-nav-pos{min-width:64px;text-align:center;font-size:13px;color:#64748b;white-space:nowrap}
+.cc-nav-pos b{color:#0f172a;font-weight:700}
+.cc-cab-sep{width:1px;height:24px;background:#e2e8f0;margin:0 4px}
+.cc-editar{height:36px;padding:0 14px}
+.cc-fechar{width:36px!important;height:36px!important}
+.cc-corpo{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+.cc-dados{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:14px;padding:16px 24px 0}
+.cc-bloco{border:1px solid #e9eef4;border-radius:12px;padding:12px 16px 14px;background:#fbfcfd}
+.cc-bloco h3,.cc-ciclo-cab h3{margin:0 0 10px;font-size:12px;font-weight:700;color:#64748b;letter-spacing:.06em;text-transform:uppercase}
+.cc-ids,.cc-contrato{display:grid;gap:12px 20px;margin:0}
+.cc-ids{grid-template-columns:repeat(2,minmax(0,1fr))}
+.cc-contrato{grid-template-columns:repeat(4,minmax(0,1fr))}
+.cc-ids>div,.cc-contrato>div{min-width:0}
+.cc-ids dt,.cc-contrato dt{font-size:12.5px;color:#64748b;margin:0 0 3px;line-height:1.3}
+.cc-ids dd,.cc-contrato dd{margin:0;font-size:15px;font-weight:600;color:#1e293b;line-height:1.35;min-width:0}
+.cc-ids dd{display:flex;align-items:center;gap:4px;height:28px}
+.cc-ids dd>.acp-num{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cc-tel dd{font-size:16.5px;font-weight:700;color:#0f172a}
+.cc-contrato dd{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-height:28px;display:flex;align-items:center}
+.cc-contrato dd>*{overflow:hidden;text-overflow:ellipsis}
+.cc-contrato .cc-destaque{grid-column:span 2}
+.cc-contrato .cc-destaque+.cc-destaque{grid-column:span 1}
+.cc-contrato .cc-destaque dd{font-size:17px;font-weight:700;color:#0f172a;display:block;line-height:28px}
+.cc-contrato--info{grid-template-columns:repeat(3,minmax(0,1fr))}
+.cc-contrato--info dd{white-space:normal;display:block;min-height:0}
+.cc-copiar{position:relative;width:28px;height:28px;border:1px solid transparent;background:transparent;border-radius:7px;color:#94a3b8;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex:none;padding:0}
+.cc-copiar:hover{background:#eff6ff;color:#2563eb;border-color:#dbeafe}
+.cc-copiar[data-ok="1"]{color:#15803d;background:#f0fdf4;border-color:#bbf7d0}
+.cc-copiar::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;font-size:11.5px;font-weight:500;line-height:1;padding:6px 8px;border-radius:6px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .12s;z-index:5}
+.cc-copiar:hover::after,.cc-copiar:focus-visible::after,.cc-copiar[data-ok="1"]::after{opacity:1}
+.cc-copiar:focus-visible,.cc-mais:focus-visible,.cc-acao:focus-visible,.cc-aba:focus-visible,.cc-sel input:focus-visible,.cc-nav-btn:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
+.cc-vazio{color:#94a3b8;font-weight:500}
+.cc-sec{padding:16px 24px 0}
+.cc-ciclo-cab{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.cc-ciclo-cab h3{margin:0}
+.cc-progresso{display:flex;align-items:center;gap:10px;font-size:13px;color:#475569;font-weight:600}
+.cc-segs{display:inline-flex;gap:4px}
+.cc-segs i{display:block;width:30px;height:6px;border-radius:3px}
+.cc-fats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.cc-fat{position:relative;background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:14px 16px 10px;display:flex;flex-direction:column;gap:10px;box-shadow:0 1px 2px rgba(15,23,42,.04);transition:border-color .12s,box-shadow .12s}
+.cc-fat:hover{border-color:#cbd5e1}
+.cc-fat[data-prioritaria="1"]{border-color:#c3d4f3}
+.cc-fat[data-sel="1"]{border-color:#93c5fd;box-shadow:0 0 0 3px rgba(37,99,235,.10);background:#fbfdff}
+.cc-fat-top{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:26px}
+.cc-fat-id{display:flex;align-items:center;gap:8px;min-width:0}
+.cc-fat-m{font-size:18px;font-weight:800;letter-spacing:-.01em;color:#0f172a;line-height:1}
+.cc-prior{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px;border-radius:999px;background:#eff6ff;color:#1d4ed8;font-size:11.5px;font-weight:600;white-space:nowrap}
+.cc-status{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 10px;border-radius:999px;border:1px solid;font-size:12.5px;font-weight:600;white-space:nowrap;flex:none}
+.cc-fat-valor{font-size:26px;font-weight:700;letter-spacing:-.025em;line-height:1.05;white-space:nowrap}
+.cc-fat-linhas{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 12px;font-size:14px;min-height:20px}
+.cc-fat-venc{display:flex;gap:6px;margin:0}
+.cc-fat-venc dt{color:#64748b}
+.cc-fat-venc dd{margin:0;color:#0f172a;font-weight:600}
+.cc-fat-det{font-weight:600;font-size:13.5px}
+.cc-fat-acoes{display:flex;align-items:center;gap:8px;border-top:1px solid #f1f5f9;padding-top:10px;margin-top:auto}
+.cc-sel{flex:1;display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:500;color:#475569;cursor:pointer;user-select:none;min-height:34px}
+.cc-sel input{width:17px;height:17px;accent-color:#2563eb;cursor:pointer;margin:0}
+.cc-fat[data-sel="1"] .cc-sel{color:#1d4ed8;font-weight:600}
+.cc-acao{height:34px;padding:0 12px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#1d4ed8;font-size:13px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;font-family:inherit;white-space:nowrap}
+.cc-acao:hover{background:#eff6ff;border-color:#93c5fd}
+.cc-mais{width:34px;height:34px;border-radius:8px;border:1px solid #e2e8f0;background:#fff;color:#475569;font-size:16px;line-height:1;cursor:pointer;font-family:inherit;flex:none}
+.cc-mais:hover,.cc-mais[aria-expanded=true]{background:#f1f5f9}
+.cc-mudo{font-size:12.5px;color:#94a3b8;height:34px;display:inline-flex;align-items:center}
+.cc-menu-wrap{position:relative}
+.cc-menu{position:absolute;right:0;bottom:calc(100% + 6px);z-index:20;min-width:250px;background:#fff;border:1px solid #e2e8f0;border-radius:10px;box-shadow:0 12px 28px rgba(15,23,42,.16);padding:5px;display:grid}
+.cc-menu button{text-align:left;padding:9px 11px;border:none;background:none;border-radius:7px;font-size:13.5px;color:#1e293b;cursor:pointer;font-family:inherit}
+.cc-menu button:hover,.cc-menu button:focus-visible{background:#eff6ff;color:#1d4ed8;outline:none}
+.cc-resumo{display:flex;align-items:center;gap:20px;margin-top:12px;padding:10px 16px;border-radius:12px;background:#f8fafc;border:1px solid #eef2f6}
+.cc-res-item{flex:1;min-width:0;display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 10px}
+.cc-res-item b{font-size:18px;font-weight:700;letter-spacing:-.01em}
+.cc-res-sep{width:1px;align-self:stretch;background:#e2e8f0}
+.cc-rot{display:inline-flex;align-items:center;gap:5px;font-size:13px;color:#475569;font-weight:600}
+.cc-res-sub{font-size:13px;color:#64748b}
+.cc-abas-sec{padding-bottom:14px}
+.cc-abas{display:flex;gap:26px;border-bottom:1px solid #e2e8f0}
+.cc-aba{height:40px;border:none;background:none;padding:0;font-size:14px;font-weight:600;color:#64748b;box-shadow:inset 0 -2px 0 transparent;cursor:pointer;display:inline-flex;align-items:center;gap:8px;white-space:nowrap;font-family:inherit;flex:none}
+.cc-aba:hover{color:#334155}
+.cc-aba[aria-selected=true]{color:#0f172a;box-shadow:inset 0 -2px 0 #2563eb}
+.cc-aba-n{font-size:12px;min-width:20px;height:19px;padding:0 6px;border-radius:999px;background:#f1f5f9;color:#475569;display:inline-flex;align-items:center;justify-content:center}
+.cc-aba-n[data-zero="1"]{color:#94a3b8}
+.cc-aba[aria-selected=true] .cc-aba-n{background:#dbeafe;color:#1d4ed8}
+.cc-pan{padding-top:10px}
+.cc-vazio-bloco{margin:0;padding:2px 0;font-size:13.5px;color:#64748b}
+.cc-lista{list-style:none;margin:0;padding:0;display:grid}
+.cc-lista li{padding:10px 0;border-bottom:1px solid #f1f5f9}
+.cc-lista li:first-child{padding-top:2px}
+.cc-lista li:last-child{border-bottom:none}
+.cc-li-cab{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;font-size:13.5px;color:#475569}
+.cc-li-cab b{font-size:14px}
+.cc-li-data{margin-left:auto;color:#64748b;font-size:13px}
+.cc-lista p{margin:4px 0 0;font-size:14px;color:#1e293b;white-space:pre-wrap;line-height:1.45}
+.cc-li-pe{margin-top:3px;font-size:12.5px;color:#64748b}
+.cc-det-fats{margin-top:14px}
+.cc-det-fats h4{margin:0 0 6px;font-size:12px;font-weight:700;color:#64748b;letter-spacing:.06em;text-transform:uppercase}
+.cc-det-fats table{width:100%;border-collapse:collapse;font-size:13.5px}
+.cc-det-fats th,.cc-det-fats td{text-align:left;padding:7px 10px 7px 0;border-bottom:1px solid #f1f5f9;color:#1e293b}
+.cc-det-fats thead th{font-size:12px;font-weight:600;color:#64748b}
+.cc-det-fats tbody th{font-weight:700;width:60px}
+.cc-rodape{flex:none;display:flex;align-items:center;gap:10px;padding:12px 24px;border-top:1px solid #e9eef4;background:#fbfcfd}
+.cc-rodape--aviso{background:#fffbeb;border-top-color:#fde68a}
+.cc-rod-info{flex:1;min-width:0;display:flex;flex-direction:column;font-size:13px;color:#64748b}
+.cc-rod-info b{font-size:14px;color:#0f172a}
+@media (max-height:820px) and (min-width:768px){.cc-raiz{padding:2vh 3vw}.cc-modal{max-height:96vh}.cc-cab{padding:12px 24px 10px}.cc-nome{font-size:21px}.cc-linha-sit{margin-top:3px}.cc-dados{padding-top:12px}.cc-sec{padding-top:12px}.cc-bloco{padding:10px 16px 12px}.cc-bloco h3{margin-bottom:6px}.cc-ids,.cc-contrato{gap:8px 20px}.cc-ciclo-cab{margin-bottom:8px}.cc-fat{gap:8px;padding:12px 14px 8px}.cc-fat-valor{font-size:24px}.cc-fat-acoes{padding-top:8px}.cc-resumo{margin-top:10px;padding:8px 16px}.cc-res-item b{font-size:17px}.cc-aba{height:38px}.cc-pan{padding-top:8px}.cc-abas-sec{padding-bottom:12px}.cc-rodape{padding:10px 24px}}
+@media (max-width:1100px){.cc-fat-linhas{flex-direction:column;align-items:flex-start}}
+@media (max-width:1000px){.cc-dados{grid-template-columns:1fr}.cc-ids{grid-template-columns:repeat(2,minmax(0,1fr))}.cc-sel span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.cc-fats{gap:12px}.cc-prior{font-size:0;gap:0;width:22px;padding:0;justify-content:center}.cc-prior svg{width:12px;height:12px}}
+@media (max-width:767px){
+.cc-raiz{padding:0}
+.cc-modal{width:100vw;height:100dvh;max-height:none;border-radius:0}
+.cc-cab{padding:12px 14px 10px;flex-wrap:wrap;gap:10px}.cc-cab>div:first-child{flex-basis:100%;order:2}.cc-cab-acoes{width:100%;justify-content:space-between;order:1}
+.cc-editar span{display:none}.cc-editar{padding:0 10px}.cc-cab-sep{display:none}
+.cc-dados{padding:12px 14px 0;gap:12px}.cc-sec{padding:16px 14px 0}.cc-abas-sec{padding-bottom:14px}.cc-rodape{padding:10px 14px}
+.cc-nome{font-size:20px;white-space:normal}
+.cc-bloco{padding:12px 14px 14px}
+.cc-ids{grid-template-columns:repeat(2,minmax(0,1fr))}.cc-ids .cc-tel{grid-column:1/-1}.cc-ids .cc-tel[data-vazio]{display:none}
+.cc-contrato{grid-template-columns:repeat(2,minmax(0,1fr))}.cc-contrato .cc-destaque{grid-column:1/-1}.cc-contrato .cc-destaque+.cc-destaque{grid-column:span 1}.cc-contrato .cc-destaque dd{white-space:normal;line-height:1.3}
+.cc-contrato--info{grid-template-columns:repeat(2,minmax(0,1fr))}
+.cc-sel span{position:static;width:auto;height:auto;overflow:visible;clip:auto}
+.cc-prior{font-size:11.5px;gap:4px;width:auto;padding:0 8px}
+.cc-fats{grid-template-columns:1fr;gap:10px}
+.cc-fat-linhas{flex-direction:row;align-items:baseline}
+.cc-fat-valor{font-size:24px}
+.cc-resumo{flex-direction:column;align-items:stretch;gap:8px}.cc-res-sep{width:auto;height:1px}
+.cc-abas{gap:20px;overflow-x:auto;scrollbar-width:none}.cc-abas::-webkit-scrollbar{display:none}
+.cc-rodape--aviso{flex-wrap:wrap}.cc-rodape--aviso .cc-rod-info{flex-basis:100%}
+.cc-rodape:not(.cc-rodape--aviso) .cc-rod-info span{display:none}
+}
+
+`;
+
+function MarcaM({ m, estado, f, grande = false, trilha = false }: { m: number; estado: EstadoM; f: Fatura | null; grande?: boolean; trilha?: boolean }) {
+  const k = COR_M[estado];
+  const pago = estado === "paga";
+  const dica = (
+    <span className="acp-tip" role="tooltip">
+      <b>Fatura M{m}</b><br />
+      {f ? (<>
+        Valor: {formatBRL(f.valor)}<br />
+        Vencimento: {dataCompleta(f.data_vencimento)}<br />
+        Situação: {pago && f.status_visual === "paga_atraso" ? "Paga com atraso" : k.rotulo}{estado === "vencida" ? ` (${f.dias_atraso} dia${f.dias_atraso === 1 ? "" : "s"})` : ""}
+      </>) : "Ainda não existe fatura M" + m}
+    </span>
+  );
+  if (trilha) {
+    const t = TRILHA_M[estado];
+    return (
+      <span className="acp-step" tabIndex={0} data-m={m} data-estado={estado} onClick={e => e.stopPropagation()}
+        aria-label={`M${m}: ${k.rotulo}${f ? `, ${formatBRL(f.valor)}, vencimento ${dataCompleta(f.data_vencimento)}` : ""}`}>
+        <span className="acp-step-o" style={{ background: t.fundo, borderColor: t.borda, borderStyle: (t.estilo as any) || "solid", color: t.icone }}><Ico n={k.icone} s={13} w={2.8} /></span>
+        <span className="acp-step-l">M{m}</span>
+        {dica}
+      </span>
+    );
+  }
+  return (
+    <span className={grande ? "acp-m acp-m--g" : "acp-m"} tabIndex={0} data-m={m} data-estado={estado} onClick={e => e.stopPropagation()}
+      aria-label={`M${m}: ${k.rotulo}${f ? `, ${formatBRL(f.valor)}, vencimento ${dataCompleta(f.data_vencimento)}` : ""}`}
+      style={{ color: k.cor, background: k.bg, borderColor: k.borda }}>
+      {grande ? <><Ico n={k.icone} s={15} w={2.4} /><span className="acp-m-txt">{ROTULO_M[estado]}</span></> : <><Ico n={k.icone} s={13} w={2.4} />M{m}</>}
+      <span className="acp-tip" role="tooltip">
+        <b>Fatura M{m}</b><br />
+        {f ? (<>
+          Valor: {formatBRL(f.valor)}<br />
+          Vencimento: {dataCompleta(f.data_vencimento)}<br />
+          Situação: {pago && f.status_visual === "paga_atraso" ? "Paga com atraso" : k.rotulo}{estado === "vencida" ? ` (${f.dias_atraso} dia${f.dias_atraso === 1 ? "" : "s"})` : ""}
+        </>) : "Ainda não existe fatura M" + m}
+      </span>
+    </span>
+  );
+}
 
 export default function CobrancaPage() {
   const router = useRouter();
@@ -617,10 +958,20 @@ export default function CobrancaPage() {
   const [clienteSel, setClienteSel] = useState<number | null>(null);
   // 🆕 paginação da tabela principal (10 por página pra não pesar)
   const [pagina, setPagina] = useState(1);
-  const TAM_PAGINA = 10;
+  const TAM_PAGINA = 20;
   // 🆕 Histórico REAL da planilha (colunas numero_fatura/codigo_status/detalhamento/datas)
   const [histPlanilha, setHistPlanilha] = useState<Map<number, any[]>>(new Map());
   const [buscaCliente, setBuscaCliente] = useState("");
+  // 10/12/2026 — acompanhamento de vendas: safra, situação (regra do Dashboard) e filtros avançados
+  const [filtroSafra, setFiltroSafra] = useState("");                                  // "" todas | "YYYY-MM"
+  const [filtroSituacao, setFiltroSituacao] = useState<"todas" | SituacaoVenda>("todas");
+  const [showAvancados, setShowAvancados] = useState(false);
+  const [telCopiado, setTelCopiado] = useState<number | null>(null);
+  const [abaPainel, setAbaPainel] = useState<"neg" | "hist" | "info">("neg");
+  const [menuFat, setMenuFat] = useState<string | null>(null);
+  const [copiadoCc, setCopiadoCc] = useState<string | null>(null);
+  const [navPendente, setNavPendente] = useState<number | null>(null);   // navegação aguardando confirmação (há faturas selecionadas)
+  const corpoCcRef = useRef<HTMLDivElement | null>(null);
 
   const [showStatus, setShowStatus] = useState<Fatura | null>(null);
   const [novoStatus, setNovoStatus] = useState<StatusFatura>("paga");
@@ -825,7 +1176,7 @@ export default function CobrancaPage() {
     // ⚠️ Sem paginação o Supabase devolve no máximo 1000 linhas — com 2k+ vendas
     //    os clientes mais antigos sumiam da cobrança. Busca TODAS as páginas em paralelo.
     const PAGE_SIZE = 1000;
-    const COLS = "id, nome, telefone1, telefone2, telefone3, plano, valor_plano, vencimento, forma_pagamento, status_venda, data_instalacao, operadora, cpf, dados_customizados, created_at";
+    const COLS = "id, nome, telefone1, telefone2, telefone3, plano, valor_plano, vencimento, forma_pagamento, status_venda, data_instalacao, operadora, estado, cpf, dados_customizados, created_at";
     try {
       const { count, error: errCount } = await supabase
         .from("proposta").select("id", { count: "exact", head: true });
@@ -1267,6 +1618,22 @@ export default function CobrancaPage() {
     );
   }, [todasFaturas, filtroMesFatura]);
 
+  // 10/12/2026 — situação da venda (regra do Dashboard), ciclo M1–M3 e safra, sempre sobre TODAS as faturas da venda
+  const infoVenda = useMemo(() => {
+    const hoje = new Date(); hoje.setHours(0, 0, 0, 0);
+    const porId = new Map<number, Fatura[]>();
+    for (const f of todasFaturas) {
+      const arr = porId.get(f.proposta.id) || [];
+      arr.push(f); porId.set(f.proposta.id, arr);
+    }
+    const m = new Map<number, { situacaoVenda: SituacaoVenda; ciclo: { m: number; estado: EstadoM; fatura: Fatura | null }[]; safra: string; todas: Fatura[] }>();
+    for (const [id, fs] of porId) {
+      const mg = fs.map(f => String(f.mes_gross || "").slice(0, 7)).find(x => /^\d{4}-\d{2}$/.test(x)) || "";
+      m.set(id, { situacaoVenda: situacaoDaVenda(fs), ciclo: cicloDaVenda(fs, hoje), safra: mg, todas: fs });
+    }
+    return m;
+  }, [todasFaturas]);
+
   // 🆕 VENCIMENTOS DISPONÍVEIS na base — alimenta o menu suspenso de filtro.
   //    Detecta os DIAS de vencimento (1..31) e os MESES (YYYY-MM) que realmente existem,
   //    com a contagem de faturas de cada um.
@@ -1329,14 +1696,27 @@ export default function CobrancaPage() {
       if (f.suspensao_fraude === true) c.temFraude = true;
       if (f.churn === true) c.temChurn = true;
     }
-    const arr = Array.from(map.values()).map(c => ({ ...c, situacao: c.atrasadas > 0 ? "inadimplente" : "em_dia" }));
+    const hojeV = new Date(); hojeV.setHours(0, 0, 0, 0);
+    const arr = Array.from(map.values()).map(c => {
+      const iv = infoVenda.get(c.proposta.id);
+      // data embaixo do valor em aberto: a mais antiga entre as faturas em aberto (mesma base do valor)
+      const venc = vencimentoEmAberto(c.faturas.filter((f: Fatura) => !STATUS_META[f.status_visual]?.recebido), hojeV);
+      // coluna "Em aberto" (v1.3): só a fatura em aberto mais antiga, sem somar
+      const prox = faturaEmAbertoMaisAntiga(c.faturas as Fatura[], hojeV);
+      return {
+        ...c, situacao: c.atrasadas > 0 ? "inadimplente" : "em_dia",
+        situacaoVenda: (iv?.situacaoVenda || "andamento") as SituacaoVenda,
+        ciclo: iv?.ciclo || [], safra: iv?.safra || "", vencAberto: venc,
+        faturaAberta: prox,
+      };
+    });
     return arr.sort((a, b) => {
       const ina = a.situacao === "inadimplente", inb = b.situacao === "inadimplente";
       if (ina !== inb) return ina ? -1 : 1;
       if (b.atrasoMax !== a.atrasoMax) return b.atrasoMax - a.atrasoMax;
       return b.totalAberto - a.totalAberto;
     });
-  }, [faturasBaseCobranca, chamadosSuportePorProposta]);
+  }, [faturasBaseCobranca, chamadosSuportePorProposta, infoVenda]);
   const qtdInad = useMemo(() => clientes.filter(c => c.situacao === "inadimplente").length, [clientes]);
   const qtdEmDia = useMemo(() => clientes.length - qtdInad, [clientes, qtdInad]);
   const passaFiltroInstalacao = (c: any): boolean => {
@@ -1359,8 +1739,9 @@ export default function CobrancaPage() {
 
   // 🆕 CLIENTES para a TABELA PRINCIPAL (uma linha por cliente). Aplica os filtros
   //    de cima: status, dropdown de vencimento, busca da barra e mês de instalação.
-  const clientesTabela = useMemo(() => {
+  const clientesSemSituacao = useMemo(() => {
     let arr = clientes;
+    if (filtroSafra) arr = arr.filter(c => c.safra === filtroSafra);
     // segmento (inadimplente/em dia/todos) compartilhado com a barra de status
     if (filtroStatus === "atrasadas") arr = arr.filter(c => c.atrasadas > 0);
     else if (filtroStatus === "pagas") arr = arr.filter(c => c.pagas > 0);
@@ -1401,11 +1782,46 @@ export default function CobrancaPage() {
     if (colDesconto === "ativo") arr = arr.filter(c => (c.desconto || descontoDaProposta(c.proposta)).ativo);
     if (colDesconto === "sem") arr = arr.filter(c => !(c.desconto || descontoDaProposta(c.proposta)).ativo);
     return arr;
-  }, [clientes, filtroStatus, mesInst, dataInstInicio, dataInstFim, filtroVencSel, filtroVenc, filtroBusca, colNome, colOs, colCust, colFraude, colChurn, colSuporte, colDesconto]);
+  }, [clientes, filtroSafra, filtroStatus, mesInst, dataInstInicio, dataInstFim, filtroVencSel, filtroVenc, filtroBusca, colNome, colOs, colCust, colFraude, colChurn, colSuporte, colDesconto]);
+  // situação (filtro rápido) por último: os indicadores e as contagens dos atalhos usam a lista ANTES dele
+  const clientesTabela = useMemo(
+    () => (filtroSituacao === "todas" ? clientesSemSituacao : clientesSemSituacao.filter(c => c.situacaoVenda === filtroSituacao)),
+    [clientesSemSituacao, filtroSituacao]
+  );
+  const contagemSituacao = useMemo(() => contarSituacoes(clientesSemSituacao), [clientesSemSituacao]);
+  const resumoAcomp = useMemo(() => ({
+    total: clientesSemSituacao.length,
+    valorAberto: clientesSemSituacao.reduce((s, c) => s + (c.totalAberto || 0), 0),
+    comAberto: clientesSemSituacao.filter(c => (c.totalAberto || 0) > 0).length,
+  }), [clientesSemSituacao]);
+  const opcoesSafra = useMemo(() => {
+    const n = new Map<string, number>();
+    for (const c of clientes) if (c.safra) n.set(c.safra, (n.get(c.safra) || 0) + 1);
+    return Array.from(n.keys()).sort((a, b) => b.localeCompare(a));
+  }, [clientes]);
+  // última atualização da planilha = maior updated_at das linhas que vieram da planilha
+  const ultimaAtualizacao = useMemo(() => {
+    let max = "";
+    for (const r of statusMap.values()) {
+      const u = String(r.updated_at || "");
+      if ((r as any).status_planilha && u > max) max = u;
+    }
+    if (!max) return null;
+    const d = new Date(max);
+    return isNaN(d.getTime()) ? null : d;
+  }, [statusMap]);
+  const qtdAvancados = [filtroStatus !== "todas", !!filtroMesFatura, !!mesInst, !!(dataInstInicio || dataInstFim), !!colNome, !!colOs, !!colCust, !!colFraude, !!colChurn, !!colSuporte, !!colDesconto].filter(Boolean).length;
+  const temFiltroAtivo = qtdAvancados > 0 || !!filtroBusca || !!filtroSafra || !!filtroVencSel || filtroVenc !== "todos" || filtroSituacao !== "todas";
+  const limparFiltros = () => {
+    setFiltroVenc("todos"); setFiltroStatus("todas"); setFiltroBusca(""); setMesInst(""); setFiltroMesFatura("");
+    setDataInstInicio(""); setDataInstFim(""); setFiltroVencSel(""); setColNome(""); setColOs(""); setColCust("");
+    setColFraude(""); setColChurn(""); setColSuporte(""); setColDesconto(""); setFiltroSafra(""); setFiltroSituacao("todas");
+    setSelecionadasFat(new Set());
+  };
 
   // 🆕 PAGINAÇÃO POR CLIENTE: 10 clientes por página. Volta pra pág. 1 ao mudar filtro.
   const totalPaginas = Math.max(1, Math.ceil(clientesTabela.length / TAM_PAGINA));
-  useEffect(() => { setPagina(1); }, [filtroVenc, filtroStatus, filtroBusca, mesInst, filtroMesFatura, dataInstInicio, dataInstFim, filtroVencSel, colNome, colOs, colCust, colFraude, colChurn, colSuporte, colDesconto]);
+  useEffect(() => { setPagina(1); }, [filtroVenc, filtroStatus, filtroBusca, mesInst, filtroMesFatura, dataInstInicio, dataInstFim, filtroVencSel, colNome, colOs, colCust, colFraude, colChurn, colSuporte, colDesconto, filtroSafra, filtroSituacao]);
   const paginaSegura = Math.min(pagina, totalPaginas);
   const clientesPagina = useMemo(
     () => clientesTabela.slice((paginaSegura - 1) * TAM_PAGINA, paginaSegura * TAM_PAGINA),
@@ -1493,6 +1909,8 @@ export default function CobrancaPage() {
         if (exportCampos.cobranca) {
           Object.assign(row, {
             "Situacao": c.situacao === "inadimplente" ? "Inadimplente" : "Em dia",
+            "Classificacao": rotuloSituacao(c.situacaoVenda),
+            "Safra": c.safra ? rotuloMesRef(c.safra) : "",
             "Qtd faturas": c.faturas.length,
             "Pagas": c.pagas,
             "Em aberto": c.emAberto,
@@ -1597,6 +2015,8 @@ export default function CobrancaPage() {
         "Status": filtroStatus,
         "Vencimento": filtroVencSel || filtroVenc || "todos",
         "Busca": filtroBusca || "",
+        "Safra": filtroSafra ? rotuloMesRef(filtroSafra) : "Todas",
+        "Classificacao": filtroSituacao === "todas" ? "Todas" : rotuloSituacao(filtroSituacao),
         "Mes instalacao": mesInst || "Geral",
         "Fatura em debito": filtroMesFatura ? `M${filtroMesFatura}` : "Todas",
         "Data instalacao inicio": dataInstInicio || "Geral",
@@ -1647,37 +2067,41 @@ export default function CobrancaPage() {
   // 🆕 MODAL de faturas do cliente: guarda a proposta_id do cliente aberto (null = fechado).
   const [modalCliente, setModalCliente] = useState<number | null>(null);
 
-  const kpis = useMemo(() => {
-    const hoje = new Date();
-    hoje.setHours(0, 0, 0, 0);
-    const MS = 86400000;
-    let pagas = 0, aPagar = 0, vence7d = 0, atrasadas = 0;
-    // faturas em aberto que vencem ATÉ tal dia (pra montar o "pague até dia X")
-    const venceEmAberto: { dias: number; data: Date }[] = [];
-    for (const f of todasFaturas) {
-      const meta = STATUS_META[f.status_visual];
-      if (meta?.recebido) { pagas++; continue; }
-      // não paga:
-      aPagar++;
-      const dias = Math.round((f.data_vencimento.getTime() - hoje.getTime()) / MS); // >0 = ainda vai vencer
-      if (f.status_visual === "atrasada") atrasadas++;
-      if (dias >= 0 && dias <= 7) vence7d++;
-      if (dias >= 0) venceEmAberto.push({ dias, data: f.data_vencimento });
-    }
-    // próxima data de corte: a fatura em aberto mais próxima de vencer
-    venceEmAberto.sort((a, b) => a.dias - b.dias);
-    const prox = venceEmAberto[0] || null;
-    const proxData = prox ? prox.data : null;
-    const proxDias = prox ? prox.dias : null;
-    // quantas faturas vencem exatamente nessa próxima data de corte (viram inadimplentes se não pagar)
-    let viramInad = 0;
-    if (proxData) {
-      for (const v of venceEmAberto) if (v.data.getTime() === proxData.getTime()) viramInad++;
-    }
-    const total = pagas + aPagar;
-    const pctPago = total > 0 ? Math.round((pagas / total) * 100) : 0;
-    return { pagas, aPagar, vence7d, atrasadas, total, pctPago, viramInad, proxData, proxDias };
-  }, [todasFaturas]);
+  // cabeçalho fixo da tabela: compensa o espaçamento de cima da área que rola (32px, 56px com o menu recolhido)
+  const raizRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    const el = raizRef.current; if (!el) return;
+    let pai: HTMLElement | null = el.parentElement;
+    while (pai && !/(auto|scroll)/.test(getComputedStyle(pai).overflowY)) pai = pai.parentElement;
+    if (!pai) return;
+    const area = pai;
+    const aplicar = () => el.style.setProperty("--acp-sticky", `-${parseFloat(getComputedStyle(area).paddingTop) || 0}px`);
+    aplicar();
+    const mo = new MutationObserver(aplicar);
+    mo.observe(area, { attributes: true, attributeFilter: ["style"] });
+    window.addEventListener("resize", aplicar);
+    return () => { mo.disconnect(); window.removeEventListener("resize", aplicar); };
+  }, [permitido, loading]);
+
+  // foco do painel lateral: vai para o botão "fechar" ao abrir e volta para onde estava ao fechar
+  const painelRef = useRef<HTMLElement | null>(null);
+  const fecharPainelRef = useRef<HTMLButtonElement | null>(null);
+  const focoAntesPainel = useRef<HTMLElement | null>(null);
+  const centralAberta = modalCliente != null;
+  useEffect(() => {
+    if (!centralAberta) return;
+    focoAntesPainel.current = document.activeElement as HTMLElement;
+    requestAnimationFrame(() => fecharPainelRef.current?.focus());
+    const overflowAntes = document.body.style.overflow;
+    document.body.style.overflow = "hidden";   // modal centralizado: a página de trás não rola
+    return () => { document.body.style.overflow = overflowAntes; focoAntesPainel.current?.focus?.(); };
+  }, [centralAberta]);
+  useEffect(() => {
+    if (modalCliente == null) return;
+    // cada cliente (inclusive ao navegar ‹ ›) começa na 1ª aba, sem menu, sem confirmação pendente e no topo
+    setAbaPainel("neg"); setMenuFat(null); setNavPendente(null);
+    corpoCcRef.current?.scrollTo({ top: 0 });
+  }, [modalCliente]);
 
   const chaveSelecao = (f: Fatura) => `${f.proposta.id}_${f.numero_fatura ?? f.numero_referencia}`;
   const toggleSelFat = (k: string) => {
@@ -1812,13 +2236,14 @@ export default function CobrancaPage() {
     });
   };
 
-  const abrirEnvioCrm = () => {
-    if (selecionadasFat.size === 0) {
+  const abrirEnvioCrm = (apenas?: Set<string>) => {
+    const alvo = apenas || selecionadasFat;
+    if (alvo.size === 0) {
       setFeedback({ tipo: "aviso", titulo: "Nenhuma fatura selecionada", mensagem: "Marque ao menos uma fatura pra disparar a cobrança." });
       return;
     }
     const contatos = todasFaturas
-      .filter(f => selecionadasFat.has(chaveSelecao(f)))
+      .filter(f => alvo.has(chaveSelecao(f)))
       .map(f => {
         const p = f.proposta;
         const tel = normalizarTelefoneWhatsApp(p.telefone1) || normalizarTelefoneWhatsApp(p.telefone2) || normalizarTelefoneWhatsApp(p.telefone3);
@@ -2131,131 +2556,377 @@ export default function CobrancaPage() {
     );
   }
 
-  // 📱 14/11/2026 — CELULAR: a lista de clientes vira cartões (a tabela tinha 1.699 px = 4 telas para o lado).
-  //    Toque no cartão = abre as faturas (igual ao clique na linha). Os filtros das colunas ficam em "Filtros da lista".
-  const renderClientesCelular = () => {
-    const filtrosAtivos = [colNome, colOs, colCust, colFraude, colChurn, colSuporte, colDesconto].filter(Boolean).length;
-    const campo: React.CSSProperties = { width: "100%", boxSizing: "border-box", padding: "10px 12px", fontSize: 14, borderRadius: 10, border: "1px solid #e5e7eb", background: "#fff", outline: "none" };
-    const rotulo = (t: string) => <span style={{ fontSize: 10, fontWeight: 800, color: "#64748b", textTransform: "uppercase", letterSpacing: 0.4 }}>{t}</span>;
-    const selo = (txt: string, cor: string, bg: string, borda: string) => <span style={{ background: bg, color: cor, border: `1px solid ${borda}`, fontSize: 10, fontWeight: 800, padding: "2px 8px", borderRadius: 999, whiteSpace: "nowrap" }}>{txt}</span>;
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 10/12/2026 — ABA "DO CRM" = Acompanhamento de vendas
+  //   pesquisa + safra + vencimento + filtros avançados · atalhos de situação · tabela enxuta
+  // ═══════════════════════════════════════════════════════════════════════════
+  const valorVencimento = filtroVenc !== "todos" ? `j:${filtroVenc}` : filtroVencSel;
+  const mudarVencimento = (v: string) => {
+    if (v.startsWith("j:")) { setFiltroVenc(v.slice(2) as FiltroVenc); setFiltroVencSel(""); }
+    else { setFiltroVenc("todos"); setFiltroVencSel(v); }
+    setSelecionadasFat(new Set());
+  };
+
+  // modo "fatura" (tabela e celular, v1.3): fatura em aberto mais antiga; modo "saldo" (painel): soma, como antes
+  const celulaValor = (c: any, alinhar: "left" | "right" = "right", modo: "fatura" | "saldo" = "fatura") => {
+    const fa = c.faturaAberta as null | { valor: number | null; data: Date | null; tom: string | null; semData: boolean; fatura: Fatura };
+    const saldo = modo === "saldo";
+    const v = saldo ? (c.vencAberto || { data: null, tom: null, semData: false }) : (fa || { data: null, tom: null, semData: false });
+    const temDebito = saldo ? (c.totalAberto || 0) > 0 : !!fa;
     return (
-      <div data-clientes-celular="1" style={{ display: "grid", gap: 10, padding: 10 }}>
-        <details data-filtros-lista="1" open={filtrosAtivos > 0} style={{ border: `1px solid ${filtrosAtivos ? "#93c5fd" : "#e5e7eb"}`, borderRadius: 12, padding: "10px 12px", background: filtrosAtivos ? "#f8fbff" : "#fff" }}>
-          <summary style={{ cursor: "pointer", fontSize: 13, fontWeight: 800, color: "#374151" }}>
-            Filtros da lista{filtrosAtivos ? <span style={{ marginLeft: 8, background: "#2563eb", color: "#fff", borderRadius: 999, padding: "1px 7px", fontSize: 11 }}>{filtrosAtivos}</span> : null}
-          </summary>
-          <div style={{ display: "grid", gap: 10, marginTop: 10 }}>
-            <label style={{ display: "grid", gap: 4 }}>{rotulo("Nome")}<input value={colNome} onChange={e => setColNome(e.target.value)} placeholder="filtrar nome" style={campo} /></label>
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
-              <label style={{ display: "grid", gap: 4 }}>{rotulo("OS")}<input value={colOs} onChange={e => setColOs(e.target.value)} placeholder="OS" style={campo} /></label>
-              <label style={{ display: "grid", gap: 4 }}>{rotulo("Custcode")}<input value={colCust} onChange={e => setColCust(e.target.value)} placeholder="custcode" style={campo} /></label>
-              <label style={{ display: "grid", gap: 4 }}>{rotulo("Fraude")}<select value={colFraude} onChange={e => setColFraude(e.target.value)} style={campo}><option value="">Todos</option><option value="sim">Sim</option><option value="nao">Não</option></select></label>
-              <label style={{ display: "grid", gap: 4 }}>{rotulo("Churn")}<select value={colChurn} onChange={e => setColChurn(e.target.value)} style={campo}><option value="">Todos</option><option value="sim">Sim</option><option value="nao">Não</option></select></label>
-              <label style={{ display: "grid", gap: 4 }}>{rotulo("Suporte")}<select value={colSuporte} onChange={e => setColSuporte(e.target.value)} style={campo}><option value="">Todos</option><option value="ativo">Ativo</option><option value="pendente">Pendente</option><option value="finalizado">Finalizado</option><option value="sem">Sem suporte</option></select></label>
-              <label style={{ display: "grid", gap: 4 }}>{rotulo("Desconto")}<select value={colDesconto} onChange={e => setColDesconto(e.target.value)} style={campo}><option value="">Todos</option><option value="ativo">Com desconto</option><option value="sem">Sem desconto</option></select></label>
-            </div>
-            {filtrosAtivos > 0 && (
-              <button onClick={() => { setColNome(""); setColOs(""); setColCust(""); setColFraude(""); setColChurn(""); setColSuporte(""); setColDesconto(""); }}
-                style={{ background: "#fef2f2", color: "#dc2626", border: "1px solid #fecaca", borderRadius: 10, padding: "10px", fontSize: 13, fontWeight: 700, cursor: "pointer" }}>✕ Limpar filtros da lista</button>
+      <div style={{ textAlign: alinhar, lineHeight: 1.3 }}>
+        <div className="acp-num" style={{ fontSize: 14.5, fontWeight: 700, letterSpacing: -0.1, whiteSpace: "nowrap", color: temDebito ? "#0f172a" : "#94a3b8" }}>{saldo ? formatBRL(c.totalAberto || 0) : fa ? (fa.valor != null ? formatBRL(fa.valor) : "Valor desconhecido") : formatBRL(0)}</div>
+        <div style={{ fontSize: 12.5, marginTop: 3 }}>
+          {!temDebito ? <span style={{ color: "#94a3b8" }} aria-label="Sem débito">—</span>
+            : v.data ? (
+              <span className="acp-num" data-tom={v.tom} style={{ color: COR_DATA[v.tom as "futuro"], fontWeight: v.tom === "futuro" ? 500 : 700 }}
+                title={ROTULO_DATA[v.tom as "futuro"]}>{dataCompleta(v.data)}</span>
+            ) : (
+              <span className="acp-dt" tabIndex={0} aria-label="Sem data de vencimento cadastrada" style={{ color: "#94a3b8" }}>—
+                <span className="acp-tip" role="tooltip">A fatura em aberto não tem<br />data de vencimento cadastrada.</span>
+              </span>
+            )}
+        </div>
+      </div>
+    );
+  };
+
+  const copiarTelefone = async (id: number, tel: string) => {
+    try { await navigator.clipboard.writeText(tel.replace(/\D/g, "")); setTelCopiado(id); setTimeout(() => setTelCopiado(v => (v === id ? null : v)), 1500); } catch { /* sem permissão de área de transferência */ }
+  };
+  const traco = <span style={{ color: "#cbd5e1" }} aria-label="Não informado">—</span>;
+  const trilhaCiclo = (c: any) => (
+    <span className="acp-trilha" role="group" aria-label="Ciclo de pagamento" onClick={e => e.stopPropagation()}>
+      {c.ciclo.map((e: any, i: number) => (
+        <Fragment key={e.m}>
+          {i > 0 && <span className="acp-trilha-l" aria-hidden="true" data-ok={c.ciclo[i - 1].estado === "paga" ? "1" : "0"} />}
+          <MarcaM m={e.m} estado={e.estado} f={e.fatura} trilha />
+        </Fragment>
+      ))}
+    </span>
+  );
+  const textoSituacao = (s: SituacaoVenda) => (
+    <span className="acp-sit2" data-situacao={s} style={{ color: COR_SIT[s].cor }}>
+      <span aria-hidden="true" style={{ width: 8, height: 8, borderRadius: 999, background: COR_SIT[s].cor, flex: "none" }} />{rotuloSituacao(s)}
+    </span>
+  );
+  const seloSituacao = (s: SituacaoVenda) => (
+    <span className="acp-sit" data-situacao={s} style={{ color: COR_SIT[s].cor, background: COR_SIT[s].bg, borderColor: COR_SIT[s].borda }}>
+      <span aria-hidden="true" style={{ width: 7, height: 7, borderRadius: 999, background: COR_SIT[s].cor }} />{rotuloSituacao(s)}
+    </span>
+  );
+
+  const renderDoCrm = () => {
+    const rotulo = (t: string) => <span style={{ fontSize: 12, fontWeight: 600, color: "#475569" }}>{t}</span>;
+    const inicio = clientesTabela.length ? (paginaSegura - 1) * TAM_PAGINA + 1 : 0;
+    const fim = Math.min(paginaSegura * TAM_PAGINA, clientesTabela.length);
+    const paginas = (() => {
+      const out: (number | "…")[] = [];
+      for (let p = 1; p <= totalPaginas; p++) {
+        if (p === 1 || p === totalPaginas || Math.abs(p - paginaSegura) <= 1) out.push(p);
+        else if (out[out.length - 1] !== "…") out.push("…");
+      }
+      return out;
+    })();
+    const todosPagSel = clientesPagina.length > 0 && clientesPagina.every(c => clientesSel.has(c.proposta.id));
+    return (
+      <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+        {/* ░░ PESQUISA E FILTROS ░░ */}
+        <div className="acp-card" style={{ padding: isMobile ? 12 : 14, display: "flex", flexDirection: "column", gap: 12 }}>
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+            <label className="acp-busca">
+              <span style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)" }}>Pesquisar</span>
+              <Ico n="search" s={16} />
+              <input className="acp-input" type="search" value={filtroBusca}
+                onChange={e => { const v = e.target.value; setFiltroBusca(v); if (v) { setFiltroVenc("todos"); setClienteSel(null); } }}
+                placeholder={isMobile ? "Nome, CPF, telefone, OS, Custcode" : "Nome, CPF, telefone, OS ou Custcode"} />
+            </label>
+            <select className="u-select" aria-label="Safra" value={filtroSafra} onChange={e => setFiltroSafra(e.target.value)}
+              style={{ height: 38, width: isMobile ? "calc(50% - 4px)" : "auto", minWidth: isMobile ? 0 : 170, fontSize: 13.5, fontWeight: 500 }}>
+              <option value="">Todas as safras</option>
+              {opcoesSafra.map(s => <option key={s} value={s}>Safra {rotuloMesRef(s)}</option>)}
+            </select>
+            <select className="u-select" aria-label="Vencimento" value={valorVencimento} onChange={e => mudarVencimento(e.target.value)}
+              style={{ height: 38, width: isMobile ? "calc(50% - 4px)" : "auto", minWidth: isMobile ? 0 : 190, fontSize: 13.5, fontWeight: 500 }}>
+              <option value="">Todos os vencimentos</option>
+              <optgroup label="Atalhos">
+                <option value="j:hoje">Vencem hoje</option>
+                <option value="j:vencendo_7d">Próximos 7 dias</option>
+                <option value="j:vencidos">Vencidas</option>
+                <option value="j:este_mes">Este mês</option>
+              </optgroup>
+              {vencimentosDisponiveis.listaDias.length > 0 && (
+                <optgroup label="Dia do vencimento">
+                  {vencimentosDisponiveis.listaDias.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+                </optgroup>
+              )}
+              {vencimentosDisponiveis.listaMeses.length > 0 && (
+                <optgroup label="Mês do vencimento">
+                  {vencimentosDisponiveis.listaMeses.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+                </optgroup>
+              )}
+            </select>
+            <button className="acp-btn" aria-expanded={showAvancados} aria-controls="acp-avancados" onClick={() => setShowAvancados(v => !v)}>
+              <Ico n="filtro" /> Filtros{qtdAvancados > 0 && <span className="acp-num" style={{ background: "#2563eb", color: "#fff", borderRadius: 999, minWidth: 18, height: 18, fontSize: 11, display: "inline-flex", alignItems: "center", justifyContent: "center", padding: "0 5px" }}>{qtdAvancados}</span>}
+            </button>
+            {temFiltroAtivo && (
+              <button className="acp-btn" onClick={limparFiltros} style={{ color: "#b91c1c" }}><Ico n="x" s={14} /> Limpar</button>
             )}
           </div>
-        </details>
-        {podeDisparar && clientesPagina.length > 0 && (
-          <label style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 13, color: "#374151", fontWeight: 600, padding: "2px 4px" }}>
-            <input type="checkbox" checked={clientesPagina.every(c => clientesSel.has(c.proposta.id))} onChange={selecionarTodosClientesPagina}
-              style={{ width: 22, height: 22, accentColor: "#2563eb" }} />
-            Selecionar os {clientesPagina.length} desta página
-          </label>
-        )}
-        {clientesPagina.map(c => {
-          const inad = c.situacao === "inadimplente";
-          const sup = c.suporte || suporteDaProposta(c.proposta);
-          const desc = c.desconto || descontoDaProposta(c.proposta);
-          const sel = clientesSel.has(c.proposta.id);
-          const os = c.proposta.dados_customizados?.os, cust = c.proposta.dados_customizados?.custcode;
-          return (
-            <div key={c.proposta.id} data-cartao-cliente={c.proposta.id} onClick={() => setModalCliente(c.proposta.id)} role="button" tabIndex={0}
-              style={{ background: sel ? "#eff6ff" : "#fff", border: "1px solid #e5e7eb", borderLeft: `4px solid ${inad ? "#dc2626" : "#16a34a"}`, borderRadius: 12, padding: 12,
-                display: "grid", gridTemplateColumns: podeDisparar ? "26px minmax(0, 1fr) auto" : "minmax(0, 1fr) auto", gap: 10, cursor: "pointer" }}>
-              {podeDisparar && (
-                <div onClick={e => e.stopPropagation()} style={{ paddingTop: 2 }}>
-                  <input type="checkbox" checked={sel} onChange={() => toggleSelCliente(c.proposta.id)} aria-label={`Selecionar ${c.proposta.nome}`}
-                    style={{ width: 22, height: 22, accentColor: "#2563eb" }} />
-                </div>
-              )}
-              <div style={{ minWidth: 0, display: "grid", gap: 4 }}>
-                <div style={{ color: "#1f2937", fontSize: 14, fontWeight: 800 }}>{c.proposta.nome || "—"}</div>
-                <div style={{ color: "#6b7280", fontSize: 11.5, fontFamily: "monospace", whiteSpace: "nowrap" }}>📞 {c.proposta.telefone1 || "—"}</div>
-                {c.proposta.telefone2 && <div style={{ color: "#9ca3af", fontSize: 11.5, fontFamily: "monospace", whiteSpace: "nowrap" }}>Tel. 2: {c.proposta.telefone2}</div>}
-                <div style={{ color: "#374151", fontSize: 12, fontWeight: 600 }}>{c.proposta.plano || "—"}</div>
-                <div style={{ display: "flex", flexWrap: "wrap", gap: 4, marginTop: 2 }}>
-                  {inad ? selo("🔴 Inadimplente", "#dc2626", "#fef2f2", "#fecaca") : selo("✅ Em dia", "#16a34a", "#f0fdf4", "#bbf7d0")}
-                  {c.temFraude && selo("FRAUDE", "#b91c1c", "#fef2f2", "#fecaca")}
-                  {c.temChurn && selo("CHURN", "#c2410c", "#fff7ed", "#fed7aa")}
-                  {sup.meta.label !== "Sem suporte" && selo(sup.meta.label, sup.meta.color, sup.meta.bg, sup.meta.border)}
-                  {desc.ativo && selo("Desconto ativo", "#16a34a", "#f0fdf4", "#86efac")}
-                </div>
-                <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap", fontSize: 11.5, fontFamily: "monospace", marginTop: 2 }}>
-                  <span style={{ color: os ? "#7c3aed" : "#d1d5db", fontWeight: 700 }}>OS {os || "—"}</span>
-                  <span style={{ color: "#d1d5db" }}>·</span>
-                  <span style={{ color: cust ? "#2563eb" : "#d1d5db", fontWeight: 700 }}>Custcode {cust || "—"}</span>
-                  <button onClick={e => { e.stopPropagation(); abrirEdicaoCliente(c.proposta); }} aria-label="Editar OS / custcode" title="Editar OS / custcode"
-                    style={{ background: "#f8fafc", border: "1px solid #e5e7eb", borderRadius: 8, width: 32, height: 32, cursor: "pointer", fontSize: 13 }}>✏️</button>
-                </div>
+
+          {showAvancados && (
+            <div id="acp-avancados" data-filtros-avancados="1" style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr 1fr" : "repeat(auto-fill, minmax(170px, 1fr))", gap: 12, padding: "12px 0 2px", borderTop: "1px solid #f1f5f9" }}>
+              <label style={{ display: "grid", gap: 4 }}>{rotulo("Faturas")}
+                <select className="u-select" value={filtroStatus} onChange={e => { setFiltroStatus(e.target.value); setSelecionadasFat(new Set()); }} style={{ height: 38, fontSize: 13.5 }}>
+                  <option value="todas">Todas</option>
+                  <option value="pagas">Com fatura paga</option>
+                  <option value="atrasadas">Com fatura vencida</option>
+                  <option value="pendentes">Com fatura a vencer</option>
+                </select>
+              </label>
+              <label style={{ display: "grid", gap: 4 }}>{rotulo("Fatura em débito")}
+                <select className="u-select" value={filtroMesFatura} onChange={e => { setFiltroMesFatura(e.target.value); setSelecionadasFat(new Set()); setClienteSel(null); }} style={{ height: 38, fontSize: 13.5 }}>
+                  <option value="">Todas</option>
+                  {Array.from({ length: 10 }, (_, i) => i + 1).map(n => <option key={n} value={String(n)}>M{n}</option>)}
+                </select>
+              </label>
+              <label style={{ display: "grid", gap: 4 }}>{rotulo("Instalaram em")}
+                <input className="acp-txt" type="month" value={mesInst} onChange={e => { setMesInst(e.target.value); setSelecionadasFat(new Set()); }} />
+              </label>
+              <div style={{ display: "grid", gap: 4, gridColumn: isMobile ? "1 / -1" : "span 2" }}>{rotulo("Período de instalação")}
+                <IntervaloDatas de={dataInstInicio} ate={dataInstFim} ariaLabel="Período de instalação"
+                  onChange={(a, b) => { setDataInstInicio(a); setDataInstFim(b); setSelecionadasFat(new Set()); }} />
               </div>
-              <div style={{ textAlign: "right", display: "grid", gap: 3, alignContent: "start", minWidth: 96 }}>
-                <div style={{ color: c.totalAberto > 0 ? "#dc2626" : "#9ca3af", fontSize: 14, fontWeight: 800, whiteSpace: "nowrap" }}>{c.totalAberto > 0 ? formatBRL(c.totalAberto) : "—"}</div>
-                <div style={{ color: "#9ca3af", fontSize: 10 }}>{c.totalAberto > 0 ? "em aberto" : "nada em aberto"}</div>
-                <div style={{ display: "flex", gap: 5, justifyContent: "flex-end", fontSize: 11, fontWeight: 700, whiteSpace: "nowrap" }} title="Pagas · em aberto · a vencer">
-                  <span style={{ color: c.pagas > 0 ? "#16a34a" : "#d1d5db" }}>✅{c.pagas}</span>
-                  <span style={{ color: c.emAberto > 0 ? "#dc2626" : "#d1d5db" }}>🔴{c.emAberto}</span>
-                  <span style={{ color: c.aVencer > 0 ? "#d97706" : "#d1d5db" }}>⏳{c.aVencer}</span>
-                </div>
-                <div style={{ fontSize: 11, fontWeight: 700, whiteSpace: "nowrap" }}>
-                  {c.proxVenc ? <span style={{ color: c.proxDias <= 5 ? "#d97706" : "#2563eb" }}>{formatData(c.proxVenc)} · {c.proxDias === 0 ? "hoje" : `${c.proxDias}d`}</span>
-                    : c.atrasadas > 0 ? <span style={{ color: "#dc2626" }}>🔴 {c.atrasoMax}d em atraso</span>
-                    : <span style={{ color: "#16a34a" }}>tudo pago</span>}
-                </div>
-                <div style={{ color: "#2563eb", fontSize: 12, fontWeight: 800, marginTop: 4 }}>Ver faturas →</div>
-              </div>
+              <label style={{ display: "grid", gap: 4 }}>{rotulo("Nome")}<input className="acp-txt" value={colNome} onChange={e => setColNome(e.target.value)} placeholder="Contém…" /></label>
+              <label style={{ display: "grid", gap: 4 }}>{rotulo("OS")}<input className="acp-txt" value={colOs} onChange={e => setColOs(e.target.value)} placeholder="Contém…" /></label>
+              <label style={{ display: "grid", gap: 4 }}>{rotulo("Custcode")}<input className="acp-txt" value={colCust} onChange={e => setColCust(e.target.value)} placeholder="Contém…" /></label>
+              <label style={{ display: "grid", gap: 4 }}>{rotulo("Fraude")}
+                <select className="u-select" value={colFraude} onChange={e => setColFraude(e.target.value)} style={{ height: 38, fontSize: 13.5 }}><option value="">Todos</option><option value="sim">Com fraude</option><option value="nao">Sem fraude</option></select>
+              </label>
+              <label style={{ display: "grid", gap: 4 }}>{rotulo("Churn")}
+                <select className="u-select" value={colChurn} onChange={e => setColChurn(e.target.value)} style={{ height: 38, fontSize: 13.5 }}><option value="">Todos</option><option value="sim">Com churn</option><option value="nao">Sem churn</option></select>
+              </label>
+              <label style={{ display: "grid", gap: 4 }}>{rotulo("Suporte")}
+                <select className="u-select" value={colSuporte} onChange={e => setColSuporte(e.target.value)} style={{ height: 38, fontSize: 13.5 }}><option value="">Todos</option><option value="ativo">Ativo</option><option value="pendente">Pendente</option><option value="finalizado">Finalizado</option><option value="sem">Sem suporte</option></select>
+              </label>
+              <label style={{ display: "grid", gap: 4 }}>{rotulo("Desconto")}
+                <select className="u-select" value={colDesconto} onChange={e => setColDesconto(e.target.value)} style={{ height: 38, fontSize: 13.5 }}><option value="">Todos</option><option value="ativo">Com desconto</option><option value="sem">Sem desconto</option></select>
+              </label>
             </div>
-          );
-        })}
+          )}
+
+          {/* atalhos de situação (regra do Dashboard) */}
+          <div role="group" aria-label="Situação da venda" style={{ display: "flex", gap: 6, flexWrap: isMobile ? "nowrap" : "wrap", overflowX: isMobile ? "auto" : "visible", paddingBottom: isMobile ? 2 : 0 }}>
+            {([{ k: "todas", rotulo: "Todas" }, ...SITUACOES] as { k: "todas" | SituacaoVenda; rotulo: string }[]).map(o => {
+              const n = o.k === "todas" ? clientesSemSituacao.length : contagemSituacao[o.k];
+              return (
+                <button key={o.k} className="acp-chip" data-chip={o.k} aria-pressed={filtroSituacao === o.k} onClick={() => setFiltroSituacao(o.k)}>
+                  {o.k !== "todas" && <span aria-hidden="true" className="acp-ponto" style={{ width: 8, height: 8, borderRadius: 999, background: COR_SIT[o.k].cor }} />}
+                  {o.k === "vencido" ? "Inadimplentes" : o.k === "adimplente" ? "Adimplentes" : o.rotulo}
+                  <span className="acp-n">{formatNum(n)}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* ░░ TABELA ░░ */}
+        <div className="acp-card" data-tabela-acomp="1">
+          {clientesTabela.length === 0 ? (
+            <div data-vazio="1" style={{ padding: "48px 24px", textAlign: "center" }}>
+              <div style={{ width: 44, height: 44, borderRadius: 12, background: "#f1f5f9", color: "#64748b", display: "inline-flex", alignItems: "center", justifyContent: "center", marginBottom: 10 }}><Ico n="search" s={20} /></div>
+              <p style={{ color: "#0f172a", fontSize: 15, fontWeight: 700, margin: "0 0 4px" }}>Nenhuma venda encontrada</p>
+              <p style={{ color: "#64748b", fontSize: 13, margin: "0 0 16px" }}>
+                {temFiltroAtivo ? "Os filtros se somam. Revise ou limpe os filtros ativos." : "As vendas aparecem aqui quando ficam instaladas no CRM."}
+              </p>
+              {temFiltroAtivo && <button className="acp-btn" onClick={limparFiltros}><Ico n="x" s={14} /> Limpar filtros</button>}
+            </div>
+          ) : isMobile ? (
+            <div data-clientes-celular="1" style={{ display: "flex", flexDirection: "column" }}>
+              {podeDisparar && (
+                <label style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 13, color: "#334155", fontWeight: 600, padding: "12px 14px", borderBottom: "1px solid #f1f5f9" }}>
+                  <input type="checkbox" checked={todosPagSel} onChange={selecionarTodosClientesPagina} style={{ width: 20, height: 20, accentColor: "#2563eb" }} />
+                  Selecionar os {clientesPagina.length} desta página
+                </label>
+              )}
+              {clientesPagina.map(c => {
+                const sel = clientesSel.has(c.proposta.id);
+                return (
+                  <div key={c.proposta.id} data-cartao-cliente={c.proposta.id} onClick={() => setModalCliente(c.proposta.id)}
+                    style={{ display: "grid", gridTemplateColumns: podeDisparar ? "28px minmax(0,1fr) 32px" : "minmax(0,1fr) 32px", gap: 10, padding: "12px 14px", borderBottom: "1px solid #f1f5f9", background: sel ? "#eff6ff" : "#fff", cursor: "pointer" }}>
+                    {podeDisparar && (
+                      <div onClick={e => e.stopPropagation()} style={{ paddingTop: 2 }}>
+                        <input type="checkbox" checked={sel} onChange={() => toggleSelCliente(c.proposta.id)} aria-label={`Selecionar ${c.proposta.nome || "cliente"}`} style={{ width: 20, height: 20, accentColor: "#2563eb" }} />
+                      </div>
+                    )}
+                    <div style={{ minWidth: 0, display: "grid", gridTemplateColumns: "minmax(0,1fr)", gap: 8 }}>
+                      <div style={{ minWidth: 0 }}>
+                        <div style={{ color: "#0f172a", fontSize: 14.5, fontWeight: 700, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{c.proposta.nome || "—"}</div>
+                        <div className="acp-num" style={{ color: "#64748b", fontSize: 12.5 }}>{c.proposta.dados_customizados?.custcode || "Sem custcode"}</div>
+                        <div data-linha-dados="1" className="acp-cel" style={{ color: "#64748b", fontSize: 12, marginTop: 3 }}>
+                          {[formatarTelefone(c.proposta.telefone1 || c.proposta.telefone2 || c.proposta.telefone3), ufDe(c.proposta.estado), c.proposta.plano, c.safra ? `Safra ${rotuloMesRef(c.safra)}` : ""].filter(Boolean).join(" · ") || "—"}
+                        </div>
+                      </div>
+                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", gap: 8 }}>
+                        <div style={{ display: "grid", gap: 6 }}>
+                          {trilhaCiclo(c)}
+                          <div>{textoSituacao(c.situacaoVenda)}</div>
+                        </div>
+                        {celulaValor(c)}
+                      </div>
+                    </div>
+                    <button className="acp-abrir" aria-label={`Abrir ${c.proposta.nome || "venda"}`} onClick={e => { e.stopPropagation(); setModalCliente(c.proposta.id); }}><Ico n="chevron" s={18} /></button>
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            <table className="acp-tabela">
+              <caption style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)" }}>Vendas do CRM com ciclo de pagamento e valor em aberto</caption>
+              <colgroup>
+                {podeDisparar && <col style={{ width: 42 }} />}
+                <col style={{ width: "18.5%" }} />
+                <col style={{ width: "14.5%" }} />
+                <col style={{ width: "4%" }} />
+                <col style={{ width: "9%" }} />
+                <col style={{ width: "6.5%" }} />
+                <col style={{ width: 114 }} />
+                <col style={{ width: "12%" }} />
+                <col style={{ width: "11.5%" }} />
+                <col style={{ width: 42 }} />
+              </colgroup>
+              <thead>
+                <tr>
+                  {podeDisparar && (
+                    <th style={{ textAlign: "center", borderTopLeftRadius: 12 }}>
+                      <input type="checkbox" aria-label="Selecionar todos desta página" checked={todosPagSel} onChange={selecionarTodosClientesPagina} style={{ width: 16, height: 16, accentColor: "#2563eb", cursor: "pointer" }} />
+                    </th>
+                  )}
+                  <th style={podeDisparar ? undefined : { borderTopLeftRadius: 12 }}>Cliente</th>
+                  <th>Telefone</th>
+                  <th>UF</th>
+                  <th>Plano</th>
+                  <th>Safra</th>
+                  <th title="1ª, 2ª e 3ª faturas">Ciclo</th>
+                  <th>Situação</th>
+                  <th style={{ textAlign: "right" }} title="Valor da fatura em aberto com vencimento mais antigo" data-dica-aberto="1">Em aberto</th>
+                  <th style={{ borderTopRightRadius: 12 }}><span style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)" }}>Abrir</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                {clientesPagina.map(c => {
+                  const sel = clientesSel.has(c.proposta.id);
+                  const tel = formatarTelefone(c.proposta.telefone1 || c.proposta.telefone2 || c.proposta.telefone3);
+                  const plano = separarPlano(c.proposta.plano);
+                  const uf = ufDe(c.proposta.estado);
+                  return (
+                    <tr key={c.proposta.id} className="acp-row" data-linha-cliente={c.proposta.id} data-sel={sel ? "1" : "0"} onClick={() => setModalCliente(c.proposta.id)}>
+                      {podeDisparar && (
+                        <td style={{ textAlign: "center" }} onClick={e => e.stopPropagation()}>
+                          <input type="checkbox" checked={sel} onChange={() => toggleSelCliente(c.proposta.id)} aria-label={`Selecionar ${c.proposta.nome || "cliente"}`} style={{ width: 16, height: 16, accentColor: "#2563eb", cursor: "pointer" }} />
+                        </td>
+                      )}
+                      <td style={{ minWidth: 0 }}>
+                        <div className="acp-cel" style={{ color: "#0f172a", fontSize: 14, fontWeight: 600, letterSpacing: -0.1 }} title={c.proposta.nome || undefined}>{c.proposta.nome || "—"}</div>
+                        <div className="acp-num" style={{ color: "#64748b", fontSize: 12.5, marginTop: 2 }}>{c.proposta.dados_customizados?.custcode || <span style={{ color: "#94a3b8" }}>Sem custcode</span>}</div>
+                      </td>
+                      <td data-col="telefone">
+                        {tel ? (
+                          <span className="acp-tel">
+                            <span className="acp-num acp-cel" style={{ fontSize: 12.5, color: "#334155" }}>{tel}</span>
+                            <button type="button" className="acp-copiar" data-ok={telCopiado === c.proposta.id ? "1" : "0"} aria-label={telCopiado === c.proposta.id ? "Telefone copiado" : `Copiar telefone ${tel}`} title={telCopiado === c.proposta.id ? "Copiado" : "Copiar telefone"}
+                              onClick={e => { e.stopPropagation(); copiarTelefone(c.proposta.id, tel); }}
+                              style={telCopiado === c.proposta.id ? { color: "#16a34a" } : undefined}>
+                              <Ico n={telCopiado === c.proposta.id ? "check" : "copiar"} s={14} />
+                            </button>
+                          </span>
+                        ) : traco}
+                      </td>
+                      <td data-col="uf" style={{ fontSize: 13, fontWeight: 600, color: "#334155" }}>{uf || traco}</td>
+                      <td data-col="plano" style={{ minWidth: 0 }}>
+                        {plano ? (<>
+                          <div className="acp-cel" style={{ fontSize: 13, fontWeight: 600, color: "#1e293b" }} title={c.proposta.plano || undefined}>{plano.base}</div>
+                          {plano.extra && <div className="acp-cel" style={{ fontSize: 12, color: "#64748b", marginTop: 2 }}>+ {plano.extra}</div>}
+                        </>) : traco}
+                      </td>
+                      <td data-col="safra" className="acp-num" style={{ fontSize: 12.5, color: "#334155", whiteSpace: "nowrap" }}>{c.safra ? rotuloMesRef(c.safra) : traco}</td>
+                      <td data-col="ciclo">{trilhaCiclo(c)}</td>
+                      <td>{textoSituacao(c.situacaoVenda)}</td>
+                      <td>{celulaValor(c)}</td>
+                      <td style={{ textAlign: "center" }}>
+                        <button className="acp-abrir" aria-label={`Abrir detalhes de ${c.proposta.nome || "venda"}`} onClick={e => { e.stopPropagation(); setModalCliente(c.proposta.id); }}><Ico n="chevron" s={18} /></button>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          )}
+
+          {/* rodapé: legenda + paginação */}
+          {clientesTabela.length > 0 && (
+            <div style={{ borderTop: "1px solid #f1f5f9", padding: "10px 14px", display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap", justifyContent: "space-between" }}>
+              <div data-legenda="1" style={{ display: "flex", gap: 14, flexWrap: "wrap", fontSize: 12.5, color: "#64748b", alignItems: "center" }}>
+                {(["paga", "aberta", "vencida", "inexistente"] as EstadoM[]).map(k => (
+                  <span key={k} style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+                    <span style={{ width: 18, height: 18, borderRadius: 999, background: TRILHA_M[k].fundo, border: `1.5px ${TRILHA_M[k].estilo || "solid"} ${TRILHA_M[k].borda}`, color: TRILHA_M[k].icone, display: "inline-flex", alignItems: "center", justifyContent: "center", boxSizing: "border-box" }}><Ico n={COR_M[k].icone} s={10} w={3} /></span>
+                    {ROTULO_M[k] === "Sem fatura" ? "Não existe" : ROTULO_M[k]}
+                  </span>
+                ))}
+              </div>
+
+              <nav aria-label="Paginação" style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
+                <span className="acp-num" style={{ fontSize: 12.5, color: "#64748b", marginRight: 4 }}>{formatNum(inicio)}–{formatNum(fim)} de {formatNum(clientesTabela.length)}</span>
+                <button className="acp-pg" aria-label="Página anterior" disabled={paginaSegura <= 1} onClick={() => setPagina(paginaSegura - 1)}>‹</button>
+                {!isMobile && paginas.map((p, i) => p === "…"
+                  ? <span key={"r" + i} style={{ color: "#94a3b8", padding: "0 2px" }}>…</span>
+                  : <button key={p} className="acp-pg" aria-current={p === paginaSegura ? "page" : undefined} onClick={() => setPagina(p)}>{p}</button>)}
+                {isMobile && <span className="acp-num" style={{ fontSize: 12.5, color: "#334155", fontWeight: 600 }}>{paginaSegura}/{totalPaginas}</span>}
+                <button className="acp-pg" aria-label="Próxima página" disabled={paginaSegura >= totalPaginas} onClick={() => setPagina(paginaSegura + 1)}>›</button>
+              </nav>
+            </div>
+          )}
+        </div>
+        {/* ░░ BARRA DE SELEÇÃO (só aparece com clientes marcados) ░░ */}
+        {podeDisparar && clientesSel.size > 0 && (
+          <div data-barra-selecao="1" role="region" aria-label="Clientes selecionados"
+            style={{ position: "sticky", bottom: 12, zIndex: 6, background: "#1e3a8a", color: "#fff", borderRadius: 12, padding: "10px 14px", display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", boxShadow: "0 8px 20px rgba(30,58,138,.25)" }}>
+            <span className="acp-num" style={{ fontSize: 13.5, fontWeight: 700 }}>{formatNum(clientesSel.size)} cliente{clientesSel.size === 1 ? "" : "s"} selecionado{clientesSel.size === 1 ? "" : "s"}</span>
+            <span style={{ flex: 1 }} />
+            <button className="acp-btn" onClick={() => abrirEnvioClientes(clientes.filter(c => clientesSel.has(c.proposta.id)), "cliente")} style={{ background: "#fff", color: "#1e3a8a", borderColor: "#fff" }}>
+              <Ico n="enviar" s={15} /> Cobrar selecionados
+            </button>
+            <button className="acp-btn" onClick={() => setClientesSel(new Set())} style={{ background: "transparent", color: "#fff", borderColor: "rgba(255,255,255,.4)" }}>
+              <Ico n="x" s={14} /> Limpar seleção
+            </button>
+          </div>
+        )}
+
       </div>
     );
   };
 
   return (
-    <div style={{ padding: isMobile ? 14 : 24, background: "#f8fafc", minHeight: "100vh", display: "flex", flexDirection: "column", gap: 14 }}>
-      {/* HEADER */}
-      <div style={{ ...cardStyle, padding: isMobile ? 16 : 20, display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 12 }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-          <div style={{ width: 48, height: 48, borderRadius: 12, background: "linear-gradient(135deg, #2563eb 0%, #3b82f6 50%, #4f46e5 100%)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 24, boxShadow: "0 4px 12px rgba(37,99,235,0.3)" }}>💰</div>
-          <div>
-            <h1 style={{ color: "#1f2937", fontSize: isMobile ? 17 : 20, fontWeight: 800, margin: 0, letterSpacing: -0.3 }}>Cobrança — Negociações</h1>
-            <p style={{ color: "#6b7280", fontSize: 12, margin: "2px 0 0" }}>
-              UnitaSystem · <b style={{ color: "#2563eb" }}>Grupo Unita</b> · Cobre direto do CRM ou suba uma planilha
+    <div className="acp" ref={raizRef} style={{ padding: isMobile ? 14 : 24, background: "#f8fafc", minHeight: "100vh", display: "flex", flexDirection: "column", gap: 16 }}>
+      <style>{CSS_ACOMP}</style>
+      {/* CABEÇALHO */}
+      <header style={{ display: "flex", justifyContent: "space-between", alignItems: isMobile ? "flex-start" : "center", flexWrap: "wrap", gap: 12 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 12, minWidth: 0 }}>
+          {!isMobile && <div aria-hidden="true" style={{ width: 40, height: 40, borderRadius: 10, background: "#eff6ff", color: "#2563eb", border: "1px solid #dbeafe", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}><Ico n="carteira" s={20} /></div>}
+          <div style={{ minWidth: 0 }}>
+            <h1 style={{ color: "#0f172a", fontSize: isMobile ? 18 : 21, fontWeight: 700, margin: 0, letterSpacing: -0.3 }}>Cobrança — Acompanhamento de vendas</h1>
+            <p style={{ color: "#64748b", fontSize: 13, margin: "3px 0 0" }}>
+              Acompanhe a situação financeira e o ciclo de pagamento dos clientes.
+              {ultimaAtualizacao && <span data-ultima-atualizacao="1" style={{ color: "#94a3b8", whiteSpace: "nowrap", display: isMobile ? "block" : "inline", marginTop: isMobile ? 2 : 0 }}>{isMobile ? "" : " · "}Planilha atualizada em {ultimaAtualizacao.toLocaleDateString("pt-BR")} às {ultimaAtualizacao.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}</span>}
             </p>
           </div>
         </div>
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-          <button onClick={() => setShowExportModal(true)} disabled={clientes.length === 0}
-            style={{
-              background: clientes.length === 0 ? "#f3f4f6" : "#f0fdf4",
-              color: clientes.length === 0 ? "#9ca3af" : "#16a34a",
-              border: `1px solid ${clientes.length === 0 ? "#e5e7eb" : "#bbf7d0"}`,
-              borderRadius: 10,
-              padding: "9px 14px",
-              fontSize: 12.5,
-              cursor: clientes.length === 0 ? "not-allowed" : "pointer",
-              fontWeight: 800,
-            }}>
-            Exportar Excel
-          </button>
-          <button onClick={() => router.push("/crm/cobranca/dashboard")} style={{ background: "#fff", color: "#374151", border: "1px solid #e5e7eb", borderRadius: 10, padding: "9px 14px", fontSize: 12.5, cursor: "pointer", fontWeight: 600 }}>📊 Dashboard</button>
-          <button onClick={() => router.push("/crm/cobranca/atualizacao")} style={{ background: "#fff", color: "#374151", border: "1px solid #e5e7eb", borderRadius: 10, padding: "9px 14px", fontSize: 12.5, cursor: "pointer", fontWeight: 600 }}>📤 Atualizar planilha</button>
+        <div style={isMobile ? { display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 6, width: "100%" } : { display: "flex", gap: 8, flexWrap: "wrap" }}>
+          <button className="acp-btn" onClick={() => setShowExportModal(true)} disabled={clientes.length === 0} style={isMobile ? { padding: "0 6px", justifyContent: "center", fontSize: 12.5 } : undefined}><Ico n="download" s={15} /> {isMobile ? "Excel" : "Exportar Excel"}</button>
+          <button className="acp-btn" onClick={() => router.push("/crm/cobranca/dashboard")} style={isMobile ? { padding: "0 6px", justifyContent: "center", fontSize: 12.5 } : undefined}><Ico n="grafico" s={15} /> Dashboard</button>
+          <button className="acp-btn acp-btn--pri" onClick={() => router.push("/crm/cobranca/atualizacao")} style={isMobile ? { padding: "0 6px", justifyContent: "center", fontSize: 12.5 } : undefined}><Ico n="upload" s={15} /> {isMobile ? "Planilha" : "Atualizar planilha"}</button>
         </div>
-      </div>
+      </header>
 
       {/* BANNER TABELAS FALTANDO */}
       {tabelasFaltando.length > 0 && (
@@ -2276,33 +2947,55 @@ export default function CobrancaPage() {
         </div>
       )}
 
-      {/* KPIs */}
-      <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr 1fr" : "repeat(4, 1fr)", gap: isMobile ? 10 : 14 }}>
-        <KPI cor="#16a34a" bg="#f0fdf4" icone="✅" label="Faturas pagas"      valor={formatNum(kpis.pagas)}     sub={`${kpis.pctPago}% do total`} isMobile={isMobile} />
-        <KPI cor="#d97706" bg="#fffbeb" icone="⏳" label="Faturas a pagar"    valor={formatNum(kpis.aPagar)}    sub={`${formatNum(kpis.atrasadas)} já vencida(s)`} isMobile={isMobile} />
-        <KPI cor="#2563eb" bg="#eff6ff" icone="📅" label="Vencem em 7 dias"   valor={formatNum(kpis.vence7d)}   sub="faturas a vencer" isMobile={isMobile} />
-        <KPI cor="#dc2626" bg="#fef2f2" icone="🚨" label={kpis.proxData ? `Pague até ${kpis.proxData.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" })}` : "Próximo corte"} valor={formatNum(kpis.viramInad)} sub={kpis.proxDias != null ? (kpis.proxDias === 0 ? "viram inadimplentes HOJE" : `viram inadimplentes em ${kpis.proxDias}d`) : "nenhuma a vencer"} isMobile={isMobile} />
-      </div>
+      {/* INDICADORES (respeitam pesquisa, safra, vencimento e filtros avançados; não o atalho de situação) */}
+      {aba === "do_crm" && (
+        <section aria-label="Resumo" data-kpis-acomp="1" style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr 1fr" : "repeat(4, minmax(0, 1fr))", gap: isMobile ? 10 : 12 }}>
+          {([
+            { k: "total", rotulo: "Total de vendas", valor: loading ? "—" : formatNum(resumoAcomp.total), sub: "últimos 10 meses", dica: "Vendas instaladas nos últimos 10 meses, conforme os filtros", icone: "users", cor: "#2563eb", bg: "#eff6ff" },
+            { k: "adimplente", rotulo: "Adimplentes", valor: loading ? "—" : formatNum(contagemSituacao.adimplente), sub: resumoAcomp.total ? `${(contagemSituacao.adimplente / resumoAcomp.total * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}% das vendas` : "—", dica: "Pagaram M1, M2 e M3 (regra do Dashboard)", icone: "ok", cor: "#15803d", bg: "#f0fdf4" },
+            { k: "andamento", rotulo: "Em andamento", valor: loading ? "—" : formatNum(contagemSituacao.andamento), sub: resumoAcomp.total ? `${(contagemSituacao.andamento / resumoAcomp.total * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}% das vendas` : "—", dica: "Ainda não pagaram M1–M3 e não têm fatura vencida há mais de 30 dias", icone: "ciclo", cor: "#1d4ed8", bg: "#eff6ff" },
+            { k: "aberto", rotulo: "Valor em aberto", valor: loading ? "—" : formatBRL(resumoAcomp.valorAberto), sub: `${formatNum(resumoAcomp.comAberto)} venda${resumoAcomp.comAberto === 1 ? "" : "s"} com saldo`, dica: "Soma do valor em aberto de cada venda (todas as faturas não pagas do ciclo, inclusive as que ainda vão vencer)", icone: "carteira", cor: "#0f172a", bg: "#f1f5f9" },
+          ]).map(k => (
+            <div key={k.k} className="acp-card" data-kpi={k.k} title={k.dica} style={{ padding: isMobile ? "12px 14px" : "16px 20px", display: "flex", flexDirection: "column", gap: isMobile ? 4 : 6, minWidth: 0, position: "relative", overflow: "hidden" }}>
+              <span aria-hidden="true" style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: 3, background: k.cor, opacity: k.k === "aberto" ? 0.35 : 0.85 }} />
+              <div style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 0 }}>
+                <span aria-hidden="true" style={{ width: 26, height: 26, borderRadius: 7, background: k.bg, color: k.cor, display: "inline-flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}><Ico n={k.icone} s={15} /></span>
+                <span style={{ color: "#475569", fontSize: 13, fontWeight: 600, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{k.rotulo}</span>
+              </div>
+              <div className="acp-num acp-kpi-n" style={{ color: k.k === "aberto" ? "#0f172a" : k.cor, fontSize: isMobile ? (k.k === "aberto" ? 16 : 21) : undefined, overflow: "hidden", textOverflow: "ellipsis" }}>{k.valor}</div>
+              <div style={{ color: "#64748b", fontSize: 12.5, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: isMobile ? "normal" : "nowrap" }}>{k.sub}</div>
+            </div>
+          ))}
+        </section>
+      )}
 
-      {/* TABS */}
-      <div style={{ ...cardStyle, padding: 6, display: "flex", gap: 4, overflowX: "auto", WebkitOverflowScrolling: "touch" }}>
+      {/* ABAS */}
+      <div role="tablist" aria-label="Áreas da cobrança" style={{ display: "flex", borderBottom: "1px solid #e2e8f0", overflowX: "auto", marginTop: -4 }}>
         {([
-          { key: "do_crm",    label: "📅 Do CRM",   color: "#dc2626" },
-          { key: "campanhas", label: "📊 Campanhas", color: "#2563eb" },
-          { key: "atendimentos", label: "💬 Atendimentos", color: "#16a34a" },
-        ] as { key: AbaKey; label: string; color: string }[]).map(t => {
-          const at = aba === t.key;
-          return (
-            <button key={t.key} onClick={() => setAba(t.key)}
-              style={{ background: at ? `linear-gradient(135deg, ${t.color} 0%, ${t.color}dd 100%)` : "transparent", color: at ? "white" : "#6b7280", border: "none", borderRadius: 10, padding: "9px 16px", fontSize: 12, cursor: "pointer", fontWeight: 700, boxShadow: at ? `0 4px 12px ${t.color}40` : "none", whiteSpace: "nowrap", flexShrink: 0 }}>
-              {t.label}
-            </button>
-          );
-        })}
+          { key: "do_crm", label: "Do CRM", icone: "users" },
+          { key: "campanhas", label: "Campanhas", icone: "enviar" },
+          { key: "atendimentos", label: "Atendimentos", icone: "info" },
+        ] as { key: AbaKey; label: string; icone: string }[]).map(t => (
+          <button key={t.key} role="tab" className="acp-tab" aria-selected={aba === t.key} onClick={() => setAba(t.key)}>
+            <Ico n={t.icone} s={15} />{t.label}
+          </button>
+        ))}
       </div>
 
       {loading ? (
-        <div style={{ ...cardStyle, padding: 48, textAlign: "center", color: "#6b7280" }}>Carregando...</div>
+        <div className="acp-card" data-carregando="1" role="status" style={{ padding: 0, overflow: "hidden" }}>
+          {Array.from({ length: 6 }, (_, i) => (
+            <div key={i} style={{ display: "flex", gap: 16, alignItems: "center", padding: "14px 16px", borderBottom: "1px solid #f1f5f9" }}>
+              <div style={{ flex: 1, display: "grid", gap: 6 }}>
+                <div style={{ height: 12, width: `${40 + (i * 13) % 30}%`, background: "#eef2f7", borderRadius: 6 }} />
+                <div style={{ height: 10, width: "18%", background: "#f1f5f9", borderRadius: 6 }} />
+              </div>
+              <div style={{ height: 24, width: 180, background: "#f1f5f9", borderRadius: 7 }} />
+              <div style={{ height: 14, width: 90, background: "#f1f5f9", borderRadius: 6 }} />
+            </div>
+          ))}
+          <span style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)" }}>Carregando vendas…</span>
+        </div>
       ) : (
         <>
           {/* ════════════ ABA: ATENDIMENTOS (retornos do disparo) ════════════ */}
@@ -2414,422 +3107,8 @@ export default function CobrancaPage() {
             </>
           )}
 
-          {/* ════════════ ABA: DO CRM ════════════ */}
-          {/* ════════════ ABA: DO CRM ════════════ */}
-          {aba === "do_crm" && (
-            <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-
-              {/* ░░ BARRA DE FILTROS — largura total ░░ */}
-              <div style={{ ...cardStyle, padding: isMobile ? 12 : 16, display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
-                {/* botão que abre/fecha o menu lateral de clientes */}
-                <button onClick={() => setShowSidebar(s => !s)}
-                  style={{ background: showSidebar ? "#2563eb" : "#eff6ff", color: showSidebar ? "#fff" : "#2563eb", border: `1px solid ${showSidebar ? "#2563eb" : "#bfdbfe"}`, borderRadius: 10, padding: "8px 14px", fontSize: 12.5, cursor: "pointer", fontWeight: 800, whiteSpace: "nowrap" }}>
-                  {showSidebar ? "✕ Fechar clientes" : "👥 Clientes"}
-                </button>
-
-                {/* 🆕 MENU SUSPENSO de vencimentos detectados */}
-                <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                  <span style={{ color: "#6b7280", fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.4 }}>📅 Vencimento:</span>
-                  <select value={filtroVencSel} onChange={e => { setFiltroVencSel(e.target.value); setSelecionadasFat(new Set()); setClienteSel(null); }}
-                    style={{ ...inputStyle, width: "auto", padding: "8px 10px", cursor: "pointer", fontWeight: 600, minWidth: 180 }}>
-                    <option value="">Todos os vencimentos</option>
-                    {vencimentosDisponiveis.listaDias.length > 0 && (
-                      <optgroup label="Por dia do mês">
-                        {vencimentosDisponiveis.listaDias.map(o => (
-                          <option key={o.value} value={o.value}>{o.label} — {formatNum(o.n)} fatura(s)</option>
-                        ))}
-                      </optgroup>
-                    )}
-                    {vencimentosDisponiveis.listaMeses.length > 0 && (
-                      <optgroup label="Por mês de vencimento">
-                        {vencimentosDisponiveis.listaMeses.map(o => (
-                          <option key={o.value} value={o.value}>{o.label} — {formatNum(o.n)} fatura(s)</option>
-                        ))}
-                      </optgroup>
-                    )}
-                  </select>
-                  {filtroVencSel && (
-                    <button onClick={() => setFiltroVencSel("")} style={{ background: "#fef2f2", color: "#dc2626", border: "1px solid #fecaca", borderRadius: 20, padding: "6px 12px", fontSize: 12, cursor: "pointer", fontWeight: 700 }}>✕ Limpar</button>
-                  )}
-                </div>
-
-                {/* atalhos rápidos de janela de vencimento */}
-                <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-                  {([
-                    { k: "todos",       l: "🌐 Todos",          cor: "#6b7280" },
-                    { k: "vencendo_7d", l: "🟡 Próx. 7 dias",   cor: "#f59e0b" },
-                    { k: "hoje",        l: "⏰ Hoje",            cor: "#ea580c" },
-                    { k: "vencidos",    l: "🔴 Vencidos",        cor: "#dc2626" },
-                    { k: "este_mes",    l: "📆 Este mês",        cor: "#2563eb" },
-                  ] as { k: FiltroVenc; l: string; cor: string }[]).map(f => {
-                    const at = filtroVenc === f.k;
-                    return (
-                      <button key={f.k} onClick={() => { setFiltroVenc(f.k); setSelecionadasFat(new Set()); }}
-                        style={{ background: at ? `${f.cor}15` : "#ffffff", color: at ? f.cor : "#6b7280", border: `1px solid ${at ? f.cor : "#e5e7eb"}`, borderRadius: 20, padding: "6px 12px", fontSize: 12, cursor: "pointer", fontWeight: at ? 700 : 600, whiteSpace: "nowrap" }}>
-                        {f.l}
-                      </button>
-                    );
-                  })}
-                </div>
-
-                <input value={filtroBusca} onChange={e => { const v = e.target.value; setFiltroBusca(v); if (v) { setFiltroVenc("todos"); setClienteSel(null); } }} placeholder="🔍 Nome, CPF, OS, telefone, plano..."
-                  style={{ ...inputStyle, flex: 1, minWidth: 200, padding: "8px 12px" }} />
-              </div>
-
-              {/* ░░ STATUS + MÊS DE INSTALAÇÃO ░░ */}
-              <div style={{ ...cardStyle, padding: isMobile ? 10 : 12, display: "flex", gap: 6, alignItems: "center", flexWrap: "wrap" }}>
-                <span style={{ color: "#6b7280", fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.4, marginRight: 4 }}>Status:</span>
-                {([
-                  { k: "todas",     l: "🌐 Todas",          cor: "#374151" },
-                  { k: "pagas",     l: "✅ Pagas",           cor: "#16a34a" },
-                  { k: "atrasadas", l: "🔴 Em aberto",      cor: "#dc2626" },
-                  { k: "pendentes", l: "⏳ Em vencer",      cor: "#d97706" },
-                  { k: "negociacao",l: "📞 Em negociação",  cor: "#7c3aed" },
-                ] as { k: string; l: string; cor: string }[]).map(f => {
-                  const at = filtroStatus === f.k;
-                  return (
-                    <button key={f.k} onClick={() => { setFiltroStatus(f.k); setSelecionadasFat(new Set()); }}
-                      style={{ background: at ? `${f.cor}15` : "#ffffff", color: at ? f.cor : "#6b7280", border: `1px solid ${at ? f.cor : "#e5e7eb"}`, borderRadius: 20, padding: isMobile ? "9px 14px" : "5px 12px", fontSize: isMobile ? 13 : 12, cursor: "pointer", fontWeight: at ? 700 : 600, whiteSpace: "nowrap" }}>
-                      {f.l}
-                    </button>
-                  );
-                })}
-                <span style={{ width: 1, height: 22, background: "#e5e7eb", margin: "0 4px" }} />
-                <span style={{ color: "#6b7280", fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.4 }}>🛠️ Instalaram em:</span>
-                <input type="month" value={mesInst} onChange={e => { setMesInst(e.target.value); setSelecionadasFat(new Set()); }} style={{ ...inputStyle, padding: "6px 10px", width: "auto" }} />
-                <span style={{ width: 1, height: 22, background: "#e5e7eb", margin: "0 4px" }} />
-                <span style={{ color: "#6b7280", fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.4 }}>🧾 Fatura em débito:</span>
-                <select value={filtroMesFatura} onChange={e => { setFiltroMesFatura(e.target.value); setSelecionadasFat(new Set()); setClienteSel(null); }}
-                  style={{ ...inputStyle, padding: "6px 10px", width: "auto", minWidth: 130, borderColor: filtroMesFatura ? "#bfdbfe" : "#e5e7eb", background: filtroMesFatura ? "#eff6ff" : "#ffffff", cursor: "pointer", fontWeight: 700 }}>
-                  <option value="">Todas</option>
-                  {Array.from({ length: 10 }, (_, i) => i + 1).map(n => (
-                    <option key={n} value={String(n)}>M{n} - Fatura {n}</option>
-                  ))}
-                </select>
-                {filtroMesFatura && (
-                  <button onClick={() => setFiltroMesFatura("")} style={{ background: "#fef2f2", color: "#dc2626", border: "1px solid #fecaca", borderRadius: 20, padding: "5px 12px", fontSize: 12, cursor: "pointer", fontWeight: 700 }}>✕ Limpar M{filtroMesFatura}</button>
-                )}
-                <span style={{ color: "#9ca3af", fontSize: 11, fontWeight: 700, marginLeft: 4 }}>ou período:</span>
-                {/* 📅 14/11/2026: um calendário só para início e fim */}
-                <IntervaloDatas de={dataInstInicio} ate={dataInstFim} ariaLabel="Período de instalação"
-                  onChange={(a, b) => { setDataInstInicio(a); setDataInstFim(b); setSelecionadasFat(new Set()); }} />
-                {mesInst && (
-                  <button onClick={() => setMesInst("")} style={{ background: "#fef2f2", color: "#dc2626", border: "1px solid #fecaca", borderRadius: 20, padding: "5px 12px", fontSize: 12, cursor: "pointer", fontWeight: 700 }}>✕ Limpar mês</button>
-                )}
-                {(dataInstInicio || dataInstFim) && (
-                  <button onClick={() => { setDataInstInicio(""); setDataInstFim(""); }} style={{ background: "#fef2f2", color: "#dc2626", border: "1px solid #fecaca", borderRadius: 20, padding: "5px 12px", fontSize: 12, cursor: "pointer", fontWeight: 700 }}>✕ Limpar período</button>
-                )}
-                <button onClick={() => setShowExportModal(true)} disabled={clientes.length === 0}
-                  style={{
-                    marginLeft: "auto",
-                    background: clientes.length === 0 ? "#f3f4f6" : "linear-gradient(135deg, #16a34a 0%, #22c55e 100%)",
-                    color: clientes.length === 0 ? "#9ca3af" : "#ffffff",
-                    border: "none",
-                    borderRadius: 10,
-                    padding: "8px 14px",
-                    fontSize: 12.5,
-                    cursor: clientes.length === 0 ? "not-allowed" : "pointer",
-                    fontWeight: 800,
-                    boxShadow: clientes.length === 0 ? "none" : "0 4px 12px rgba(22,163,74,0.28)",
-                    whiteSpace: "nowrap",
-                  }}>
-                  Exportar Excel
-                </button>
-              </div>
-
-              {/* ░░ TABELA PRINCIPAL — UMA LINHA POR CLIENTE (clique abre as faturas) ░░ */}
-              <div style={{ ...cardStyle, overflow: "hidden" }}>
-                <div style={{ padding: "12px 16px", borderBottom: "1px solid #e5e7eb", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
-                  <div style={{ color: "#6b7280", fontSize: 12, fontWeight: 600 }}>
-                    {clientesTabela.length > 0 ? (
-                      <>Mostrando {(paginaSegura - 1) * TAM_PAGINA + 1}–{Math.min(paginaSegura * TAM_PAGINA, clientesTabela.length)} de {formatNum(clientesTabela.length)} cliente(s){clientesSel.size > 0 ? ` · ${clientesSel.size} selecionado(s)` : ""}</>
-                    ) : (
-                      <>0 cliente(s)</>
-                    )}
-                  </div>
-                  {podeDisparar && clientesSel.size > 0 ? (
-                    <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
-                      <button onClick={() => setClientesSel(new Set())} style={{ ...btnSecundario, padding: "7px 12px" }}>✕ Limpar seleção</button>
-                      <button onClick={() => abrirEnvioClientes(clientes.filter(c => clientesSel.has(c.proposta.id)), "cliente")}
-                        style={{ ...btnPrimario, padding: "8px 16px" }}>
-                        📤 Cobrar {clientesSel.size} cliente(s)
-                      </button>
-                    </div>
-                  ) : (
-                    <div style={{ color: "#9ca3af", fontSize: 11.5, fontWeight: 600 }}>👆 Clique no cliente pra ver as faturas{podeDisparar ? " · marque pra cobrar em lote" : ""}</div>
-                  )}
-                </div>
-
-                {clientesTabela.length === 0 ? (
-                  <div style={{ padding: 40, textAlign: "center" }}>
-                    <div style={{ fontSize: 40, marginBottom: 8 }}>📋</div>
-                    <p style={{ color: "#1f2937", fontSize: 14, fontWeight: 700, margin: "0 0 6px" }}>Nenhum cliente nesse filtro</p>
-                    <p style={{ color: "#9ca3af", fontSize: 12, margin: "0 0 14px" }}>
-                      A cobrança vem das vendas instaladas no CRM; a planilha entra como complemento para acertar status, pagamento e FPD.<br/>
-                      Confira também os filtros ativos acima — eles se somam.
-                    </p>
-                    <button onClick={() => { setFiltroVenc("todos"); setFiltroStatus("todas"); setFiltroBusca(""); setMesInst(""); setFiltroMesFatura(""); setDataInstInicio(""); setDataInstFim(""); setFiltroVencSel(""); setColNome(""); setColOs(""); setColCust(""); setColFraude(""); setColChurn(""); setColSuporte(""); setColDesconto(""); }}
-                      style={{ background: "#eff6ff", color: "#2563eb", border: "1px solid #bfdbfe", borderRadius: 20, padding: "8px 18px", fontSize: 12.5, cursor: "pointer", fontWeight: 700 }}>
-                      ✕ Limpar todos os filtros
-                    </button>
-                  </div>
-                ) : (
-                  isMobile ? renderClientesCelular() : (
-                  <div style={{ overflowX: "auto", WebkitOverflowScrolling: "touch" }}>
-                    <table style={{ width: "100%", borderCollapse: "collapse", minWidth: isMobile ? 820 : "auto" }}>
-                      <thead>
-                        <tr style={{ background: "#f9fafb" }}>
-                          {podeDisparar && (
-                            <th style={{ width: 36, padding: "11px 12px", borderBottom: "1px solid #e5e7eb", textAlign: "center" }}>
-                              <input type="checkbox" title="Selecionar página"
-                                checked={clientesPagina.length > 0 && clientesPagina.every(c => clientesSel.has(c.proposta.id))}
-                                onChange={selecionarTodosClientesPagina} style={{ cursor: "pointer", width: 15, height: 15, accentColor: "#2563eb" }} />
-                            </th>
-                          )}
-                          {["Cliente", "Fraude", "Churn", "Suporte", "Desconto", "OS", "Custcode", "Situação", "Faturas", "Total em aberto", "Próximo vencimento", ""].map(h => (
-                            <th key={h} style={{ padding: "11px 14px", color: "#6b7280", fontSize: 11, textAlign: "left", textTransform: "uppercase", letterSpacing: 0.5, fontWeight: 700, borderBottom: "1px solid #e5e7eb", whiteSpace: "nowrap" }}>{h}</th>
-                          ))}
-                        </tr>
-                        {/* linha de filtros por coluna (nome / OS / custcode) */}
-                        <tr style={{ background: "#fff" }}>
-                          {podeDisparar && <th style={{ borderBottom: "1px solid #e5e7eb" }}></th>}
-                          {/* filtro Nome */}
-                          <th style={{ padding: "4px 14px 8px", borderBottom: "1px solid #e5e7eb" }}>
-                            <input value={colNome} onChange={e => setColNome(e.target.value)} placeholder="filtrar nome"
-                              style={{ width: "100%", minWidth: 80, padding: "5px 8px", fontSize: 11, borderRadius: 7, border: `1px solid ${colNome ? "#bfdbfe" : "#e5e7eb"}`, background: colNome ? "#eff6ff" : "#fff", outline: "none", fontWeight: 400 }} />
-                          </th>
-                          {/* filtros Fraude e Churn */}
-                          {([
-                            { v: colFraude, set: setColFraude },
-                            { v: colChurn, set: setColChurn },
-                          ] as { v: string; set: (s: string) => void }[]).map((c, i) => (
-                            <th key={"fc" + i} style={{ padding: "4px 14px 8px", borderBottom: "1px solid #e5e7eb" }}>
-                              <select value={c.v} onChange={e => c.set(e.target.value)}
-                                style={{ width: "100%", minWidth: 70, padding: "5px 8px", fontSize: 11, borderRadius: 7, border: `1px solid ${c.v ? "#bfdbfe" : "#e5e7eb"}`, background: c.v ? "#eff6ff" : "#fff", outline: "none", fontWeight: 400, cursor: "pointer" }}>
-                                <option value="">Todos</option>
-                                <option value="sim">Sim</option>
-                                <option value="nao">Não</option>
-                              </select>
-                            </th>
-                          ))}
-                          <th style={{ padding: "4px 14px 8px", borderBottom: "1px solid #e5e7eb" }}>
-                            <select value={colSuporte} onChange={e => setColSuporte(e.target.value)}
-                              style={{ width: "100%", minWidth: 110, padding: "5px 8px", fontSize: 11, borderRadius: 7, border: `1px solid ${colSuporte ? "#bfdbfe" : "#e5e7eb"}`, background: colSuporte ? "#eff6ff" : "#fff", outline: "none", fontWeight: 400, cursor: "pointer" }}>
-                              <option value="">Todos</option>
-                              <option value="ativo">Ativo</option>
-                              <option value="pendente">Pendente</option>
-                              <option value="finalizado">Finalizado</option>
-                              <option value="sem">Sem suporte</option>
-                            </select>
-                          </th>
-                          <th style={{ padding: "4px 14px 8px", borderBottom: "1px solid #e5e7eb" }}>
-                            <select value={colDesconto} onChange={e => setColDesconto(e.target.value)}
-                              style={{ width: "100%", minWidth: 110, padding: "5px 8px", fontSize: 11, borderRadius: 7, border: `1px solid ${colDesconto ? "#bfdbfe" : "#e5e7eb"}`, background: colDesconto ? "#eff6ff" : "#fff", outline: "none", fontWeight: 400, cursor: "pointer" }}>
-                              <option value="">Todos</option>
-                              <option value="ativo">Com desconto</option>
-                              <option value="sem">Sem desconto</option>
-                            </select>
-                          </th>
-                          {/* filtros OS e Custcode */}
-                          <th style={{ padding: "4px 14px 8px", borderBottom: "1px solid #e5e7eb" }}>
-                            <input value={colOs} onChange={e => setColOs(e.target.value)} placeholder="OS"
-                              style={{ width: "100%", minWidth: 80, padding: "5px 8px", fontSize: 11, borderRadius: 7, border: `1px solid ${colOs ? "#bfdbfe" : "#e5e7eb"}`, background: colOs ? "#eff6ff" : "#fff", outline: "none", fontWeight: 400 }} />
-                          </th>
-                          <th style={{ padding: "4px 14px 8px", borderBottom: "1px solid #e5e7eb" }}>
-                            <input value={colCust} onChange={e => setColCust(e.target.value)} placeholder="custcode"
-                              style={{ width: "100%", minWidth: 80, padding: "5px 8px", fontSize: 11, borderRadius: 7, border: `1px solid ${colCust ? "#bfdbfe" : "#e5e7eb"}`, background: colCust ? "#eff6ff" : "#fff", outline: "none", fontWeight: 400 }} />
-                          </th>
-                          <th colSpan={4} style={{ borderBottom: "1px solid #e5e7eb", padding: "4px 14px" }}>
-                            {(colNome || colOs || colCust || colFraude || colChurn || colSuporte || colDesconto) && (
-                              <button onClick={() => { setColNome(""); setColOs(""); setColCust(""); setColFraude(""); setColChurn(""); setColSuporte(""); setColDesconto(""); }}
-                                title="Limpar filtros de coluna" style={{ background: "#fef2f2", color: "#dc2626", border: "1px solid #fecaca", borderRadius: 7, padding: "5px 10px", fontSize: 11, cursor: "pointer", fontWeight: 700, whiteSpace: "nowrap" }}>✕ Limpar</button>
-                            )}
-                          </th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {clientesPagina.map((c, i) => {
-                          const inad = c.situacao === "inadimplente";
-                          const sup = c.suporte || suporteDaProposta(c.proposta);
-                          const desc = c.desconto || descontoDaProposta(c.proposta);
-                          return (
-                            <tr key={c.proposta.id} onClick={() => setModalCliente(c.proposta.id)}
-                              style={{ borderTop: "1px solid #f3f4f6", background: clientesSel.has(c.proposta.id) ? "#eff6ff" : (i % 2 === 0 ? "#ffffff" : "#fafbfc"), cursor: "pointer" }}
-                              onMouseEnter={e => (e.currentTarget.style.background = "#eff6ff")}
-                              onMouseLeave={e => (e.currentTarget.style.background = clientesSel.has(c.proposta.id) ? "#eff6ff" : (i % 2 === 0 ? "#ffffff" : "#fafbfc"))}>
-                              {podeDisparar && (
-                                <td onClick={e => e.stopPropagation()} style={{ padding: "12px", textAlign: "center" }}>
-                                  <input type="checkbox" checked={clientesSel.has(c.proposta.id)} onChange={() => toggleSelCliente(c.proposta.id)}
-                                    style={{ cursor: "pointer", width: 15, height: 15, accentColor: "#2563eb" }} />
-                                </td>
-                              )}
-                              <td style={{ padding: "12px 14px", maxWidth: 240, borderLeft: `3px solid ${inad ? "#dc2626" : "#16a34a"}` }}>
-                                <div style={{ color: "#1f2937", fontSize: 13.5, fontWeight: 700, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{c.proposta.nome || "—"}</div>
-                                <div style={{ color: "#9ca3af", fontSize: 11, fontFamily: "monospace" }}>{c.proposta.telefone1 || "—"} · {c.proposta.plano || "—"}</div>
-                                <div style={{ color: "#9ca3af", fontSize: 11, fontFamily: "monospace" }}>Contato 2: {c.proposta.telefone2 || "—"}</div>
-                              </td>
-                              {/* coluna Fraude */}
-                              <td style={{ padding: "12px 14px", textAlign: "center", whiteSpace: "nowrap" }}>
-                                {c.temFraude
-                                  ? <span style={{ background: "#fef2f2", color: "#b91c1c", fontSize: 10, fontWeight: 800, padding: "2px 8px", borderRadius: 999 }}>FRAUDE</span>
-                                  : <span style={{ color: "#d1d5db", fontSize: 12 }}>—</span>}
-                              </td>
-                              {/* coluna Churn */}
-                              <td style={{ padding: "12px 14px", textAlign: "center", whiteSpace: "nowrap" }}>
-                                {c.temChurn
-                                  ? <span style={{ background: "#fff7ed", color: "#c2410c", fontSize: 10, fontWeight: 800, padding: "2px 8px", borderRadius: 999 }}>CHURN</span>
-                                  : <span style={{ color: "#d1d5db", fontSize: 12 }}>—</span>}
-                              </td>
-                              <td style={{ padding: "12px 14px", textAlign: "center", whiteSpace: "nowrap" }}>
-                                <span style={{ background: sup.meta.bg, color: sup.meta.color, border: `1px solid ${sup.meta.border}`, fontSize: 10, fontWeight: 800, padding: "2px 8px", borderRadius: 999 }}>
-                                  {sup.meta.label}
-                                </span>
-                              </td>
-                              <td style={{ padding: "12px 14px", textAlign: "center", whiteSpace: "nowrap" }}>
-                                <span style={{ background: desc.ativo ? "#f0fdf4" : "#f8fafc", color: desc.ativo ? "#16a34a" : "#64748b", border: `1px solid ${desc.ativo ? "#86efac" : "#cbd5e1"}`, fontSize: 10, fontWeight: 800, padding: "2px 8px", borderRadius: 999 }}>
-                                  {desc.ativo ? "Desconto ativo" : "Sem desconto"}
-                                </span>
-                              </td>
-                              <td style={{ padding: "12px 14px", whiteSpace: "nowrap" }}>
-                                {c.proposta.dados_customizados?.os
-                                  ? <span style={{ fontFamily: "monospace", fontSize: 11.5, color: "#7c3aed", fontWeight: 700 }}>{c.proposta.dados_customizados.os}</span>
-                                  : <span style={{ color: "#d1d5db", fontSize: 12 }}>—</span>}
-                              </td>
-                              <td style={{ padding: "12px 14px", whiteSpace: "nowrap" }}>
-                                <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
-                                  {c.proposta.dados_customizados?.custcode
-                                    ? <span style={{ fontFamily: "monospace", fontSize: 11.5, color: "#2563eb", fontWeight: 700 }}>{c.proposta.dados_customizados.custcode}</span>
-                                    : <span style={{ color: "#d1d5db", fontSize: 12 }}>—</span>}
-                                  <button onClick={e => { e.stopPropagation(); abrirEdicaoCliente(c.proposta); }} title="Editar OS / custcode" style={{ background: "transparent", border: "none", cursor: "pointer", fontSize: 11, color: "#9ca3af", padding: "0 2px" }}>✏️</button>
-                                </span>
-                              </td>
-                              <td style={{ padding: "12px 14px", whiteSpace: "nowrap" }}>
-                                {inad ? (
-                                  <span style={{ background: "#fef2f2", color: "#dc2626", border: "1px solid #fecaca", borderRadius: 8, padding: "3px 9px", fontSize: 11, fontWeight: 700 }}>🔴 Inadimplente</span>
-                                ) : (
-                                  <span style={{ background: "#f0fdf4", color: "#16a34a", border: "1px solid #bbf7d0", borderRadius: 8, padding: "3px 9px", fontSize: 11, fontWeight: 700 }}>✅ Em dia</span>
-                                )}
-                              </td>
-                              <td style={{ padding: "12px 14px", whiteSpace: "nowrap" }}>
-                                <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-                                  <span title="Total de faturas" style={{ color: "#374151", fontSize: 13, fontWeight: 700 }}>{c.faturas.length}</span>
-                                  <span style={{ display: "flex", gap: 5, fontSize: 11, fontWeight: 700 }}>
-                                    <span title="Pagas" style={{ color: c.pagas > 0 ? "#16a34a" : "#d1d5db" }}>✅{c.pagas}</span>
-                                    <span title="Em aberto (vencidas)" style={{ color: c.emAberto > 0 ? "#dc2626" : "#d1d5db" }}>🔴{c.emAberto}</span>
-                                    <span title="A vencer" style={{ color: c.aVencer > 0 ? "#d97706" : "#d1d5db" }}>⏳{c.aVencer}</span>
-                                  </span>
-                                </div>
-                              </td>
-                              <td style={{ padding: "12px 14px", whiteSpace: "nowrap", color: c.totalAberto > 0 ? "#dc2626" : "#9ca3af", fontSize: 13, fontWeight: 800 }}>
-                                {c.totalAberto > 0 ? formatBRL(c.totalAberto) : "—"}
-                              </td>
-                              <td style={{ padding: "12px 14px", whiteSpace: "nowrap" }}>
-                                {c.proxVenc ? (
-                                  <div>
-                                    <div style={{ color: "#1f2937", fontSize: 12, fontWeight: 600 }}>{formatData(c.proxVenc)}</div>
-                                    <div style={{ color: c.proxDias <= 5 ? "#d97706" : "#2563eb", fontSize: 10, fontWeight: 700 }}>
-                                      {c.proxDias === 0 ? "vence hoje" : `em ${c.proxDias}d`}
-                                    </div>
-                                  </div>
-                                ) : c.atrasadas > 0 ? (
-                                  <span style={{ color: "#dc2626", fontSize: 11, fontWeight: 700 }}>🔴 {c.atrasoMax}d em atraso</span>
-                                ) : (
-                                  <span style={{ color: "#16a34a", fontSize: 11, fontWeight: 600 }}>tudo pago</span>
-                                )}
-                              </td>
-                              <td style={{ padding: "12px 14px", whiteSpace: "nowrap", textAlign: "right" }}>
-                                <span style={{ color: "#2563eb", fontSize: 12, fontWeight: 700 }}>Ver faturas →</span>
-                              </td>
-                            </tr>
-                          );
-                        })}
-                      </tbody>
-                    </table>
-                  </div>
-                  )
-                )}
-
-                {/* 🆕 RODAPÉ DE PAGINAÇÃO (10 clientes por página) */}
-                {clientesTabela.length > TAM_PAGINA && (
-                  <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8, padding: 14, borderTop: "1px solid #f1f5f9", flexWrap: "wrap" }}>
-                    <button onClick={() => setPagina(1)} disabled={paginaSegura === 1}
-                      style={{ ...btnSecundario, padding: "7px 12px", opacity: paginaSegura === 1 ? 0.4 : 1, cursor: paginaSegura === 1 ? "not-allowed" : "pointer" }}>« Primeira</button>
-                    <button onClick={() => setPagina(p => Math.max(1, p - 1))} disabled={paginaSegura === 1}
-                      style={{ ...btnSecundario, padding: "7px 12px", opacity: paginaSegura === 1 ? 0.4 : 1, cursor: paginaSegura === 1 ? "not-allowed" : "pointer" }}>← Anterior</button>
-                    <span style={{ color: "#374151", fontSize: 13, fontWeight: 700, padding: "0 8px" }}>Página {paginaSegura} de {formatNum(totalPaginas)}</span>
-                    <button onClick={() => setPagina(p => Math.min(totalPaginas, p + 1))} disabled={paginaSegura === totalPaginas}
-                      style={{ ...btnSecundario, padding: "7px 12px", opacity: paginaSegura === totalPaginas ? 0.4 : 1, cursor: paginaSegura === totalPaginas ? "not-allowed" : "pointer" }}>Próxima →</button>
-                    <button onClick={() => setPagina(totalPaginas)} disabled={paginaSegura === totalPaginas}
-                      style={{ ...btnSecundario, padding: "7px 12px", opacity: paginaSegura === totalPaginas ? 0.4 : 1, cursor: paginaSegura === totalPaginas ? "not-allowed" : "pointer" }}>Última »</button>
-                  </div>
-                )}
-              </div>
-              {showSidebar && (
-                <div onClick={() => setShowSidebar(false)} style={{ position: "fixed", inset: 0, background: "rgba(15,23,42,0.4)", zIndex: 200, display: "flex", justifyContent: "flex-start" }}>
-                  <div onClick={e => e.stopPropagation()} style={{ width: isMobile ? "88%" : 380, maxWidth: "92vw", height: "100%", background: "#fff", boxShadow: "4px 0 24px rgba(0,0,0,0.18)", display: "flex", flexDirection: "column" }}>
-                    <div style={{ padding: "14px 16px", borderBottom: "1px solid #f1f5f9", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-                      <span style={{ fontSize: 14, fontWeight: 800, color: "#1f2937" }}>👥 Clientes</span>
-                      <button onClick={() => setShowSidebar(false)} style={{ background: "transparent", border: "none", cursor: "pointer", fontSize: 18, color: "#9ca3af" }}>✕</button>
-                    </div>
-                    <div style={{ display: "flex", gap: 6, padding: 10, borderBottom: "1px solid #f1f5f9" }}>
-                      {([
-                        { k: "inadimplentes", l: "Inadimplentes", n: qtdInad, cor: "#dc2626" },
-                        { k: "em_dia", l: "Em dia", n: qtdEmDia, cor: "#16a34a" },
-                        { k: "todos", l: "Todos", n: clientes.length, cor: "#475569" },
-                      ] as { k: "inadimplentes" | "em_dia" | "todos"; l: string; n: number; cor: string }[]).map(seg => {
-                        const at = segmento === seg.k;
-                        return (
-                          <button key={seg.k} onClick={() => { setSegmento(seg.k); setClienteSel(null); }}
-                            style={{ flex: 1, background: at ? seg.cor : "#ffffff", color: at ? "#ffffff" : "#6b7280", border: `1px solid ${at ? seg.cor : "#e5e7eb"}`, borderRadius: 10, padding: "7px 4px", fontSize: 11, fontWeight: 700, cursor: "pointer", lineHeight: 1.3 }}>
-                            {seg.l}<br /><span style={{ fontSize: 15, fontWeight: 800 }}>{seg.n}</span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                    <div style={{ padding: 10, borderBottom: "1px solid #f1f5f9" }}>
-                      <input value={buscaCliente} onChange={e => setBuscaCliente(e.target.value)} placeholder="🔍 Nome, CPF ou OS..." style={{ ...inputStyle, padding: "8px 12px" }} />
-                    </div>
-                    <div style={{ overflowY: "auto", flex: 1, minHeight: 140 }}>
-                      {clientesFiltrados.length === 0 ? (
-                        <div style={{ padding: 28, textAlign: "center", color: "#9ca3af", fontSize: 12.5 }}>Nenhum cliente nesse filtro.</div>
-                      ) : clientesFiltrados.map(c => {
-                        const inad = c.situacao === "inadimplente";
-                        return (
-                          <button key={c.proposta.id} onClick={() => { setModalCliente(c.proposta.id); setShowSidebar(false); }}
-                            style={{ width: "100%", textAlign: "left", display: "flex", gap: 10, alignItems: "center", padding: "11px 12px", border: "none", borderLeft: `3px solid ${inad ? "#dc2626" : "#16a34a"}`, borderBottom: "1px solid #f6f7f9", background: "#ffffff", cursor: "pointer" }}>
-                            <span style={{ width: 9, height: 9, borderRadius: 999, background: inad ? "#dc2626" : "#16a34a", flexShrink: 0 }} />
-                            <div style={{ flex: 1, minWidth: 0 }}>
-                              <div style={{ display: "flex", alignItems: "center", gap: 5, minWidth: 0 }}>
-                                <span style={{ color: "#1f2937", fontSize: 13, fontWeight: 700, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{c.proposta.nome || "—"}</span>
-                                <span onClick={ev => { ev.stopPropagation(); abrirEdicaoCliente(c.proposta); }} title="Editar OS / custcode" style={{ fontSize: 11, cursor: "pointer", color: "#9ca3af", flexShrink: 0 }}>✏️</span>
-                              </div>
-                              <div style={{ fontFamily: "monospace", fontSize: 10.5, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-                                <span style={{ color: c.proposta.dados_customizados?.os ? "#7c3aed" : "#d1d5db", fontWeight: 700 }}>{c.proposta.dados_customizados?.os || "sem OS"}</span>
-                                <span style={{ color: "#d1d5db" }}> · </span>
-                                <span style={{ color: c.proposta.dados_customizados?.custcode ? "#2563eb" : "#d1d5db", fontWeight: 700 }}>{c.proposta.dados_customizados?.custcode || "sem custcode"}</span>
-                              </div>
-                              <div style={{ color: "#9ca3af", fontSize: 11, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{c.proposta.plano || "—"}</div>
-                            </div>
-                            <div style={{ textAlign: "right", whiteSpace: "nowrap" }}>
-                              {inad ? (
-                                <>
-                                  <div style={{ color: "#dc2626", fontSize: 13, fontWeight: 800 }}>{formatBRL(c.totalAberto)}</div>
-                                  <div style={{ color: "#9ca3af", fontSize: 10 }}>{c.atrasadas} mês · {c.atrasoMax}d</div>
-                                </>
-                              ) : (
-                                <div style={{ color: "#16a34a", fontSize: 12, fontWeight: 700 }}>em dia</div>
-                              )}
-                            </div>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                </div>
-              )}
-            </div>
-          )}
-
+          {/* ════════════ ABA: DO CRM = acompanhamento de vendas ════════════ */}
+          {aba === "do_crm" && renderDoCrm()}
 
           {/* ════════════ ABA: CAMPANHAS ════════════ */}
           {aba === "campanhas" && (
@@ -3091,7 +3370,7 @@ export default function CobrancaPage() {
 
               <div>
                 <label style={labelStyle}>Canal WhatsApp</label>
-                <select value={envioCanalId ?? ""} onChange={e => setEnvioCanalId(e.target.value ? parseInt(e.target.value) : null)} style={inputStyle}>
+                <select className="u-select" value={envioCanalId ?? ""} onChange={e => setEnvioCanalId(e.target.value ? parseInt(e.target.value) : null)} style={inputStyle}>
                   <option value="">Selecione um canal...</option>
                   {canais.filter(c => envioTipo === "waba" ? c.tipo === "waba" : c.tipo !== "waba").map(c => (
                     <option key={c.id} value={c.id}>{c.nome} ({c.tipo})</option>
@@ -3120,7 +3399,7 @@ export default function CobrancaPage() {
               {envioTipo === "waba" && (
                 <div>
                   <label style={labelStyle}>Template aprovado</label>
-                  <select value={envioTemplateId ?? ""} onChange={e => setEnvioTemplateId(e.target.value ? parseInt(e.target.value) : null)} style={inputStyle}>
+                  <select className="u-select" value={envioTemplateId ?? ""} onChange={e => setEnvioTemplateId(e.target.value ? parseInt(e.target.value) : null)} style={inputStyle}>
                     <option value="">Selecione um template...</option>
                     {templates.filter(t => !envioCanalId || t.canal_id === envioCanalId).map(t => (
                       <option key={t.id} value={t.id}>{t.nome_amigavel || t.meta_template_name} ({t.idioma})</option>
@@ -3218,7 +3497,7 @@ export default function CobrancaPage() {
                     {mostraForma && (
                       <div>
                         <label style={labelStyle}>Forma de pagamento</label>
-                        <select value={statusForma} onChange={e => setStatusForma(e.target.value)} style={inputStyle}>
+                        <select className="u-select" value={statusForma} onChange={e => setStatusForma(e.target.value)} style={inputStyle}>
                           <option value="">—</option>
                           <option value="PIX">PIX</option>
                           <option value="Boleto">Boleto</option>
@@ -3471,167 +3750,374 @@ export default function CobrancaPage() {
         );
       })()}
 
-      {/* 🆕 MODAL — FATURAS DO CLIENTE (abre ao clicar numa linha da tabela) */}
+      {/* 10/12/2026 — PAINEL LATERAL: detalhes da venda (substitui o modal central de faturas) */}
       {modalCliente != null && (() => {
         const c = clientes.find(x => x.proposta.id === modalCliente);
         if (!c) return null;
-        const faturasCli = [...c.faturas].sort((a: Fatura, b: Fatura) => (a.numero_fatura ?? 999) - (b.numero_fatura ?? 999) || a.data_vencimento.getTime() - b.data_vencimento.getTime());
-        const corCod = (cod: string | null | undefined): { bg: string; cor: string; txt: string } => {
+        const iv = infoVenda.get(c.proposta.id);
+        const hojeCc = new Date(); hojeCc.setHours(0, 0, 0, 0);
+        // ⚠️ Central do cliente: o ciclo operacional é só M1–M3. M4–M10 continuam no banco e no resto do sistema.
+        const todasCli: Fatura[] = [...(iv?.todas || c.faturas)];
+        const doCiclo = (f: Fatura) => f.numero_fatura != null && f.numero_fatura >= 1 && f.numero_fatura <= CICLO_COBRANCA;
+        const faturasCiclo: Fatura[] = todasCli.filter(doCiclo).sort((a, b) => (a.numero_fatura ?? 0) - (b.numero_fatura ?? 0));
+        const etapas: { m: number; estado: EstadoM; fatura: Fatura | null }[] = Array.from({ length: CICLO_COBRANCA }, (_, i) => {
+          const e = (c.ciclo || []).find((x: any) => x.m === i + 1);
+          return e ? { m: e.m, estado: e.estado, fatura: e.fatura } : { m: i + 1, estado: "inexistente" as EstadoM, fatura: null };
+        });
+        const corCod = (cod: string | null | undefined): string => {
           const k = String(cod || "").replace(/\D/g, "").padStart(2, "0");
-          if (k === "01") return { bg: "#f0fdf4", cor: "#16a34a", txt: "Pagou no prazo" };
-          if (k === "02") return { bg: "#ecfdf5", cor: "#059669", txt: "Pagou até 30d" };
-          if (k === "03") return { bg: "#fffbeb", cor: "#d97706", txt: "Pagou até 60d" };
-          if (k === "04") return { bg: "#fef2f2", cor: "#dc2626", txt: "Pagou após 60d" };
-          if (k === "05") return { bg: "#fef2f2", cor: "#b91c1c", txt: "Não pagou" };
-          return { bg: "#f3f4f6", cor: "#6b7280", txt: "—" };
+          return ({ "01": "Pagou no prazo", "02": "Pagou até 30 dias", "03": "Pagou até 60 dias", "04": "Pagou após 60 dias", "05": "Não pagou" } as Record<string, string>)[k] || "";
         };
-        const mesAnoBR = (d: Date | string | null | undefined) => {
-          if (!d) return "—";
-          const dt = typeof d === "string" ? new Date(d.slice(0, 10) + "T00:00:00") : d;
-          if (!dt || isNaN(dt.getTime())) return "—";
-          return dt.toLocaleDateString("pt-BR", { month: "2-digit", year: "numeric" });
-        };
-        const precoce = faturasCli.some((f: Fatura) => f.codigo_status === "03" || f.codigo_status === "04");
+        const precoce = faturasCiclo.some((f: Fatura) => f.codigo_status === "03" || f.codigo_status === "04");
         const sup = c.suporte || suporteDaProposta(c.proposta);
         const desc = c.desconto || descontoDaProposta(c.proposta);
-        const selecionarTodasDoModal = () => selecionarTodasFat(faturasCli);
+        const chamados = chamadosSuportePorProposta.get(c.proposta.id) || [];
+        const negociacoes = Array.from(statusMap.values())
+          .filter(r => r.proposta_id === c.proposta.id && (STATUS_NEGOCIACAO.has(r.status) || !!r.promessa_data || (!!r.observacoes && !!r.atualizado_por)))
+          .sort((a, b) => String(b.updated_at || "").localeCompare(String(a.updated_at || "")));
+        const fechar = () => { setMenuFat(null); setModalCliente(null); };
+        const telefones = [c.proposta.telefone1, c.proposta.telefone2, c.proposta.telefone3].map(t => formatarTelefone(t)).filter(Boolean) as string[];
+        const uf = ufDe(c.proposta.estado);
+        const copiar = async (chave: string, texto: string) => {
+          try { await navigator.clipboard.writeText(texto); setCopiadoCc(chave); setTimeout(() => setCopiadoCc(v => (v === chave ? null : v)), 1500); } catch { /* sem área de transferência */ }
+        };
+        const botaoCopiar = (chave: string, texto: string, rotulo: string) => (
+          <button type="button" className="cc-copiar" data-ok={copiadoCc === chave ? "1" : "0"} data-tip={copiadoCc === chave ? "Copiado!" : `Copiar ${rotulo}`} onClick={() => copiar(chave, texto)}
+            aria-label={copiadoCc === chave ? `${rotulo} copiado` : `Copiar ${rotulo}`}>
+            <Ico n={copiadoCc === chave ? "check" : "copiar"} s={13} />
+          </button>
+        );
+        // resumo da cobrança — só M1–M3, mesmo grupo de status "em aberto" da coluna (pendente, atrasada, promessa)
+        const prioritaria = faturaEmAbertoMaisAntiga(faturasCiclo, hojeCc);
+        const abertasCiclo = faturasCiclo.filter(f => STATUS_ABERTOS.has(f.status_visual));
+        const totalCiclo = abertasCiclo.reduce((s2, f) => s2 + (Number(f.valor) || 0), 0);
+        const pagasCiclo = etapas.filter(e => e.estado === "paga").length;
+        // seleção: só faturas M1–M3 deste cliente
+        const chavesCiclo = new Set(faturasCiclo.map(chaveSelecao));
+        const selCli = faturasCiclo.filter(f => selecionadasFat.has(chaveSelecao(f)));
+        const valorSel = selCli.reduce((s2, f) => s2 + (Number(f.valor) || 0), 0);
+        const limparSelCli = () => setSelecionadasFat(prev => { const n = new Set(prev); chavesCiclo.forEach(k => n.delete(k)); return n; });
+        const clienteCiclo = { ...c, faturas: (c.faturas as Fatura[]).filter(doCiclo) };
+        const diasAte = (d: Date) => Math.round((new Date(d).setHours(0, 0, 0, 0) - hojeCc.getTime()) / 86400000);
+
+        const TOM: Record<string, { cor: string; fundo: string; borda: string; barra: string }> = {
+          paga:     { cor: "#15803d", fundo: "#f0fdf4", borda: "#dcfce7", barra: "#22c55e" },
+          vencida:  { cor: "#b91c1c", fundo: "#fef2f2", borda: "#fde2e2", barra: "#ef4444" },
+          aberta:   { cor: "#b45309", fundo: "#fffbeb", borda: "#fdf0c8", barra: "#f59e0b" },
+          neutro:   { cor: "#475569", fundo: "#f8fafc", borda: "#e2e8f0", barra: "#cbd5e1" },
+        };
+        const descreverEtapa = (e: { m: number; estado: EstadoM; fatura: Fatura | null }) => {
+          const f = e.fatura;
+          if (!f) return { tom: TOM.neutro, rotulo: "Não gerada", detalhe: "Fatura ainda não existe" };
+          const sv = f.status_visual;
+          const basico = sv === "pendente" || sv === "atrasada" || sv === "paga";
+          const rotuloStatus = STATUS_META[sv]?.label || sv;
+          if (sv === "cancelada") return { tom: TOM.neutro, rotulo: "Cancelada", detalhe: "" };
+          if (e.estado === "paga") return { tom: TOM.paga, rotulo: sv === "paga_atraso" ? "Paga com atraso" : "Paga", detalhe: f.data_pagamento ? `Paga em ${dataCompleta(new Date(String(f.data_pagamento).slice(0, 10) + "T00:00:00"))}` : "Pagamento confirmado" };
+          const promessa = statusMap.get(`${f.proposta.id}_${f.numero_referencia}`)?.promessa_data;
+          const extra = sv === "promessa" && promessa ? `Promessa para ${formatData(promessa)}` : "";
+          if (e.estado === "vencida") return { tom: TOM.vencida, rotulo: basico ? "Vencida" : rotuloStatus, detalhe: [`${f.dias_atraso} dia${f.dias_atraso === 1 ? "" : "s"} de atraso`, extra].filter(Boolean).join(" · ") };
+          const d = diasAte(f.data_vencimento);
+          return { tom: TOM.aberta, rotulo: basico ? (d === 0 ? "Vence hoje" : "A vencer") : rotuloStatus, detalhe: [d === 0 ? "Vencimento hoje" : d > 0 ? `Vence em ${d} dia${d === 1 ? "" : "s"}` : "", extra].filter(Boolean).join(" · ") };
+        };
+
+        const cartao = (e: { m: number; estado: EstadoM; fatura: Fatura | null }) => {
+          const f = e.fatura;
+          const info = descreverEtapa(e);
+          const k = f ? chaveSelecao(f) : `sem_${e.m}`;
+          const sel = !!f && selecionadasFat.has(k);
+          const podePagar = !!f && (STATUS_META[f.status]?.pendencia !== false || f.status === "pendente");
+          const menuAberto = menuFat === k;
+          const prior = !!f && !!prioritaria?.fatura && chaveSelecao(prioritaria.fatura) === k;
+          return (
+            <article key={e.m} className="cc-fat" data-fatura={e.m} data-estado={e.estado} data-sel={sel ? "1" : "0"} data-prioritaria={prior ? "1" : undefined}
+              aria-label={`Fatura M${e.m}: ${info.rotulo}${prior ? " · fatura prioritária" : ""}`}>
+              <header className="cc-fat-top">
+                <div className="cc-fat-id">
+                  <span className="cc-fat-m">M{e.m}</span>
+                  {prior && <span className="cc-prior" title="Fatura em aberto com vencimento mais antigo — cobrar primeiro"><Ico n="bandeira" s={12} w={2.4} />Fatura prioritária</span>}
+                </div>
+                <span className="cc-status" data-status={f?.status_visual || "inexistente"} style={{ color: info.tom.cor, background: info.tom.fundo, borderColor: info.tom.borda }}>
+                  <Ico n={e.estado === "paga" ? "check" : e.estado === "vencida" ? "alert" : e.estado === "aberta" ? "clock" : "dash"} s={12} w={2.6} />{info.rotulo}
+                </span>
+              </header>
+              <div className="cc-fat-valor acp-num" style={{ color: f ? "#0f172a" : "#94a3b8" }}>{f ? formatBRL(f.valor) : "—"}</div>
+              <div className="cc-fat-linhas">
+                <dl className="cc-fat-venc"><dt>Vencimento</dt><dd className="acp-num">{f ? dataCompleta(f.data_vencimento) : "—"}</dd></dl>
+                {info.detalhe && <div className="cc-fat-det" style={{ color: e.estado === "vencida" ? "#b91c1c" : e.estado === "paga" ? "#15803d" : "#475569" }}>{info.detalhe}</div>}
+              </div>
+              <footer className="cc-fat-acoes">
+                {podeDisparar && f ? (
+                  <label className="cc-sel" title="Selecionar para cobrança">
+                    <input type="checkbox" checked={sel} onChange={() => toggleSelFat(k)} aria-label={`Selecionar fatura M${e.m} para cobrança`} />
+                    <span>Selecionar</span>
+                  </label>
+                ) : <span style={{ flex: 1 }} />}
+                {!f ? <span className="cc-mudo">Sem ações</span>
+                  : !podeMudarStatus ? <span className="cc-mudo">Somente leitura</span>
+                  : (<>
+                    {podePagar && <button type="button" className="cc-acao" onClick={() => abrirStatus(f, "paga")}><Ico n="check" s={14} /> Marcar paga</button>}
+                    <div className="cc-menu-wrap">
+                      <button type="button" className="cc-mais" aria-haspopup="menu" aria-expanded={menuAberto} aria-label={`Mais ações da fatura M${e.m}`} title="Mais ações"
+                        onClick={() => setMenuFat(menuAberto ? null : k)}
+                        onKeyDown={ev => { if (ev.key === "Escape" && menuAberto) { ev.stopPropagation(); setMenuFat(null); } }}>⋯</button>
+                      {menuAberto && (
+                        <div role="menu" className="cc-menu" onKeyDown={ev => { if (ev.key === "Escape") { ev.stopPropagation(); setMenuFat(null); } }}>
+                          <button role="menuitem" type="button" onClick={() => { setMenuFat(null); abrirStatus(f, "promessa"); }}>Registrar promessa de pagamento</button>
+                          <button role="menuitem" type="button" onClick={() => { setMenuFat(null); abrirStatus(f, "negociacao"); }}>Registrar negociação</button>
+                          <button role="menuitem" type="button" onClick={() => { setMenuFat(null); abrirStatus(f, f.status_visual); }}>Alterar situação…</button>
+                          {!podePagar && <button role="menuitem" type="button" onClick={() => { setMenuFat(null); marcarAPagar(f); }}>Desfazer pagamento (voltar para a pagar)</button>}
+                          {podeDisparar && <button role="menuitem" type="button" onClick={() => { setMenuFat(null); abrirEnvioCrm(new Set([k])); }}>Cobrar só esta fatura</button>}
+                          <button role="menuitem" type="button" onClick={() => { setMenuFat(null); setAbaPainel("info"); requestAnimationFrame(() => document.getElementById("cc-det-fats")?.scrollIntoView({ block: "nearest", behavior: "smooth" })); }}>Ver detalhes da fatura</button>
+                        </div>
+                      )}
+                    </div>
+                  </>)}
+              </footer>
+            </article>
+          );
+        };
+
+        const abas: { k: "neg" | "hist" | "info"; t: string; n?: number }[] = [
+          { k: "neg", t: "Negociações", n: negociacoes.length },
+          { k: "hist", t: "Histórico de atendimento", n: chamados.length },
+          { k: "info", t: "Informações complementares" },
+        ];
+        const dataHora = (v?: string | null) => (v ? new Date(v).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) : "");
+
+        // navegação ‹ › — mesma lista e ordem da página exibida (busca, filtros, situação e ordenação atuais)
+        const listaNav = clientesPagina.map(x => x.proposta.id);
+        const idxNav = listaNav.indexOf(c.proposta.id);
+        const anteriorId = idxNav > 0 ? listaNav[idxNav - 1] : null;
+        const proximoId = idxNav >= 0 && idxNav < listaNav.length - 1 ? listaNav[idxNav + 1] : null;
+        const bloqueadoNav = !!showStatus || !!showEnvio || !!editCliente || !!feedback;
+        const executarNav = (id: number) => {
+          limparSelCli();   // a seleção é deste cliente: nunca vai junto para o próximo
+          setMenuFat(null); setNavPendente(null);
+          setModalCliente(id);
+          requestAnimationFrame(() => { const a = document.activeElement as HTMLButtonElement | null; if (!a || a.disabled || !painelRef.current?.contains(a)) fecharPainelRef.current?.focus(); });
+        };
+        const irPara = (id: number | null) => {
+          if (!id || bloqueadoNav) return;
+          if (selCli.length > 0) { setNavPendente(id); return; }   // há faturas marcadas e não cobradas: pede confirmação
+          executarNav(id);
+        };
+        const nomeDe = (id: number | null) => (id ? (clientes.find(x => x.proposta.id === id)?.proposta.nome || "próximo cliente") : "");
+
         return (
-          <div onClick={() => setModalCliente(null)} style={{ position: "fixed", inset: 0, background: "rgba(15,23,42,0.55)", backdropFilter: "blur(4px)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 300, padding: isMobile ? 8 : 24 }}>
-            <div onClick={e => e.stopPropagation()} style={{ background: "#fff", borderRadius: 16, width: "100%", maxWidth: 1100, maxHeight: "92vh", display: "flex", flexDirection: "column", overflow: "hidden", boxShadow: "0 24px 60px rgba(0,0,0,0.3)" }}>
-              {/* cabeçalho do modal */}
-              <div style={{ padding: isMobile ? "14px 16px" : "18px 22px", borderBottom: "1px solid #e5e7eb", display: "flex", alignItems: "flex-start", gap: 12, flexWrap: "wrap" }}>
+          <div data-painel-venda="1" className="cc-raiz">
+            <div className="cc-fundo" onClick={fechar} />
+            <div role="dialog" aria-modal="true" aria-labelledby="acp-painel-titulo" ref={painelRef as any} className="cc-modal"
+              onKeyDown={e => {
+                if (e.key === "Escape" && !showStatus && !showEnvio && !editCliente && !feedback) { e.stopPropagation(); if (menuFat) setMenuFat(null); else if (navPendente) setNavPendente(null); else fechar(); }
+                if (e.key === "Tab" && painelRef.current) {   // mantém o foco dentro do modal
+                  const fs = Array.from(painelRef.current.querySelectorAll<HTMLElement>('button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])')).filter(x => x.offsetParent !== null && x.tabIndex !== -1);
+                  if (fs.length) {
+                    const pri = fs[0], ult = fs[fs.length - 1];
+                    if (e.shiftKey && document.activeElement === pri) { e.preventDefault(); ult.focus(); }
+                    else if (!e.shiftKey && document.activeElement === ult) { e.preventDefault(); pri.focus(); }
+                  }
+                }
+              }}
+              onClick={e => { if (menuFat && !(e.target as HTMLElement).closest(".cc-menu-wrap")) setMenuFat(null); }}>
+
+              {/* A. cabeçalho: identificação */}
+              <header className="cc-cab">
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-                    <h3 style={{ color: "#1f2937", fontSize: isMobile ? 16 : 18, fontWeight: 800, margin: 0 }}>{c.proposta.nome || "—"}</h3>
-                    {c.temFraude && <span style={{ background: "#fef2f2", color: "#b91c1c", fontSize: 10, fontWeight: 800, padding: "2px 8px", borderRadius: 999 }}>FRAUDE</span>}
-                    {c.temChurn && <span style={{ background: "#fff7ed", color: "#c2410c", fontSize: 10, fontWeight: 800, padding: "2px 8px", borderRadius: 999 }}>CHURN</span>}
-                    {precoce && <span style={{ background: "#fef2f2", border: "1px solid #fecaca", color: "#b91c1c", fontSize: 10, fontWeight: 800, padding: "2px 8px", borderRadius: 999 }}>⚠️ INADIMPLÊNCIA PRECOCE</span>}
-                    <span style={{ background: sup.meta.bg, border: `1px solid ${sup.meta.border}`, color: sup.meta.color, fontSize: 10, fontWeight: 800, padding: "2px 8px", borderRadius: 999 }}>{sup.meta.label}</span>
-                    <span style={{ background: desc.ativo ? "#f0fdf4" : "#f8fafc", border: `1px solid ${desc.ativo ? "#86efac" : "#cbd5e1"}`, color: desc.ativo ? "#16a34a" : "#64748b", fontSize: 10, fontWeight: 800, padding: "2px 8px", borderRadius: 999 }}>{desc.ativo ? "Desconto ativo" : "Sem desconto"}</span>
-                  </div>
-                  <div style={{ display: "flex", gap: 14, flexWrap: "wrap", marginTop: 6, fontSize: 12 }}>
-                    <span style={{ color: "#6b7280" }}>OS: <b style={{ fontFamily: "monospace", color: "#7c3aed" }}>{c.proposta.dados_customizados?.os || "—"}</b></span>
-                    <span style={{ color: "#6b7280" }}>Custcode: <b style={{ fontFamily: "monospace", color: "#2563eb" }}>{c.proposta.dados_customizados?.custcode || "—"}</b></span>
-                    <span style={{ color: "#6b7280" }}>Plano: <b style={{ color: "#374151" }}>{c.proposta.plano || "—"}</b></span>
-                    <span style={{ color: "#6b7280" }}>Contato 1: <b style={{ fontFamily: "monospace", color: "#374151" }}>{c.proposta.telefone1 || "—"}</b></span>
-                    <span style={{ color: "#6b7280" }}>Contato 2: <b style={{ fontFamily: "monospace", color: "#374151" }}>{c.proposta.telefone2 || "—"}</b></span>
+                  <h2 id="acp-painel-titulo" className="cc-nome" title={c.proposta.nome || undefined}>{c.proposta.nome || "Cliente sem nome"}</h2>
+                  <div className="cc-linha-sit">
+                    {textoSituacao(c.situacaoVenda)}
+                    {uf && <span>{uf}</span>}
+                    {c.safra && <span>Safra {rotuloMesRef(c.safra)}</span>}
+                    {c.temFraude && c.situacaoVenda !== "fraude" && <span className="cc-flag" style={{ color: "#be123c" }}>Sinalizado fraude</span>}
+                    {c.temChurn && c.situacaoVenda !== "churn" && <span className="cc-flag" style={{ color: "#7e22ce" }}>Sinalizado churn</span>}
+                    {precoce && <span className="cc-flag" style={{ color: "#b91c1c" }}>Inadimplência precoce</span>}
                   </div>
                 </div>
-                <button onClick={() => setModalCliente(null)} style={{ background: "transparent", border: "none", cursor: "pointer", fontSize: 20, color: "#9ca3af" }}>✕</button>
-              </div>
+                <div className="cc-cab-acoes">
+                  <nav className="cc-nav" aria-label="Navegar entre os clientes desta página" data-nav-clientes="1">
+                    <button type="button" className="cc-nav-btn" aria-label={anteriorId ? `Cliente anterior: ${nomeDe(anteriorId)}` : "Cliente anterior"} title="Cliente anterior" disabled={!anteriorId || bloqueadoNav} onClick={() => irPara(anteriorId)}><Ico n="voltar" s={16} w={2.4} /></button>
+                    <span className="cc-nav-pos acp-num" aria-live="polite">{idxNav >= 0 ? <><b>{idxNav + 1}</b> de {listaNav.length}</> : "—"}</span>
+                    <button type="button" className="cc-nav-btn" aria-label={proximoId ? `Próximo cliente: ${nomeDe(proximoId)}` : "Próximo cliente"} title="Próximo cliente" disabled={!proximoId || bloqueadoNav} onClick={() => irPara(proximoId)}><Ico n="chevron" s={16} w={2.4} /></button>
+                  </nav>
+                  <span className="cc-cab-sep" aria-hidden="true" />
+                  <button type="button" className="acp-btn cc-editar" onClick={() => abrirEdicaoCliente(c.proposta)} aria-label="Editar cliente"><Ico n="editar" s={14} /><span>Editar</span></button>
+                  <button ref={fecharPainelRef} className="acp-abrir cc-fechar" aria-label="Fechar central do cliente" title="Fechar (Esc)" onClick={fechar}><Ico n="x" s={18} /></button>
+                </div>
+              </header>
 
-              {/* resumo rápido */}
-              <div style={{ padding: "10px 22px", borderBottom: "1px solid #f1f5f9", display: "flex", gap: 18, flexWrap: "wrap", fontSize: 12.5 }}>
-                <span style={{ color: "#374151" }}>📄 <b>{c.faturas.length}</b> fatura(s)</span>
-                <span style={{ color: "#16a34a" }}>✅ <b>{c.pagas}</b> paga(s)</span>
-                <span style={{ color: "#dc2626" }}>🔴 <b>{c.emAberto}</b> em aberto</span>
-                <span style={{ color: "#d97706" }}>⏳ <b>{c.aVencer}</b> a vencer</span>
-                {c.totalAberto > 0 && <span style={{ color: "#dc2626", marginLeft: "auto", fontWeight: 800 }}>Total em aberto: {formatBRL(c.totalAberto)}</span>}
-              </div>
+              <div className="cc-corpo" ref={corpoCcRef}>
+                {/* B. dados do cliente · dados da contratação */}
+                <div className="cc-dados">
+                  <section className="cc-bloco" aria-labelledby="cc-t-cli">
+                    <h3 id="cc-t-cli">Dados do cliente</h3>
+                    <dl className="cc-ids">
+                      <div className="cc-tel"><dt>Telefone</dt><dd>{telefones[0] ? <><span className="acp-num">{telefones[0]}</span>{botaoCopiar("tel1", telefones[0].replace(/\D/g, ""), "telefone")}</> : <span className="cc-vazio">Não informado</span>}</dd></div>
+                      <div className="cc-tel" data-vazio={telefones[1] ? undefined : "1"}><dt>Telefone 2</dt><dd>{telefones[1] ? <><span className="acp-num">{telefones[1]}</span>{botaoCopiar("tel2", telefones[1].replace(/\D/g, ""), "telefone 2")}</> : <span className="cc-vazio">—</span>}</dd></div>
+                      <div><dt>CPF</dt><dd>{c.proposta.cpf ? <><span className="acp-num">{c.proposta.cpf}</span>{botaoCopiar("cpf", String(c.proposta.cpf).replace(/\D/g, ""), "CPF")}</> : <span className="cc-vazio">Não informado</span>}</dd></div>
+                      <div><dt>Custcode</dt><dd>{c.proposta.dados_customizados?.custcode ? <><span className="acp-num">{c.proposta.dados_customizados.custcode}</span>{botaoCopiar("cust", String(c.proposta.dados_customizados.custcode), "Custcode")}</> : <span className="cc-vazio">Não informado</span>}</dd></div>
+                    </dl>
+                  </section>
+                  <section className="cc-bloco" aria-labelledby="cc-t-cont" data-painel-contratacao="1">
+                    <h3 id="cc-t-cont">Dados da contratação</h3>
+                    <dl className="cc-contrato">
+                      <div className="cc-destaque"><dt>Plano</dt><dd title={c.proposta.plano || undefined}>{c.proposta.plano || <span className="cc-vazio">Não informado</span>}</dd></div>
+                      <div className="cc-destaque"><dt>Mensalidade</dt><dd className="acp-num">{c.proposta.valor_plano != null ? formatBRL(Number(c.proposta.valor_plano)) : <span className="cc-vazio">—</span>}</dd></div>
+                      <div><dt>Instalação</dt><dd className="acp-num">{dataInstalacaoBR(c.proposta.data_instalacao) || "—"}</dd></div>
+                      <div><dt>Dia de vencimento</dt><dd className="acp-num">{c.proposta.vencimento ? `Dia ${c.proposta.vencimento}` : "—"}</dd></div>
+                      <div><dt>Forma de pagamento</dt><dd>{c.proposta.forma_pagamento || "—"}</dd></div>
+                      <div><dt>OS</dt><dd className="acp-num" title={c.proposta.dados_customizados?.os || undefined}>{c.proposta.dados_customizados?.os || "—"}</dd></div>
+                      {sup.tipo !== "sem" && <div><dt>Suporte</dt><dd style={{ color: sup.meta.color }}>{sup.meta.label}</dd></div>}
+                      {desc.ativo && <div><dt>Desconto</dt><dd style={{ color: "#15803d" }}>{desc.bruto != null ? String(desc.bruto) : "Ativo"}</dd></div>}
+                    </dl>
+                  </section>
+                </div>
 
-              {/* tabela de faturas do cliente */}
-              <div style={{ overflow: "auto", flex: 1 }}>
-                <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 12, minWidth: 980 }}>
-                  <thead style={{ position: "sticky", top: 0, zIndex: 1 }}>
-                    <tr style={{ background: "#f9fafb" }}>
-                      {podeDisparar && <th style={{ width: 36, padding: "10px 12px", borderBottom: "1px solid #e5e7eb" }}></th>}
-                      {["Nº fat.", "Status pagamento", "Detalhamento", "Mês gross", "Mês venc.", "Data venc.", "Data pgto.", "Banco / Opção", "Fraude", "Churn", "Ações"].map(h => (
-                        <th key={h} style={{ padding: "10px 12px", color: "#6b7280", fontSize: 10.5, textAlign: "left", textTransform: "uppercase", letterSpacing: 0.4, fontWeight: 700, borderBottom: "1px solid #e5e7eb", whiteSpace: "nowrap" }}>{h}</th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {faturasCli.map((f: Fatura, i: number) => {
-                      const k = chaveSelecao(f);
-                      const sel = selecionadasFat.has(k);
-                      const cc = corCod(f.codigo_status);
-                      const st = corStatus(f.status_visual);
-                      return (
-                        <tr key={k} style={{ borderTop: "1px solid #f3f4f6", background: sel ? "#eff6ff" : (i % 2 === 0 ? "#fff" : "#fafbfc") }}>
-                          {podeDisparar && (
-                            <td style={{ padding: "10px 12px", textAlign: "center" }}>
-                              <input type="checkbox" checked={sel} onChange={() => toggleSelFat(k)} style={{ cursor: "pointer", width: 15, height: 15, accentColor: "#2563eb" }} />
-                            </td>
-                          )}
-                          <td style={{ padding: "10px 12px", textAlign: "center" }}>
-                            {f.numero_fatura != null
-                              ? <span style={{ background: "#eff6ff", color: "#2563eb", fontWeight: 800, fontSize: 12, padding: "2px 9px", borderRadius: 999 }}>{f.numero_fatura}</span>
-                              : <span style={{ color: "#d1d5db" }}>—</span>}
-                          </td>
-                          <td style={{ padding: "10px 12px", whiteSpace: "nowrap" }}>
-                            <span style={{ background: cc.bg, color: cc.cor, fontWeight: 700, fontSize: 11, padding: "2px 9px", borderRadius: 999 }}>{f.codigo_status || "—"} · {cc.txt}</span>
-                            <div style={{ marginTop: 3 }}>
-                              <span style={{ background: st.bg, color: st.color, border: `1px solid ${st.border}`, borderRadius: 6, padding: "1px 7px", fontSize: 10, fontWeight: 700 }}>{st.label}</span>
-                            </div>
-                          </td>
-                          <td style={{ padding: "10px 12px", color: f.detalhamento ? "#374151" : "#d1d5db", maxWidth: 230, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", fontSize: 11.5 }} title={f.detalhamento || undefined}>{f.detalhamento || "—"}</td>
-                          <td style={{ padding: "10px 12px", whiteSpace: "nowrap", color: f.mes_gross ? "#6b7280" : "#d1d5db" }}>{mesAnoBR(f.mes_gross)}</td>
-                          <td style={{ padding: "10px 12px", whiteSpace: "nowrap", color: "#6b7280" }}>{mesAnoBR(f.data_vencimento)}</td>
-                          <td style={{ padding: "10px 12px", whiteSpace: "nowrap", color: "#1f2937", fontWeight: 600 }}>
-                            {formatData(f.data_vencimento)}
-                            {f.status_visual === "atrasada" && <div style={{ color: "#dc2626", fontSize: 10, fontWeight: 700 }}>🔴 {f.dias_atraso}d atraso</div>}
-                          </td>
-                          <td style={{ padding: "10px 12px", whiteSpace: "nowrap", color: f.data_pagamento ? "#16a34a" : "#d1d5db", fontWeight: f.data_pagamento ? 700 : 400 }}>{f.data_pagamento ? formatData(f.data_pagamento) : "—"}</td>
-                          <td style={{ padding: "10px 12px", whiteSpace: "nowrap", fontSize: 11 }}>
-                            {f.nome_banco && <div style={{ color: "#374151" }}>{f.nome_banco}</div>}
-                            {f.opcao_pagamento && <span style={{ background: "#f5f3ff", color: "#7c3aed", fontWeight: 700, fontSize: 10, padding: "1px 7px", borderRadius: 999 }}>{f.opcao_pagamento}</span>}
-                            {!f.nome_banco && !f.opcao_pagamento && <span style={{ color: "#d1d5db" }}>—</span>}
-                          </td>
-                          <td style={{ padding: "10px 12px", textAlign: "center" }}>
-                            {f.suspensao_fraude == null ? <span style={{ color: "#d1d5db" }}>—</span>
-                              : f.suspensao_fraude ? <span style={{ background: "#fef2f2", color: "#b91c1c", fontWeight: 800, fontSize: 10, padding: "2px 8px", borderRadius: 999 }}>SIM</span>
-                              : <span style={{ color: "#9ca3af", fontSize: 11 }}>não</span>}
-                          </td>
-                          <td style={{ padding: "10px 12px", textAlign: "center" }}>
-                            {f.churn == null ? <span style={{ color: "#d1d5db" }}>—</span>
-                              : f.churn ? <span style={{ background: "#fff7ed", color: "#c2410c", fontWeight: 800, fontSize: 10, padding: "2px 8px", borderRadius: 999 }}>SIM</span>
-                              : <span style={{ color: "#9ca3af", fontSize: 11 }}>não</span>}
-                          </td>
-                          <td style={{ padding: "10px 12px" }}>
-                            <div style={{ display: "flex", gap: 4, flexWrap: "wrap" }}>
-                              {podeMudarStatus ? (
-                                <>
-                                  {STATUS_META[f.status]?.pendencia !== false || f.status === "pendente" ? (
-                                    <button onClick={() => abrirStatus(f, "paga")} title="Marcar como paga"
-                                      style={{ background: "#f0fdf4", color: "#16a34a", border: "1px solid #bbf7d0", borderRadius: 6, padding: "4px 8px", fontSize: 10.5, cursor: "pointer", fontWeight: 700, whiteSpace: "nowrap" }}>✓ Paga</button>
-                                  ) : (
-                                    <button onClick={() => marcarAPagar(f)} title="Reverter status"
-                                      style={{ background: "#fffbeb", color: "#d97706", border: "1px solid #fde68a", borderRadius: 6, padding: "4px 8px", fontSize: 10.5, cursor: "pointer", fontWeight: 700, whiteSpace: "nowrap" }}>↩ A pagar</button>
-                                  )}
-                                  <button onClick={() => abrirStatus(f, "promessa")} title="Mais status"
-                                    style={{ background: "#eff6ff", color: "#2563eb", border: "1px solid #bfdbfe", borderRadius: 6, padding: "4px 8px", fontSize: 10.5, cursor: "pointer", fontWeight: 700, whiteSpace: "nowrap" }}>⚙</button>
-                                </>
-                              ) : (
-                                <span style={{ color: "#9ca3af", fontSize: 10, fontStyle: "italic" }}>leitura</span>
-                              )}
-                            </div>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-
-              {/* rodapé do modal */}
-              <div style={{ padding: "12px 22px", borderTop: "1px solid #e5e7eb", background: "#fafbfc", display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", justifyContent: "space-between" }}>
-                <button onClick={() => { abrirEdicaoCliente(c.proposta); }} style={{ ...btnSecundario, padding: "8px 14px" }}>✏️ Editar cliente</button>
-                {podeDisparar && (
-                  <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
-                    <button onClick={() => abrirEnvioClientes([c], "cliente")}
-                      style={{ ...btnSecundario, padding: "8px 14px", borderColor: "#bfdbfe", color: "#2563eb" }}>
-                      📨 Cobrar cliente
-                    </button>
-                    <button onClick={selecionarTodasDoModal} style={{ ...btnSecundario, padding: "8px 14px" }}>
-                      {faturasCli.every((f: Fatura) => selecionadasFat.has(chaveSelecao(f))) ? "✗ Desmarcar todas" : "✓ Selecionar todas"}
-                    </button>
-                    <button onClick={abrirEnvioCrm} disabled={selecionadasFat.size === 0}
-                      style={{ ...btnPrimario, padding: "8px 16px", opacity: selecionadasFat.size === 0 ? 0.5 : 1, cursor: selecionadasFat.size === 0 ? "not-allowed" : "pointer" }}>
-                      📤 Cobrar {selecionadasFat.size} fatura(s)
-                    </button>
+                {/* C. ciclo de pagamento M1–M3 */}
+                <section className="cc-sec cc-ciclo" aria-labelledby="cc-t-ciclo" data-painel-faturas="1">
+                  <div className="cc-ciclo-cab">
+                    <h3 id="cc-t-ciclo">Ciclo de pagamento</h3>
+                    <div className="cc-progresso" aria-label={`${pagasCiclo} de ${CICLO_COBRANCA} faturas pagas`}>
+                      <span className="acp-num">{pagasCiclo} de {CICLO_COBRANCA} pagas</span>
+                      <span className="cc-segs" aria-hidden="true">{etapas.map(e => <i key={e.m} style={{ background: (e.estado === "paga" ? TOM.paga : e.estado === "vencida" ? TOM.vencida : e.estado === "aberta" ? TOM.aberta : TOM.neutro).barra }} />)}</span>
+                    </div>
                   </div>
-                )}
+                  <div className="cc-fats">{etapas.map(cartao)}</div>
+
+                  {/* E. resumo da cobrança: o que cobrar primeiro × saldo do ciclo */}
+                  <div className="cc-resumo" data-resumo-cobranca="1">
+                    <div className="cc-res-item">
+                      <span className="cc-rot"><Ico n="bandeira" s={13} w={2.4} />Fatura prioritária{prioritaria?.fatura?.numero_fatura ? ` · M${prioritaria.fatura.numero_fatura}` : ""}</span>
+                      {prioritaria ? (<>
+                        <b className="acp-num" style={{ color: prioritaria.tom === "vencido" ? "#b91c1c" : "#0f172a" }}>{prioritaria.valor != null ? formatBRL(prioritaria.valor) : "Valor desconhecido"}</b>
+                        <span className="acp-num cc-res-sub" style={{ color: prioritaria.tom === "vencido" ? "#b91c1c" : prioritaria.tom === "hoje" ? "#b45309" : "#64748b" }}>{prioritaria.data ? `venc. ${dataCompleta(prioritaria.data)}` : "sem data de vencimento"}</span>
+                      </>) : <span className="cc-res-sub" style={{ color: "#15803d", fontWeight: 600 }}>Nenhuma fatura em aberto no ciclo</span>}
+                    </div>
+                    <div className="cc-res-sep" aria-hidden="true" />
+                    <div className="cc-res-item">
+                      <span className="cc-rot">Total em aberto · somente M1 a M3</span>
+                      <b className="acp-num" style={{ color: totalCiclo > 0 ? "#0f172a" : "#94a3b8" }}>{formatBRL(totalCiclo)}</b>
+                      <span className="cc-res-sub">{abertasCiclo.length === 0 ? "nenhuma fatura" : abertasCiclo.length === 1 ? "1 fatura" : `soma de ${abertasCiclo.length} faturas`}</span>
+                    </div>
+                  </div>
+                </section>
+
+                {/* F. negociações · histórico · complementares */}
+                <section className="cc-sec cc-abas-sec">
+                  <div role="tablist" aria-label="Informações do atendimento" className="cc-abas">
+                    {abas.map(a => (
+                      <button key={a.k} role="tab" type="button" id={`cc-tab-${a.k}`} aria-selected={abaPainel === a.k} aria-controls={`cc-pan-${a.k}`} tabIndex={abaPainel === a.k ? 0 : -1} className="cc-aba"
+                        onClick={() => setAbaPainel(a.k)}
+                        onKeyDown={ev => { if (ev.key === "ArrowRight" || ev.key === "ArrowLeft") { const i = abas.findIndex(x => x.k === abaPainel); const n = abas[(i + (ev.key === "ArrowRight" ? 1 : abas.length - 1)) % abas.length]; setAbaPainel(n.k); document.getElementById(`cc-tab-${n.k}`)?.focus(); } }}>
+                        {a.t}{a.n != null && <span className="acp-num cc-aba-n" data-zero={a.n === 0 ? "1" : undefined}>{a.n}</span>}
+                      </button>
+                    ))}
+                  </div>
+                  <div role="tabpanel" id={`cc-pan-${abaPainel}`} aria-labelledby={`cc-tab-${abaPainel}`} className="cc-pan"
+                    data-painel-negociacoes={abaPainel === "neg" ? "1" : undefined} data-painel-historico={abaPainel === "hist" ? "1" : undefined}>
+                    {abaPainel === "neg" && (negociacoes.length === 0 ? (
+                      <p className="cc-vazio-bloco">Nenhuma negociação, promessa ou observação registrada.</p>
+                    ) : (
+                      <ol className="cc-lista">
+                        {negociacoes.map(r => {
+                          const st = STATUS_META[r.status] || STATUS_META.pendente;
+                          return (
+                            <li key={r.proposta_id + "_" + r.numero_referencia}>
+                              <div className="cc-li-cab">
+                                <b style={{ color: st.color }}>{st.label}</b>
+                                <span>Fatura {formatMesExtenso(r.numero_referencia)}</span>
+                                {r.promessa_data && <span style={{ color: "#1d4ed8" }}>Promessa para {formatData(r.promessa_data)}</span>}
+                                <span className="acp-num cc-li-data">{dataHora(r.updated_at)}</span>
+                              </div>
+                              {r.observacoes && <p>{r.observacoes}</p>}
+                              <div className="cc-li-pe">{r.atualizado_por || "Responsável não registrado"}</div>
+                            </li>
+                          );
+                        })}
+                      </ol>
+                    ))}
+                    {abaPainel === "hist" && (chamados.length === 0 ? (
+                      <p className="cc-vazio-bloco">Nenhum atendimento registrado para esta venda.</p>
+                    ) : (
+                      <ol className="cc-lista">
+                        {chamados.map(ch => {
+                          const m = SUPORTE_CRM_META[classificarSuporteCrm(ch.status)];
+                          return (
+                            <li key={ch.id}>
+                              <div className="cc-li-cab">
+                                <b style={{ color: m.color }}>Suporte · {ch.status || m.label}</b>
+                                <span className="acp-num cc-li-data">{dataHora(ch.created_at)}</span>
+                              </div>
+                              {ch.observacoes && <p>{ch.observacoes}</p>}
+                              {ch.pendencia && <p style={{ color: "#7e22ce" }}>Pendência: {ch.pendencia}</p>}
+                              {ch.solucao && <p style={{ color: "#15803d" }}>Resultado: {ch.solucao}</p>}
+                              <div className="cc-li-pe">{ch.criado_por || "Responsável não registrado"}</div>
+                            </li>
+                          );
+                        })}
+                      </ol>
+                    ))}
+                    {abaPainel === "info" && (
+                      <dl className="cc-contrato cc-contrato--info">
+                        <div><dt>Operadora</dt><dd>{c.proposta.operadora || "—"}</dd></div>
+                        <div><dt>Banco / opção</dt><dd>{[faturasCiclo.find(f => f.nome_banco)?.nome_banco, faturasCiclo.find(f => f.opcao_pagamento)?.opcao_pagamento].filter(Boolean).join(" · ") || "—"}</dd></div>
+                        <div><dt>Telefone 3</dt><dd className="acp-num">{telefones[2] || "—"}</dd></div>
+                        {faturasCiclo.filter(f => f.detalhamento).map(f => <div key={f.numero_referencia} style={{ gridColumn: "1 / -1" }}><dt>Detalhamento M{f.numero_fatura}</dt><dd style={{ fontWeight: 500 }}>{f.detalhamento}</dd></div>)}
+                      </dl>
+                    )}
+                    {abaPainel === "info" && faturasCiclo.length > 0 && (
+                      <div className="cc-det-fats" id="cc-det-fats" data-detalhes-faturas="1">
+                        <h4>Detalhes das faturas</h4>
+                        <table>
+                          <thead><tr><th scope="col">Fatura</th><th scope="col">Situação na planilha</th><th scope="col">Sinalizações</th><th scope="col">Origem</th></tr></thead>
+                          <tbody>
+                            {faturasCiclo.map(f => {
+                              const sinais = [f.suspensao_fraude === true && "Fraude", f.churn === true && "Churn", f.insucesso_dacc === true && "Insucesso DACC"].filter(Boolean).join(" · ");
+                              return (
+                                <tr key={f.numero_referencia}>
+                                  <th scope="row">M{f.numero_fatura}</th>
+                                  <td title={f.status_planilha || undefined}>{f.codigo_status ? `${f.codigo_status}${corCod(f.codigo_status) ? ` · ${corCod(f.codigo_status)}` : ""}` : "—"}</td>
+                                  <td>{sinais || "—"}</td>
+                                  <td>{f.daPlanilha ? "Planilha da operadora" : "Gerada pelo sistema"}</td>
+                                </tr>
+                              );
+                            })}
+                          </tbody>
+                        </table>
+                      </div>
+                    )}
+                  </div>
+                </section>
               </div>
+
+              {/* G. rodapé operacional */}
+              {navPendente && (
+                <footer className="cc-rodape cc-rodape--aviso" role="alertdialog" aria-labelledby="cc-conf-t" aria-describedby="cc-conf-d" data-confirmar-nav="1">
+                  <div className="cc-rod-info">
+                    <b id="cc-conf-t">Descartar a seleção deste cliente?</b>
+                    <span id="cc-conf-d" className="acp-num">{selCli.map(f => `M${f.numero_fatura}`).join(", ")} · {formatBRL(valorSel)} marcada{selCli.length === 1 ? "" : "s"} e não cobrada{selCli.length === 1 ? "" : "s"}.</span>
+                  </div>
+                  <button type="button" className="acp-btn" autoFocus onClick={() => setNavPendente(null)}>Continuar neste cliente</button>
+                  <button type="button" className="acp-btn acp-btn--pri" onClick={() => executarNav(navPendente)}>Descartar e abrir {navPendente === proximoId ? "o próximo" : "o anterior"}</button>
+                </footer>
+              )}
+              {podeDisparar && !navPendente && (
+                <footer className="cc-rodape" data-rodape-cobranca="1">
+                  {selCli.length > 0 ? (<>
+                    <div className="cc-rod-info" aria-live="polite">
+                      <b className="acp-num">{selCli.length} fatura{selCli.length === 1 ? "" : "s"} selecionada{selCli.length === 1 ? "" : "s"}</b>
+                      <span className="acp-num">{selCli.map(f => `M${f.numero_fatura}`).join(", ")} · {formatBRL(valorSel)}</span>
+                    </div>
+                    <button type="button" className="acp-btn" onClick={limparSelCli}>Limpar</button>
+                    <button type="button" className="acp-btn acp-btn--pri" onClick={() => abrirEnvioCrm(new Set(selCli.map(chaveSelecao)))}><Ico n="enviar" s={15} /> Cobrar {selCli.length === 1 ? "fatura" : "faturas"}</button>
+                  </>) : (<>
+                    <div className="cc-rod-info" aria-live="polite">
+                      <span>{abertasCiclo.length === 0 ? "Nenhuma fatura em aberto entre M1 e M3." : "Marque “Selecionar” nas faturas para cobrar só elas."}</span>
+                    </div>
+                    <button type="button" className="acp-btn acp-btn--pri" onClick={() => abrirEnvioClientes([clienteCiclo], "cliente")} disabled={abertasCiclo.length === 0 && totalCiclo === 0 && faturasCiclo.every(f => STATUS_META[f.status_visual]?.recebido)}><Ico n="enviar" s={15} /> Cobrar cliente</button>
+                  </>)}
+                </footer>
+              )}
             </div>
           </div>
         );

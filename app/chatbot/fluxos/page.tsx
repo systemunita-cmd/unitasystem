@@ -489,7 +489,7 @@ function PainelProps({ noSel, updateNo, excluirNo, setNos, filasBanco, atendente
   const S = (lbl: string, key: string, opts: {value:string;label:string}[]) => (
     <div key={`${id}-${key}`}>
       <label style={LS}>{lbl}</label>
-      <select value={d[key]||opts[0]?.value} onChange={e => u({[key]: e.target.value})} style={IS}>
+      <select className="u-select" value={d[key]||opts[0]?.value} onChange={e => u({[key]: e.target.value})} style={IS}>
         {opts.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
       </select>
     </div>
@@ -636,7 +636,7 @@ function PainelProps({ noSel, updateNo, excluirNo, setNos, filasBanco, atendente
     ];
     const atual = opcoes.find(o => o.value === valor) || opcoes[0];
     return (
-      <select
+      <select className="u-select"
         value={valor}
         onChange={e => onChange(e.target.value)}
         style={{
@@ -1041,7 +1041,7 @@ function PainelProps({ noSel, updateNo, excluirNo, setNos, filasBanco, atendente
       // O usuário escolhe pelo label/preview do bloco; o que vai pro banco continua sendo o id (UID).
       return <div>
         <label style={LS}>{noSel.tipo === "pular" ? "Pular PARA o bloco:" : "Retornar PARA o bloco:"}</label>
-        <select value={d.alvo||""} onChange={e => u({alvo: e.target.value})} style={IS}>
+        <select className="u-select" value={d.alvo||""} onChange={e => u({alvo: e.target.value})} style={IS}>
           <option value="">— Selecione um bloco —</option>
           {nos
             .filter(n => n.id !== noSel.id)
@@ -1241,7 +1241,7 @@ function saida(obj) {
                 </p>
               </div>
             ) : (
-              <select value={d.fila||""} onChange={e => u({fila: e.target.value})} style={IS}>
+              <select className="u-select" value={d.fila||""} onChange={e => u({fila: e.target.value})} style={IS}>
                 <option value="">Selecione uma fila...</option>
                 {filasBanco.map(f => (
                   <option key={f.id} value={f.nome}>📋 {f.nome}{f.conexao ? ` (${f.conexao})` : ""}</option>
@@ -1263,7 +1263,7 @@ function saida(obj) {
                 </p>
               </div>
             ) : (
-              <select
+              <select className="u-select"
                 value={d.atendente_email||""}
                 onChange={e => {
                   const at = atendentesBanco.find(a => a.email === e.target.value);
@@ -1390,7 +1390,7 @@ function saida(obj) {
                   <span style={{color:"#9ca3af",fontSize:11,flex:"0 0 130px",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}
                     title={c.label}>{c.label}</span>
                   <span style={{color:"#e5e7eb",fontSize:11}}>←</span>
-                  <select value={mapeamento[c.key] || ""} onChange={e => updateMap(c.key, e.target.value)}
+                  <select className="u-select u-select--sm" value={mapeamento[c.key] || ""} onChange={e => updateMap(c.key, e.target.value)}
                     style={{...IS,flex:1,fontSize:11,padding:"5px 8px"}}>
                     <option value="">— sem mapeamento —</option>
                     {variaveisDoFluxo.map(v => (
@@ -2001,7 +2001,8 @@ export default function FluxosPage() {
     <div style={{display:"flex",height:"100vh",fontFamily:"Arial,sans-serif",background:"#f8fafc",color:"#1f2937"}}>
       <div style={{width:230,background:"#ffffff",borderRight:"1px solid #e5e7eb",display:"flex",flexDirection:"column",padding:14,gap:6,boxShadow:"2px 0 8px rgba(0,0,0,0.04)"}}>
         <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:16,padding:"4px 8px"}}>
-          <img src="/logo1.png" alt="Wolf" style={{width:32}}/>
+          {/* 09/12/2026: /logo1.png não existe (imagem quebrada). Marca "U" do Grupo Unita, igual ao menu do CRM. */}
+          <div aria-hidden="true" style={{width:32,height:32,borderRadius:9,background:"linear-gradient(135deg, #1e40af 0%, #2563eb 50%, #3b82f6 100%)",color:"#ffffff",fontWeight:800,fontSize:15,display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}}>U</div>
           <span style={{color:"#1f2937",fontWeight:"700",fontSize:14}}>Wolf Chatbot</span>
         </div>
         <button onClick={()=>router.push("/chatbot")}
@@ -2081,7 +2082,7 @@ export default function FluxosPage() {
                 <input placeholder="Objetivo" value={form.descricao} onChange={e=>setForm({...form,descricao:e.target.value})} style={IS}/>
               </div>
               <div><label style={{...LS,fontSize:11}}>Quando Ativar</label>
-                <select value={form.trigger_tipo} onChange={e=>setForm({...form,trigger_tipo:e.target.value})} style={IS}>
+                <select className="u-select" value={form.trigger_tipo} onChange={e=>setForm({...form,trigger_tipo:e.target.value})} style={IS}>
                   <option value="qualquer_mensagem">Qualquer mensagem</option>
                   <option value="palavra_chave">Palavra-chave</option>
                   <option value="primeiro_contato">Primeiro contato</option>

@@ -309,7 +309,7 @@ export function ConfigVendasPlanos({ isMobile, cardStyle, IS, podeGerenciar }: P
                       </td>
                       <td style={td} data-col="categoria">
                         {podeGerenciar ? (
-                          <select aria-label={`Categoria de ${l.nome}`} value={l.categoria ?? ""} onChange={e => e.target.value && trocarCategoria(l, e.target.value as Categoria)}
+                          <select className="u-select u-select--cor u-select--sm" aria-label={`Categoria de ${l.nome}`} value={l.categoria ?? ""} onChange={e => e.target.value && trocarCategoria(l, e.target.value as Categoria)}
                             style={{ ...IS, padding: "5px 8px", fontSize: 12, width: "auto", minWidth: 150, borderColor: l.categoria ? "#e2e8f0" : "#fca5a5", background: l.categoria ? "#fff" : "#fef2f2" }}>
                             {!l.categoria && <option value="">Sem categoria</option>}
                             <option value="fibra">Fibra</option>

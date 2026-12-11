@@ -367,7 +367,7 @@ export function DocumentosSection() {
           onChange={(e) => setBusca(e.target.value)}
           style={{ ...inputStyle, flex: "1 1 280px", maxWidth: 460, borderRadius: 20 }}
         />
-        <select
+        <select className="u-select"
           value={filtro}
           onChange={(e) => setFiltro(e.target.value as any)}
           style={{ ...inputStyle, maxWidth: 200 }}
@@ -575,7 +575,7 @@ export function DocumentosSection() {
                 />
               </Campo>
               <Campo label="Tipo de documento">
-                <select value={form.tipo} onChange={(e) => set("tipo", e.target.value)} style={inputStyle}>
+                <select className="u-select" value={form.tipo} onChange={(e) => set("tipo", e.target.value)} style={inputStyle}>
                   {TIPOS.map((t) => (
                     <option key={t} value={t}>
                       {t}

@@ -1265,7 +1265,7 @@ export default function Vendas() {
 
     if (c.tipo === "checkbox") {
       return (
-        <select value={val} onChange={e => setarFiltroColuna(c.slug, e.target.value)} style={filtroInputStyle}>
+        <select className="u-select u-select--sm" value={val} onChange={e => setarFiltroColuna(c.slug, e.target.value)} style={filtroInputStyle}>
           <option value="">Todos</option>
           <option value="sim">Sim</option>
           <option value="nao">Não</option>
@@ -1282,7 +1282,7 @@ export default function Vendas() {
         .filter(u => u.email || u.nome)
         .sort((a, b) => (a.nome || a.email || "").localeCompare(b.nome || b.email || ""));
       return (
-        <select value={val} onChange={e => setarFiltroColuna(c.slug, e.target.value)} style={filtroInputStyle} aria-label="Filtrar vendedor">
+        <select className="u-select u-select--sm" value={val} onChange={e => setarFiltroColuna(c.slug, e.target.value)} style={filtroInputStyle} aria-label="Filtrar vendedor">
           <option value="">{rotuloTodos}</option>
           {vendedoresCadastrados.map(u => (
             <option key={u.email || u.nome} value={u.email || u.nome}>
@@ -1321,7 +1321,7 @@ export default function Vendas() {
         return op;
       };
       return (
-        <select value={val} onChange={e => setarFiltroColuna(c.slug, e.target.value)} style={filtroInputStyle} aria-label={`Filtrar ${c.label}`}>
+        <select className="u-select u-select--sm" value={val} onChange={e => setarFiltroColuna(c.slug, e.target.value)} style={filtroInputStyle} aria-label={`Filtrar ${c.label}`}>
           <option value="">{rotuloTodos}</option>
           {distintos.map(op => <option key={op} value={op}>{rotulo(op)}</option>)}
         </select>
@@ -2833,7 +2833,7 @@ export default function Vendas() {
   const selectExtra = (chave: string, rotulo: string, opcoes: [string, string][]) => (
     <div key={chave} style={{ display: "grid", gap: 3 }}>
       <span style={{ fontSize: 9.5, fontWeight: 800, color: "#64748b", textTransform: "uppercase", letterSpacing: 0.4, marginTop: 2 }}>{rotulo}</span>
-      <select data-filtro={chave.replace(/^__/, "")} aria-label={`Filtrar ${rotulo}`} value={filtrosColuna[chave] || ""} onChange={e => setarFiltroColuna(chave, e.target.value)} style={filtroInputStyle}>
+      <select className="u-select u-select--sm" data-filtro={chave.replace(/^__/, "")} aria-label={`Filtrar ${rotulo}`} value={filtrosColuna[chave] || ""} onChange={e => setarFiltroColuna(chave, e.target.value)} style={filtroInputStyle}>
         <option value="">Todos</option>
         {opcoes.map(([v, t]) => <option key={v} value={v}>{t}</option>)}
       </select>
@@ -2884,7 +2884,7 @@ export default function Vendas() {
                           const valSup = filtrosColuna["__suporte"] ?? "";
                           const metaSup = valSup ? SUPORTE_STATUS_META[valSup] : { cor: "#2563eb", bg: "#eff6ff", border: "#bfdbfe" };
                           return (
-                            <select value={valSup} onChange={e => setarFiltroColuna("__suporte", e.target.value)}
+                            <select className="u-select u-select--sm" value={valSup} onChange={e => setarFiltroColuna("__suporte", e.target.value)}
                               style={{
                                 ...filtroInputStyle,
                                 background: metaSup.bg,
@@ -2903,7 +2903,7 @@ export default function Vendas() {
                       : c.slug === "status_venda"
                         ? <div style={{ display: "grid", gap: 4 }}>
                             {renderFiltroColuna(c)}
-                            {motivosReprovacao && <select data-filtro="motivo_reprovacao" aria-label="Filtrar motivo da reprovação" value={filtrosColuna.__motivo_reprovacao || ""}
+                            {motivosReprovacao && <select className="u-select u-select--sm" data-filtro="motivo_reprovacao" aria-label="Filtrar motivo da reprovação" value={filtrosColuna.__motivo_reprovacao || ""}
                               onChange={e => setarFiltroColuna("__motivo_reprovacao", e.target.value)} style={filtroInputStyle}>
                               <option value="">Motivo: todos</option>
                               <option value="__sem">Reprovada sem motivo</option>
@@ -2922,7 +2922,7 @@ export default function Vendas() {
   // 📱 14/11/2026: filtros gerais da barra de cima viram funções — no computador ficam na barra,
   //    no celular vão para o bloco "Geral" do painel Filtros (a barra fica só com busca + período).
   const elFiltroStatus = () => (
-    <select value={filtroStatus} onChange={e => setFiltroStatus(e.target.value)} style={{ ...inputStyle, maxWidth: 220 }}
+    <select className="u-select" value={filtroStatus} onChange={e => setFiltroStatus(e.target.value)} style={{ ...inputStyle, maxWidth: 220 }}
       disabled={!cargaCompleta} title={!cargaCompleta ? "Aguarde: carregando as demais vendas" : undefined}>
       <option value="todos">Status: Todos</option>
       {statusOpcoesFiltro.map(s => <option key={s} value={s}>{statusMeta(s).emoji} {s}</option>)}
@@ -2987,7 +2987,7 @@ export default function Vendas() {
     </div>
   );
   const elFiltroModif = () => (
-    <select value={filtroModif} onChange={e => setFiltroModif(e.target.value as "qualquer" | "hoje" | "7d" | "30d")}
+    <select className="u-select" value={filtroModif} onChange={e => setFiltroModif(e.target.value as "qualquer" | "hoje" | "7d" | "30d")}
       style={{ ...inputStyle, maxWidth: 250, borderColor: filtroModif !== "qualquer" ? "#bfdbfe" : "#e5e7eb", background: filtroModif !== "qualquer" ? "#eff6ff" : "#ffffff", fontWeight: filtroModif !== "qualquer" ? 700 : 400 }}>
       <option value="qualquer">🕘 Modificação: qualquer data</option>
       <option value="hoje">🕘 Modificadas hoje</option>
@@ -3666,7 +3666,7 @@ export default function Vendas() {
               }}>
                 <span style={{ fontSize: 14, lineHeight: 1 }}>🎯</span>
                 <span style={{ color: "#6b7280", fontSize: 10, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.5, whiteSpace: "nowrap" }}>Equipe</span>
-                <select value={filaFiltro} onChange={e => setFilaFiltro(e.target.value)}
+                <select className="u-select u-select--sem-borda" value={filaFiltro} onChange={e => setFilaFiltro(e.target.value)}
                   style={{ background: "transparent", border: "none", outline: "none", color: filaFiltro ? "#2563eb" : "#1f2937", fontSize: 13, fontWeight: 700, cursor: "pointer", padding: "4px 0", minWidth: 130 }}>
                   <option value="">🌐 Todas as equipes</option>
                   {filasDoPdv.map(f => <option key={f.id} value={f.id}>{f.nome}</option>)}
@@ -3680,7 +3680,7 @@ export default function Vendas() {
             if (!opcoes.length) return null;
             return <div style={{display:"flex",alignItems:"center",gap:8,background:filaOperacionalFiltro?"#f0f9ff":"#fff",border:"1px solid #bae6fd",borderRadius:12,padding:"6px 12px"}}>
               <span>📥</span><span style={{fontSize:10,fontWeight:700,textTransform:"uppercase"}}>Fila</span>
-              <select value={filaOperacionalFiltro} onChange={e=>setFilaOperacionalFiltro(e.target.value)} style={{border:"none",outline:"none",fontSize:13,fontWeight:700,background:"transparent"}}>
+              <select className="u-select u-select--sem-borda" value={filaOperacionalFiltro} onChange={e=>setFilaOperacionalFiltro(e.target.value)} style={{border:"none",outline:"none",fontSize:13,fontWeight:700,background:"transparent"}}>
                 <option value="">Todas as filas</option>{opcoes.map(f=><option key={f.id} value={f.id}>{f.nome}</option>)}
               </select>
             </div>;

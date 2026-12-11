@@ -396,7 +396,7 @@ export function FuncionariosSection() {
           onChange={(e) => setBusca(e.target.value)}
           style={{ ...inputStyle, flex: "1 1 280px", maxWidth: 460, borderRadius: 20 }}
         />
-        <select
+        <select className="u-select"
           value={filtroDepto}
           onChange={(e) => setFiltroDepto(e.target.value)}
           style={{ ...inputStyle, maxWidth: 200 }}
@@ -409,7 +409,7 @@ export function FuncionariosSection() {
           ))}
         </select>
         {equipes.length > 0 && (
-          <select
+          <select className="u-select"
             value={filtroEquipe}
             onChange={(e) => setFiltroEquipe(e.target.value)}
             style={{ ...inputStyle, maxWidth: 200 }}
@@ -422,7 +422,7 @@ export function FuncionariosSection() {
             ))}
           </select>
         )}
-        <select
+        <select className="u-select"
           value={filtroStatus}
           onChange={(e) => setFiltroStatus(e.target.value)}
           style={{ ...inputStyle, maxWidth: 180 }}
@@ -738,7 +738,7 @@ export function FuncionariosSection() {
                 />
               </Campo>
               <Campo label="Departamento" obrigatorio>
-                <select
+                <select className="u-select"
                   value={form.departamento}
                   onChange={(e) => set("departamento", e.target.value)}
                   style={inputStyle}
@@ -757,7 +757,7 @@ export function FuncionariosSection() {
                 )}
               </Campo>
               <Campo label="Equipe / Empresa" obrigatorio>
-                <select
+                <select className="u-select"
                   value={form.equipe_id}
                   onChange={(e) => set("equipe_id", e.target.value)}
                   style={inputStyle}
@@ -822,18 +822,18 @@ export function FuncionariosSection() {
                 {[{tipo:"VT",ativo:"vt_ativo",periodicidade:"vt_periodicidade",valor:"vt_valor",dias:"vt_dias"},{tipo:"VA / VR",ativo:"va_ativo",periodicidade:"va_periodicidade",valor:"va_valor",dias:"va_dias"}].map((b:any)=>(
                   <div key={b.tipo} style={{ display:"grid", gridTemplateColumns:"110px 1fr 1fr 1fr", gap:10, alignItems:"end", background:"#f8fafc", padding:12, borderRadius:10, marginBottom:10 }}>
                     <label style={{display:"flex",gap:7,alignItems:"center",fontSize:12,fontWeight:800}}><input type="checkbox" checked={(beneficiosForm as any)[b.ativo]} onChange={(e)=>setBeneficiosForm(v=>({...v,[b.ativo]:e.target.checked}))}/>{b.tipo}</label>
-                    <Campo label="Periodicidade"><select disabled={!(beneficiosForm as any)[b.ativo]} value={(beneficiosForm as any)[b.periodicidade]} onChange={(e)=>setBeneficiosForm(v=>({...v,[b.periodicidade]:e.target.value}))} style={inputStyle}><option value="diario">Valor diário</option><option value="mensal">Valor mensal</option></select></Campo>
+                    <Campo label="Periodicidade"><select className="u-select" disabled={!(beneficiosForm as any)[b.ativo]} value={(beneficiosForm as any)[b.periodicidade]} onChange={(e)=>setBeneficiosForm(v=>({...v,[b.periodicidade]:e.target.value}))} style={inputStyle}><option value="diario">Valor diário</option><option value="mensal">Valor mensal</option></select></Campo>
                     <Campo label="Valor (R$)"><input disabled={!(beneficiosForm as any)[b.ativo]} type="number" min="0" step="0.01" value={(beneficiosForm as any)[b.valor] || ""} onChange={(e)=>setBeneficiosForm(v=>({...v,[b.valor]:Number(e.target.value)}))} style={inputStyle}/></Campo>
                     <Campo label="Dias úteis"><input disabled={!(beneficiosForm as any)[b.ativo] || (beneficiosForm as any)[b.periodicidade]==="mensal"} type="number" min="1" value={(beneficiosForm as any)[b.dias]} onChange={(e)=>setBeneficiosForm(v=>({...v,[b.dias]:Number(e.target.value)}))} style={inputStyle}/></Campo>
                   </div>
                 ))}
                 <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:10}}>
                   <Campo label="Linha / trajeto do VT"><input disabled={!beneficiosForm.vt_ativo} value={beneficiosForm.vt_linha} onChange={(e)=>setBeneficiosForm(v=>({...v,vt_linha:e.target.value}))} style={inputStyle}/></Campo>
-                  <Campo label="Tipo do benefício alimentar"><select disabled={!beneficiosForm.va_ativo} value={beneficiosForm.va_modalidade} onChange={(e)=>setBeneficiosForm(v=>({...v,va_modalidade:e.target.value}))} style={inputStyle}><option>Alimentação</option><option>Refeição</option></select></Campo>
+                  <Campo label="Tipo do benefício alimentar"><select className="u-select" disabled={!beneficiosForm.va_ativo} value={beneficiosForm.va_modalidade} onChange={(e)=>setBeneficiosForm(v=>({...v,va_modalidade:e.target.value}))} style={inputStyle}><option>Alimentação</option><option>Refeição</option></select></Campo>
                 </div>
               </div>
               <Campo label="Status" full>
-                <select
+                <select className="u-select"
                   value={form.status}
                   onChange={(e) => set("status", e.target.value as Status)}
                   style={inputStyle}
@@ -846,7 +846,7 @@ export function FuncionariosSection() {
                 </select>
               </Campo>
               <Campo label="Usuário do sistema (login para bater ponto)" full obrigatorio>
-                <select
+                <select className="u-select"
                   value={form.user_email}
                   onChange={(e) => set("user_email", e.target.value)}
                   style={inputStyle}

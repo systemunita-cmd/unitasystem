@@ -444,7 +444,7 @@ export function ContratosSection() {
               </Campo>
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14 }}>
                 <Campo label="Tipo">
-                  <select value={form.tipo} onChange={(e) => set("tipo", e.target.value)} style={inputStyle}>
+                  <select className="u-select" value={form.tipo} onChange={(e) => set("tipo", e.target.value)} style={inputStyle}>
                     {TIPOS.map((t) => (
                       <option key={t} value={t}>
                         {t}
@@ -453,7 +453,7 @@ export function ContratosSection() {
                   </select>
                 </Campo>
                 <Campo label="Status">
-                  <select
+                  <select className="u-select"
                     value={form.status}
                     onChange={(e) => set("status", e.target.value as StatusC)}
                     style={inputStyle}

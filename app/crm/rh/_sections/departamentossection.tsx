@@ -225,13 +225,13 @@ export function DepartamentosSection() {
               </div>
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14 }}>
                 <Campo label="Equipe / Empresa">
-                  <select value={form.equipeId} onChange={e => { set("equipeId", e.target.value); set("filaId", ""); }} style={inputStyle}>
+                  <select className="u-select" value={form.equipeId} onChange={e => { set("equipeId", e.target.value); set("filaId", ""); }} style={inputStyle}>
                     <option value="">— Sem equipe —</option>
                     {equipes.map(eq => <option key={eq.id} value={String(eq.id)}>{eq.nome}</option>)}
                   </select>
                 </Campo>
                 <Campo label="Fila">
-                  <select value={form.filaId} onChange={e => set("filaId", e.target.value)} style={inputStyle}>
+                  <select className="u-select" value={form.filaId} onChange={e => set("filaId", e.target.value)} style={inputStyle}>
                     <option value="">— Sem fila —</option>
                     {filasDisponiveis.map(f => <option key={f.id} value={String(f.id)}>{f.nome}</option>)}
                   </select>

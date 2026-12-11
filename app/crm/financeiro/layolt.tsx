@@ -1050,7 +1050,7 @@ export function OperadorasSection() {
                   />
                 </O_Campo>
                 <O_Campo label="Categoria">
-                  <select value={form.categoria} onChange={(e) => set("categoria", e.target.value)} style={O_inputStyle}>
+                  <select className="u-select" value={form.categoria} onChange={(e) => set("categoria", e.target.value)} style={O_inputStyle}>
                     <option value="">Selecione uma categoria</option>
                     {form.categoria && !categorias.includes(form.categoria) && <option value={form.categoria}>{form.categoria}</option>}
                     {categorias.map((categoria) => <option key={categoria} value={categoria}>{categoria}</option>)}
@@ -1081,14 +1081,14 @@ export function OperadorasSection() {
                   <input type="month" value={form.competencia} onChange={(e) => set("competencia", e.target.value)} style={O_inputStyle} />
                 </O_Campo>
                 <O_Campo label="Status">
-                  <select value={form.status} onChange={(e) => set("status", e.target.value)} style={O_inputStyle}>
+                  <select className="u-select" value={form.status} onChange={(e) => set("status", e.target.value)} style={O_inputStyle}>
                     <option value="pendente">A receber</option>
                     <option value="pago">Já recebido</option>
                   </select>
                 </O_Campo>
               </div>
               <O_Campo label="Centro de custo">
-                <select value={form.centro_custo} onChange={(e) => set("centro_custo", e.target.value)} style={O_inputStyle}>
+                <select className="u-select" value={form.centro_custo} onChange={(e) => set("centro_custo", e.target.value)} style={O_inputStyle}>
                   <option value="">Sem centro de custo</option>
                   {form.centro_custo && !centros.includes(form.centro_custo) && <option value={form.centro_custo}>{form.centro_custo}</option>}
                   {centros.map((centro) => <option key={centro} value={centro}>{centro}</option>)}
@@ -1676,7 +1676,7 @@ export function DespesasSection() {
           <span style={{ color: D_COR_TEXTO, fontSize: 13, fontWeight: 700 }}>
             Lançar a folha do mês como despesa:
           </span>
-          <select
+          <select className="u-select u-select--sm"
             value={compFolha}
             onChange={(e) => setCompFolha(e.target.value)}
             style={{
@@ -1992,7 +1992,7 @@ export function DespesasSection() {
               </D_Campo>
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14 }}>
                 <D_Campo label="Tipo de despesa">
-                  <select
+                  <select className="u-select"
                     value={form.categoria}
                     onChange={(e) => set("categoria", e.target.value)}
                     style={D_inputStyle}
@@ -2028,13 +2028,13 @@ export function DespesasSection() {
                 </D_Campo>
               </div>
               <D_Campo label="Status">
-                <select value={form.status} onChange={(e) => set("status", e.target.value)} style={D_inputStyle}>
+                <select className="u-select" value={form.status} onChange={(e) => set("status", e.target.value)} style={D_inputStyle}>
                   <option value="pendente">A pagar</option>
                   <option value="pago">Já pago</option>
                 </select>
               </D_Campo>
               <D_Campo label="Centro de custo">
-                <select value={form.centro_custo} onChange={(e) => set("centro_custo", e.target.value)} style={D_inputStyle}>
+                <select className="u-select" value={form.centro_custo} onChange={(e) => set("centro_custo", e.target.value)} style={D_inputStyle}>
                   <option value="">Sem centro de custo</option>
                   {form.centro_custo && !centros.includes(form.centro_custo) && <option value={form.centro_custo}>{form.centro_custo}</option>}
                   {centros.map((centro) => <option key={centro} value={centro}>{centro}</option>)}
@@ -2352,7 +2352,7 @@ export function FolhaSection() {
           </div>
         </div>
         {comps.length > 0 && (
-          <select
+          <select className="u-select"
             value={comp}
             onChange={(e) => setComp(e.target.value)}
             style={{
@@ -2868,6 +2868,7 @@ export default function FinanceiroLayolt() {
         .financeiro-content button:active:not(:disabled) { transform:translateY(1px); box-shadow:0 1px 0 rgba(15,23,42,.10),0 3px 8px rgba(15,23,42,.08)!important; }
         .financeiro-content button:disabled { opacity:.52; cursor:not-allowed!important; box-shadow:none!important; }
         .financeiro-content button:not([style]) { background:linear-gradient(180deg,#7fb095 0%,#5b8f74 100%); color:#fff; border:1px solid #365f4b; padding:9px 14px; }
+        .financeiro-content { --u-foco:#5b8f74; --u-foco-anel:rgba(91,143,116,.30); }  /* 10/12/2026: seletores .u-select seguem o foco verde do Financeiro */
         .financeiro-content input:not([type=checkbox]):not([type=radio]),.financeiro-content select,.financeiro-content textarea { min-height:42px; border:1px solid #cbd5e1!important; border-radius:10px!important; background:#fff!important; color:#0f172a!important; box-shadow:0 1px 2px rgba(15,23,42,.04),inset 0 1px 1px rgba(15,23,42,.025); transition:border-color .15s ease,box-shadow .15s ease!important; }
         .financeiro-content input:focus,.financeiro-content select:focus,.financeiro-content textarea:focus { outline:none!important; border-color:#7fb095!important; box-shadow:0 0 0 3px rgba(127,176,149,.16)!important; }
         .financeiro-content input[type=file] { padding:4px!important; color:#64748b!important; }

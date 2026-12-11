@@ -2513,29 +2513,29 @@ export function ChatSection({ modoCobranca = false, moduloFiltro = null, numeroA
               {temFiltroAtivo && <button onClick={limparFiltros} style={{ background: "none", border: "none", color: "#dc2626", fontSize: 11, cursor: "pointer" }}>✕ Limpar</button>}
             </div>
             {/* 🆕 FILTRO DE TEMPO — primeira opção, mais usado */}
-            <select value={filtroTempo} onChange={e => setFiltroTempo(e.target.value as any)} style={{ ...inputSm, background: ehClaro ? "#ffffff" : "#dcfce7", border: ehClaro ? `1px solid ${tema.bordaSutil}` : "none", color: tema.textoForte }}>
+            <select className="u-select" value={filtroTempo} onChange={e => setFiltroTempo(e.target.value as any)} style={{ ...inputSm, background: ehClaro ? "#ffffff" : "#dcfce7", border: ehClaro ? `1px solid ${tema.bordaSutil}` : "none", color: tema.textoForte }}>
               <option value="tudo">⏰ Mostrar tudo (sem filtro de tempo)</option>
               <option value="sem_resposta">⚠️ Não respondidos ainda</option>
               <option value="ultima_hora">🕐 Última hora</option>
               <option value="ultimos_15min">⚡ Últimos 15 minutos</option>
             </select>
             {canais.length > 1 && (
-              <select value={filtroCanal} onChange={e => setFiltroCanal(e.target.value)} style={{ ...inputSm, background: ehClaro ? "#ffffff" : "#dcfce7", border: ehClaro ? `1px solid ${tema.bordaSutil}` : "none", color: tema.textoForte }}>
+              <select className="u-select" value={filtroCanal} onChange={e => setFiltroCanal(e.target.value)} style={{ ...inputSm, background: ehClaro ? "#ffffff" : "#dcfce7", border: ehClaro ? `1px solid ${tema.bordaSutil}` : "none", color: tema.textoForte }}>
                 <option value="todos">📡 Todos os canais</option>
                 {canais.map(c => <option key={c.id} value={String(c.id)}>{c.tipo === "waba" ? "🔗" : "📱"} {c.nome}</option>)}
               </select>
             )}
-            <select value={filtroFila} onChange={e => setFiltroFila(e.target.value)} style={{ ...inputSm, background: ehClaro ? "#ffffff" : "#dcfce7", border: ehClaro ? `1px solid ${tema.bordaSutil}` : "none", color: tema.textoForte }}>
+            <select className="u-select" value={filtroFila} onChange={e => setFiltroFila(e.target.value)} style={{ ...inputSm, background: ehClaro ? "#ffffff" : "#dcfce7", border: ehClaro ? `1px solid ${tema.bordaSutil}` : "none", color: tema.textoForte }}>
               <option value="todas">Todas as filas</option>
               {filas.map(f => <option key={f} value={f}>{f}</option>)}
             </select>
             {podeVerTudo && (
-              <select value={filtroAtendente} onChange={e => setFiltroAtendente(e.target.value)} style={{ ...inputSm, background: ehClaro ? "#ffffff" : "#dcfce7", border: ehClaro ? `1px solid ${tema.bordaSutil}` : "none", color: tema.textoForte }}>
+              <select className="u-select" value={filtroAtendente} onChange={e => setFiltroAtendente(e.target.value)} style={{ ...inputSm, background: ehClaro ? "#ffffff" : "#dcfce7", border: ehClaro ? `1px solid ${tema.bordaSutil}` : "none", color: tema.textoForte }}>
                 <option value="todos">Todos os atendentes</option>
                 {atendentesEmails.map(a => <option key={a} value={a}>{a === "BOT" ? "🤖 BOT" : "👤 " + nomeDoAtendente(a)}</option>)}
               </select>
             )}
-            <select value={filtroEtiqueta} onChange={e => setFiltroEtiqueta(e.target.value)} style={{ ...inputSm, background: ehClaro ? "#ffffff" : "#dcfce7", border: ehClaro ? `1px solid ${tema.bordaSutil}` : "none", color: tema.textoForte }}>
+            <select className="u-select" value={filtroEtiqueta} onChange={e => setFiltroEtiqueta(e.target.value)} style={{ ...inputSm, background: ehClaro ? "#ffffff" : "#dcfce7", border: ehClaro ? `1px solid ${tema.bordaSutil}` : "none", color: tema.textoForte }}>
               <option value="todas">Todas as etiquetas</option>
               {etiquetasWorkspace.map(et => <option key={et.id} value={et.id.toString()}>{et.icone} {et.nome}</option>)}
             </select>
@@ -3205,7 +3205,7 @@ export function ChatSection({ modoCobranca = false, moduloFiltro = null, numeroA
                     </p>
                   </div>
                 ) : (
-                  <select value={templateEscolhido?.id || ""}
+                  <select className="u-select" value={templateEscolhido?.id || ""}
                     onChange={e => { const t = templatesDoCanal.find(tpl => tpl.id === parseInt(e.target.value)); setTemplateEscolhido(t || null); setTemplateVars({}); }}
                     style={{ width: "100%", background: "#f3f4f6", border: "1px solid #374045", borderRadius: 8, padding: "10px 12px", color: "#1f2937", fontSize: 13 }}>
                     <option value="">— Selecione um template —</option>
@@ -3357,7 +3357,7 @@ export function ChatSection({ modoCobranca = false, moduloFiltro = null, numeroA
               <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
                 <div>
                   <label style={{ color: "#6b7280", fontSize: 10, textTransform: "uppercase", display: "block", marginBottom: 4 }}>Etapa</label>
-                  <select value={atendimentoAtivo.funil_etapa || ""} onChange={e => salvarCampoContato("funil_etapa", e.target.value)} style={inputSm}>
+                  <select className="u-select" value={atendimentoAtivo.funil_etapa || ""} onChange={e => salvarCampoContato("funil_etapa", e.target.value)} style={inputSm}>
                     <option value="">Sem etapa</option>
                     {funilEtapas.length > 0 ? (
                       funilEtapas.map(et => (

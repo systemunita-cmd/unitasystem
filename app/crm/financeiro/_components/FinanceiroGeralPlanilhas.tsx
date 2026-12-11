@@ -167,14 +167,14 @@ export function FinanceiroGeralPlanilhas() {
   const renderManual = () => <div className="fg-manual">
     <div className="fg-aviso"><b>Novo lançamento.</b> Preencha a linha financeira como na planilha mensal. Os campos automáticos continuam vindo do CRM, RH e cobrança.</div>
     <div className="fg-form-grid">
-      <label>TIPO<select value={manual.tipo} onChange={e=>setManual({...manual,tipo:e.target.value as ManualForm["tipo"]})}><option value="pagar">Saída / despesa</option><option value="receber">Entrada / recebimento</option></select></label>
+      <label>TIPO<select className="u-select" value={manual.tipo} onChange={e=>setManual({...manual,tipo:e.target.value as ManualForm["tipo"]})}><option value="pagar">Saída / despesa</option><option value="receber">Entrada / recebimento</option></select></label>
       <label className="fg-form-descricao">DESCRIÇÃO *<input value={manual.descricao} onChange={e=>setManual({...manual,descricao:e.target.value})} placeholder="Ex.: aluguel, fornecedor, recebimento" /></label>
       <label>VENCIMENTO *<input type="date" value={manual.vencimento} onChange={e=>setManual({...manual,vencimento:e.target.value})} /></label>
       <label>PAGAMENTO<input type="date" value={manual.pago_em} onChange={e=>setManual({...manual,pago_em:e.target.value})} disabled={manual.status!=="pago"} /></label>
       <label>VALOR (R$) *<input type="number" min="0" step="0.01" value={manual.valor} onChange={e=>setManual({...manual,valor:e.target.value})} /></label>
       <label>JUROS / MULTA<input type="number" min="0" step="0.01" value={manual.juros_multa} onChange={e=>setManual({...manual,juros_multa:e.target.value})} /></label>
-      <label>SITUAÇÃO<select value={manual.status} onChange={e=>setManual({...manual,status:e.target.value as ManualForm["status"]})}><option value="pendente">Previsto / pendente</option><option value="pago">Realizado / pago</option></select></label>
-      <label>CAIXA<select value={manual.grupo} onChange={e=>setManual({...manual,grupo:e.target.value as ManualForm["grupo"]})}><option value="empresa">Empresa</option><option value="pessoal">Pessoal</option></select></label>
+      <label>SITUAÇÃO<select className="u-select" value={manual.status} onChange={e=>setManual({...manual,status:e.target.value as ManualForm["status"]})}><option value="pendente">Previsto / pendente</option><option value="pago">Realizado / pago</option></select></label>
+      <label>CAIXA<select className="u-select" value={manual.grupo} onChange={e=>setManual({...manual,grupo:e.target.value as ManualForm["grupo"]})}><option value="empresa">Empresa</option><option value="pessoal">Pessoal</option></select></label>
       <label>CATEGORIA<input value={manual.categoria} onChange={e=>setManual({...manual,categoria:e.target.value})} placeholder="Ex.: Operacional" /></label>
       <label>CENTRO DE CUSTO<input value={manual.centro_custo} onChange={e=>setManual({...manual,centro_custo:e.target.value})} placeholder="Ex.: Comercial" /></label>
       <label className="fg-form-observacao">OBSERVAÇÃO<textarea value={manual.observacao} onChange={e=>setManual({...manual,observacao:e.target.value})} rows={2} /></label>
@@ -277,7 +277,7 @@ export function FinanceiroGeralPlanilhas() {
     {mensagem && <div className="fg-mensagem">{mensagem}<button onClick={() => setMensagem("")}>×</button></div>}
     {editor && <div className="fg-editor"><div><b>Padrões de cálculo das planilhas</b><small>Somente o administrador pode alterar. Os valores são aplicados imediatamente na visão Comissão SUP.</small></div><label>Desconto SUP (%)<input type="number" min="0" max="100" step="0.01" value={regras.percentual_desconto_supervisor} onChange={e => setRegras({ ...regras, percentual_desconto_supervisor: numero(e.target.value) })} /></label><label>Valor por venda SUP<input type="number" min="0" step="0.01" value={regras.valor_venda_supervisor} onChange={e => setRegras({ ...regras, valor_venda_supervisor: numero(e.target.value) })} /></label><button className="fg-atualizar" onClick={salvarRegras}>Salvar padrões</button></div>}
     <div className="fg-navegacao">
-      <label><span>PLANILHA / VISÃO</span><select value={aba} onChange={e=>setAba(e.target.value as Aba)}>
+      <label><span>PLANILHA / VISÃO</span><select className="u-select" value={aba} onChange={e=>setAba(e.target.value as Aba)}>
         <optgroup label="Caixa geral"><option value="empresa">Empresa</option><option value="pessoal">Pessoal</option></optgroup>
         <optgroup label="Folha e benefícios"><option value="salarios">Salários + Comissão</option><option value="ajuda">Ajuda de Custo</option></optgroup>
         <optgroup label="Comercial"><option value="vendas">Vendas instaladas</option><option value="vendedores">Vendedores</option><option value="comissao">Comissão por Plano</option><option value="supervisor">Comissão SUP</option><option value="colagem">Base automática de vendas</option></optgroup>

@@ -454,7 +454,7 @@ export function DashboardSection() {
           <div style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "flex-end" }}>
             <div style={{ flex: "1 1 200px", minWidth: 180 }}>
               <p style={{ color: "#6b7280", fontSize: 11, fontWeight: 700, textTransform: "uppercase", margin: "0 0 6px" }}>Canal / Conexão</p>
-              <select value={canalFiltro} onChange={e => setCanalFiltro(e.target.value)} style={selectStyle}>
+              <select className="u-select" value={canalFiltro} onChange={e => setCanalFiltro(e.target.value)} style={selectStyle}>
                 <option value="todos">📡 Todos os canais</option>
                 {canais.map(c => <option key={c.id} value={String(c.id)}>{c.tipo === "waba" ? "🔗" : "📱"} {c.nome}</option>)}
               </select>
@@ -462,7 +462,7 @@ export function DashboardSection() {
             {equipes.length > 0 && (
               <div style={{ flex: "1 1 200px", minWidth: 180 }}>
                 <p style={{ color: "#6b7280", fontSize: 11, fontWeight: 700, textTransform: "uppercase", margin: "0 0 6px" }}>Equipe</p>
-                <select value={equipeFiltro}
+                <select className="u-select" value={equipeFiltro}
                   onChange={e => {
                     const novaEquipe = e.target.value;
                     setEquipeFiltro(novaEquipe);
@@ -477,14 +477,14 @@ export function DashboardSection() {
             )}
             <div style={{ flex: "1 1 200px", minWidth: 180 }}>
               <p style={{ color: "#6b7280", fontSize: 11, fontWeight: 700, textTransform: "uppercase", margin: "0 0 6px" }}>Fila</p>
-              <select value={filaFiltro} onChange={e => setFilaFiltro(e.target.value)} style={selectStyle}>
+              <select className="u-select" value={filaFiltro} onChange={e => setFilaFiltro(e.target.value)} style={selectStyle}>
                 <option value="todas">📋 Todas as filas</option>
                 {filasFiltradas.map(f => <option key={f.id} value={f.nome}>{f.nome}</option>)}
               </select>
             </div>
             <div style={{ flex: "1 1 200px", minWidth: 180 }}>
               <p style={{ color: "#6b7280", fontSize: 11, fontWeight: 700, textTransform: "uppercase", margin: "0 0 6px" }}>Atendente</p>
-              <select value={atendenteFiltro} onChange={e => setAtendenteFiltro(e.target.value)} style={selectStyle}>
+              <select className="u-select" value={atendenteFiltro} onChange={e => setAtendenteFiltro(e.target.value)} style={selectStyle}>
                 <option value="todos">👥 Todos os atendentes</option>
                 <option value="BOT">🤖 BOT (automático)</option>
                 {usuariosLista.map((u, i) => <option key={u.email + i} value={u.email}>👤 {u.nome || u.email.split("@")[0]}</option>)}

@@ -371,7 +371,7 @@ export function ValeRefeicaoSection() {
             <div style={{ padding: 24, display: "flex", flexDirection: "column", gap: 14 }}>
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14 }}>
                 <Campo label="Colaborador">
-                  <select
+                  <select className="u-select"
                     value={form.nome}
                     onChange={(e) => {
                       const f = funcionarios.find((x) => x.nome === e.target.value);
@@ -398,7 +398,7 @@ export function ValeRefeicaoSection() {
               </div>
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14 }}>
                 <Campo label="Modalidade">
-                  <select
+                  <select className="u-select"
                     value={form.modalidade}
                     onChange={(e) => set("modalidade", e.target.value)}
                     style={inputStyle}
@@ -420,7 +420,7 @@ export function ValeRefeicaoSection() {
                 </Campo>
               </div>
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14 }}>
-                <Campo label="Forma de cálculo"><select value={form.periodicidade} onChange={(e)=>set("periodicidade",e.target.value)} style={inputStyle}><option value="diario">Valor diário</option><option value="mensal">Valor mensal fixo</option></select></Campo>
+                <Campo label="Forma de cálculo"><select className="u-select" value={form.periodicidade} onChange={(e)=>set("periodicidade",e.target.value)} style={inputStyle}><option value="diario">Valor diário</option><option value="mensal">Valor mensal fixo</option></select></Campo>
                 <Campo label={form.periodicidade === "diario" ? "Valor diário (R$)" : "Valor mensal (R$)"}>
                   <input
                     type="number"

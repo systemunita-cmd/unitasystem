@@ -428,7 +428,7 @@ export function AfastamentosSection() {
                 </Campo>
               </div>
               <Campo label="Tipo">
-                <select value={form.tipo} onChange={(e) => set("tipo", e.target.value)} style={inputStyle}>
+                <select className="u-select" value={form.tipo} onChange={(e) => set("tipo", e.target.value)} style={inputStyle}>
                   {TIPOS.map((t) => (
                     <option key={t} value={t}>
                       {t}

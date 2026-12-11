@@ -623,7 +623,7 @@ export function OperadorasSection() {
                 </Campo>
               </div>
               <Campo label="Status">
-                <select
+                <select className="u-select"
                   value={form.status}
                   onChange={(e) => set("status", e.target.value)}
                   style={inputStyle}

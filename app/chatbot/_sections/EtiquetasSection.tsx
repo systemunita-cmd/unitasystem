@@ -247,7 +247,7 @@ export function EtiquetasSection() {
           {equipes.length > 0 && !travadoEquipe && (
             <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
               <span style={{ color: "#a855f7", fontSize: 12, fontWeight: 700, whiteSpace: "nowrap" }}>👥 Equipe</span>
-              <select value={filtroEquipe} onChange={e => setFiltroEquipe(e.target.value)} style={{ ...IS, width: "auto", minWidth: 180, padding: "9px 14px", fontSize: 13, cursor: "pointer" }}>
+              <select className="u-select" value={filtroEquipe} onChange={e => setFiltroEquipe(e.target.value)} style={{ ...IS, width: "auto", minWidth: 180, padding: "9px 14px", fontSize: 13, cursor: "pointer" }}>
                 <option value="todas">Todas as equipes</option>
                 <option value="">⚪ Geral (sem equipe)</option>
                 {equipes.map(eq => <option key={eq.id} value={String(eq.id)}>{eq.nome}</option>)}
@@ -291,7 +291,7 @@ export function EtiquetasSection() {
           {equipes.length > 0 && !travadoEquipe && (
             <div>
               <label style={{ color: "#6b7280", fontSize: 11, fontWeight: 700, textTransform: "uppercase", display: "block", marginBottom: 6 }}>👥 Equipe</label>
-              <select value={form.equipeId} onChange={e => setForm({ ...form, equipeId: e.target.value })} style={IS}>
+              <select className="u-select" value={form.equipeId} onChange={e => setForm({ ...form, equipeId: e.target.value })} style={IS}>
                 <option value="">⚪ Geral (todas as equipes)</option>
                 {equipes.map(eq => <option key={eq.id} value={String(eq.id)}>{eq.nome}</option>)}
               </select>

@@ -276,30 +276,32 @@ export function rotuloProx(p: ProxVenc): { texto: string; cor: string; bg: strin
 }
 
 // ─── CARREGAMENTO ────────────────────────────────────────────────────────────
-export async function carregarPropostas(): Promise<{ propostas: Proposta[]; faltando: boolean }> {
-  const COLS = "id, nome, telefone1, plano, valor_plano, vencimento, status_venda, cpf, dados_customizados, created_at";
+// `colunas` (opcional): telas que precisam de menos campos pedem só eles (menos dados trafegados).
+// `erro` (opcional na leitura): mensagem quando a carga falha — quem não usa, ignora.
+export async function carregarPropostas(colunas?: string): Promise<{ propostas: Proposta[]; faltando: boolean; erro?: string }> {
+  const COLS = colunas || "id, nome, telefone1, plano, valor_plano, vencimento, status_venda, cpf, dados_customizados, created_at";
   try {
     // ⚡ 12/11/2026: fatias paralelas (antes: 1000 por vez, em fila). Ordem final: id crescente, como antes.
     const acc = await carregarTudoEmFatias<any>("proposta", COLS);
     acc.sort((a, b) => a.id - b.id);
     return { propostas: acc as Proposta[], faltando: false };
   } catch (e: any) {
-    return { propostas: [], faltando: e?.code === "PGRST205" };
+    return { propostas: [], faltando: e?.code === "PGRST205", erro: e?.message || "Falha ao carregar as vendas." };
   }
 }
 
-export async function carregarFaturasStatus(): Promise<{ statusMap: Map<string, FaturaStatusDB>; faltando: boolean }> {
+export async function carregarFaturasStatus(colunas = "*"): Promise<{ statusMap: Map<string, FaturaStatusDB>; faltando: boolean; erro?: string }> {
   try {
     // ⚡ 12/11/2026: as MESMAS páginas de antes (ordem por proposta_id), só que buscadas ao
     //    mesmo tempo. A ordem foi mantida de propósito: há ~2.600 faturas duplicadas
     //    (mesma proposta + referência) e o Map abaixo fica com a ÚLTIMA que chega; mudar a
     //    ordem mudaria o status exibido de ~440 faturas (ver CHANGELOG 12/11, CB9).
-    const acc = await carregarPaginasEmParalelo<any>("faturas_status", "*", { coluna: "proposta_id", ascending: true });
+    const acc = await carregarPaginasEmParalelo<any>("faturas_status", colunas, { coluna: "proposta_id", ascending: true });
     const m = new Map<string, FaturaStatusDB>();
     for (const r of acc) m.set(`${r.proposta_id}_${r.numero_referencia}`, r as FaturaStatusDB);
     return { statusMap: m, faltando: false };
   } catch (e: any) {
-    return { statusMap: new Map(), faltando: e?.code === "PGRST205" };
+    return { statusMap: new Map(), faltando: e?.code === "PGRST205", erro: e?.message || "Falha ao carregar as faturas." };
   }
 }
 

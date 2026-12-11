@@ -217,7 +217,7 @@ export function HoleritesSection() {
         </div>
         <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
           {competencias.length > 0 && (
-            <select
+            <select className="u-select"
               value={comp}
               onChange={(e) => setComp(e.target.value)}
               style={{
@@ -263,7 +263,7 @@ export function HoleritesSection() {
               <span style={{ color: "#6b7280", fontSize: 11, fontWeight: 700, whiteSpace: "nowrap" }}>
                 Gerar da folha:
               </span>
-              <select
+              <select className="u-select u-select--sm"
                 value={compGerar}
                 onChange={(e) => setCompGerar(e.target.value)}
                 style={{

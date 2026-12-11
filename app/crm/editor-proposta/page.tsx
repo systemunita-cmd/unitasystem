@@ -979,7 +979,7 @@ function CampoCard({ campo, idx, totalCampos, secaoMeta, inputStyle, isMobile, a
             </span>
           </div>
         ) : (
-          <select
+          <select className="u-select"
             value={campo.tipo}
             onChange={(e) => {
               const novoTipo = e.target.value as TipoCustom;
@@ -1032,7 +1032,7 @@ function CampoCard({ campo, idx, totalCampos, secaoMeta, inputStyle, isMobile, a
               {tipoInfo.icone} {campo.tipo}
             </span>
           ) : (
-            <select value={campo.tipo}
+            <select className="u-select u-select--sm" value={campo.tipo}
               onChange={(e) => {
                 const novoTipo = e.target.value as TipoCustom;
                 atualizar(idx, { tipo: novoTipo, opcoes: novoTipo === "dropdown" ? (campo.opcoes || [""]) : [] });

@@ -128,7 +128,7 @@ export function CargosSection() {
 
       <div style={{ ...card, padding: 14, display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
         <input placeholder="🔍 Buscar por cargo ou departamento..." value={busca} onChange={e => setBusca(e.target.value)} style={{ ...inputStyle, flex: "1 1 280px", maxWidth: 460, borderRadius: 20 }} />
-        <select value={filtroNivel} onChange={e => setFiltroNivel(e.target.value)} style={{ ...inputStyle, maxWidth: 200 }}>
+        <select className="u-select" value={filtroNivel} onChange={e => setFiltroNivel(e.target.value)} style={{ ...inputStyle, maxWidth: 200 }}>
           <option value="todos">Nível: Todos</option>
           {NIVEIS.map(n => <option key={n} value={n}>{n}</option>)}
         </select>
@@ -180,8 +180,8 @@ export function CargosSection() {
             <div style={{ padding: 24, display: "flex", flexDirection: "column", gap: 14 }}>
               <Campo label="Nome do cargo"><input value={form.nome} onChange={e => set("nome", e.target.value)} style={inputStyle} placeholder="Ex: Analista Comercial" /></Campo>
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14 }}>
-                <Campo label="Departamento"><select value={form.departamento} onChange={e => set("departamento", e.target.value)} style={inputStyle}>{DEPARTAMENTOS.map(d => <option key={d} value={d}>{d}</option>)}</select></Campo>
-                <Campo label="Nível"><select value={form.nivel} onChange={e => set("nivel", e.target.value)} style={inputStyle}>{NIVEIS.map(n => <option key={n} value={n}>{n}</option>)}</select></Campo>
+                <Campo label="Departamento"><select className="u-select" value={form.departamento} onChange={e => set("departamento", e.target.value)} style={inputStyle}>{DEPARTAMENTOS.map(d => <option key={d} value={d}>{d}</option>)}</select></Campo>
+                <Campo label="Nível"><select className="u-select" value={form.nivel} onChange={e => set("nivel", e.target.value)} style={inputStyle}>{NIVEIS.map(n => <option key={n} value={n}>{n}</option>)}</select></Campo>
               </div>
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 14 }}>
                 <Campo label="Salário mín."><input type="number" value={form.salMin || ""} onChange={e => set("salMin", Number(e.target.value))} style={inputStyle} /></Campo>

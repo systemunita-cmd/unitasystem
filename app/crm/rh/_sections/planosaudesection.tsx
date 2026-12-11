@@ -365,7 +365,7 @@ export function PlanoSaudeSection() {
             <div style={{ padding: 24, display: "flex", flexDirection: "column", gap: 14 }}>
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14 }}>
                 <Campo label="Titular">
-                  <select
+                  <select className="u-select"
                     value={form.nome}
                     onChange={(e) => {
                       const f = funcionarios.find((x) => x.nome === e.target.value);

@@ -99,7 +99,7 @@ export function EncargosSection() {
           </div>
         </div>
         {competencias.length > 0 && (
-          <select
+          <select className="u-select"
             value={comp}
             onChange={(e) => setComp(e.target.value)}
             style={{

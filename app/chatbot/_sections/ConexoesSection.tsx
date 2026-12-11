@@ -821,7 +821,7 @@ export function ConexoesSection() {
                 {equipes.length > 0 && !travadoEquipe && (
                   <div style={{ marginBottom: 12 }}>
                     <label style={{ color: "#6b7280", fontSize: 11, display: "block", marginBottom: 4, fontWeight: 600 }}>👥 Equipe <span style={{ color: "#9ca3af", fontWeight: 400 }}>(afunila as filas)</span></label>
-                    <select value={form.equipeId}
+                    <select className="u-select" value={form.equipeId}
                       onChange={e => {
                         const novaEquipe = e.target.value;
                         setForm(p => {
@@ -858,7 +858,7 @@ export function ConexoesSection() {
                   </div>
                 ) : (
                   <>
-                    <select value={form.fila} onChange={e => setForm(p => ({ ...p, fila: e.target.value }))} style={IS}>
+                    <select className="u-select" value={form.fila} onChange={e => setForm(p => ({ ...p, fila: e.target.value }))} style={IS}>
                       <option value="">Selecione uma fila...</option>
                       {filasFiltradas.map(f => (<option key={f.id} value={f.nome}>📋 {f.nome}{f.conexao ? ` (${f.conexao})` : ""}</option>))}
                     </select>

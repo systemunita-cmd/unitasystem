@@ -1124,7 +1124,7 @@ function PropostaForm() {
     }
     if (podeEscolherVendedor) {
       return (
-        <select value={form.vendedor || ""} onChange={(e) => setCampoFixo("vendedor", e.target.value)} style={inputStyleBase}>
+        <select className="u-select" value={form.vendedor || ""} onChange={(e) => setCampoFixo("vendedor", e.target.value)} style={inputStyleBase}>
           <option value="">Selecione o vendedor...</option>
           {vendedoresParaEscolher.map(u => (
             <option key={u.email} value={u.email}>
@@ -1145,7 +1145,7 @@ function PropostaForm() {
   const renderCampoAuto = (c: CampoUnificado, options: Array<{id: string|number; nome: string; cor?: string; icone?: string}>) => {
     const val = dadosCustomizados[c.slug] || "";
     return (
-      <select value={val} onChange={e => setCampoCustom(c.slug, e.target.value)} style={inputStyleParaCampo(c)}>
+      <select className="u-select" value={val} onChange={e => setCampoCustom(c.slug, e.target.value)} style={inputStyleParaCampo(c)}>
         <option value="">Selecione...</option>
         {options.length === 0 ? (
           <option value="" disabled>(nenhuma opção cadastrada)</option>
@@ -1282,7 +1282,7 @@ function PropostaForm() {
         // ✅ 14/11/2026: UF vira lista (antes texto livre: "GOIAS", vazio…)
         const uf = normalizarUF(valorEfetivo);
         input = (
-          <select data-campo="estado" value={uf} onChange={e => set(e.target.value)} style={inputStyleParaCampo(c)}>
+          <select className="u-select" data-campo="estado" value={uf} onChange={e => set(e.target.value)} style={inputStyleParaCampo(c)}>
             <option value="">Selecione...</option>
             {uf && !(UFS as readonly string[]).includes(uf) && <option value={uf}>{uf} (confira)</option>}
             {UFS.map(sg => <option key={sg} value={sg}>{sg} — {NOME_UF[sg]}</option>)}
@@ -1337,7 +1337,7 @@ function PropostaForm() {
           );
         } else {
           input = (
-            <select value={valorEfetivo} onChange={e => set(e.target.value)} style={inputStyleParaCampo(c)}>
+            <select className="u-select" value={valorEfetivo} onChange={e => set(e.target.value)} style={inputStyleParaCampo(c)}>
               {placeholderLabel && <option value="">{placeholderLabel}</option>}
               {(c.opcoes || []).map(op => (
                 <option key={op} value={op}>{prefixoVenc ? `Dia ${op}` : ehStatus ? `${statusEmoji(op)} ${op}` : op}</option>
@@ -1458,7 +1458,7 @@ function PropostaForm() {
       return (
         <div style={{ display: "flex", flexDirection: "column" as const }}>
           <label style={labelStyle}>{labelComObr}</label>
-          <select value={val || ""} onChange={e => set(e.target.value)} style={inputStyleParaCampo(c)}>
+          <select className="u-select" value={val || ""} onChange={e => set(e.target.value)} style={inputStyleParaCampo(c)}>
             <option value="">Selecione...</option>
             {usuarios.map(u => <option key={u.email} value={u.email}>{u.nome}</option>)}
           </select>
@@ -1496,7 +1496,7 @@ function PropostaForm() {
       });
       input = (
         <div style={{ display: "flex", flexDirection: "column" as const, gap: 8 }}>
-          <select aria-label="Categoria do plano" data-campo="categoria_plano" value={categoriaPlano}
+          <select className="u-select" aria-label="Categoria do plano" data-campo="categoria_plano" value={categoriaPlano}
             onChange={e => {
               const nova = e.target.value as "" | Categoria;
               setCategoriaPlano(nova);
@@ -1511,7 +1511,7 @@ function PropostaForm() {
             <option value="fibra">Fibra</option>
             <option value="combo">Combo (fibra + pós)</option>
           </select>
-          <select aria-label={c.label} data-campo={c.slug} value={val || ""} onChange={e => set(e.target.value)} disabled={!categoriaPlano}
+          <select className="u-select" aria-label={c.label} data-campo={c.slug} value={val || ""} onChange={e => set(e.target.value)} disabled={!categoriaPlano}
             style={{ ...inputStyleParaCampo(c), ...(categoriaPlano ? {} : { background: "#f9fafb", color: "#9ca3af", cursor: "not-allowed" }) }}>
             <option value="">{categoriaPlano ? "Selecione o plano..." : "Escolha a categoria primeiro"}</option>
             {opcoesCat.map((op, i) => <option key={i} value={op}>{op}</option>)}
@@ -1520,7 +1520,7 @@ function PropostaForm() {
       );
     } else if (tipo === "dropdown") {
       input = (
-        <select aria-label={c.label} data-campo={c.slug} value={val || ""} onChange={e => set(e.target.value)} style={inputStyleParaCampo(c)}>
+        <select className="u-select" aria-label={c.label} data-campo={c.slug} value={val || ""} onChange={e => set(e.target.value)} style={inputStyleParaCampo(c)}>
           <option value="">Selecione...</option>
           {(c.opcoes || []).map((op, i) => <option key={i} value={op}>{op}</option>)}
         </select>

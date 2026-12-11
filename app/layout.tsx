@@ -19,8 +19,8 @@ export const metadata: Metadata = {
   title: "Grupo Unita",
   description: "Sistema de Atendimento e CRM — Grupo Unita",
   icons: {
-    icon: "/logo1.png",
-    apple: "/logo1.png",
+    icon: "/logo-unita-group.png",
+    apple: "/logo-unita-group.png",
   },
 };
 

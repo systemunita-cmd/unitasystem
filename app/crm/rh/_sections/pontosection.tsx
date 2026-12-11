@@ -873,7 +873,7 @@ export function PontoSection() {
             </p>
 
             <label style={{ fontSize: 11, fontWeight: 800, color: "#6b7280", textTransform: "uppercase" }}>{editModal.ausencia ? "Tipo de ausência" : "Tipo"}</label>
-            <select value={editModal.tipo} onChange={(e) => { const tipo=e.target.value; setEditModal({ ...editModal, tipo, semHora: tipo==="Férias" ? true : editModal.semHora, dataFim: tipo==="Férias" ? (editModal.dataFim || editModal.data) : editModal.dataFim, observacao: tipo==="Outros" ? (editModal.observacao || "") : editModal.observacao }); }}
+            <select className="u-select" value={editModal.tipo} onChange={(e) => { const tipo=e.target.value; setEditModal({ ...editModal, tipo, semHora: tipo==="Férias" ? true : editModal.semHora, dataFim: tipo==="Férias" ? (editModal.dataFim || editModal.data) : editModal.dataFim, observacao: tipo==="Outros" ? (editModal.observacao || "") : editModal.observacao }); }}
               style={{ width: "100%", padding: "10px 12px", fontSize: 14, borderRadius: 10, border: "1px solid #e5e7eb", marginBottom: 14, marginTop: 4 }}>
               {(editModal.ausencia ? TIPOS_AUSENCIA : TIPOS_BATIDA).map((t) => <option key={t} value={t}>{t}</option>)}
             </select>

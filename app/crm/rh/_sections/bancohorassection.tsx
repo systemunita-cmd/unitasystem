@@ -541,7 +541,7 @@ export function BancoHorasSection() {
             </div>
             <div style={{ padding: 24, display: "flex", flexDirection: "column", gap: 14 }}>
               <Campo label="Colaborador">
-                <select value={form.funcionario} onChange={(e) => set("funcionario", e.target.value)} style={inputStyle}>
+                <select className="u-select" value={form.funcionario} onChange={(e) => set("funcionario", e.target.value)} style={inputStyle}>
                   <option value="">Selecione o colaborador</option>
                   {funcionarios.map(f => <option key={f.id} value={f.nome}>{f.nome}</option>)}
                 </select>

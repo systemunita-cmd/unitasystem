@@ -777,7 +777,7 @@ export default function Contatos() {
           <input placeholder="🔍 Buscar por nome, número ou mensagem..." value={busca} onChange={e => setBusca(e.target.value)}
             style={{ ...inputStyle, flex: "1 1 280px", maxWidth: 500, borderRadius: 20 }} />
 
-          <select value={filtroStatus} onChange={e => setFiltroStatus(e.target.value)} style={{ ...inputStyle, maxWidth: 160 }}>
+          <select className="u-select" value={filtroStatus} onChange={e => setFiltroStatus(e.target.value)} style={{ ...inputStyle, maxWidth: 160 }}>
             <option value="todos">Status: Todos</option>
             <option value="aberto">💬 Aberto</option>
             <option value="em_atendimento">👤 Em atendimento</option>
@@ -785,12 +785,12 @@ export default function Contatos() {
             <option value="resolvido">✅ Resolvido</option>
           </select>
 
-          <select value={filtroEtiqueta} onChange={e => setFiltroEtiqueta(e.target.value)} style={{ ...inputStyle, maxWidth: 200 }}>
+          <select className="u-select" value={filtroEtiqueta} onChange={e => setFiltroEtiqueta(e.target.value)} style={{ ...inputStyle, maxWidth: 200 }}>
             <option value="todas">🏷️ Etiqueta: Todas</option>
             {etiquetas.map(e => <option key={e.id} value={e.id.toString()}>{e.icone} {e.nome}</option>)}
           </select>
 
-          <select value={filtroAtendente} onChange={e => setFiltroAtendente(e.target.value)} style={{ ...inputStyle, maxWidth: 180 }}>
+          <select className="u-select" value={filtroAtendente} onChange={e => setFiltroAtendente(e.target.value)} style={{ ...inputStyle, maxWidth: 180 }}>
             <option value="todos">Atendente: Todos</option>
             {atendentesUnicos.map(a => <option key={a} value={a}>{a === "BOT" ? "🤖 BOT" : `👤 ${a}`}</option>)}
           </select>

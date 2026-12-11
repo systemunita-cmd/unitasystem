@@ -341,7 +341,7 @@ export function FolhaSection() {
         </div>
         <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
           {competencias.length > 0 && (
-            <select
+            <select className="u-select"
               value={comp}
               onChange={(e) => selecionarComp(e.target.value)}
               style={{

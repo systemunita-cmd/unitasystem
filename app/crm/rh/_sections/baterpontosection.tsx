@@ -236,7 +236,7 @@ export function BaterPontoSection() {
         </p>
 
         <div style={{ maxWidth: 380, margin: "0 auto", display: "flex", flexDirection: "column", gap: 14 }}>
-          <select value={nome} onChange={(e) => selecionar(e.target.value)} style={inputStyle}>
+          <select className="u-select" value={nome} onChange={(e) => selecionar(e.target.value)} style={inputStyle}>
             <option value="">— Selecione seu nome —</option>
             {funcs.map((f) => (
               <option key={f.nome} value={f.nome}>
