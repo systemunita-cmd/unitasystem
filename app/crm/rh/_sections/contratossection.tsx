@@ -2,8 +2,8 @@
 import { useState, useMemo, useEffect } from "react";
 import { supabase } from "../../../lib/supabase";
 // 🧑‍💼 RH · Contratos (CONECTADO — 'contratos')
-const COR = "#4f46e5";
-const COR_TEXTO = "#4338ca";
+const COR = "#005ca9";
+const COR_TEXTO = "#003366";
 const card = {
   background: "#ffffff",
   borderRadius: 14,
@@ -147,7 +147,7 @@ export function ContratosSection() {
               width: 48,
               height: 48,
               borderRadius: 14,
-              background: `linear-gradient(135deg, ${COR} 0%, #6366f1 100%)`,
+              background: `linear-gradient(135deg, ${COR} 0%, #3a7fc2 100%)`,
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
@@ -172,7 +172,7 @@ export function ContratosSection() {
             setModal(true);
           }}
           style={{
-            background: `linear-gradient(135deg, ${COR} 0%, #6366f1 100%)`,
+            background: COR,
             color: "white",
             border: "none",
             borderRadius: 12,
@@ -326,7 +326,7 @@ export function ContratosSection() {
                       <td style={{ padding: "12px 16px" }}>
                         <span
                           style={{
-                            background: "#eef2ff",
+                            background: "#eaf2fa",
                             color: COR_TEXTO,
                             fontSize: 11,
                             padding: "3px 10px",
@@ -514,7 +514,7 @@ export function ContratosSection() {
                 onClick={salvar}
                 disabled={salvando}
                 style={{
-                  background: `linear-gradient(135deg, ${COR} 0%, #6366f1 100%)`,
+                  background: COR,
                   color: "white",
                   border: "none",
                   borderRadius: 10,

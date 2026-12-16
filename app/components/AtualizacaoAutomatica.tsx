@@ -128,12 +128,12 @@ export function AtualizacaoAutomatica() {
   return (
     <div role="status" data-nova-versao="1" style={{
       position: "fixed", left: 12, bottom: 12, zIndex: 3000, maxWidth: "calc(100vw - 24px)", boxSizing: "border-box",
-      display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", background: "#1e3a8a", color: "white", borderRadius: 12,
+      display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", background: "#00254d", color: "white", borderRadius: 12,
       padding: "10px 14px", fontSize: 13, fontWeight: 600, boxShadow: "0 8px 24px rgba(15,23,42,0.3)",
     }}>
       <span>🔄 Há uma versão nova do sistema. Salve o que estiver fazendo.</span>
       <button type="button" onClick={() => window.location.reload()}
-        style={{ background: "white", color: "#1e3a8a", border: "none", borderRadius: 8, padding: "6px 12px", fontSize: 12.5, fontWeight: 800, cursor: "pointer" }}>
+        style={{ background: "white", color: "#00254d", border: "none", borderRadius: 8, padding: "6px 12px", fontSize: 12.5, fontWeight: 800, cursor: "pointer" }}>
         Atualizar agora
       </button>
     </div>

@@ -12,8 +12,8 @@ import { supabase } from "../../../lib/supabase";
 // ═══════════════════════════════════════════════════════════════════════
 
 const BUCKET = "documentos-rh";
-const COR = "#4f46e5";
-const COR_TEXTO = "#4338ca";
+const COR = "#005ca9";
+const COR_TEXTO = "#003366";
 
 const card = {
   background: "#ffffff",
@@ -257,7 +257,7 @@ export function DocumentosSection() {
               width: 48,
               height: 48,
               borderRadius: 14,
-              background: `linear-gradient(135deg, ${COR} 0%, #6366f1 100%)`,
+              background: `linear-gradient(135deg, ${COR} 0%, #3a7fc2 100%)`,
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
@@ -279,7 +279,7 @@ export function DocumentosSection() {
         <button
           onClick={abrirNovo}
           style={{
-            background: `linear-gradient(135deg, ${COR} 0%, #6366f1 100%)`,
+            background: COR,
             color: "white",
             border: "none",
             borderRadius: 12,
@@ -319,7 +319,7 @@ export function DocumentosSection() {
       {/* STATS */}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))", gap: 14 }}>
         {[
-          { label: "Documentos", value: String(stats.total), cor: "#6366f1", icon: "📁" },
+          { label: "Documentos", value: String(stats.total), cor: "#3a7fc2", icon: "📁" },
           { label: "Com arquivo", value: String(stats.comArquivo), cor: "#16a34a", icon: "📎" },
           { label: "Vencendo", value: String(stats.vencendo), cor: "#f59e0b", icon: "⏳" },
           { label: "Vencidos", value: String(stats.vencidos), cor: "#dc2626", icon: "🚨" },
@@ -436,7 +436,7 @@ export function DocumentosSection() {
                           <span
                             style={{
                               background: "#f0fdf4",
-                              color: "#16a34a",
+                              color: "#15803d",
                               border: "1px solid #bbf7d0",
                               fontSize: 11,
                               padding: "3px 10px",
@@ -478,9 +478,9 @@ export function DocumentosSection() {
                             onClick={() => verArquivo(d)}
                             disabled={abrindo === d.id}
                             style={{
-                              background: "#eef2ff",
+                              background: "#eaf2fa",
                               color: COR_TEXTO,
-                              border: "1px solid #c7d2fe",
+                              border: "1px solid #c5d8ec",
                               borderRadius: 8,
                               padding: "5px 11px",
                               fontSize: 11,
@@ -603,8 +603,8 @@ export function DocumentosSection() {
                 {arquivo ? (
                   <div
                     style={{
-                      border: "1px solid #c7d2fe",
-                      background: "#eef2ff",
+                      border: "1px solid #c5d8ec",
+                      background: "#eaf2fa",
                       borderRadius: 12,
                       padding: "12px 14px",
                       display: "flex",
@@ -658,7 +658,7 @@ export function DocumentosSection() {
                   <div
                     onClick={() => inputArquivoRef.current?.click()}
                     style={{
-                      border: "2px dashed #c7d2fe",
+                      border: "2px dashed #c5d8ec",
                       borderRadius: 12,
                       padding: 20,
                       textAlign: "center",
@@ -670,7 +670,7 @@ export function DocumentosSection() {
                     <p style={{ color: COR_TEXTO, fontSize: 13, margin: 0, fontWeight: 700 }}>
                       Clique para escolher o arquivo
                     </p>
-                    <p style={{ color: "#9ca3af", fontSize: 11, margin: "4px 0 0" }}>
+                    <p style={{ color: "#5b6b80", fontSize: 11, margin: "4px 0 0" }}>
                       PDF, imagem ou documento
                     </p>
                   </div>
@@ -706,7 +706,7 @@ export function DocumentosSection() {
                 onClick={salvar}
                 disabled={enviando}
                 style={{
-                  background: `linear-gradient(135deg, ${COR} 0%, #6366f1 100%)`,
+                  background: COR,
                   color: "white",
                   border: "none",
                   borderRadius: 10,

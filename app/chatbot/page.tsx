@@ -12,6 +12,7 @@ import { RelatoriosSection } from "./_sections/RelatoriosSection";
 import { RespostasRapidasSection } from "./_sections/RespostasRapidasSection";
 import { RoletaSection } from "./_sections/RoletaSection";
 import { EventosSection } from "./_sections/EventosSection";
+import { IconeNav, type NomeIcone } from "../components/IconeNav";
 
 // ═══════════════════════════════════════════════════════════════════════
 // 🎯 CHATBOT — UnitaSystem
@@ -74,40 +75,40 @@ function ChatbotInner() {
 
   const menus = [
     ...((verChat || verDashboard) ? [{
-      key: "atendimentos", icon: "💬", label: "Atendimentos", cor: "#2563eb",
+      key: "atendimentos", icon: "chat" as NomeIcone, label: "Atendimentos", cor: "#005ca9",
       subitens: [
         ...(verChat ? [{ key: "chat", label: "Conversas" }] : []),
         ...(verDashboard ? [{ key: "dashboard_atendimentos", label: "Dashboard" }] : []),
       ]
     }] : []),
     ...(verConexoes ? [{
-      key: "conexoes_menu", icon: "📱", label: "Conexões", cor: "#10b981",
+      key: "conexoes_menu", icon: "conexoes" as NomeIcone, label: "Conexões", cor: "#10b981",
       subitens: [{ key: "conexoes", label: "Conexões" }]
     }] : []),
     ...(podeVerAutomacao ? [{
-      key: "automacao", icon: "🤖", label: "Automação", cor: "#8b5cf6",
+      key: "automacao", icon: "automacao" as NomeIcone, label: "Automação", cor: "#8b5cf6",
       subitens: [
         { key: "eventos", label: "Eventos dos m\u00f3dulos" },
         { key: "fluxos", label: "Chatbot / Fluxos" },
       ]
     }] : []),
     ...(podeVerMarketing ? [{
-      key: "marketing", icon: "📢", label: "Marketing", cor: "#f59e0b",
+      key: "marketing", icon: "marketing" as NomeIcone, label: "Marketing", cor: "#f59e0b",
       subitens: [
         ...(verTemplates ? [{ key: "templates", label: "Templates", path: "/chatbot/templates" }] : []),
         ...(verDisparos ? [{ key: "disparos", label: "Disparos em Massa", path: "/chatbot/disparos" }] : []),
       ]
     }] : []),
     ...(podeVerCadastro ? [{
-      key: "cadastro", icon: "📋", label: "Cadastro", cor: "#ec4899",
+      key: "cadastro", icon: "cadastro" as NomeIcone, label: "Cadastro", cor: "#ec4899",
       subitens: [{ key: "etiquetas", label: "Etiquetas" }]
     }] : []),
     ...((verRelatorios || verRespRap || verRoletaFinal) ? [{
-      key: "configuracoes", icon: "⚙️", label: "Configurações", cor: "#6b7280",
+      key: "configuracoes", icon: "configuracoes" as NomeIcone, label: "Configurações", cor: "#6b7280",
       subitens: [
         ...(verRelatorios ? [{ key: "relatorios", label: "Relatórios" }] : []),
         ...(verRespRap ? [{ key: "respostas_rapidas", label: "Respostas Rápidas" }] : []),
-        ...(verRoletaFinal ? [{ key: "roleta", label: "🎯 Roleta de Distribuição" }] : []),
+        ...(verRoletaFinal ? [{ key: "roleta", label: "Roleta de Distribuição" }] : []),
       ]
     }] : []),
   ];
@@ -161,7 +162,7 @@ function ChatbotInner() {
       )}
 
       {/* SIDEBAR */}
-      <div style={{
+      <nav aria-label="Menu do Chatbot" className="u-nav" style={{
         width: isMobile ? 280 : 240,
         background: "#ffffff",
         borderRight: "1px solid #e5e7eb",
@@ -183,15 +184,14 @@ function ChatbotInner() {
             {/* Logo "U" Unita (CSS) */}
             <div style={{
               width: 32, height: 32, borderRadius: 8,
-              background: "linear-gradient(135deg, #2563eb 0%, #3b82f6 50%, #4f46e5 100%)",
+              background: "linear-gradient(135deg, #00254d 0%, #003366 50%, #005ca9 100%)",
               display: "flex", alignItems: "center", justifyContent: "center",
               color: "white", fontSize: 16, fontWeight: 900,
-              boxShadow: "0 4px 10px rgba(37,99,235,0.30)",
               flexShrink: 0, letterSpacing: -0.5,
             }}>U</div>
             <div style={{ minWidth: 0 }}>
               <span style={{ color: "#1f2937", fontWeight: "700", fontSize: 14, display: "block" }}>Unita Chatbot</span>
-              <span style={{ color: "#22c55e", fontSize: 10, fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", display: "flex", alignItems: "center", gap: 4 }}>
+              <span style={{ color: "#5b6b80", fontSize: 10, fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", display: "flex", alignItems: "center", gap: 4 }}>
                 <span style={{ width: 6, height: 6, borderRadius: "50%", background: "#22c55e", boxShadow: "0 0 0 2px #22c55e22" }} />
                 {workspace?.nome || "Grupo Unita"}
               </span>
@@ -220,53 +220,18 @@ function ChatbotInner() {
             const ativo = menuAberto === menu.key;
             return (
               <div key={menu.key} style={{ marginBottom: 4 }}>
-                <button onClick={() => setMenuAberto(ativo ? null : menu.key)}
-                  style={{
-                    display: "flex", alignItems: "center", justifyContent: "space-between",
-                    width: "100%", padding: "10px 12px",
-                    background: ativo ? `${menu.cor}10` : "transparent",
-                    border: "none", borderRadius: 10, cursor: "pointer",
-                    color: ativo ? menu.cor : "#374151",
-                    fontSize: 13, fontWeight: ativo ? "700" : "600",
-                    textAlign: "left",
-                    transition: "background .15s ease",
-                  }}
-                  onMouseEnter={e => { if (!ativo) e.currentTarget.style.background = "#f3f4f6"; }}
-                  onMouseLeave={e => { if (!ativo) e.currentTarget.style.background = "transparent"; }}>
-                  <span style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                    <span style={{
-                      display: "inline-flex", alignItems: "center", justifyContent: "center",
-                      width: 28, height: 28,
-                      background: ativo ? menu.cor : `${menu.cor}15`,
-                      borderRadius: 8,
-                      fontSize: 14,
-                      transition: "background .15s ease",
-                      boxShadow: ativo ? `0 2px 6px ${menu.cor}40` : "none",
-                      filter: ativo ? "saturate(0) brightness(2)" : "none",
-                    }}>{menu.icon}</span>
-                    {menu.label}
-                  </span>
-                  <span style={{ fontSize: 9, color: ativo ? menu.cor : "#9ca3af", transition: "transform .2s", transform: ativo ? "rotate(0deg)" : "rotate(-90deg)" }}>▼</span>
+                <button onClick={() => setMenuAberto(ativo ? null : menu.key)} aria-expanded={ativo}
+                  className={`u-nav-item${menu.subitens.some(s => s.key === aba) ? " grupo-ativo" : ""}`}>
+                  <IconeNav nome={menu.icon} /> {menu.label}
+                  <span aria-hidden="true" className="u-nav-seta"><IconeNav nome="seta" tamanho={14} /></span>
                 </button>
                 {ativo && (
-                  <div style={{ paddingLeft: 10, marginTop: 2, marginBottom: 4, display: "flex", flexDirection: "column", gap: 2 }}>
+                  <div style={{ marginTop: 2, marginBottom: 4, display: "flex", flexDirection: "column", gap: 2 }}>
                     {menu.subitens.map(sub => {
                       const selecionado = aba === sub.key;
                       return (
                         <button key={sub.key} onClick={() => navegarPara((sub as any).path || `/chatbot?aba=${sub.key}`)}
-                          style={{
-                            display: "block", width: "100%", padding: "8px 12px 8px 36px",
-                            background: selecionado ? `${menu.cor}18` : "transparent",
-                            border: "none", borderRadius: 8, cursor: "pointer",
-                            color: selecionado ? menu.cor : "#6b7280",
-                            fontSize: 12, textAlign: "left",
-                            fontWeight: selecionado ? "700" : "500",
-                            position: "relative",
-                            transition: "background .12s ease, color .12s ease",
-                          }}
-                          onMouseEnter={e => { if (!selecionado) { e.currentTarget.style.background = "#f3f4f6"; e.currentTarget.style.color = "#1f2937"; } }}
-                          onMouseLeave={e => { if (!selecionado) { e.currentTarget.style.background = "transparent"; e.currentTarget.style.color = "#6b7280"; } }}>
-                          {selecionado && <span style={{ position: "absolute", left: 18, top: "50%", transform: "translateY(-50%)", width: 4, height: 4, borderRadius: "50%", background: menu.cor }} />}
+                          aria-current={selecionado ? "page" : undefined} className="u-nav-item u-nav-item--sub">
                           {sub.label}
                         </button>
                       );
@@ -277,29 +242,10 @@ function ChatbotInner() {
             );
           })}
         </div>
-        <div style={{ padding: 12, borderTop: "1px solid #e5e7eb", background: "#fafbfc" }}>
-          <button onClick={() => navegarPara("/crm")} style={{
-            display: "flex", alignItems: "center", gap: 8, width: "100%",
-            padding: "10px 12px",
-            background: "#ffffff",
-            border: "1px solid #e5e7eb",
-            borderRadius: 10, cursor: "pointer",
-            color: "#374151", fontSize: 12, fontWeight: "600",
-            boxShadow: "0 1px 2px rgba(0,0,0,0.04)",
-            transition: "box-shadow .12s, transform .12s, border-color .12s",
-          }}
-            onMouseEnter={e => {
-              e.currentTarget.style.boxShadow = "0 4px 12px rgba(0,0,0,0.06)";
-              e.currentTarget.style.borderColor = "#d1d5db";
-              e.currentTarget.style.transform = "translateY(-1px)";
-            }}
-            onMouseLeave={e => {
-              e.currentTarget.style.boxShadow = "0 1px 2px rgba(0,0,0,0.04)";
-              e.currentTarget.style.borderColor = "#e5e7eb";
-              e.currentTarget.style.transform = "translateY(0)";
-            }}>← Voltar ao CRM</button>
+        <div style={{ padding: 12, borderTop: "1px solid #e5e7eb" }}>
+          <button onClick={() => navegarPara("/crm")} className="u-nav-item"><IconeNav nome="voltar" /> Voltar ao CRM</button>
         </div>
-      </div>
+      </nav>
 
       {/* CONTEÚDO */}
       <div style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden", width: isMobile ? "100%" : "auto", minWidth: 0 }}>
@@ -318,18 +264,18 @@ function ChatbotInner() {
           <div style={{ padding: 32, display: "flex", flexDirection: "column", gap: 24, alignItems: "center", justifyContent: "center", flex: 1 }}>
             <div style={{
               width: 96, height: 96, borderRadius: 24,
-              background: "linear-gradient(135deg, #8b5cf6 0%, #6366f1 100%)",
+              background: "linear-gradient(135deg, #003366 0%, #005ca9 100%)",
               display: "flex", alignItems: "center", justifyContent: "center",
               fontSize: 48,
-              boxShadow: "0 12px 24px rgba(139, 92, 246, 0.25), 0 4px 8px rgba(139, 92, 246, 0.15)"
+              boxShadow: "0 12px 24px rgba(0, 51, 102, 0.25), 0 4px 8px rgba(0, 51, 102, 0.15)"
             }}>🤖</div>
             <h1 style={{ color: "#1f2937", fontSize: 22, fontWeight: "bold", margin: 0 }}>Chatbot / Fluxos</h1>
             <p style={{ color: "#6b7280", fontSize: 14, margin: 0 }}>Crie fluxos de atendimento automático</p>
             <button onClick={() => router.push("/chatbot/fluxos")} style={{
-              background: "linear-gradient(135deg, #8b5cf6 0%, #6366f1 100%)",
+              background: "#005ca9",
               color: "white", border: "none", borderRadius: 12,
               padding: "14px 32px", fontSize: 15, cursor: "pointer", fontWeight: "700",
-              boxShadow: "0 4px 12px rgba(139, 92, 246, 0.35), 0 1px 3px rgba(139, 92, 246, 0.2)",
+              boxShadow: "0 4px 12px rgba(0, 51, 102, 0.35), 0 1px 3px rgba(0, 51, 102, 0.2)",
               transition: "transform .12s, box-shadow .12s",
             }}
               onMouseEnter={e => {

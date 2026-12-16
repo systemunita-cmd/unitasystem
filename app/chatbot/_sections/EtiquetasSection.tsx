@@ -32,7 +32,7 @@ type Equipe = { id: number; nome: string };
 const CORES_PADRAO = [
   "#dc2626", "#ef4444", "#f97316", "#f59e0b",
   "#eab308", "#84cc16", "#16a34a", "#10b981",
-  "#06b6d4", "#2563eb", "#6366f1", "#8b5cf6",
+  "#06b6d4", "#005ca9", "#6366f1", "#8b5cf6",
   "#a855f7", "#ec4899", "#f43f5e", "#6b7280",
 ];
 
@@ -65,7 +65,7 @@ export function EtiquetasSection() {
   const [salvando, setSalvando] = useState(false);
   const [busca, setBusca] = useState("");
 
-  const [form, setForm] = useState({ nome: "", cor: "#2563eb", icone: "🏷️", equipeId: "" });
+  const [form, setForm] = useState({ nome: "", cor: "#005ca9", icone: "🏷️", equipeId: "" });
 
   const nomeEquipeForcada = equipes.find(e => String(e.id) === equipeForcadaEq)?.nome || "Minha equipe";
 
@@ -112,7 +112,7 @@ export function EtiquetasSection() {
     const eqInicial = travadoEquipe && equipeForcadaEq
       ? equipeForcadaEq
       : (filtroEquipe !== "todas" ? filtroEquipe : "");
-    setForm({ nome: "", cor: "#2563eb", icone: "🏷️", equipeId: eqInicial });
+    setForm({ nome: "", cor: "#005ca9", icone: "🏷️", equipeId: eqInicial });
     setShowForm(true);
   };
 
@@ -125,7 +125,7 @@ export function EtiquetasSection() {
   const cancelar = () => {
     setShowForm(false);
     setEditando(null);
-    setForm({ nome: "", cor: "#2563eb", icone: "🏷️", equipeId: "" });
+    setForm({ nome: "", cor: "#005ca9", icone: "🏷️", equipeId: "" });
   };
 
   const salvar = async () => {
@@ -199,7 +199,7 @@ export function EtiquetasSection() {
       <div style={{ padding: 32, textAlign: "center" }}>
         <div style={{ fontSize: 36, marginBottom: 8 }}>🔒</div>
         <p style={{ color: "#1f2937", fontWeight: 700, margin: "0 0 4px" }}>Sem acesso a Etiquetas</p>
-        <p style={{ color: "#9ca3af", fontSize: 12 }}>Grupo: <b>{perm.grupoNome || "(sem grupo)"}</b></p>
+        <p style={{ color: "#5b6b80", fontSize: 12 }}>Grupo: <b>{perm.grupoNome || "(sem grupo)"}</b></p>
       </div>
     );
   }
@@ -211,9 +211,9 @@ export function EtiquetasSection() {
         <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
           <div style={{
             width: 48, height: 48, borderRadius: 14,
-            background: "linear-gradient(135deg, #2563eb 0%, #3b82f6 100%)",
+            background: "linear-gradient(135deg, #005ca9 0%, #3a7fc2 100%)",
             display: "flex", alignItems: "center", justifyContent: "center",
-            fontSize: 24, boxShadow: "0 8px 20px rgba(37,99,235,0.25)",
+            fontSize: 24, boxShadow: "0 8px 20px rgba(0, 92, 169,0.25)",
           }}>
             <span style={{ filter: "saturate(0) brightness(2)" }}>🏷️</span>
           </div>
@@ -224,10 +224,10 @@ export function EtiquetasSection() {
         </div>
         <button onClick={abrirNovo}
           style={{
-            background: "linear-gradient(135deg, #2563eb 0%, #3b82f6 100%)",
+            background: "#005ca9",
             color: "white", border: "none", borderRadius: 12,
             padding: "12px 22px", fontSize: 13, cursor: "pointer", fontWeight: 700,
-            boxShadow: "0 4px 12px rgba(37,99,235,0.3)",
+            boxShadow: "0 4px 12px rgba(0, 92, 169,0.3)",
           }}>
           + Nova Etiqueta
         </button>
@@ -295,7 +295,7 @@ export function EtiquetasSection() {
                 <option value="">⚪ Geral (todas as equipes)</option>
                 {equipes.map(eq => <option key={eq.id} value={String(eq.id)}>{eq.nome}</option>)}
               </select>
-              <p style={{ color: "#9ca3af", fontSize: 10, margin: "4px 0 0", lineHeight: 1.4 }}>Deixe "Geral" pra valer pra todas as equipes, ou escolha uma específica.</p>
+              <p style={{ color: "#5b6b80", fontSize: 10, margin: "4px 0 0", lineHeight: 1.4 }}>Deixe "Geral" pra valer pra todas as equipes, ou escolha uma específica.</p>
             </div>
           )}
           {equipes.length > 0 && travadoEquipe && (
@@ -304,7 +304,7 @@ export function EtiquetasSection() {
               <div style={{ ...IS, background: "#f9fafb", color: "#7c3aed", fontWeight: 700, display: "flex", alignItems: "center", gap: 6 }}>
                 👥 {nomeEquipeForcada}
               </div>
-              <p style={{ color: "#9ca3af", fontSize: 10, margin: "4px 0 0", lineHeight: 1.4 }}>A etiqueta será criada na sua equipe.</p>
+              <p style={{ color: "#5b6b80", fontSize: 10, margin: "4px 0 0", lineHeight: 1.4 }}>A etiqueta será criada na sua equipe.</p>
             </div>
           )}
 
@@ -313,14 +313,14 @@ export function EtiquetasSection() {
             <label style={{ color: "#6b7280", fontSize: 11, fontWeight: 700, textTransform: "uppercase", display: "block", marginBottom: 6 }}>Ícone (emoji)</label>
             <div style={{ display: "flex", gap: 8, alignItems: "center", marginBottom: 10 }}>
               <input value={form.icone} onChange={e => setForm({ ...form, icone: e.target.value })} style={{ ...IS, width: 60, textAlign: "center", fontSize: 20 }} maxLength={2} />
-              <span style={{ color: "#9ca3af", fontSize: 11 }}>Digite um emoji ou escolha abaixo</span>
+              <span style={{ color: "#5b6b80", fontSize: 11 }}>Digite um emoji ou escolha abaixo</span>
             </div>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(12, 1fr)", gap: 4 }}>
               {EMOJIS_COMUNS.map(emoji => (
                 <button key={emoji} onClick={() => setForm({ ...form, icone: emoji })}
                   style={{
                     background: form.icone === emoji ? "#2563eb15" : "#f9fafb",
-                    border: `1px solid ${form.icone === emoji ? "#2563eb" : "#e5e7eb"}`,
+                    border: `1px solid ${form.icone === emoji ? "#005ca9" : "#e5e7eb"}`,
                     borderRadius: 8, padding: "6px 0", fontSize: 16, cursor: "pointer",
                   }}>
                   {emoji}
@@ -346,7 +346,7 @@ export function EtiquetasSection() {
             <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
               <input type="color" value={form.cor} onChange={e => setForm({ ...form, cor: e.target.value })} style={{ width: 40, height: 34, borderRadius: 8, border: "1px solid #e5e7eb", cursor: "pointer", background: "#ffffff" }} />
               <input value={form.cor} onChange={e => setForm({ ...form, cor: e.target.value })} style={{ ...IS, maxWidth: 120, fontFamily: "monospace", padding: "6px 10px", fontSize: 12 }} maxLength={7} />
-              <span style={{ color: "#9ca3af", fontSize: 10 }}>Código hex ou picker</span>
+              <span style={{ color: "#5b6b80", fontSize: 10 }}>Código hex ou picker</span>
             </div>
           </div>
 
@@ -355,10 +355,10 @@ export function EtiquetasSection() {
             <button onClick={cancelar} style={{ background: "#ffffff", color: "#6b7280", border: "1px solid #e5e7eb", borderRadius: 10, padding: "10px 20px", fontSize: 13, cursor: "pointer", fontWeight: 600 }}>Cancelar</button>
             <button onClick={salvar} disabled={salvando}
               style={{
-                background: salvando ? "#1e40af" : "linear-gradient(135deg, #2563eb 0%, #3b82f6 100%)",
+                background: salvando ? "#003366" : "#005ca9",
                 color: "white", border: "none", borderRadius: 10,
                 padding: "10px 24px", fontSize: 13, cursor: "pointer", fontWeight: 700,
-                boxShadow: "0 4px 12px rgba(37,99,235,0.3)",
+                boxShadow: "0 4px 12px rgba(0, 92, 169,0.3)",
               }}>
               {salvando ? "Salvando..." : editando ? "💾 Atualizar" : "➕ Criar Etiqueta"}
             </button>
@@ -373,10 +373,10 @@ export function EtiquetasSection() {
         <div style={{ ...cardStyle, padding: 48, textAlign: "center" }}>
           <div style={{
             width: 80, height: 80, borderRadius: 20,
-            background: "linear-gradient(135deg, #2563eb 0%, #3b82f6 100%)",
+            background: "linear-gradient(135deg, #005ca9 0%, #3a7fc2 100%)",
             display: "flex", alignItems: "center", justifyContent: "center",
             fontSize: 40, margin: "0 auto 16px",
-            boxShadow: "0 12px 24px rgba(37,99,235,0.25)",
+            boxShadow: "0 12px 24px rgba(0, 92, 169,0.25)",
           }}>
             <span style={{ filter: "saturate(0) brightness(2)" }}>🏷️</span>
           </div>
@@ -388,10 +388,10 @@ export function EtiquetasSection() {
           </p>
           {!busca && (travadoEquipe || filtroEquipe === "todas") && (
             <button onClick={abrirNovo} style={{
-              background: "linear-gradient(135deg, #2563eb 0%, #3b82f6 100%)",
+              background: "#005ca9",
               color: "white", border: "none", borderRadius: 12,
               padding: "12px 24px", fontSize: 13, cursor: "pointer", fontWeight: 700,
-              boxShadow: "0 4px 12px rgba(37,99,235,0.25)",
+              boxShadow: "0 4px 12px rgba(0, 92, 169,0.25)",
             }}>
               + Nova Etiqueta
             </button>
@@ -427,7 +427,7 @@ export function EtiquetasSection() {
               <div style={{ display: "flex", gap: 4 }}>
                 <button onClick={() => abrirEditar(e)} title="Editar"
                   style={{
-                    background: "#2563eb10", color: "#2563eb",
+                    background: "#2563eb10", color: "#005ca9",
                     border: "1px solid #2563eb30", borderRadius: 8,
                     padding: "5px 9px", fontSize: 11, cursor: "pointer",
                   }}

@@ -9,7 +9,7 @@ export const ESTILOS = `
 .cbx {
   --cb-fundo: transparent; --cb-card: #ffffff; --cb-borda: #e2e8f0; --cb-borda-forte: #cbd5e1;
   --cb-texto: #0f172a; --cb-texto2: #334155; --cb-texto3: #526075; --cb-suave: #f1f5f9; --cb-suave2: #f8fafc;
-  --cb-marca: #2563eb; --cb-marca-forte: #1d4ed8; --cb-botao: #2563eb; --cb-marca-suave: #eff6ff; --cb-grade: #e2e8f0;
+  --cb-marca: #005ca9; --cb-marca-forte: #004a8c; --cb-botao: #005ca9; --cb-marca-suave: #eaf2fa; --cb-grade: #e2e8f0;
   --cb-pago: #15803d; --cb-pago-g: #16a34a; --cb-pago-s: #f0fdf4;
   --cb-aberto: #b45309; --cb-aberto-g: #f59e0b; --cb-aberto-s: #fffbeb;
   --cb-inad: #b91c1c; --cb-inad-g: #dc2626; --cb-inad-s: #fef2f2;
@@ -17,7 +17,7 @@ export const ESTILOS = `
   --cb-churn: #7e22ce; --cb-churn-g: #9333ea; --cb-churn-s: #faf5ff;
   --cb-fraude: #9f1239; --cb-fraude-g: #be123c; --cb-fraude-s: #fff1f2;
   --cb-sombra: 0 1px 2px rgba(15,23,42,0.04), 0 2px 10px rgba(15,23,42,0.04);
-  --cb-banner: linear-gradient(120deg, #1e40af 0%, #2563eb 100%);
+  --cb-banner: linear-gradient(120deg, #003366 0%, #005ca9 100%);
   color: var(--cb-texto); background: var(--cb-fundo);
   font-variant-numeric: tabular-nums;
 }

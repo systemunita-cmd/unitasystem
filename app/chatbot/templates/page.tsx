@@ -48,7 +48,7 @@ const STATUS_THEME: Record<string, { cor: string; bg: string; borda: string; lab
   pausado:    { cor: "#b45309", bg: "#fffbeb", borda: "#fde68a", label: "Pausado" },
   rascunho:   { cor: "#4b5563", bg: "#f9fafb", borda: "#e5e7eb", label: "Rascunho" },
   desativado: { cor: "#4b5563", bg: "#f9fafb", borda: "#e5e7eb", label: "Desativado" },
-  em_recurso: { cor: "#1d4ed8", bg: "#eff6ff", borda: "#bfdbfe", label: "Em recurso" },
+  em_recurso: { cor: "#004a8c", bg: "#eaf2fa", borda: "#c5d8ec", label: "Em recurso" },
   deletando:  { cor: "#4b5563", bg: "#f9fafb", borda: "#e5e7eb", label: "Removendo" },
   deletado:   { cor: "#4b5563", bg: "#f9fafb", borda: "#e5e7eb", label: "Removido" },
 };
@@ -520,9 +520,9 @@ export default function TemplatesPage() {
         <div style={{ display: "flex", alignItems: "center", gap: 14, flex: 1, minWidth: 280 }}>
           <div style={{
             width: 48, height: 48, borderRadius: 14,
-            background: "linear-gradient(135deg, #2563eb 0%, #6366f1 100%)",
+            background: "linear-gradient(135deg, #003366 0%, #005ca9 100%)",
             display: "flex", alignItems: "center", justifyContent: "center",
-            fontSize: 24, boxShadow: "0 8px 20px rgba(37,99,235,0.25)"}}>
+            fontSize: 24, boxShadow: "0 8px 20px rgba(0, 92, 169,0.25)"}}>
             <span style={{ filter: "saturate(0) brightness(2)" }}>📨</span>
           </div>
           <div style={{ flex: 1, minWidth: 0 }}>
@@ -533,22 +533,22 @@ export default function TemplatesPage() {
           </div>
         </div>
         <button onClick={sincronizarAgora} disabled={sincronizando}
-          style={{ background: "#eff6ff", color: "#2563eb", border: "1px solid #bfdbfe", borderRadius: 10, padding: "10px 18px", fontSize: 13, cursor: sincronizando ? "wait" : "pointer", fontWeight: 700 }}>
+          style={{ background: "#eaf2fa", color: "#005ca9", border: "1px solid #c5d8ec", borderRadius: 10, padding: "10px 18px", fontSize: 13, cursor: sincronizando ? "wait" : "pointer", fontWeight: 700 }}>
           {sincronizando ? "⏳ Sincronizando..." : "🔄 Sincronizar agora"}
         </button>
         <button onClick={() => { setForm({ ...formInicial, canalId: canaisSelecionados.length === 1 ? String(canaisSelecionados[0]) : "" }); setShowModal(true); }}
           style={{
-            background: "linear-gradient(135deg, #16a34a 0%, #22c55e 100%)",
+            background: "#005ca9",
             color: "white", border: "none", borderRadius: 12,
             padding: "12px 22px", fontSize: 13, cursor: "pointer", fontWeight: 700,
-            boxShadow: "0 4px 12px rgba(22,163,74,0.3)"}}>
+            boxShadow: "0 4px 12px rgba(0, 92, 169,0.3)"}}>
           + Novo Template
         </button>
       </div>
 
       {/* ═══ INFO ═══ */}
-      <div style={{ background: "#eff6ff", border: "1px solid #bfdbfe", borderLeft: "4px solid #2563eb", borderRadius: 12, padding: "14px 18px" }}>
-        <p style={{ color: "#1e40af", fontSize: 12, margin: 0, lineHeight: 1.6 }}>
+      <div style={{ background: "#eaf2fa", border: "1px solid #c5d8ec", borderLeft: "4px solid #005ca9", borderRadius: 12, padding: "14px 18px" }}>
+        <p style={{ color: "#003366", fontSize: 12, margin: 0, lineHeight: 1.6 }}>
           <b>ℹ️ Como funciona:</b> Você cadastra aqui, o sistema envia pra Meta revisar.
           A Meta leva em média 15 a 60 minutos pra aprovar (pode levar até 24h).
           O sistema verifica o status a cada 30 minutos automaticamente.
@@ -571,7 +571,7 @@ export default function TemplatesPage() {
           <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 12, flexWrap: "wrap" }}>
             <span style={{ color: "#6b7280", fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.5 }}>📡 Filtrar por canal</span>
             {canaisSelecionados.length > 0 && (
-              <span style={{ color: "#2563eb", fontSize: 11, fontWeight: 600 }}>
+              <span style={{ color: "#005ca9", fontSize: 11, fontWeight: 600 }}>
                 · mostrando {templatesFiltrados.length} de {templates.length} template(s)
               </span>
             )}
@@ -581,13 +581,13 @@ export default function TemplatesPage() {
             <button onClick={() => setCanaisSelecionados([])}
               style={{
                 background: canaisSelecionados.length === 0 ? "#2563eb15" : "#f9fafb",
-                color: canaisSelecionados.length === 0 ? "#2563eb" : "#6b7280",
+                color: canaisSelecionados.length === 0 ? "#005ca9" : "#6b7280",
                 border: `1px solid ${canaisSelecionados.length === 0 ? "#2563eb50" : "#e5e7eb"}`,
                 borderRadius: 10, padding: "8px 16px", fontSize: 12,
                 fontWeight: canaisSelecionados.length === 0 ? 700 : 600, cursor: "pointer",
                 display: "flex", alignItems: "center", gap: 6, whiteSpace: "nowrap",
                 transition: "all 0.15s",
-                boxShadow: canaisSelecionados.length === 0 ? "0 2px 8px #2563eb25" : "none"}}>
+                boxShadow: canaisSelecionados.length === 0 ? "0 2px 8px rgba(0,92,169,0.15)" : "none"}}>
               📡 Todos ({templates.length})
             </button>
             {/* Um por canal */}
@@ -597,9 +597,9 @@ export default function TemplatesPage() {
               return (
                 <button key={c.id} onClick={() => toggleCanalFiltro(c.id)}
                   style={{
-                    background: ativo ? "#16a34a15" : "#f9fafb",
-                    color: ativo ? "#16a34a" : "#6b7280",
-                    border: `1px solid ${ativo ? "#16a34a50" : "#e5e7eb"}`,
+                    background: ativo ? "#eaf2fa" : "#f9fafb",
+                    color: ativo ? "#003366" : "#5b6b80",
+                    border: `1px solid ${ativo ? "#005ca9" : "#e5e7eb"}`,
                     borderRadius: 10, padding: "8px 16px", fontSize: 12,
                     fontWeight: ativo ? 700 : 600, cursor: "pointer",
                     display: "flex", alignItems: "center", gap: 6, whiteSpace: "nowrap",
@@ -621,18 +621,18 @@ export default function TemplatesPage() {
         {templates.length === 0 ? (
           <div style={{ textAlign: "center", padding: 32 }}>
             <p style={{ fontSize: 40, margin: "0 0 10px" }}>📭</p>
-            <p style={{ color: "#9ca3af", fontSize: 13 }}>
+            <p style={{ color: "#5b6b80", fontSize: 13 }}>
               Nenhum template cadastrado ainda. Clique em <b>+ Novo Template</b> pra começar.
             </p>
           </div>
         ) : templatesFiltrados.length === 0 ? (
           <div style={{ textAlign: "center", padding: 32 }}>
             <p style={{ fontSize: 40, margin: "0 0 10px" }}>🔍</p>
-            <p style={{ color: "#9ca3af", fontSize: 13, margin: "0 0 14px" }}>
+            <p style={{ color: "#5b6b80", fontSize: 13, margin: "0 0 14px" }}>
               Nenhum template nos canais selecionados.
             </p>
             <button onClick={() => setCanaisSelecionados([])}
-              style={{ background: "#eff6ff", color: "#2563eb", border: "1px solid #bfdbfe", borderRadius: 10, padding: "8px 18px", fontSize: 12, cursor: "pointer", fontWeight: 700 }}>
+              style={{ background: "#eaf2fa", color: "#005ca9", border: "1px solid #c5d8ec", borderRadius: 10, padding: "8px 18px", fontSize: 12, cursor: "pointer", fontWeight: 700 }}>
               📡 Ver todos os canais
             </button>
           </div>
@@ -664,7 +664,7 @@ export default function TemplatesPage() {
                       <p style={{ color: "#6b7280", fontSize: 11, margin: "4px 0 0", fontFamily: "monospace" }}>
                         {t.meta_template_name} · {t.idioma} · {t.categoria}
                       </p>
-                      <p style={{ color: "#9ca3af", fontSize: 11, margin: "4px 0 0" }}>
+                      <p style={{ color: "#5b6b80", fontSize: 11, margin: "4px 0 0" }}>
                         📱 {canal?.nome || "Canal removido"} · 👤 {t.criado_por}
                       </p>
                     </div>
@@ -706,7 +706,7 @@ export default function TemplatesPage() {
                   )}
                   <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
                     <button onClick={() => setDetalhe(t)}
-                      style={{ background: "#eff6ff", color: "#2563eb", border: "1px solid #bfdbfe", borderRadius: 8, padding: "5px 14px", fontSize: 11, cursor: "pointer", fontWeight: 600 }}>
+                      style={{ background: "#eaf2fa", color: "#005ca9", border: "1px solid #c5d8ec", borderRadius: 8, padding: "5px 14px", fontSize: 11, cursor: "pointer", fontWeight: 600 }}>
                       👁️ Detalhes
                     </button>
                     <button onClick={() => deletarTemplate(t)}
@@ -741,19 +741,19 @@ export default function TemplatesPage() {
                   <option value="">Selecione o canal</option>
                   {canais.map(c => (<option key={c.id} value={c.id}>{c.nome} (WABA: {c.waba_id})</option>))}
                 </select>
-                <p style={{ color: "#9ca3af", fontSize: 10, margin: "4px 0 0" }}>O template será cadastrado neste WABA específico.</p>
+                <p style={{ color: "#5b6b80", fontSize: 10, margin: "4px 0 0" }}>O template será cadastrado neste WABA específico.</p>
               </div>
 
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
                 <div>
                   <label style={{ color: "#6b7280", fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.5, display: "block", marginBottom: 6 }}>Nome Técnico *</label>
                   <input value={form.metaTemplateName} onChange={e => setForm(p => ({ ...p, metaTemplateName: e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, "_") }))} placeholder="boas_vindas_cliente" style={{ ...IS, fontFamily: "monospace" }} />
-                  <p style={{ color: "#9ca3af", fontSize: 10, margin: "4px 0 0" }}>Só minúsculas, números e _</p>
+                  <p style={{ color: "#5b6b80", fontSize: 10, margin: "4px 0 0" }}>Só minúsculas, números e _</p>
                 </div>
                 <div>
                   <label style={{ color: "#6b7280", fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.5, display: "block", marginBottom: 6 }}>Nome Amigável</label>
                   <input value={form.nomeAmigavel} onChange={e => setForm(p => ({ ...p, nomeAmigavel: e.target.value }))} placeholder="Boas-vindas ao cliente" style={IS} />
-                  <p style={{ color: "#9ca3af", fontSize: 10, margin: "4px 0 0" }}>Pra aparecer no sistema</p>
+                  <p style={{ color: "#5b6b80", fontSize: 10, margin: "4px 0 0" }}>Pra aparecer no sistema</p>
                 </div>
               </div>
 
@@ -763,7 +763,7 @@ export default function TemplatesPage() {
                   <select className="u-select" value={form.categoria} onChange={e => setForm(p => ({ ...p, categoria: e.target.value }))} style={IS}>
                     {CATEGORIAS.map(c => (<option key={c.v} value={c.v}>{c.l}</option>))}
                   </select>
-                  <p style={{ color: "#9ca3af", fontSize: 10, margin: "4px 0 0" }}>{CATEGORIAS.find(c => c.v === form.categoria)?.d}</p>
+                  <p style={{ color: "#5b6b80", fontSize: 10, margin: "4px 0 0" }}>{CATEGORIAS.find(c => c.v === form.categoria)?.d}</p>
                 </div>
                 <div>
                   <label style={{ color: "#6b7280", fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.5, display: "block", marginBottom: 6 }}>Idioma *</label>
@@ -797,7 +797,7 @@ export default function TemplatesPage() {
                 <textarea value={form.body} onChange={e => setForm(p => ({ ...p, body: e.target.value }))} rows={5}
                   placeholder="Olá {{1}}, seu pedido {{2}} foi confirmado!"
                   style={{ ...IS, resize: "vertical", minHeight: 120, fontFamily: "monospace" }} />
-                <p style={{ color: varsBody > 0 ? "#16a34a" : "#9ca3af", fontSize: 10, margin: "4px 0 0", fontWeight: varsBody > 0 ? 700 : 400 }}>
+                <p style={{ color: varsBody > 0 ? "#15803d" : "#9ca3af", fontSize: 10, margin: "4px 0 0", fontWeight: varsBody > 0 ? 700 : 400 }}>
                   {form.body.length}/1024 caracteres · {varsBody} variável(is) detectada(s) — use {"{{1}}"}, {"{{2}}"}, etc
                 </p>
               </div>
@@ -813,7 +813,7 @@ export default function TemplatesPage() {
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
                   <p style={{ color: "#6b7280", fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.5, margin: 0 }}>BOTÕES (até 3, opcional)</p>
                   <button onClick={adicionarBotao} disabled={form.botoes.length >= 3}
-                    style={{ background: "#eff6ff", color: "#2563eb", border: "1px solid #bfdbfe", borderRadius: 8, padding: "5px 12px", fontSize: 11, cursor: form.botoes.length >= 3 ? "not-allowed" : "pointer", fontWeight: 600, opacity: form.botoes.length >= 3 ? 0.5 : 1 }}>
+                    style={{ background: "#eaf2fa", color: "#005ca9", border: "1px solid #c5d8ec", borderRadius: 8, padding: "5px 12px", fontSize: 11, cursor: form.botoes.length >= 3 ? "not-allowed" : "pointer", fontWeight: 600, opacity: form.botoes.length >= 3 ? 0.5 : 1 }}>
                     + Adicionar
                   </button>
                 </div>
@@ -837,7 +837,7 @@ export default function TemplatesPage() {
                     )}
                   </div>
                 ))}
-                {form.botoes.length === 0 && <p style={{ color: "#9ca3af", fontSize: 11, margin: 0, textAlign: "center", padding: 10 }}>Nenhum botão adicionado</p>}
+                {form.botoes.length === 0 && <p style={{ color: "#5b6b80", fontSize: 11, margin: 0, textAlign: "center", padding: 10 }}>Nenhum botão adicionado</p>}
               </div>
             </div>
 
@@ -848,10 +848,10 @@ export default function TemplatesPage() {
               </button>
               <button onClick={enviarParaMeta} disabled={enviando}
                 style={{
-                  background: enviando ? "#15803d" : "linear-gradient(135deg, #16a34a 0%, #22c55e 100%)",
+                  background: enviando ? "#004a8c" : "#005ca9",
                   color: "white", border: "none", borderRadius: 10,
                   padding: "10px 24px", fontSize: 13, cursor: enviando ? "wait" : "pointer", fontWeight: 700,
-                  boxShadow: "0 4px 12px rgba(22,163,74,0.3)"}}>
+                  boxShadow: "0 4px 12px rgba(0, 92, 169,0.3)"}}>
                 {enviando ? "⏳ Enviando..." : "📤 Enviar pra Meta"}
               </button>
             </div>
@@ -871,7 +871,7 @@ export default function TemplatesPage() {
             </div>
             <div style={{ padding: 22, overflowY: "auto", flex: 1, display: "flex", flexDirection: "column", gap: 14 }}>
               <div>
-                <p style={{ color: "#9ca3af", fontSize: 11, fontWeight: 700, margin: "0 0 4px", textTransform: "uppercase", letterSpacing: 0.5 }}>Status</p>
+                <p style={{ color: "#5b6b80", fontSize: 11, fontWeight: 700, margin: "0 0 4px", textTransform: "uppercase", letterSpacing: 0.5 }}>Status</p>
                 {(() => {
                   const td = temaStatus(detalhe.status);
                   return (
@@ -887,16 +887,16 @@ export default function TemplatesPage() {
                 })()}
               </div>
               <div>
-                <p style={{ color: "#9ca3af", fontSize: 11, fontWeight: 700, margin: "0 0 4px", textTransform: "uppercase", letterSpacing: 0.5 }}>Nome Técnico (Meta)</p>
+                <p style={{ color: "#5b6b80", fontSize: 11, fontWeight: 700, margin: "0 0 4px", textTransform: "uppercase", letterSpacing: 0.5 }}>Nome Técnico (Meta)</p>
                 <p style={{ color: "#1f2937", fontSize: 13, fontFamily: "monospace", margin: 0, background: "#f3f4f6", padding: "6px 10px", borderRadius: 6, border: "1px solid #e5e7eb" }}>{detalhe.meta_template_name}</p>
               </div>
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14 }}>
                 <div>
-                  <p style={{ color: "#9ca3af", fontSize: 11, fontWeight: 700, margin: "0 0 4px", textTransform: "uppercase", letterSpacing: 0.5 }}>Categoria</p>
+                  <p style={{ color: "#5b6b80", fontSize: 11, fontWeight: 700, margin: "0 0 4px", textTransform: "uppercase", letterSpacing: 0.5 }}>Categoria</p>
                   <p style={{ color: "#1f2937", fontSize: 13, margin: 0, fontWeight: 600 }}>{detalhe.categoria}</p>
                 </div>
                 <div>
-                  <p style={{ color: "#9ca3af", fontSize: 11, fontWeight: 700, margin: "0 0 4px", textTransform: "uppercase", letterSpacing: 0.5 }}>Idioma</p>
+                  <p style={{ color: "#5b6b80", fontSize: 11, fontWeight: 700, margin: "0 0 4px", textTransform: "uppercase", letterSpacing: 0.5 }}>Idioma</p>
                   <p style={{ color: "#1f2937", fontSize: 13, margin: 0, fontWeight: 600 }}>{detalhe.idioma}</p>
                 </div>
               </div>
@@ -910,7 +910,7 @@ export default function TemplatesPage() {
                     <p style={{ color: "#dc2626", fontSize: 13, margin: "5px 0 0", lineHeight: 1.5, fontWeight: 600 }}>{motivoTraduzido}</p>
                     {/* Mostra também o código original em pequeno quando for motivo desconhecido (fallback) */}
                     {detalhe.motivo_rejeicao && motivoTraduzido.startsWith("Motivo:") && (
-                      <p style={{ color: "#9ca3af", fontSize: 10, margin: "6px 0 0", fontFamily: "monospace" }}>
+                      <p style={{ color: "#5b6b80", fontSize: 10, margin: "6px 0 0", fontFamily: "monospace" }}>
                         Código Meta: {detalhe.motivo_rejeicao}
                       </p>
                     )}
@@ -918,25 +918,25 @@ export default function TemplatesPage() {
                 );
               })()}
               <div>
-                <p style={{ color: "#9ca3af", fontSize: 11, fontWeight: 700, margin: "0 0 6px", textTransform: "uppercase", letterSpacing: 0.5 }}>Componentes</p>
+                <p style={{ color: "#5b6b80", fontSize: 11, fontWeight: 700, margin: "0 0 6px", textTransform: "uppercase", letterSpacing: 0.5 }}>Componentes</p>
                 <div style={{ background: "#1f2937", borderRadius: 10, padding: 14, fontSize: 12, fontFamily: "monospace", color: "#e5e7eb", whiteSpace: "pre-wrap", maxHeight: 300, overflowY: "auto", border: "1px solid #374151" }}>
                   {JSON.stringify(detalhe.componentes, null, 2)}
                 </div>
               </div>
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14, fontSize: 11 }}>
                 <div>
-                  <p style={{ color: "#9ca3af", fontWeight: 700, margin: "0 0 2px", textTransform: "uppercase", letterSpacing: 0.5 }}>Criado em</p>
+                  <p style={{ color: "#5b6b80", fontWeight: 700, margin: "0 0 2px", textTransform: "uppercase", letterSpacing: 0.5 }}>Criado em</p>
                   <p style={{ color: "#374151", margin: 0, fontWeight: 500 }}>{new Date(detalhe.created_at).toLocaleString("pt-BR")}</p>
                 </div>
                 {detalhe.aprovado_em && (
                   <div>
-                    <p style={{ color: "#9ca3af", fontWeight: 700, margin: "0 0 2px", textTransform: "uppercase", letterSpacing: 0.5 }}>Aprovado em</p>
-                    <p style={{ color: "#16a34a", margin: 0, fontWeight: 700 }}>{new Date(detalhe.aprovado_em).toLocaleString("pt-BR")}</p>
+                    <p style={{ color: "#5b6b80", fontWeight: 700, margin: "0 0 2px", textTransform: "uppercase", letterSpacing: 0.5 }}>Aprovado em</p>
+                    <p style={{ color: "#15803d", margin: 0, fontWeight: 700 }}>{new Date(detalhe.aprovado_em).toLocaleString("pt-BR")}</p>
                   </div>
                 )}
                 {detalhe.ultima_sincronizacao && (
                   <div>
-                    <p style={{ color: "#9ca3af", fontWeight: 700, margin: "0 0 2px", textTransform: "uppercase", letterSpacing: 0.5 }}>Última sync</p>
+                    <p style={{ color: "#5b6b80", fontWeight: 700, margin: "0 0 2px", textTransform: "uppercase", letterSpacing: 0.5 }}>Última sync</p>
                     <p style={{ color: "#374151", margin: 0, fontWeight: 500 }}>{new Date(detalhe.ultima_sincronizacao).toLocaleString("pt-BR")}</p>
                   </div>
                 )}
@@ -952,7 +952,7 @@ export default function TemplatesPage() {
           erro:    { bg: "#fef2f2", border: "#fecaca", iconBg: "#fee2e2", icon: "#dc2626", titulo: "#991b1b", botao: "#dc2626", botaoHover: "#b91c1c", emoji: "⚠️" },
           aviso:   { bg: "#fffbeb", border: "#fde68a", iconBg: "#fef3c7", icon: "#d97706", titulo: "#92400e", botao: "#d97706", botaoHover: "#b45309", emoji: "🛡️" },
           sucesso: { bg: "#f0fdf4", border: "#bbf7d0", iconBg: "#dcfce7", icon: "#16a34a", titulo: "#14532d", botao: "#16a34a", botaoHover: "#15803d", emoji: "✅" },
-          info:    { bg: "#eff6ff", border: "#bfdbfe", iconBg: "#dbeafe", icon: "#2563eb", titulo: "#1e3a8a", botao: "#2563eb", botaoHover: "#1d4ed8", emoji: "ℹ️" }}[feedback.tipo];
+          info:    { bg: "#eaf2fa", border: "#c5d8ec", iconBg: "#dce8f5", icon: "#005ca9", titulo: "#00254d", botao: "#005ca9", botaoHover: "#004a8c", emoji: "ℹ️" }}[feedback.tipo];
         const ehConfirmacao = !!feedback.onConfirmar;
         return (
           <div onClick={() => !ehConfirmacao && setFeedback(null)}

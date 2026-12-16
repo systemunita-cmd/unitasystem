@@ -132,9 +132,9 @@ export function FinanceiroAnexos({ tituloId }: { tituloId: string }) {
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12 }}>
         <div>
           <p style={{ margin: 0, color: "#374151", fontSize: 12, fontWeight: 800 }}>Documentos anexados</p>
-          <p style={{ margin: "2px 0 0", color: "#9ca3af", fontSize: 10 }}>Notas, boletos e comprovantes · até 10 MB</p>
+          <p style={{ margin: "2px 0 0", color: "#5b6b80", fontSize: 10 }}>Notas, boletos e comprovantes · até 10 MB</p>
         </div>
-        <label style={{ background: "linear-gradient(180deg,#7fb095,#5b8f74)", color: "#fff", border: "1px solid #365f4b", borderRadius: 10, padding: "9px 13px", boxShadow: "0 2px 0 #294c3b,0 6px 12px rgba(91,143,116,.16)", fontSize: 11, fontWeight: 800, cursor: enviando ? "wait" : "pointer" }}>
+        <label style={{ background: "linear-gradient(180deg,#3a7fc2,#005ca9)", color: "#fff", border: "1px solid #003366", borderRadius: 10, padding: "9px 13px", boxShadow: "0 2px 0 #00254d,0 6px 12px rgba(0, 92, 169,.16)", fontSize: 11, fontWeight: 800, cursor: enviando ? "wait" : "pointer" }}>
           {enviando ? "Enviando..." : "＋ Anexar"}
           <input
             ref={inputRef}
@@ -151,16 +151,16 @@ export function FinanceiroAnexos({ tituloId }: { tituloId: string }) {
       {carregando ? (
         <p style={{ color: "#9ca3af", fontSize: 11, margin: "10px 0 0" }}>Carregando documentos...</p>
       ) : anexos.length === 0 ? (
-        <p style={{ color: "#9ca3af", fontSize: 11, margin: "10px 0 0" }}>Nenhum documento anexado.</p>
+        <p style={{ color: "#5b6b80", fontSize: 11, margin: "10px 0 0" }}>Nenhum documento anexado.</p>
       ) : (
         <div style={{ display: "flex", flexDirection: "column", gap: 6, marginTop: 10 }}>
           {anexos.map((anexo) => (
             <div key={anexo.id} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, background: "#fff", border: "1px solid #e5e7eb", borderRadius: 8, padding: "7px 9px" }}>
               <div style={{ minWidth: 0 }}>
-                <a href={anexo.link || "#"} target="_blank" rel="noopener noreferrer" style={{ color: "#2563eb", fontSize: 11, fontWeight: 700, textDecoration: "none", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", display: "block" }}>
+                <a href={anexo.link || "#"} target="_blank" rel="noopener noreferrer" style={{ color: "#005ca9", fontSize: 11, fontWeight: 700, textDecoration: "none", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", display: "block" }}>
                   📎 {anexo.nome}
                 </a>
-                <span style={{ color: "#9ca3af", fontSize: 9 }}>{tamanho(anexo.tamanho_bytes)}</span>
+                <span style={{ color: "#5b6b80", fontSize: 9 }}>{tamanho(anexo.tamanho_bytes)}</span>
               </div>
               <button type="button" onClick={() => remover(anexo)} style={{ background: "#fef2f2", color: "#dc2626", border: "1px solid #fecaca", borderRadius: 7, padding: "4px 7px", fontSize: 10, cursor: "pointer" }}>
                 Remover

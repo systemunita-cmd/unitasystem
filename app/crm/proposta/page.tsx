@@ -116,7 +116,7 @@ const statusEmoji = (s: string): string => {
 
 // ═══ SEÇÃO META — mesmas cores do Editor Unita ═══
 const SECAO_META: Record<string, { icone: string; cor: string; descricao: string; ordem: number }> = {
-  pessoal:        { icone: "👤", cor: "#2563eb", descricao: "Identificação do cliente",        ordem: 1 },
+  pessoal:        { icone: "👤", cor: "#005ca9", descricao: "Identificação do cliente",        ordem: 1 },
   endereco:       { icone: "📍", cor: "#06b6d4", descricao: "Onde será a instalação",           ordem: 2 },
   contato:        { icone: "📱", cor: "#8b5cf6", descricao: "Como falar com o cliente",         ordem: 3 },
   plano:          { icone: "📦", cor: "#f59e0b", descricao: "Serviço contratado",               ordem: 4 },
@@ -890,8 +890,8 @@ function PropostaForm() {
     );
   };
   const renderBlocoSocio = () => (
-    <div style={{ gridColumn: "1 / -1", border: "1px dashed #bfdbfe", borderRadius: 12, padding: 14, background: "#f8faff", marginTop: 4 }}>
-      <div style={{ fontSize: 11, fontWeight: 800, color: "#2563eb", letterSpacing: 0.3, marginBottom: 10 }}>👤 DADOS DO SÓCIO</div>
+    <div style={{ gridColumn: "1 / -1", border: "1px dashed #c5d8ec", borderRadius: 12, padding: 14, background: "#f8faff", marginTop: 4 }}>
+      <div style={{ fontSize: 11, fontWeight: 800, color: "#005ca9", letterSpacing: 0.3, marginBottom: 10 }}>👤 DADOS DO SÓCIO</div>
       <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr" : "1fr 1fr 1fr", gap: isMobile ? 12 : 16 }}>
         {renderInputSocio("socio_nome", "Nome do Sócio", { ph: "Nome completo do sócio" })}
         {renderInputSocio("socio_cpf", "CPF do Sócio", { cpf: true })}
@@ -1167,23 +1167,23 @@ function PropostaForm() {
           display: "block",
           padding: "12px 14px",
           background: isLoading ? "#f9fafb" : "#fafbfc",
-          border: "2px dashed #93c5fd",
+          border: "2px dashed #8fb6de",
           borderRadius: 10,
           cursor: isLoading ? "wait" : "pointer",
           textAlign: "center",
           transition: "all 0.15s",
         }}
-          onMouseEnter={(e) => { if (!isLoading) e.currentTarget.style.borderColor = "#2563eb"; }}
-          onMouseLeave={(e) => { e.currentTarget.style.borderColor = "#93c5fd"; }}
+          onMouseEnter={(e) => { if (!isLoading) e.currentTarget.style.borderColor = "#005ca9"; }}
+          onMouseLeave={(e) => { e.currentTarget.style.borderColor = "#8fb6de"; }}
         >
           <input type="file" multiple
             onChange={(e) => { if (e.target.files && e.target.files.length > 0) { uploadArquivo(c.slug, e.target.files); e.target.value = ""; } }}
             disabled={isLoading}
             style={{ display: "none" }} />
-          <p style={{ color: isLoading ? "#9ca3af" : "#2563eb", fontSize: 13, margin: 0, fontWeight: 700 }}>
+          <p style={{ color: isLoading ? "#9ca3af" : "#005ca9", fontSize: 13, margin: 0, fontWeight: 700 }}>
             {isLoading ? "⏳ Enviando arquivos..." : "📎 Clique pra anexar arquivos"}
           </p>
-          <p style={{ color: "#9ca3af", fontSize: 11, margin: "4px 0 0" }}>
+          <p style={{ color: "#5b6b80", fontSize: 11, margin: "4px 0 0" }}>
             Múltiplos arquivos · Máx 20 MB cada
           </p>
         </label>
@@ -1198,10 +1198,10 @@ function PropostaForm() {
                 <span style={{ fontSize: 20 }}>{iconeArquivo(a.tipo)}</span>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <p style={{ color: "#1f2937", fontSize: 12, margin: 0, fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{a.nome}</p>
-                  <p style={{ color: "#9ca3af", fontSize: 10, margin: "1px 0 0" }}>{formatarTamanhoArquivo(a.tamanho)}</p>
+                  <p style={{ color: "#5b6b80", fontSize: 10, margin: "1px 0 0" }}>{formatarTamanhoArquivo(a.tamanho)}</p>
                 </div>
                 <a href={a.url} target="_blank" rel="noopener noreferrer"
-                  style={{ color: "#2563eb", fontSize: 11, fontWeight: 600, textDecoration: "none", padding: "4px 10px", border: "1px solid #bfdbfe", borderRadius: 6 }}>
+                  style={{ color: "#005ca9", fontSize: 11, fontWeight: 600, textDecoration: "none", padding: "4px 10px", border: "1px solid #c5d8ec", borderRadius: 6 }}>
                   👁️
                 </a>
                 <button type="button" onClick={() => removerAnexo(c.slug, i)}
@@ -1226,7 +1226,7 @@ function PropostaForm() {
     }
     const labelComObr = (
       <>
-        {ok && <span style={{ color: "#16a34a", fontSize: 12 }}>✓</span>}
+        {ok && <span style={{ color: "#15803d", fontSize: 12 }}>✓</span>}
         <span>{labelTxt}</span>
         {c.obrigatorio && <span style={{ color: "#dc2626", marginLeft: 2 }}>*</span>}
       </>
@@ -1296,7 +1296,7 @@ function PropostaForm() {
           <div data-preco-travado="1" title="Preço definido na tabela de planos (Configurações → Vendas). Só a Administração Geral altera."
             style={{ ...inputStyleParaCampo(c), display: "flex", alignItems: "center", gap: 8, background: "#f9fafb", color: "#111827", fontWeight: 800, cursor: "not-allowed" }}>
             <span>R$ {formatarValorBR(precoTabela.valor)}</span>
-            <span style={{ marginLeft: "auto", fontSize: 11, fontWeight: 500, color: "#9ca3af" }}>🔒 preço da tabela</span>
+            <span style={{ marginLeft: "auto", fontSize: 11, fontWeight: 500, color: "#5b6b80" }}>🔒 preço da tabela</span>
           </div>
         );
       } else if (c.tipo === "moeda") {
@@ -1332,7 +1332,7 @@ function PropostaForm() {
             >
               <span>{statusEmoji(STATUS_PADRAO)}</span>
               <span>{STATUS_PADRAO}</span>
-              <span style={{ marginLeft: "auto", fontSize: 11, fontWeight: 500, color: "#9ca3af" }}>🔒 definido pela auditoria</span>
+              <span style={{ marginLeft: "auto", fontSize: 11, fontWeight: 500, color: "#5b6b80" }}>🔒 definido pela auditoria</span>
             </div>
           );
         } else {
@@ -1360,10 +1360,10 @@ function PropostaForm() {
                 }}
                 style={inputStyleParaCampo(c)} />
               {buscandoCpf && (
-                <span style={{ position: "absolute", right: 12, top: "50%", transform: "translateY(-50%)", color: "#2563eb", fontSize: 11, fontWeight: 700 }}>🔍 Buscando...</span>
+                <span style={{ position: "absolute", right: 12, top: "50%", transform: "translateY(-50%)", color: "#005ca9", fontSize: 11, fontWeight: 700 }}>🔍 Buscando...</span>
               )}
               {!buscandoCpf && cpfEncontrado && (
-                <span style={{ position: "absolute", right: 12, top: "50%", transform: "translateY(-50%)", color: "#16a34a", fontSize: 11, fontWeight: 700 }}>✓ Cliente encontrado</span>
+                <span style={{ position: "absolute", right: 12, top: "50%", transform: "translateY(-50%)", color: "#15803d", fontSize: 11, fontWeight: 700 }}>✓ Cliente encontrado</span>
               )}
             </div>
           );
@@ -1374,10 +1374,10 @@ function PropostaForm() {
               onChange={e => { const v = mascaraCEP(e.target.value); set(v); setCepNaoAchado(false); if (v.replace(/\D/g, "").length === 8) buscarCep(v); }}
               style={inputStyleParaCampo(c)} />
             {buscandoCep && (
-              <span style={{ position: "absolute", right: 12, top: "50%", transform: "translateY(-50%)", color: "#2563eb", fontSize: 11, fontWeight: 700 }}>🔍 Buscando...</span>
+              <span style={{ position: "absolute", right: 12, top: "50%", transform: "translateY(-50%)", color: "#005ca9", fontSize: 11, fontWeight: 700 }}>🔍 Buscando...</span>
             )}
             {!buscandoCep && cepNaoAchado && <small data-cep-nao-achado="1" style={{ color: "#b45309", fontWeight: 700, display: "block", marginTop: 4 }}>⚠️ CEP não encontrado — confira os números.</small>}
-            {!buscandoCep && !cepNaoAchado && String(valorEfetivo).replace(/\D/g, "").length < 8 && <small style={{ color: "#9ca3af", display: "block", marginTop: 4 }}>Digite o CEP: rua, bairro, cidade e UF são preenchidos sozinhos.</small>}
+            {!buscandoCep && !cepNaoAchado && String(valorEfetivo).replace(/\D/g, "").length < 8 && <small style={{ color: "#5b6b80", display: "block", marginTop: 4 }}>Digite o CEP: rua, bairro, cidade e UF são preenchidos sozinhos.</small>}
           </div>
         );
       } else {
@@ -1386,7 +1386,7 @@ function PropostaForm() {
       return (
         <div style={{ display: "flex", flexDirection: "column" as const }}>
           <label style={labelStyle}>{labelComObr}</label>
-          {c.slug==="cpf"&&buscandoInadimplencia&&<small style={{color:"#2563eb",fontWeight:700,marginTop:6}}>Consultando inadimplencia...</small>}
+          {c.slug==="cpf"&&buscandoInadimplencia&&<small style={{color:"#005ca9",fontWeight:700,marginTop:6}}>Consultando inadimplencia...</small>}
           {c.slug==="cpf"&&erroConsultaInadimplencia&&<small style={{color:"#b45309",fontWeight:700,marginTop:6}}>{erroConsultaInadimplencia}</small>}
           {c.slug==="cpf"&&inadimplenciasCliente.length>0&&<div style={{marginTop:8,padding:12,border:"1px solid #fca5a5",borderRadius:10,background:"#fef2f2",color:"#991b1b"}}>
             <b style={{fontSize:12}}>Cliente com inadimplencia em aberto</b>
@@ -1512,7 +1512,7 @@ function PropostaForm() {
             <option value="combo">Combo (fibra + pós)</option>
           </select>
           <select className="u-select" aria-label={c.label} data-campo={c.slug} value={val || ""} onChange={e => set(e.target.value)} disabled={!categoriaPlano}
-            style={{ ...inputStyleParaCampo(c), ...(categoriaPlano ? {} : { background: "#f9fafb", color: "#9ca3af", cursor: "not-allowed" }) }}>
+            style={{ ...inputStyleParaCampo(c), ...(categoriaPlano ? {} : { background: "#f9fafb", color: "#5b6b80", cursor: "not-allowed" }) }}>
             <option value="">{categoriaPlano ? "Selecione o plano..." : "Escolha a categoria primeiro"}</option>
             {opcoesCat.map((op, i) => <option key={i} value={op}>{op}</option>)}
           </select>
@@ -1540,7 +1540,7 @@ function PropostaForm() {
             transition: "all 0.15s",
           }}>
             <input type="checkbox" checked={marcado} onChange={e => set(e.target.checked)} style={{ accentColor: "#16a34a", width: 17, height: 17, cursor: "pointer" }} />
-            <span style={{ color: marcado ? "#16a34a" : "#6b7280", fontSize: 13, fontWeight: 600 }}>{marcado ? "Sim" : "Não"}</span>
+            <span style={{ color: marcado ? "#15803d" : "#6b7280", fontSize: 13, fontWeight: 600 }}>{marcado ? "Sim" : "Não"}</span>
           </label>
         </div>
       );
@@ -1576,7 +1576,7 @@ function PropostaForm() {
           <p style={{ color: "#6b7280", fontSize: 13, margin: "0 0 8px" }}>
             Teu grupo <b style={{ color: "#374151" }}>{perm.grupoNome || "(sem grupo)"}</b> não tem essa permissão.
           </p>
-          <p style={{ color: "#9ca3af", fontSize: 11, margin: 0 }}>
+          <p style={{ color: "#5b6b80", fontSize: 11, margin: 0 }}>
             Peça ao admin pra ativar <code style={{ background: "#f3f4f6", padding: "1px 6px", borderRadius: 4, fontFamily: "monospace" }}>propostas.crud</code> no teu grupo.
           </p>
         </div>
@@ -1600,27 +1600,27 @@ function PropostaForm() {
             {/* Logo "U" Unita */}
             <div style={{
               width: isMobile ? 40 : 46, height: isMobile ? 40 : 46, borderRadius: 12,
-              background: "linear-gradient(135deg, #2563eb 0%, #3b82f6 50%, #4f46e5 100%)",
+              background: "linear-gradient(135deg, #00254d 0%, #003366 50%, #005ca9 100%)",
               display: "flex", alignItems: "center", justifyContent: "center",
               color: "white", fontSize: isMobile ? 20 : 24, fontWeight: 900,
-              boxShadow: "0 8px 20px rgba(37,99,235,0.30)",
+              boxShadow: "0 8px 20px rgba(0, 92, 169,0.30)",
               flexShrink: 0, letterSpacing: -1,
             }}>U</div>
             <div style={{ minWidth: 0, flex: 1 }}>
               <div style={{ display: "flex", alignItems: "baseline", gap: 8, flexWrap: "wrap" }}>
                 <h1 style={{ color: "#1f2937", fontSize: isMobile ? 16 : 18, fontWeight: 800, margin: 0, letterSpacing: -0.3 }}>Nova Proposta</h1>
-                {form.nome && <span style={{ color: "#2563eb", fontSize: isMobile ? 13 : 14, fontWeight: 600 }}>· {form.nome}</span>}
-                {form.valor_plano && <span style={{ color: "#16a34a", fontSize: isMobile ? 13 : 14, fontWeight: 800 }}>· R$ {form.valor_plano}</span>}
+                {form.nome && <span style={{ color: "#005ca9", fontSize: isMobile ? 13 : 14, fontWeight: 600 }}>· {form.nome}</span>}
+                {form.valor_plano && <span style={{ color: "#15803d", fontSize: isMobile ? 13 : 14, fontWeight: 800 }}>· R$ {form.valor_plano}</span>}
               </div>
               <div style={{ display: "flex", gap: 10, alignItems: "center", marginTop: 3, flexWrap: "wrap" }}>
                 <p style={{ color: "#6b7280", fontSize: 11, margin: 0, whiteSpace: "nowrap" }}>
-                  UnitaSystem · <b style={{ color: "#2563eb" }}>Grupo Unita</b>
+                  UnitaSystem · <b style={{ color: "#005ca9" }}>Grupo Unita</b>
                 </p>
                 {camposObrig.length > 0 && (
                   <span style={{
                     display: "inline-flex", alignItems: "center", gap: 5,
                     fontSize: 11, fontWeight: 700,
-                    color: pctTotal === 100 ? "#16a34a" : pctTotal >= 50 ? "#f59e0b" : "#dc2626",
+                    color: pctTotal === 100 ? "#15803d" : pctTotal >= 50 ? "#b45309" : "#dc2626",
                   }}>
                     {pctTotal === 100 ? "✓" : "●"} {camposObrigPreenchidos}/{camposObrig.length} obrigatórios ({pctTotal}%)
                   </span>
@@ -1628,7 +1628,7 @@ function PropostaForm() {
                 {salvandoRascunho ? (
                   <span style={{ fontSize: 10, color: "#9ca3af", fontStyle: "italic" }}>💾 salvando rascunho...</span>
                 ) : dirty ? (
-                  <span style={{ fontSize: 10, color: "#9ca3af", fontStyle: "italic" }}>📝 rascunho salvo</span>
+                  <span style={{ fontSize: 10, color: "#5b6b80", fontStyle: "italic" }}>📝 rascunho salvo</span>
                 ) : null}
               </div>
             </div>
@@ -1643,11 +1643,11 @@ function PropostaForm() {
             <button onClick={handleSubmit} disabled={loading}
               title="Ctrl+S"
               style={{
-                background: loading ? "#1e40af" : "linear-gradient(135deg, #2563eb 0%, #3b82f6 100%)",
+                background: loading ? "#003366" : "#005ca9",
                 color: "white", border: "none", borderRadius: 10,
                 padding: "8px 18px", fontSize: 12, fontWeight: 700,
                 cursor: loading ? "not-allowed" : "pointer",
-                boxShadow: "0 4px 12px rgba(37,99,235,0.3)",
+                boxShadow: "0 4px 12px rgba(0, 92, 169,0.3)",
                 whiteSpace: "nowrap",
               }}>
               {loading ? "⏳ Salvando..." : "💾 Salvar Proposta"}
@@ -1657,7 +1657,7 @@ function PropostaForm() {
         {camposObrig.length > 0 && (
           <div style={{ marginTop: 10, background: "#e5e7eb", borderRadius: 4, height: 4, overflow: "hidden" }}>
             <div style={{
-              background: pctTotal === 100 ? "linear-gradient(90deg, #16a34a, #22c55e)" : "linear-gradient(90deg, #2563eb, #4f46e5)",
+              background: pctTotal === 100 ? "linear-gradient(90deg, #16a34a, #22c55e)" : "linear-gradient(90deg, #003366, #005ca9)",
               height: "100%", width: `${pctTotal}%`,
               transition: "width 0.3s, background 0.3s",
             }} />
@@ -1689,7 +1689,7 @@ function PropostaForm() {
               </p>
             </div>
             <button onClick={recuperarRascunho}
-              style={{ background: "linear-gradient(135deg, #f59e0b 0%, #d97706 100%)", color: "white", border: "none", borderRadius: 10, padding: "8px 16px", fontSize: 12, cursor: "pointer", fontWeight: 700, boxShadow: "0 4px 12px rgba(245,158,11,0.3)" }}>
+              style={{ background: "#005ca9", color: "white", border: "none", borderRadius: 10, padding: "8px 16px", fontSize: 12, cursor: "pointer", fontWeight: 700, boxShadow: "0 4px 12px rgba(245,158,11,0.3)" }}>
               ↩️ Recuperar
             </button>
             <button onClick={descartarRascunho}
@@ -1774,7 +1774,7 @@ function PropostaForm() {
                           {prog.obrig > 0 && (
                             <span style={{
                               fontSize: 9, fontWeight: 800,
-                              color: prog.pct === 100 ? "#16a34a" : prog.pct === 0 ? "#9ca3af" : s.meta.cor,
+                              color: prog.pct === 100 ? "#15803d" : prog.pct === 0 ? "#9ca3af" : s.meta.cor,
                             }}>
                               {prog.preench}/{prog.obrig}
                             </span>
@@ -1835,7 +1835,7 @@ function PropostaForm() {
               <p style={{ fontSize: 36, margin: "0 0 8px" }}>📋</p>
               <p style={{ color: "#6b7280", fontSize: 13 }}>
                 Nenhum campo configurado pra proposta.
-                <br /><a href="/crm/editor-proposta" style={{ color: "#2563eb", fontWeight: 600 }}>Ir para o Editor de Proposta →</a>
+                <br /><a href="/crm/editor-proposta" style={{ color: "#005ca9", fontWeight: 600 }}>Ir para o Editor de Proposta →</a>
               </p>
             </div>
           ) : (
@@ -1901,12 +1901,12 @@ function PropostaForm() {
                     }}><span style={{ filter: "saturate(0) brightness(2)" }}>{s.meta.icone}</span></div>
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <h2 style={{ color: "#1f2937", fontSize: 14, fontWeight: 800, margin: 0, letterSpacing: -0.2 }}>{s.label}</h2>
-                      {s.meta.descricao && <p style={{ color: "#9ca3af", fontSize: 11, margin: "2px 0 0" }}>{s.meta.descricao}</p>}
+                      {s.meta.descricao && <p style={{ color: "#5b6b80", fontSize: 11, margin: "2px 0 0" }}>{s.meta.descricao}</p>}
                     </div>
                     {prog.obrig > 0 && (
                       <span style={{
                         background: prog.pct === 100 ? "#f0fdf4" : `${s.meta.cor}10`,
-                        color: prog.pct === 100 ? "#16a34a" : s.meta.cor,
+                        color: prog.pct === 100 ? "#15803d" : s.meta.cor,
                         border: `1px solid ${prog.pct === 100 ? "#bbf7d0" : `${s.meta.cor}30`}`,
                         padding: "4px 10px",
                         borderRadius: 10,
@@ -1927,7 +1927,7 @@ function PropostaForm() {
                   }}>
                     {ehPessoal && (
                       <div style={{ gridColumn: "1 / -1", display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" as const, marginBottom: 4 }}>
-                        <span style={{ fontSize: 11, fontWeight: 800, color: "#9ca3af", letterSpacing: 0.3 }}>TIPO DE CLIENTE</span>
+                        <span style={{ fontSize: 11, fontWeight: 800, color: "#5b6b80", letterSpacing: 0.3 }}>TIPO DE CLIENTE</span>
                         {(["cpf", "cnpj"] as const).map(t => {
                           const ativo = tipoPessoa === t;
                           return (
@@ -1935,9 +1935,9 @@ function PropostaForm() {
                               style={{
                                 padding: "8px 16px", borderRadius: 10, cursor: "pointer",
                                 fontSize: 13, fontWeight: 700,
-                                border: ativo ? "2px solid #2563eb" : "1px solid #e5e7eb",
-                                background: ativo ? "#eff6ff" : "#fff",
-                                color: ativo ? "#1d4ed8" : "#6b7280",
+                                border: ativo ? "2px solid #005ca9" : "1px solid #e5e7eb",
+                                background: ativo ? "#eaf2fa" : "#fff",
+                                color: ativo ? "#004a8c" : "#6b7280",
                               }}>
                               {t === "cpf" ? "👤 CPF (Pessoa Física)" : "🏢 CNPJ (Pessoa Jurídica)"}
                             </button>
@@ -1964,10 +1964,10 @@ function PropostaForm() {
               <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 16 }}>
                 <div style={{
                   width: 40, height: 40, borderRadius: 10,
-                  background: pctTotal === 100 ? "linear-gradient(135deg, #16a34a 0%, #22c55e 100%)" : "linear-gradient(135deg, #2563eb 0%, #4f46e5 100%)",
+                  background: pctTotal === 100 ? "linear-gradient(135deg, #16a34a 0%, #22c55e 100%)" : "linear-gradient(135deg, #003366 0%, #005ca9 100%)",
                   display: "flex", alignItems: "center", justifyContent: "center",
                   fontSize: 20,
-                  boxShadow: pctTotal === 100 ? "0 4px 10px rgba(22,163,74,0.3)" : "0 4px 10px rgba(37,99,235,0.3)",
+                  boxShadow: pctTotal === 100 ? "0 4px 10px rgba(22,163,74,0.3)" : "0 4px 10px rgba(0, 92, 169,0.3)",
                 }}><span style={{ filter: "saturate(0) brightness(2)" }}>{pctTotal === 100 ? "✅" : "📋"}</span></div>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <p style={{ color: "#1f2937", fontSize: 14, fontWeight: 800, margin: 0 }}>
@@ -1988,11 +1988,11 @@ function PropostaForm() {
                 </button>
                 <button onClick={handleSubmit} disabled={loading}
                   style={{
-                    background: loading ? "#1e40af" : "linear-gradient(135deg, #2563eb 0%, #3b82f6 100%)",
+                    background: loading ? "#003366" : "#005ca9",
                     color: "white", border: "none", borderRadius: 10,
                     padding: "11px 32px", fontSize: 14, fontWeight: 700,
                     cursor: loading ? "not-allowed" : "pointer",
-                    boxShadow: "0 4px 12px rgba(37,99,235,0.3)",
+                    boxShadow: "0 4px 12px rgba(0, 92, 169,0.3)",
                   }}>
                   {loading ? "⏳ Salvando..." : "💾 Salvar Proposta"}
                 </button>

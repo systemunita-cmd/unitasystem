@@ -9,8 +9,8 @@ import { supabase } from "../../../lib/supabase";
 // Cruza folha_itens (nome, base, comissao) com funcionarios (departamento).
 // ═══════════════════════════════════════════════════════════════════════
 
-const COR = "#5b8f74";
-const COR_TEXTO = "#365f4b";
+const COR = "#005ca9";
+const COR_TEXTO = "#003366";
 const card = {
   background: "#ffffff",
   borderRadius: 14,
@@ -160,7 +160,7 @@ export function FolhaSection() {
               width: 48,
               height: 48,
               borderRadius: 14,
-              background: `linear-gradient(135deg, ${COR} 0%, #7fb095 100%)`,
+              background: `linear-gradient(135deg, ${COR} 0%, #3a7fc2 100%)`,
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
@@ -211,7 +211,7 @@ export function FolhaSection() {
         <div style={{ ...card, padding: 40, textAlign: "center" }}>
           <p style={{ fontSize: 36, margin: "0 0 8px" }}>📭</p>
           <p style={{ color: "#6b7280", fontSize: 13, margin: "0 0 4px" }}>Nenhuma folha gerada ainda.</p>
-          <p style={{ color: "#9ca3af", fontSize: 12, margin: 0 }}>
+          <p style={{ color: "#5b6b80", fontSize: 12, margin: 0 }}>
             Gere a folha no RH → Folha de Pagamento. Ela aparece aqui automaticamente.
           </p>
         </div>
@@ -295,8 +295,8 @@ export function FolhaSection() {
                   <div
                     style={{
                       padding: "14px 18px",
-                      background: "#f3f8f5",
-                      borderBottom: "1px solid #bfd9ca",
+                      background: "#f3f7fc",
+                      borderBottom: "1px solid #c5d8ec",
                       display: "flex",
                       justifyContent: "space-between",
                       alignItems: "center",
@@ -360,7 +360,7 @@ export function FolhaSection() {
                                 {it.nome}
                               </p>
                               {it.cargo && (
-                                <p style={{ color: "#9ca3af", fontSize: 11, margin: "1px 0 0" }}>
+                                <p style={{ color: "#5b6b80", fontSize: 11, margin: "1px 0 0" }}>
                                   {it.cargo}
                                 </p>
                               )}
@@ -449,7 +449,7 @@ export function FolhaSection() {
                             {it.nome}
                           </p>
                           {it.cargo && (
-                            <p style={{ color: "#9ca3af", fontSize: 11, margin: "1px 0 0" }}>{it.cargo}</p>
+                            <p style={{ color: "#5b6b80", fontSize: 11, margin: "1px 0 0" }}>{it.cargo}</p>
                           )}
                         </td>
                         <td style={{ padding: "12px 16px", color: "#4b5563", fontSize: 12 }}>
@@ -494,7 +494,7 @@ export function FolhaSection() {
                     ))}
                   </tbody>
                   <tfoot>
-                    <tr style={{ background: "#f3f8f5", borderTop: "2px solid #bfd9ca" }}>
+                    <tr style={{ background: "#f3f7fc", borderTop: "2px solid #c5d8ec" }}>
                       <td
                         style={{ padding: "12px 16px", color: "#1f2937", fontSize: 13, fontWeight: 800 }}
                         colSpan={2}
@@ -588,7 +588,7 @@ export function FolhaSection() {
             style={{
               background: "transparent",
               border: "none",
-              color: "#9ca3af",
+              color: "#5b6b80",
               fontSize: 16,
               cursor: "pointer",
               flexShrink: 0,

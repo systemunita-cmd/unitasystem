@@ -2,8 +2,8 @@
 import { useState, useMemo, useEffect } from "react";
 import { supabase } from "../../../lib/supabase";
 // 🧑‍💼 RH · Vale Refeição/Alimentação (CONECTADO — 'vale_refeicao'; valorDiario↔valor_diario)
-const COR = "#4f46e5";
-const COR_TEXTO = "#4338ca";
+const COR = "#005ca9";
+const COR_TEXTO = "#003366";
 const card = {
   background: "#ffffff",
   borderRadius: 14,
@@ -150,7 +150,7 @@ export function ValeRefeicaoSection() {
               width: 48,
               height: 48,
               borderRadius: 14,
-              background: `linear-gradient(135deg, ${COR} 0%, #6366f1 100%)`,
+              background: `linear-gradient(135deg, ${COR} 0%, #3a7fc2 100%)`,
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
@@ -173,7 +173,7 @@ export function ValeRefeicaoSection() {
             setModal(true);
           }}
           style={{
-            background: `linear-gradient(135deg, ${COR} 0%, #6366f1 100%)`,
+            background: COR,
             color: "white",
             border: "none",
             borderRadius: 12,
@@ -190,7 +190,7 @@ export function ValeRefeicaoSection() {
       </div>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 14 }}>
         {[
-          { label: "Beneficiários", value: String(lista.length), cor: "#6366f1", icon: "🍽️" },
+          { label: "Beneficiários", value: String(lista.length), cor: "#3a7fc2", icon: "🍽️" },
           { label: "Custo mensal", value: real(totalMes), cor: "#f59e0b", icon: "💰" },
         ].map((s) => (
           <div key={s.label} style={{ ...card, padding: 16, borderTop: `3px solid ${s.cor}` }}>
@@ -273,12 +273,12 @@ export function ValeRefeicaoSection() {
                   >
                     <td style={{ padding: "12px 16px" }}>
                       <p style={{ color: "#1f2937", fontSize: 13, fontWeight: 700, margin: 0 }}>{v.nome}</p>
-                      <p style={{ color: "#9ca3af", fontSize: 11, margin: "2px 0 0" }}>{v.cargo}</p>
+                      <p style={{ color: "#5b6b80", fontSize: 11, margin: "2px 0 0" }}>{v.cargo}</p>
                     </td>
                     <td style={{ padding: "12px 16px" }}>
                       <span
                         style={{
-                          background: "#eef2ff",
+                          background: "#eaf2fa",
                           color: COR_TEXTO,
                           fontSize: 11,
                           padding: "3px 10px",
@@ -297,7 +297,7 @@ export function ValeRefeicaoSection() {
                     <td style={{ padding: "12px 16px", color: "#1f2937", fontSize: 12, fontWeight: 700 }}>
                       {real(mensal(v))}
                     </td>
-                    <td style={{ padding: "12px 16px" }}><div style={{ display: "flex", gap: 6 }}><button onClick={() => { setForm(v); setModal(true); }} style={{ background: "#eef2ff", color: "#4338ca", border: "1px solid #c7d2fe", borderRadius: 8, padding: "5px 9px", cursor: "pointer" }}>✏️ Editar</button>
+                    <td style={{ padding: "12px 16px" }}><div style={{ display: "flex", gap: 6 }}><button onClick={() => { setForm(v); setModal(true); }} style={{ background: "#eaf2fa", color: "#003366", border: "1px solid #c5d8ec", borderRadius: 8, padding: "5px 9px", cursor: "pointer" }}>✏️ Editar</button>
                       <button
                         onClick={() => excluir(v)}
                         style={{
@@ -468,7 +468,7 @@ export function ValeRefeicaoSection() {
                 onClick={salvar}
                 disabled={salvando}
                 style={{
-                  background: `linear-gradient(135deg, ${COR} 0%, #6366f1 100%)`,
+                  background: COR,
                   color: "white",
                   border: "none",
                   borderRadius: 10,

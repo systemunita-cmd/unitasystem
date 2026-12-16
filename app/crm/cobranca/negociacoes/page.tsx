@@ -191,7 +191,7 @@ const STATUS_META: Record<StatusFatura, {
   paga:         { label: "Paga",               icone: "✅", bg: "#f0fdf4", border: "#bbf7d0", color: "#16a34a", recebido: true,  pendencia: false, descricao: "Paga em dia" },
   paga_atraso:  { label: "Paga c/ atraso",     icone: "⏰", bg: "#ecfdf5", border: "#a7f3d0", color: "#059669", recebido: true,  pendencia: false, descricao: "Paga depois do vencimento" },
   paga_parcial: { label: "Paga parcial",       icone: "💰", bg: "#fffbeb", border: "#fcd34d", color: "#b45309", recebido: true,  pendencia: true,  descricao: "Pagou só parte do valor" },
-  promessa:     { label: "Promessa pagto",     icone: "🤝", bg: "#eff6ff", border: "#bfdbfe", color: "#2563eb", recebido: false, pendencia: true,  descricao: "Cliente prometeu pagar" },
+  promessa:     { label: "Promessa pagto",     icone: "🤝", bg: "#eaf2fa", border: "#c5d8ec", color: "#005ca9", recebido: false, pendencia: true,  descricao: "Cliente prometeu pagar" },
   negociacao:   { label: "Em negociação",      icone: "📞", bg: "#f5f3ff", border: "#ddd6fe", color: "#7c3aed", recebido: false, pendencia: true,  descricao: "Renegociando prazo/valor" },
   acordo:       { label: "Acordo / Parcelada", icone: "📋", bg: "#f0f9ff", border: "#bae6fd", color: "#0284c7", recebido: false, pendencia: true,  descricao: "Acordo de parcelamento ativo" },
   nao_pagara:   { label: "Não vai pagar",      icone: "❌", bg: "#fef2f2", border: "#fca5a5", color: "#991b1b", recebido: false, pendencia: false, descricao: "Cliente recusou pagar" },
@@ -289,7 +289,7 @@ const labelStyle = {
   letterSpacing: 0.5, display: "block", marginBottom: 6,
 };
 const btnPrimario = {
-  background: "linear-gradient(135deg, #dc2626 0%, #b91c1c 100%)",
+  background: "#dc2626",
   color: "#ffffff", border: "none", borderRadius: 10, padding: "10px 18px",
   fontSize: 13, cursor: "pointer", fontWeight: 700,
   boxShadow: "0 4px 12px rgba(220,38,38,0.3)",
@@ -345,7 +345,7 @@ function Ico({ n, s = 16, w = 2 }: { n: string; s?: number; w?: number }) {
 
 const COR_SIT: Record<SituacaoVenda, { cor: string; bg: string; borda: string }> = {
   adimplente: { cor: "#15803d", bg: "#f0fdf4", borda: "#cfe9d8" },
-  andamento:  { cor: "#1d4ed8", bg: "#eff6ff", borda: "#d3e1fb" },
+  andamento:  { cor: "#004a8c", bg: "#eaf2fa", borda: "#d3e1fb" },
   vencido:    { cor: "#b91c1c", bg: "#fef2f2", borda: "#f5d0d0" },
   churn:      { cor: "#7e22ce", bg: "#faf5ff", borda: "#e7d6f7" },
   fraude:     { cor: "#be123c", bg: "#fff1f2", borda: "#f7d0d8" },
@@ -384,25 +384,25 @@ const dataCompleta = (d: Date | null | undefined) => (d && !isNaN(d.getTime()) ?
 const STATUS_NEGOCIACAO = new Set(["promessa", "negociacao", "acordo", "juridico", "protestada", "nao_pagara", "paga_parcial"]);
 
 const CSS_ACOMP = `
-.acp{--acp-azul:#2563eb;--acp-tx:#0f172a;--acp-tx2:#475569;--acp-tx3:#64748b;--acp-borda:#e2e8f0}
+.acp{--acp-azul:#005ca9;--acp-tx:#0f172a;--acp-tx2:#475569;--acp-tx3:#64748b;--acp-borda:#e2e8f0}
 .acp-card{background:#fff;border:1px solid var(--acp-borda);border-radius:12px;box-shadow:0 1px 2px rgba(15,23,42,.04)}
 .acp-btn{display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 14px;border-radius:9px;font-size:13px;font-weight:600;cursor:pointer;border:1px solid var(--acp-borda);background:#fff;color:#334155;white-space:nowrap;font-family:inherit}
 .acp-btn:hover{background:#f8fafc;border-color:#cbd5e1}
 .acp-btn--pri{background:var(--acp-azul);border-color:var(--acp-azul);color:#fff}
-.acp-btn--pri:hover{background:#1d4ed8;border-color:#1d4ed8}
+.acp-btn--pri:hover{background:#004a8c;border-color:#004a8c}
 .acp-btn:disabled{opacity:.5;cursor:not-allowed}
-.acp-btn[aria-expanded=true]{background:#eff6ff;border-color:#93c5fd;color:#1d4ed8}
+.acp-btn[aria-expanded=true]{background:#eaf2fa;border-color:#8fb6de;color:#004a8c}
 .acp-chip{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 14px;border-radius:999px;border:1px solid var(--acp-borda);background:#fff;color:#334155;font-size:13.5px;font-weight:600;cursor:pointer;white-space:nowrap;font-family:inherit}
 .acp-chip:hover{border-color:#cbd5e1;background:#f8fafc}
-.acp-chip[aria-pressed=true]{background:var(--acp-azul);border-color:var(--acp-azul);color:#fff;box-shadow:0 2px 6px rgba(37,99,235,.25)}
+.acp-chip[aria-pressed=true]{background:var(--acp-azul);border-color:var(--acp-azul);color:#fff;box-shadow:0 2px 6px rgba(0, 92, 169,.25)}
 .acp-chip[aria-pressed=true] .acp-ponto{box-shadow:0 0 0 2px #fff}
 .acp-chip .acp-n{font-size:12.5px;font-weight:700;color:var(--acp-tx3);font-variant-numeric:tabular-nums}
-.acp-chip[aria-pressed=true] .acp-n{color:#dbeafe}
+.acp-chip[aria-pressed=true] .acp-n{color:#dce8f5}
 .acp-tab{height:42px;padding:0 2px;margin-right:24px;border:none;background:none;font-size:14px;font-weight:600;color:var(--acp-tx3);cursor:pointer;border-bottom:2px solid transparent;display:inline-flex;align-items:center;gap:8px;font-family:inherit;white-space:nowrap}
-.acp-tab[aria-selected=true]{color:#1d4ed8;border-bottom-color:var(--acp-azul)}
+.acp-tab[aria-selected=true]{color:#004a8c;border-bottom-color:var(--acp-azul)}
 .acp-tab:hover{color:var(--acp-tx)}
 .acp-abrir{width:32px;height:32px;border-radius:8px;border:1px solid transparent;background:transparent;color:var(--acp-tx3);display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
-.acp-abrir:hover{background:#eff6ff;color:var(--acp-azul);border-color:#bfdbfe}
+.acp-abrir:hover{background:#eaf2fa;color:var(--acp-azul);border-color:#c5d8ec}
 .acp-pg{min-width:32px;height:32px;padding:0 8px;border-radius:8px;border:1px solid var(--acp-borda);background:#fff;color:#334155;font-size:13px;font-weight:600;cursor:pointer;font-variant-numeric:tabular-nums;font-family:inherit}
 .acp-pg:hover:not(:disabled){background:#f8fafc}
 .acp-pg[aria-current=page]{background:var(--acp-azul);border-color:var(--acp-azul);color:#fff}
@@ -412,7 +412,7 @@ const CSS_ACOMP = `
 .acp-input,.acp-txt{height:38px;border:1px solid var(--acp-borda);border-radius:9px;font-size:13px;color:var(--acp-tx);background:#fff;outline:none;width:100%;box-sizing:border-box;font-family:inherit}
 .acp-input{padding:0 12px 0 34px}
 .acp-txt{padding:0 10px}
-.acp-input:focus,.acp-txt:focus{border-color:var(--acp-azul);box-shadow:0 0 0 3px rgba(37,99,235,.18)}
+.acp-input:focus,.acp-txt:focus{border-color:var(--acp-azul);box-shadow:0 0 0 3px rgba(0, 92, 169,.18)}
 .acp-btn:focus-visible,.acp-chip:focus-visible,.acp-tab:focus-visible,.acp-abrir:focus-visible,.acp-pg:focus-visible,.acp-lnk:focus-visible{outline:2px solid var(--acp-azul);outline-offset:2px}
 .acp-tabela{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed}
 .acp-tabela th{position:sticky;top:var(--acp-sticky,0px);z-index:3;background:#f8fafc;color:#475569;font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;text-align:left;padding:11px 10px;border-bottom:1px solid var(--acp-borda);white-space:nowrap}
@@ -423,7 +423,7 @@ const CSS_ACOMP = `
 .acp-tabela tbody tr:last-child td{border-bottom:none}
 .acp-row{cursor:pointer;transition:background .12s}
 .acp-row:hover,.acp-row:focus-within{background:#f5f8fd}
-.acp-row:hover td:first-child{box-shadow:inset 3px 0 0 #93c5fd}
+.acp-row:hover td:first-child{box-shadow:inset 3px 0 0 #8fb6de}
 .acp-row[data-sel="1"]{background:#eef4ff}
 .acp-row[data-sel="1"] td:first-child{box-shadow:inset 3px 0 0 var(--acp-azul)}
 .acp-m{position:relative;display:inline-flex;align-items:center;gap:4px;height:26px;padding:0 8px 0 6px;border-radius:7px;border:1px solid;font-size:12px;font-weight:700;outline:none;cursor:default;font-variant-numeric:tabular-nums}
@@ -433,17 +433,17 @@ const CSS_ACOMP = `
 .acp-trilha-l[data-ok="1"]{background:#86efac}
 .acp-step{position:relative;display:inline-flex;flex-direction:column;align-items:center;gap:3px;outline:none;cursor:default}
 .acp-step-o{width:24px;height:24px;border-radius:50%;border:1.5px solid;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box}
-.acp-step-l{font-size:10.5px;font-weight:700;color:#64748b;letter-spacing:.03em;line-height:1}
-.acp-step:focus-visible .acp-step-o{box-shadow:0 0 0 3px rgba(37,99,235,.35)}
+.acp-step-l{font-size:10.5px;font-weight:700;color:#5b6b80;letter-spacing:.03em;line-height:1}
+.acp-step:focus-visible .acp-step-o{box-shadow:0 0 0 3px rgba(0, 92, 169,.35)}
 .acp-step:hover .acp-tip,.acp-step:focus .acp-tip{opacity:1;visibility:visible}
 .acp-tel{display:inline-flex;align-items:center;gap:2px;max-width:100%;min-width:0}
 .acp-copiar{width:0;height:22px;padding:0;flex:none;overflow:hidden;border-radius:6px;border:none;background:transparent;color:#94a3b8;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;opacity:0;transition:opacity .12s}
 .acp-row:hover .acp-copiar,.acp-row:focus-within .acp-copiar,.acp-copiar[data-ok="1"]{opacity:1;width:22px}
-.acp-copiar:hover{background:#eff6ff;color:var(--acp-azul)}
+.acp-copiar:hover{background:#eaf2fa;color:var(--acp-azul)}
 .acp-copiar:focus-visible{outline:2px solid var(--acp-azul);outline-offset:1px}
 .acp-sit2{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;white-space:nowrap}
 .acp-cel{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.acp-m:focus-visible,.acp-dt:focus-visible{box-shadow:0 0 0 3px rgba(37,99,235,.35);border-radius:6px}
+.acp-m:focus-visible,.acp-dt:focus-visible{box-shadow:0 0 0 3px rgba(0, 92, 169,.35);border-radius:6px}
 .acp-tip{position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);background:#0f172a;color:#e2e8f0;font-size:12px;font-weight:500;line-height:1.55;padding:8px 10px;border-radius:8px;white-space:nowrap;box-shadow:0 8px 20px rgba(15,23,42,.25);opacity:0;visibility:hidden;transition:opacity .12s;z-index:30;pointer-events:none;text-align:left}
 .acp-tip b{color:#fff;font-weight:700}
 .acp-m:hover .acp-tip,.acp-m:focus .acp-tip,.acp-dt:hover .acp-tip,.acp-dt:focus .acp-tip{opacity:1;visibility:visible}
@@ -473,9 +473,9 @@ const CSS_ACOMP = `
 .cc-cab-acoes{display:flex;align-items:center;gap:8px;flex:none}
 .cc-nav{display:inline-flex;align-items:center;gap:2px;height:36px;padding:0 2px;border:1px solid #e2e8f0;border-radius:10px;background:#fff}
 .cc-nav-btn{width:32px;height:30px;border:none;background:transparent;border-radius:7px;color:#334155;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
-.cc-nav-btn:hover:not(:disabled){background:#eff6ff;color:#1d4ed8}
+.cc-nav-btn:hover:not(:disabled){background:#eaf2fa;color:#004a8c}
 .cc-nav-btn:disabled{color:#cbd5e1;cursor:default}
-.cc-nav-pos{min-width:64px;text-align:center;font-size:13px;color:#64748b;white-space:nowrap}
+.cc-nav-pos{min-width:64px;text-align:center;font-size:13px;color:#5b6b80;white-space:nowrap}
 .cc-nav-pos b{color:#0f172a;font-weight:700}
 .cc-cab-sep{width:1px;height:24px;background:#e2e8f0;margin:0 4px}
 .cc-editar{height:36px;padding:0 14px}
@@ -483,12 +483,12 @@ const CSS_ACOMP = `
 .cc-corpo{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}
 .cc-dados{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:14px;padding:16px 24px 0}
 .cc-bloco{border:1px solid #e9eef4;border-radius:12px;padding:12px 16px 14px;background:#fbfcfd}
-.cc-bloco h3,.cc-ciclo-cab h3{margin:0 0 10px;font-size:12px;font-weight:700;color:#64748b;letter-spacing:.06em;text-transform:uppercase}
+.cc-bloco h3,.cc-ciclo-cab h3{margin:0 0 10px;font-size:12px;font-weight:700;color:#5b6b80;letter-spacing:.06em;text-transform:uppercase}
 .cc-ids,.cc-contrato{display:grid;gap:12px 20px;margin:0}
 .cc-ids{grid-template-columns:repeat(2,minmax(0,1fr))}
 .cc-contrato{grid-template-columns:repeat(4,minmax(0,1fr))}
 .cc-ids>div,.cc-contrato>div{min-width:0}
-.cc-ids dt,.cc-contrato dt{font-size:12.5px;color:#64748b;margin:0 0 3px;line-height:1.3}
+.cc-ids dt,.cc-contrato dt{font-size:12.5px;color:#5b6b80;margin:0 0 3px;line-height:1.3}
 .cc-ids dd,.cc-contrato dd{margin:0;font-size:15px;font-weight:600;color:#1e293b;line-height:1.35;min-width:0}
 .cc-ids dd{display:flex;align-items:center;gap:4px;height:28px}
 .cc-ids dd>.acp-num{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -501,11 +501,11 @@ const CSS_ACOMP = `
 .cc-contrato--info{grid-template-columns:repeat(3,minmax(0,1fr))}
 .cc-contrato--info dd{white-space:normal;display:block;min-height:0}
 .cc-copiar{position:relative;width:28px;height:28px;border:1px solid transparent;background:transparent;border-radius:7px;color:#94a3b8;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex:none;padding:0}
-.cc-copiar:hover{background:#eff6ff;color:#2563eb;border-color:#dbeafe}
+.cc-copiar:hover{background:#eaf2fa;color:#005ca9;border-color:#dce8f5}
 .cc-copiar[data-ok="1"]{color:#15803d;background:#f0fdf4;border-color:#bbf7d0}
 .cc-copiar::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;font-size:11.5px;font-weight:500;line-height:1;padding:6px 8px;border-radius:6px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .12s;z-index:5}
 .cc-copiar:hover::after,.cc-copiar:focus-visible::after,.cc-copiar[data-ok="1"]::after{opacity:1}
-.cc-copiar:focus-visible,.cc-mais:focus-visible,.cc-acao:focus-visible,.cc-aba:focus-visible,.cc-sel input:focus-visible,.cc-nav-btn:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
+.cc-copiar:focus-visible,.cc-mais:focus-visible,.cc-acao:focus-visible,.cc-aba:focus-visible,.cc-sel input:focus-visible,.cc-nav-btn:focus-visible{outline:2px solid #005ca9;outline-offset:2px}
 .cc-vazio{color:#94a3b8;font-weight:500}
 .cc-sec{padding:16px 24px 0}
 .cc-ciclo-cab{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
@@ -517,65 +517,65 @@ const CSS_ACOMP = `
 .cc-fat{position:relative;background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:14px 16px 10px;display:flex;flex-direction:column;gap:10px;box-shadow:0 1px 2px rgba(15,23,42,.04);transition:border-color .12s,box-shadow .12s}
 .cc-fat:hover{border-color:#cbd5e1}
 .cc-fat[data-prioritaria="1"]{border-color:#c3d4f3}
-.cc-fat[data-sel="1"]{border-color:#93c5fd;box-shadow:0 0 0 3px rgba(37,99,235,.10);background:#fbfdff}
+.cc-fat[data-sel="1"]{border-color:#8fb6de;box-shadow:0 0 0 3px rgba(0, 92, 169,.10);background:#fbfdff}
 .cc-fat-top{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:26px}
 .cc-fat-id{display:flex;align-items:center;gap:8px;min-width:0}
 .cc-fat-m{font-size:18px;font-weight:800;letter-spacing:-.01em;color:#0f172a;line-height:1}
-.cc-prior{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px;border-radius:999px;background:#eff6ff;color:#1d4ed8;font-size:11.5px;font-weight:600;white-space:nowrap}
+.cc-prior{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px;border-radius:999px;background:#eaf2fa;color:#004a8c;font-size:11.5px;font-weight:600;white-space:nowrap}
 .cc-status{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 10px;border-radius:999px;border:1px solid;font-size:12.5px;font-weight:600;white-space:nowrap;flex:none}
 .cc-fat-valor{font-size:26px;font-weight:700;letter-spacing:-.025em;line-height:1.05;white-space:nowrap}
 .cc-fat-linhas{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 12px;font-size:14px;min-height:20px}
 .cc-fat-venc{display:flex;gap:6px;margin:0}
-.cc-fat-venc dt{color:#64748b}
+.cc-fat-venc dt{color:#5b6b80}
 .cc-fat-venc dd{margin:0;color:#0f172a;font-weight:600}
 .cc-fat-det{font-weight:600;font-size:13.5px}
 .cc-fat-acoes{display:flex;align-items:center;gap:8px;border-top:1px solid #f1f5f9;padding-top:10px;margin-top:auto}
 .cc-sel{flex:1;display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:500;color:#475569;cursor:pointer;user-select:none;min-height:34px}
-.cc-sel input{width:17px;height:17px;accent-color:#2563eb;cursor:pointer;margin:0}
-.cc-fat[data-sel="1"] .cc-sel{color:#1d4ed8;font-weight:600}
-.cc-acao{height:34px;padding:0 12px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#1d4ed8;font-size:13px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;font-family:inherit;white-space:nowrap}
-.cc-acao:hover{background:#eff6ff;border-color:#93c5fd}
+.cc-sel input{width:17px;height:17px;accent-color:#005ca9;cursor:pointer;margin:0}
+.cc-fat[data-sel="1"] .cc-sel{color:#004a8c;font-weight:600}
+.cc-acao{height:34px;padding:0 12px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#004a8c;font-size:13px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;font-family:inherit;white-space:nowrap}
+.cc-acao:hover{background:#eaf2fa;border-color:#8fb6de}
 .cc-mais{width:34px;height:34px;border-radius:8px;border:1px solid #e2e8f0;background:#fff;color:#475569;font-size:16px;line-height:1;cursor:pointer;font-family:inherit;flex:none}
 .cc-mais:hover,.cc-mais[aria-expanded=true]{background:#f1f5f9}
 .cc-mudo{font-size:12.5px;color:#94a3b8;height:34px;display:inline-flex;align-items:center}
 .cc-menu-wrap{position:relative}
 .cc-menu{position:absolute;right:0;bottom:calc(100% + 6px);z-index:20;min-width:250px;background:#fff;border:1px solid #e2e8f0;border-radius:10px;box-shadow:0 12px 28px rgba(15,23,42,.16);padding:5px;display:grid}
 .cc-menu button{text-align:left;padding:9px 11px;border:none;background:none;border-radius:7px;font-size:13.5px;color:#1e293b;cursor:pointer;font-family:inherit}
-.cc-menu button:hover,.cc-menu button:focus-visible{background:#eff6ff;color:#1d4ed8;outline:none}
+.cc-menu button:hover,.cc-menu button:focus-visible{background:#eaf2fa;color:#004a8c;outline:none}
 .cc-resumo{display:flex;align-items:center;gap:20px;margin-top:12px;padding:10px 16px;border-radius:12px;background:#f8fafc;border:1px solid #eef2f6}
 .cc-res-item{flex:1;min-width:0;display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 10px}
 .cc-res-item b{font-size:18px;font-weight:700;letter-spacing:-.01em}
 .cc-res-sep{width:1px;align-self:stretch;background:#e2e8f0}
 .cc-rot{display:inline-flex;align-items:center;gap:5px;font-size:13px;color:#475569;font-weight:600}
-.cc-res-sub{font-size:13px;color:#64748b}
+.cc-res-sub{font-size:13px;color:#5b6b80}
 .cc-abas-sec{padding-bottom:14px}
 .cc-abas{display:flex;gap:26px;border-bottom:1px solid #e2e8f0}
-.cc-aba{height:40px;border:none;background:none;padding:0;font-size:14px;font-weight:600;color:#64748b;box-shadow:inset 0 -2px 0 transparent;cursor:pointer;display:inline-flex;align-items:center;gap:8px;white-space:nowrap;font-family:inherit;flex:none}
+.cc-aba{height:40px;border:none;background:none;padding:0;font-size:14px;font-weight:600;color:#5b6b80;box-shadow:inset 0 -2px 0 transparent;cursor:pointer;display:inline-flex;align-items:center;gap:8px;white-space:nowrap;font-family:inherit;flex:none}
 .cc-aba:hover{color:#334155}
-.cc-aba[aria-selected=true]{color:#0f172a;box-shadow:inset 0 -2px 0 #2563eb}
+.cc-aba[aria-selected=true]{color:#0f172a;box-shadow:inset 0 -2px 0 #005ca9}
 .cc-aba-n{font-size:12px;min-width:20px;height:19px;padding:0 6px;border-radius:999px;background:#f1f5f9;color:#475569;display:inline-flex;align-items:center;justify-content:center}
 .cc-aba-n[data-zero="1"]{color:#94a3b8}
-.cc-aba[aria-selected=true] .cc-aba-n{background:#dbeafe;color:#1d4ed8}
+.cc-aba[aria-selected=true] .cc-aba-n{background:#dce8f5;color:#004a8c}
 .cc-pan{padding-top:10px}
-.cc-vazio-bloco{margin:0;padding:2px 0;font-size:13.5px;color:#64748b}
+.cc-vazio-bloco{margin:0;padding:2px 0;font-size:13.5px;color:#5b6b80}
 .cc-lista{list-style:none;margin:0;padding:0;display:grid}
 .cc-lista li{padding:10px 0;border-bottom:1px solid #f1f5f9}
 .cc-lista li:first-child{padding-top:2px}
 .cc-lista li:last-child{border-bottom:none}
 .cc-li-cab{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;font-size:13.5px;color:#475569}
 .cc-li-cab b{font-size:14px}
-.cc-li-data{margin-left:auto;color:#64748b;font-size:13px}
+.cc-li-data{margin-left:auto;color:#5b6b80;font-size:13px}
 .cc-lista p{margin:4px 0 0;font-size:14px;color:#1e293b;white-space:pre-wrap;line-height:1.45}
-.cc-li-pe{margin-top:3px;font-size:12.5px;color:#64748b}
+.cc-li-pe{margin-top:3px;font-size:12.5px;color:#5b6b80}
 .cc-det-fats{margin-top:14px}
-.cc-det-fats h4{margin:0 0 6px;font-size:12px;font-weight:700;color:#64748b;letter-spacing:.06em;text-transform:uppercase}
+.cc-det-fats h4{margin:0 0 6px;font-size:12px;font-weight:700;color:#5b6b80;letter-spacing:.06em;text-transform:uppercase}
 .cc-det-fats table{width:100%;border-collapse:collapse;font-size:13.5px}
 .cc-det-fats th,.cc-det-fats td{text-align:left;padding:7px 10px 7px 0;border-bottom:1px solid #f1f5f9;color:#1e293b}
-.cc-det-fats thead th{font-size:12px;font-weight:600;color:#64748b}
+.cc-det-fats thead th{font-size:12px;font-weight:600;color:#5b6b80}
 .cc-det-fats tbody th{font-weight:700;width:60px}
 .cc-rodape{flex:none;display:flex;align-items:center;gap:10px;padding:12px 24px;border-top:1px solid #e9eef4;background:#fbfcfd}
 .cc-rodape--aviso{background:#fffbeb;border-top-color:#fde68a}
-.cc-rod-info{flex:1;min-width:0;display:flex;flex-direction:column;font-size:13px;color:#64748b}
+.cc-rod-info{flex:1;min-width:0;display:flex;flex-direction:column;font-size:13px;color:#5b6b80}
 .cc-rod-info b{font-size:14px;color:#0f172a}
 @media (max-height:820px) and (min-width:768px){.cc-raiz{padding:2vh 3vw}.cc-modal{max-height:96vh}.cc-cab{padding:12px 24px 10px}.cc-nome{font-size:21px}.cc-linha-sit{margin-top:3px}.cc-dados{padding-top:12px}.cc-sec{padding-top:12px}.cc-bloco{padding:10px 16px 12px}.cc-bloco h3{margin-bottom:6px}.cc-ids,.cc-contrato{gap:8px 20px}.cc-ciclo-cab{margin-bottom:8px}.cc-fat{gap:8px;padding:12px 14px 8px}.cc-fat-valor{font-size:24px}.cc-fat-acoes{padding-top:8px}.cc-resumo{margin-top:10px;padding:8px 16px}.cc-res-item b{font-size:17px}.cc-aba{height:38px}.cc-pan{padding-top:8px}.cc-abas-sec{padding-bottom:12px}.cc-rodape{padding:10px 24px}}
 @media (max-width:1100px){.cc-fat-linhas{flex-direction:column;align-items:flex-start}}
@@ -2548,9 +2548,9 @@ export default function CobrancaPage() {
           <p style={{ color: "#6b7280", fontSize: 13, margin: "0 0 8px" }}>
             Teu grupo de permissão <b style={{ color: "#374151" }}>{perm.grupoNome || "(sem grupo)"}</b> não tem acesso ao módulo de Cobrança.
           </p>
-          <p style={{ color: "#9ca3af", fontSize: 12, margin: "0 0 22px" }}>Peça ao admin pra ativar <code style={{ background: "#f3f4f6", padding: "1px 6px", borderRadius: 4, fontFamily: "monospace" }}>cobranca.acessar</code> no teu grupo.</p>
+          <p style={{ color: "#5b6b80", fontSize: 12, margin: "0 0 22px" }}>Peça ao admin pra ativar <code style={{ background: "#f3f4f6", padding: "1px 6px", borderRadius: 4, fontFamily: "monospace" }}>cobranca.acessar</code> no teu grupo.</p>
           <button onClick={() => router.back()}
-            style={{ background: "linear-gradient(135deg, #2563eb 0%, #3b82f6 100%)", color: "white", border: "none", borderRadius: 12, padding: "11px 24px", fontSize: 13, fontWeight: 700, cursor: "pointer", boxShadow: "0 4px 12px rgba(37,99,235,0.3)" }}>← Voltar</button>
+            style={{ background: "#005ca9", color: "white", border: "none", borderRadius: 12, padding: "11px 24px", fontSize: 13, fontWeight: 700, cursor: "pointer", boxShadow: "0 4px 12px rgba(0, 92, 169,0.3)" }}>← Voltar</button>
         </div>
       </div>
     );
@@ -2577,12 +2577,12 @@ export default function CobrancaPage() {
       <div style={{ textAlign: alinhar, lineHeight: 1.3 }}>
         <div className="acp-num" style={{ fontSize: 14.5, fontWeight: 700, letterSpacing: -0.1, whiteSpace: "nowrap", color: temDebito ? "#0f172a" : "#94a3b8" }}>{saldo ? formatBRL(c.totalAberto || 0) : fa ? (fa.valor != null ? formatBRL(fa.valor) : "Valor desconhecido") : formatBRL(0)}</div>
         <div style={{ fontSize: 12.5, marginTop: 3 }}>
-          {!temDebito ? <span style={{ color: "#94a3b8" }} aria-label="Sem débito">—</span>
+          {!temDebito ? <span style={{ color: "#5b6b80" }} aria-label="Sem débito">—</span>
             : v.data ? (
               <span className="acp-num" data-tom={v.tom} style={{ color: COR_DATA[v.tom as "futuro"], fontWeight: v.tom === "futuro" ? 500 : 700 }}
                 title={ROTULO_DATA[v.tom as "futuro"]}>{dataCompleta(v.data)}</span>
             ) : (
-              <span className="acp-dt" tabIndex={0} aria-label="Sem data de vencimento cadastrada" style={{ color: "#94a3b8" }}>—
+              <span className="acp-dt" tabIndex={0} aria-label="Sem data de vencimento cadastrada" style={{ color: "#5b6b80" }}>—
                 <span className="acp-tip" role="tooltip">A fatura em aberto não tem<br />data de vencimento cadastrada.</span>
               </span>
             )}
@@ -2667,7 +2667,7 @@ export default function CobrancaPage() {
               )}
             </select>
             <button className="acp-btn" aria-expanded={showAvancados} aria-controls="acp-avancados" onClick={() => setShowAvancados(v => !v)}>
-              <Ico n="filtro" /> Filtros{qtdAvancados > 0 && <span className="acp-num" style={{ background: "#2563eb", color: "#fff", borderRadius: 999, minWidth: 18, height: 18, fontSize: 11, display: "inline-flex", alignItems: "center", justifyContent: "center", padding: "0 5px" }}>{qtdAvancados}</span>}
+              <Ico n="filtro" /> Filtros{qtdAvancados > 0 && <span className="acp-num" style={{ background: "#005ca9", color: "#fff", borderRadius: 999, minWidth: 18, height: 18, fontSize: 11, display: "inline-flex", alignItems: "center", justifyContent: "center", padding: "0 5px" }}>{qtdAvancados}</span>}
             </button>
             {temFiltroAtivo && (
               <button className="acp-btn" onClick={limparFiltros} style={{ color: "#b91c1c" }}><Ico n="x" s={14} /> Limpar</button>
@@ -2734,9 +2734,9 @@ export default function CobrancaPage() {
         <div className="acp-card" data-tabela-acomp="1">
           {clientesTabela.length === 0 ? (
             <div data-vazio="1" style={{ padding: "48px 24px", textAlign: "center" }}>
-              <div style={{ width: 44, height: 44, borderRadius: 12, background: "#f1f5f9", color: "#64748b", display: "inline-flex", alignItems: "center", justifyContent: "center", marginBottom: 10 }}><Ico n="search" s={20} /></div>
+              <div style={{ width: 44, height: 44, borderRadius: 12, background: "#f1f5f9", color: "#5b6b80", display: "inline-flex", alignItems: "center", justifyContent: "center", marginBottom: 10 }}><Ico n="search" s={20} /></div>
               <p style={{ color: "#0f172a", fontSize: 15, fontWeight: 700, margin: "0 0 4px" }}>Nenhuma venda encontrada</p>
-              <p style={{ color: "#64748b", fontSize: 13, margin: "0 0 16px" }}>
+              <p style={{ color: "#5b6b80", fontSize: 13, margin: "0 0 16px" }}>
                 {temFiltroAtivo ? "Os filtros se somam. Revise ou limpe os filtros ativos." : "As vendas aparecem aqui quando ficam instaladas no CRM."}
               </p>
               {temFiltroAtivo && <button className="acp-btn" onClick={limparFiltros}><Ico n="x" s={14} /> Limpar filtros</button>}
@@ -2745,7 +2745,7 @@ export default function CobrancaPage() {
             <div data-clientes-celular="1" style={{ display: "flex", flexDirection: "column" }}>
               {podeDisparar && (
                 <label style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 13, color: "#334155", fontWeight: 600, padding: "12px 14px", borderBottom: "1px solid #f1f5f9" }}>
-                  <input type="checkbox" checked={todosPagSel} onChange={selecionarTodosClientesPagina} style={{ width: 20, height: 20, accentColor: "#2563eb" }} />
+                  <input type="checkbox" checked={todosPagSel} onChange={selecionarTodosClientesPagina} style={{ width: 20, height: 20, accentColor: "#005ca9" }} />
                   Selecionar os {clientesPagina.length} desta página
                 </label>
               )}
@@ -2753,17 +2753,17 @@ export default function CobrancaPage() {
                 const sel = clientesSel.has(c.proposta.id);
                 return (
                   <div key={c.proposta.id} data-cartao-cliente={c.proposta.id} onClick={() => setModalCliente(c.proposta.id)}
-                    style={{ display: "grid", gridTemplateColumns: podeDisparar ? "28px minmax(0,1fr) 32px" : "minmax(0,1fr) 32px", gap: 10, padding: "12px 14px", borderBottom: "1px solid #f1f5f9", background: sel ? "#eff6ff" : "#fff", cursor: "pointer" }}>
+                    style={{ display: "grid", gridTemplateColumns: podeDisparar ? "28px minmax(0,1fr) 32px" : "minmax(0,1fr) 32px", gap: 10, padding: "12px 14px", borderBottom: "1px solid #f1f5f9", background: sel ? "#eaf2fa" : "#fff", cursor: "pointer" }}>
                     {podeDisparar && (
                       <div onClick={e => e.stopPropagation()} style={{ paddingTop: 2 }}>
-                        <input type="checkbox" checked={sel} onChange={() => toggleSelCliente(c.proposta.id)} aria-label={`Selecionar ${c.proposta.nome || "cliente"}`} style={{ width: 20, height: 20, accentColor: "#2563eb" }} />
+                        <input type="checkbox" checked={sel} onChange={() => toggleSelCliente(c.proposta.id)} aria-label={`Selecionar ${c.proposta.nome || "cliente"}`} style={{ width: 20, height: 20, accentColor: "#005ca9" }} />
                       </div>
                     )}
                     <div style={{ minWidth: 0, display: "grid", gridTemplateColumns: "minmax(0,1fr)", gap: 8 }}>
                       <div style={{ minWidth: 0 }}>
                         <div style={{ color: "#0f172a", fontSize: 14.5, fontWeight: 700, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{c.proposta.nome || "—"}</div>
-                        <div className="acp-num" style={{ color: "#64748b", fontSize: 12.5 }}>{c.proposta.dados_customizados?.custcode || "Sem custcode"}</div>
-                        <div data-linha-dados="1" className="acp-cel" style={{ color: "#64748b", fontSize: 12, marginTop: 3 }}>
+                        <div className="acp-num" style={{ color: "#5b6b80", fontSize: 12.5 }}>{c.proposta.dados_customizados?.custcode || "Sem custcode"}</div>
+                        <div data-linha-dados="1" className="acp-cel" style={{ color: "#5b6b80", fontSize: 12, marginTop: 3 }}>
                           {[formatarTelefone(c.proposta.telefone1 || c.proposta.telefone2 || c.proposta.telefone3), ufDe(c.proposta.estado), c.proposta.plano, c.safra ? `Safra ${rotuloMesRef(c.safra)}` : ""].filter(Boolean).join(" · ") || "—"}
                         </div>
                       </div>
@@ -2799,7 +2799,7 @@ export default function CobrancaPage() {
                 <tr>
                   {podeDisparar && (
                     <th style={{ textAlign: "center", borderTopLeftRadius: 12 }}>
-                      <input type="checkbox" aria-label="Selecionar todos desta página" checked={todosPagSel} onChange={selecionarTodosClientesPagina} style={{ width: 16, height: 16, accentColor: "#2563eb", cursor: "pointer" }} />
+                      <input type="checkbox" aria-label="Selecionar todos desta página" checked={todosPagSel} onChange={selecionarTodosClientesPagina} style={{ width: 16, height: 16, accentColor: "#005ca9", cursor: "pointer" }} />
                     </th>
                   )}
                   <th style={podeDisparar ? undefined : { borderTopLeftRadius: 12 }}>Cliente</th>
@@ -2823,12 +2823,12 @@ export default function CobrancaPage() {
                     <tr key={c.proposta.id} className="acp-row" data-linha-cliente={c.proposta.id} data-sel={sel ? "1" : "0"} onClick={() => setModalCliente(c.proposta.id)}>
                       {podeDisparar && (
                         <td style={{ textAlign: "center" }} onClick={e => e.stopPropagation()}>
-                          <input type="checkbox" checked={sel} onChange={() => toggleSelCliente(c.proposta.id)} aria-label={`Selecionar ${c.proposta.nome || "cliente"}`} style={{ width: 16, height: 16, accentColor: "#2563eb", cursor: "pointer" }} />
+                          <input type="checkbox" checked={sel} onChange={() => toggleSelCliente(c.proposta.id)} aria-label={`Selecionar ${c.proposta.nome || "cliente"}`} style={{ width: 16, height: 16, accentColor: "#005ca9", cursor: "pointer" }} />
                         </td>
                       )}
                       <td style={{ minWidth: 0 }}>
                         <div className="acp-cel" style={{ color: "#0f172a", fontSize: 14, fontWeight: 600, letterSpacing: -0.1 }} title={c.proposta.nome || undefined}>{c.proposta.nome || "—"}</div>
-                        <div className="acp-num" style={{ color: "#64748b", fontSize: 12.5, marginTop: 2 }}>{c.proposta.dados_customizados?.custcode || <span style={{ color: "#94a3b8" }}>Sem custcode</span>}</div>
+                        <div className="acp-num" style={{ color: "#5b6b80", fontSize: 12.5, marginTop: 2 }}>{c.proposta.dados_customizados?.custcode || <span style={{ color: "#5b6b80" }}>Sem custcode</span>}</div>
                       </td>
                       <td data-col="telefone">
                         {tel ? (
@@ -2836,7 +2836,7 @@ export default function CobrancaPage() {
                             <span className="acp-num acp-cel" style={{ fontSize: 12.5, color: "#334155" }}>{tel}</span>
                             <button type="button" className="acp-copiar" data-ok={telCopiado === c.proposta.id ? "1" : "0"} aria-label={telCopiado === c.proposta.id ? "Telefone copiado" : `Copiar telefone ${tel}`} title={telCopiado === c.proposta.id ? "Copiado" : "Copiar telefone"}
                               onClick={e => { e.stopPropagation(); copiarTelefone(c.proposta.id, tel); }}
-                              style={telCopiado === c.proposta.id ? { color: "#16a34a" } : undefined}>
+                              style={telCopiado === c.proposta.id ? { color: "#15803d" } : undefined}>
                               <Ico n={telCopiado === c.proposta.id ? "check" : "copiar"} s={14} />
                             </button>
                           </span>
@@ -2846,7 +2846,7 @@ export default function CobrancaPage() {
                       <td data-col="plano" style={{ minWidth: 0 }}>
                         {plano ? (<>
                           <div className="acp-cel" style={{ fontSize: 13, fontWeight: 600, color: "#1e293b" }} title={c.proposta.plano || undefined}>{plano.base}</div>
-                          {plano.extra && <div className="acp-cel" style={{ fontSize: 12, color: "#64748b", marginTop: 2 }}>+ {plano.extra}</div>}
+                          {plano.extra && <div className="acp-cel" style={{ fontSize: 12, color: "#5b6b80", marginTop: 2 }}>+ {plano.extra}</div>}
                         </>) : traco}
                       </td>
                       <td data-col="safra" className="acp-num" style={{ fontSize: 12.5, color: "#334155", whiteSpace: "nowrap" }}>{c.safra ? rotuloMesRef(c.safra) : traco}</td>
@@ -2866,7 +2866,7 @@ export default function CobrancaPage() {
           {/* rodapé: legenda + paginação */}
           {clientesTabela.length > 0 && (
             <div style={{ borderTop: "1px solid #f1f5f9", padding: "10px 14px", display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap", justifyContent: "space-between" }}>
-              <div data-legenda="1" style={{ display: "flex", gap: 14, flexWrap: "wrap", fontSize: 12.5, color: "#64748b", alignItems: "center" }}>
+              <div data-legenda="1" style={{ display: "flex", gap: 14, flexWrap: "wrap", fontSize: 12.5, color: "#5b6b80", alignItems: "center" }}>
                 {(["paga", "aberta", "vencida", "inexistente"] as EstadoM[]).map(k => (
                   <span key={k} style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
                     <span style={{ width: 18, height: 18, borderRadius: 999, background: TRILHA_M[k].fundo, border: `1.5px ${TRILHA_M[k].estilo || "solid"} ${TRILHA_M[k].borda}`, color: TRILHA_M[k].icone, display: "inline-flex", alignItems: "center", justifyContent: "center", boxSizing: "border-box" }}><Ico n={COR_M[k].icone} s={10} w={3} /></span>
@@ -2876,10 +2876,10 @@ export default function CobrancaPage() {
               </div>
 
               <nav aria-label="Paginação" style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
-                <span className="acp-num" style={{ fontSize: 12.5, color: "#64748b", marginRight: 4 }}>{formatNum(inicio)}–{formatNum(fim)} de {formatNum(clientesTabela.length)}</span>
+                <span className="acp-num" style={{ fontSize: 12.5, color: "#5b6b80", marginRight: 4 }}>{formatNum(inicio)}–{formatNum(fim)} de {formatNum(clientesTabela.length)}</span>
                 <button className="acp-pg" aria-label="Página anterior" disabled={paginaSegura <= 1} onClick={() => setPagina(paginaSegura - 1)}>‹</button>
                 {!isMobile && paginas.map((p, i) => p === "…"
-                  ? <span key={"r" + i} style={{ color: "#94a3b8", padding: "0 2px" }}>…</span>
+                  ? <span key={"r" + i} style={{ color: "#5b6b80", padding: "0 2px" }}>…</span>
                   : <button key={p} className="acp-pg" aria-current={p === paginaSegura ? "page" : undefined} onClick={() => setPagina(p)}>{p}</button>)}
                 {isMobile && <span className="acp-num" style={{ fontSize: 12.5, color: "#334155", fontWeight: 600 }}>{paginaSegura}/{totalPaginas}</span>}
                 <button className="acp-pg" aria-label="Próxima página" disabled={paginaSegura >= totalPaginas} onClick={() => setPagina(paginaSegura + 1)}>›</button>
@@ -2890,10 +2890,10 @@ export default function CobrancaPage() {
         {/* ░░ BARRA DE SELEÇÃO (só aparece com clientes marcados) ░░ */}
         {podeDisparar && clientesSel.size > 0 && (
           <div data-barra-selecao="1" role="region" aria-label="Clientes selecionados"
-            style={{ position: "sticky", bottom: 12, zIndex: 6, background: "#1e3a8a", color: "#fff", borderRadius: 12, padding: "10px 14px", display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", boxShadow: "0 8px 20px rgba(30,58,138,.25)" }}>
+            style={{ position: "sticky", bottom: 12, zIndex: 6, background: "#00254d", color: "#fff", borderRadius: 12, padding: "10px 14px", display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", boxShadow: "0 8px 20px rgba(30,58,138,.25)" }}>
             <span className="acp-num" style={{ fontSize: 13.5, fontWeight: 700 }}>{formatNum(clientesSel.size)} cliente{clientesSel.size === 1 ? "" : "s"} selecionado{clientesSel.size === 1 ? "" : "s"}</span>
             <span style={{ flex: 1 }} />
-            <button className="acp-btn" onClick={() => abrirEnvioClientes(clientes.filter(c => clientesSel.has(c.proposta.id)), "cliente")} style={{ background: "#fff", color: "#1e3a8a", borderColor: "#fff" }}>
+            <button className="acp-btn" onClick={() => abrirEnvioClientes(clientes.filter(c => clientesSel.has(c.proposta.id)), "cliente")} style={{ background: "#fff", color: "#00254d", borderColor: "#fff" }}>
               <Ico n="enviar" s={15} /> Cobrar selecionados
             </button>
             <button className="acp-btn" onClick={() => setClientesSel(new Set())} style={{ background: "transparent", color: "#fff", borderColor: "rgba(255,255,255,.4)" }}>
@@ -2912,12 +2912,12 @@ export default function CobrancaPage() {
       {/* CABEÇALHO */}
       <header style={{ display: "flex", justifyContent: "space-between", alignItems: isMobile ? "flex-start" : "center", flexWrap: "wrap", gap: 12 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 12, minWidth: 0 }}>
-          {!isMobile && <div aria-hidden="true" style={{ width: 40, height: 40, borderRadius: 10, background: "#eff6ff", color: "#2563eb", border: "1px solid #dbeafe", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}><Ico n="carteira" s={20} /></div>}
+          {!isMobile && <div aria-hidden="true" style={{ width: 40, height: 40, borderRadius: 10, background: "#eaf2fa", color: "#005ca9", border: "1px solid #dce8f5", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}><Ico n="carteira" s={20} /></div>}
           <div style={{ minWidth: 0 }}>
             <h1 style={{ color: "#0f172a", fontSize: isMobile ? 18 : 21, fontWeight: 700, margin: 0, letterSpacing: -0.3 }}>Cobrança — Acompanhamento de vendas</h1>
-            <p style={{ color: "#64748b", fontSize: 13, margin: "3px 0 0" }}>
+            <p style={{ color: "#5b6b80", fontSize: 13, margin: "3px 0 0" }}>
               Acompanhe a situação financeira e o ciclo de pagamento dos clientes.
-              {ultimaAtualizacao && <span data-ultima-atualizacao="1" style={{ color: "#94a3b8", whiteSpace: "nowrap", display: isMobile ? "block" : "inline", marginTop: isMobile ? 2 : 0 }}>{isMobile ? "" : " · "}Planilha atualizada em {ultimaAtualizacao.toLocaleDateString("pt-BR")} às {ultimaAtualizacao.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}</span>}
+              {ultimaAtualizacao && <span data-ultima-atualizacao="1" style={{ color: "#5b6b80", whiteSpace: "nowrap", display: isMobile ? "block" : "inline", marginTop: isMobile ? 2 : 0 }}>{isMobile ? "" : " · "}Planilha atualizada em {ultimaAtualizacao.toLocaleDateString("pt-BR")} às {ultimaAtualizacao.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}</span>}
             </p>
           </div>
         </div>
@@ -2951,9 +2951,9 @@ export default function CobrancaPage() {
       {aba === "do_crm" && (
         <section aria-label="Resumo" data-kpis-acomp="1" style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr 1fr" : "repeat(4, minmax(0, 1fr))", gap: isMobile ? 10 : 12 }}>
           {([
-            { k: "total", rotulo: "Total de vendas", valor: loading ? "—" : formatNum(resumoAcomp.total), sub: "últimos 10 meses", dica: "Vendas instaladas nos últimos 10 meses, conforme os filtros", icone: "users", cor: "#2563eb", bg: "#eff6ff" },
+            { k: "total", rotulo: "Total de vendas", valor: loading ? "—" : formatNum(resumoAcomp.total), sub: "últimos 10 meses", dica: "Vendas instaladas nos últimos 10 meses, conforme os filtros", icone: "users", cor: "#005ca9", bg: "#eaf2fa" },
             { k: "adimplente", rotulo: "Adimplentes", valor: loading ? "—" : formatNum(contagemSituacao.adimplente), sub: resumoAcomp.total ? `${(contagemSituacao.adimplente / resumoAcomp.total * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}% das vendas` : "—", dica: "Pagaram M1, M2 e M3 (regra do Dashboard)", icone: "ok", cor: "#15803d", bg: "#f0fdf4" },
-            { k: "andamento", rotulo: "Em andamento", valor: loading ? "—" : formatNum(contagemSituacao.andamento), sub: resumoAcomp.total ? `${(contagemSituacao.andamento / resumoAcomp.total * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}% das vendas` : "—", dica: "Ainda não pagaram M1–M3 e não têm fatura vencida há mais de 30 dias", icone: "ciclo", cor: "#1d4ed8", bg: "#eff6ff" },
+            { k: "andamento", rotulo: "Em andamento", valor: loading ? "—" : formatNum(contagemSituacao.andamento), sub: resumoAcomp.total ? `${(contagemSituacao.andamento / resumoAcomp.total * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}% das vendas` : "—", dica: "Ainda não pagaram M1–M3 e não têm fatura vencida há mais de 30 dias", icone: "ciclo", cor: "#004a8c", bg: "#eaf2fa" },
             { k: "aberto", rotulo: "Valor em aberto", valor: loading ? "—" : formatBRL(resumoAcomp.valorAberto), sub: `${formatNum(resumoAcomp.comAberto)} venda${resumoAcomp.comAberto === 1 ? "" : "s"} com saldo`, dica: "Soma do valor em aberto de cada venda (todas as faturas não pagas do ciclo, inclusive as que ainda vão vencer)", icone: "carteira", cor: "#0f172a", bg: "#f1f5f9" },
           ]).map(k => (
             <div key={k.k} className="acp-card" data-kpi={k.k} title={k.dica} style={{ padding: isMobile ? "12px 14px" : "16px 20px", display: "flex", flexDirection: "column", gap: isMobile ? 4 : 6, minWidth: 0, position: "relative", overflow: "hidden" }}>
@@ -2963,7 +2963,7 @@ export default function CobrancaPage() {
                 <span style={{ color: "#475569", fontSize: 13, fontWeight: 600, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{k.rotulo}</span>
               </div>
               <div className="acp-num acp-kpi-n" style={{ color: k.k === "aberto" ? "#0f172a" : k.cor, fontSize: isMobile ? (k.k === "aberto" ? 16 : 21) : undefined, overflow: "hidden", textOverflow: "ellipsis" }}>{k.valor}</div>
-              <div style={{ color: "#64748b", fontSize: 12.5, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: isMobile ? "normal" : "nowrap" }}>{k.sub}</div>
+              <div style={{ color: "#5b6b80", fontSize: 12.5, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: isMobile ? "normal" : "nowrap" }}>{k.sub}</div>
             </div>
           ))}
         </section>
@@ -3013,7 +3013,7 @@ export default function CobrancaPage() {
                       </p>
                     </div>
                     <button onClick={fetchRespostasCobranca} disabled={carregandoResp}
-                      style={{ background: "#f0fdf4", color: "#16a34a", border: "1px solid #bbf7d0", borderRadius: 10, padding: "8px 11px", fontSize: 12, fontWeight: 800, cursor: carregandoResp ? "wait" : "pointer", whiteSpace: "nowrap" }}>
+                      style={{ background: "#ffffff", color: "#003366", border: "1px solid #cbd5e1", borderRadius: 10, padding: "8px 11px", fontSize: 12, fontWeight: 800, cursor: carregandoResp ? "wait" : "pointer", whiteSpace: "nowrap" }}>
                       {carregandoResp ? "Buscando..." : "Atualizar"}
                     </button>
                   </div>
@@ -3036,9 +3036,9 @@ export default function CobrancaPage() {
                 {carregandoResp ? (
                   <p style={{ color: "#6b7280", fontSize: 13, textAlign: "center", padding: 24 }}>Cruzando disparos com os atendimentos...</p>
                 ) : respostasCob.length === 0 ? (
-                  <p style={{ color: "#9ca3af", fontSize: 13, textAlign: "center", padding: 24 }}>Nenhum retorno ainda. Quando o cliente responder, ele aparece aqui.</p>
+                  <p style={{ color: "#5b6b80", fontSize: 13, textAlign: "center", padding: 24 }}>Nenhum retorno ainda. Quando o cliente responder, ele aparece aqui.</p>
                 ) : respostasCobFiltradas.length === 0 ? (
-                  <p style={{ color: "#9ca3af", fontSize: 13, textAlign: "center", padding: 24 }}>Nenhum retorno nesse filtro.</p>
+                  <p style={{ color: "#5b6b80", fontSize: 13, textAlign: "center", padding: 24 }}>Nenhum retorno nesse filtro.</p>
                 ) : (
                   <div style={{ maxHeight: isMobile ? 360 : "calc(100vh - 310px)", minHeight: 260, overflowY: "auto", padding: 10, display: "flex", flexDirection: "column", gap: 8 }}>
                     {respostasCobFiltradas.map(({ a, cli }: any) => {
@@ -3062,7 +3062,7 @@ export default function CobrancaPage() {
                               <p style={{ margin: 0, color: "#111827", fontSize: 13, fontWeight: 900, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{cli.nome || a.nome || tel || "Cliente"}</p>
                               <p style={{ margin: "3px 0 0", color: "#6b7280", fontSize: 11, fontFamily: "monospace" }}>{tel || "sem numero"}</p>
                             </div>
-                            <span style={{ background: ativo ? "#dcfce7" : "#f8fafc", color: ativo ? "#16a34a" : "#64748b", border: `1px solid ${ativo ? "#86efac" : "#e2e8f0"}`, borderRadius: 999, padding: "3px 8px", fontSize: 10, fontWeight: 800, whiteSpace: "nowrap" }}>
+                            <span style={{ background: ativo ? "#dcfce7" : "#f8fafc", color: ativo ? "#15803d" : "#5b6b80", border: `1px solid ${ativo ? "#86efac" : "#e2e8f0"}`, borderRadius: 999, padding: "3px 8px", fontSize: 10, fontWeight: 800, whiteSpace: "nowrap" }}>
                               {quando || "agora"}
                             </span>
                           </div>
@@ -3070,11 +3070,11 @@ export default function CobrancaPage() {
                             {a.mensagem || "(sem previa)"}
                           </p>
                           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, marginTop: 10 }}>
-                            <span style={{ color: "#64748b", fontSize: 10.5, fontWeight: 700, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                            <span style={{ color: "#5b6b80", fontSize: 10.5, fontWeight: 700, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                               {cli.plano || "Plano nao informado"} {Number(cli.valor_plano || 0) > 0 ? `· ${formatBRL(Number(cli.valor_plano || 0))}` : ""}
                             </span>
                             <button type="button" onClick={(ev) => { ev.stopPropagation(); abrirRetornoCobranca(a.numero); }}
-                              style={{ background: "#16a34a", color: "#ffffff", border: "none", borderRadius: 8, padding: "6px 10px", fontSize: 11, fontWeight: 900, cursor: "pointer", whiteSpace: "nowrap" }}>
+                              style={{ background: "#005ca9", color: "#ffffff", border: "none", borderRadius: 8, padding: "6px 10px", fontSize: 11, fontWeight: 900, cursor: "pointer", whiteSpace: "nowrap" }}>
                               Atender
                             </button>
                           </div>
@@ -3092,7 +3092,7 @@ export default function CobrancaPage() {
                     <p style={{ margin: "3px 0 0", color: "#6b7280", fontSize: 12 }}>Lista de retornos e conversa ficam na mesma tela.</p>
                   </div>
                   {convAberta && (
-                    <span style={{ background: "#f0fdf4", color: "#16a34a", border: "1px solid #bbf7d0", borderRadius: 999, padding: "5px 10px", fontSize: 11, fontWeight: 800 }}>
+                    <span style={{ background: "#f0fdf4", color: "#15803d", border: "1px solid #bbf7d0", borderRadius: 999, padding: "5px 10px", fontSize: 11, fontWeight: 800 }}>
                       Retorno selecionado: {soDig(convAberta)}
                     </span>
                   )}
@@ -3115,13 +3115,13 @@ export default function CobrancaPage() {
             <div style={{ ...cardStyle, overflow: "hidden" }}>
               <div style={{ padding: "14px 18px", borderBottom: "1px solid #e5e7eb" }}>
                 <h3 style={{ color: "#1f2937", fontSize: 14, fontWeight: 700, margin: 0 }}>Campanhas de cobrança</h3>
-                <p style={{ color: "#9ca3af", fontSize: 11, margin: "2px 0 0" }}>Histórico das cobranças disparadas. Atualiza em tempo real conforme o backend processa.</p>
+                <p style={{ color: "#5b6b80", fontSize: 11, margin: "2px 0 0" }}>Histórico das cobranças disparadas. Atualiza em tempo real conforme o backend processa.</p>
               </div>
               {campanhas.length === 0 ? (
                 <div style={{ padding: 48, textAlign: "center" }}>
                   <div style={{ fontSize: 40, marginBottom: 8 }}>📊</div>
                   <p style={{ color: "#1f2937", fontSize: 14, fontWeight: 700, margin: "0 0 6px" }}>Nenhuma campanha ainda</p>
-                  <p style={{ color: "#9ca3af", fontSize: 12, margin: 0 }}>
+                  <p style={{ color: "#5b6b80", fontSize: 12, margin: 0 }}>
                     Dispare uma cobrança na aba Do CRM ou Planilha que ela aparece aqui.
                   </p>
                 </div>
@@ -3141,12 +3141,12 @@ export default function CobrancaPage() {
                           <td style={{ padding: "12px", color: "#1f2937", fontSize: 13, fontWeight: 700 }}>{c.nome}</td>
                           <td style={{ padding: "12px", color: "#6b7280", fontSize: 12 }}>{c.modo === "planilha" ? "📤 Planilha" : "📅 CRM"}</td>
                           <td style={{ padding: "12px" }}>
-                            <span style={{ background: c.status === "concluida" ? "#f0fdf4" : c.status === "rodando" ? "#fffbeb" : "#fef2f2", color: c.status === "concluida" ? "#16a34a" : c.status === "rodando" ? "#f59e0b" : "#dc2626", border: "1px solid", borderRadius: 8, padding: "2px 8px", fontSize: 11, fontWeight: 700 }}>
+                            <span style={{ background: c.status === "concluida" ? "#f0fdf4" : c.status === "rodando" ? "#fffbeb" : "#fef2f2", color: c.status === "concluida" ? "#15803d" : c.status === "rodando" ? "#b45309" : "#dc2626", border: "1px solid", borderRadius: 8, padding: "2px 8px", fontSize: 11, fontWeight: 700 }}>
                               {c.status}
                             </span>
                           </td>
-                          <td style={{ padding: "12px", color: "#2563eb", fontSize: 12, fontWeight: 700 }}>{c.total_contatos}</td>
-                          <td style={{ padding: "12px", color: "#16a34a", fontSize: 12, fontWeight: 700 }}>{c.total_enviados}</td>
+                          <td style={{ padding: "12px", color: "#005ca9", fontSize: 12, fontWeight: 700 }}>{c.total_contatos}</td>
+                          <td style={{ padding: "12px", color: "#15803d", fontSize: 12, fontWeight: 700 }}>{c.total_enviados}</td>
                           <td style={{ padding: "12px" }}>
                             {c.total_falhas > 0 ? (
                               <button
@@ -3165,7 +3165,7 @@ export default function CobrancaPage() {
                                 {c.total_falhas}
                               </button>
                             ) : (
-                              <span style={{ color: "#16a34a", fontSize: 12, fontWeight: 700 }}>0</span>
+                              <span style={{ color: "#15803d", fontSize: 12, fontWeight: 700 }}>0</span>
                             )}
                           </td>
                           <td style={{ padding: "12px" }}>
@@ -3173,7 +3173,7 @@ export default function CobrancaPage() {
                               onClick={() => abrirDetalhesCampanha(c)}
                               style={{
                                 background: c.total_falhas > 0 ? "#fff7ed" : "#f8fafc",
-                                color: c.total_falhas > 0 ? "#ea580c" : "#64748b",
+                                color: c.total_falhas > 0 ? "#ea580c" : "#5b6b80",
                                 border: c.total_falhas > 0 ? "1px solid #fed7aa" : "1px solid #e2e8f0",
                                 borderRadius: 8,
                                 padding: "5px 10px",
@@ -3186,7 +3186,7 @@ export default function CobrancaPage() {
                               {c.total_falhas > 0 ? "Ver erros" : "Ver envio"}
                             </button>
                           </td>
-                          <td style={{ padding: "12px", color: "#9ca3af", fontSize: 11 }}>{new Date(c.created_at).toLocaleString("pt-BR")}</td>
+                          <td style={{ padding: "12px", color: "#5b6b80", fontSize: 11 }}>{new Date(c.created_at).toLocaleString("pt-BR")}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -3298,10 +3298,10 @@ export default function CobrancaPage() {
                             </span>
                           </td>
                           <td style={{ padding: "10px 12px", color: "#991b1b", fontSize: 12, lineHeight: 1.45, minWidth: 260, whiteSpace: "pre-wrap" }}>{d.erro}</td>
-                          <td style={{ padding: "10px 12px", color: "#64748b", fontSize: 11, whiteSpace: "nowrap" }}>
+                          <td style={{ padding: "10px 12px", color: "#5b6b80", fontSize: 11, whiteSpace: "nowrap" }}>
                             {d.enviado_em ? new Date(d.enviado_em).toLocaleString("pt-BR") : "—"}
                           </td>
-                          <td style={{ padding: "10px 12px", color: "#94a3b8", fontSize: 10, whiteSpace: "nowrap" }}>{d.fonte}</td>
+                          <td style={{ padding: "10px 12px", color: "#5b6b80", fontSize: 10, whiteSpace: "nowrap" }}>{d.fonte}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -3317,7 +3317,7 @@ export default function CobrancaPage() {
       {showEnvio && (
         <div onClick={() => !envioEnviando && setShowEnvio(false)} style={{ position: "fixed", inset: 0, background: "rgba(15,23,42,0.55)", backdropFilter: "blur(4px)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 1100, padding: 16 }}>
           <div onClick={e => e.stopPropagation()} style={{ background: "#ffffff", borderRadius: 16, maxWidth: 720, width: "100%", maxHeight: "90vh", display: "flex", flexDirection: "column", overflow: "hidden", boxShadow: "0 20px 50px rgba(0,0,0,0.25)" }}>
-            <div style={{ padding: "18px 22px", borderBottom: "1px solid #e5e7eb", background: "linear-gradient(135deg, #eff6ff 0%, #ffffff 100%)", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+            <div style={{ padding: "18px 22px", borderBottom: "1px solid #e5e7eb", background: "linear-gradient(135deg, #eaf2fa 0%, #ffffff 100%)", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
               <div>
                 <h3 style={{ color: "#1f2937", fontSize: 16, fontWeight: 800, margin: 0 }}>📤 Disparar cobrança</h3>
                 <p style={{ color: "#6b7280", fontSize: 12, margin: "2px 0 0" }}>{envioContatos.length} contato(s) · fonte: {envioFonte === "crm" ? "📅 CRM" : "📤 Planilha"}</p>
@@ -3341,13 +3341,13 @@ export default function CobrancaPage() {
                       { v: "fatura",  l: "📄 1 mensagem por fatura", sub: "uma msg para cada fatura em aberto" },
                     ] as { v: "cliente" | "fatura"; l: string; sub: string }[]).map(o => (
                       <button key={o.v} onClick={() => { setEnvioModo(o.v); setEnvioContatos(montarContatosClientes(envioOrigemClientes, o.v)); }}
-                        style={{ flex: 1, padding: "10px 12px", borderRadius: 10, textAlign: "left", border: envioModo === o.v ? "2px solid #2563eb" : "1px solid #e5e7eb", background: envioModo === o.v ? "#eff6ff" : "#ffffff", color: envioModo === o.v ? "#2563eb" : "#6b7280", cursor: "pointer" }}>
+                        style={{ flex: 1, padding: "10px 12px", borderRadius: 10, textAlign: "left", border: envioModo === o.v ? "2px solid #005ca9" : "1px solid #e5e7eb", background: envioModo === o.v ? "#eaf2fa" : "#ffffff", color: envioModo === o.v ? "#005ca9" : "#6b7280", cursor: "pointer" }}>
                         <div style={{ fontSize: 12.5, fontWeight: 700 }}>{o.l}</div>
-                        <div style={{ fontSize: 10.5, color: "#9ca3af", marginTop: 2 }}>{o.sub}</div>
+                        <div style={{ fontSize: 10.5, color: "#5b6b80", marginTop: 2 }}>{o.sub}</div>
                       </button>
                     ))}
                   </div>
-                  <p style={{ color: "#9ca3af", fontSize: 11, margin: "6px 0 0" }}>
+                  <p style={{ color: "#5b6b80", fontSize: 11, margin: "6px 0 0" }}>
                     💡 No modo por cliente use <code>{"{{qtd_faturas}}"}</code> e <code>{"{{total_aberto}}"}</code> na mensagem.
                   </p>
                 </div>
@@ -3361,7 +3361,7 @@ export default function CobrancaPage() {
                     { v: "waba",  l: "📨 WABA (template aprovado)" },
                   ] as { v: "webjs" | "waba"; l: string }[]).map(o => (
                     <button key={o.v} onClick={() => setEnvioTipo(o.v)}
-                      style={{ flex: 1, padding: "10px 12px", borderRadius: 10, border: envioTipo === o.v ? "2px solid #2563eb" : "1px solid #e5e7eb", background: envioTipo === o.v ? "#eff6ff" : "#ffffff", color: envioTipo === o.v ? "#2563eb" : "#6b7280", fontSize: 12, fontWeight: 700, cursor: "pointer" }}>
+                      style={{ flex: 1, padding: "10px 12px", borderRadius: 10, border: envioTipo === o.v ? "2px solid #005ca9" : "1px solid #e5e7eb", background: envioTipo === o.v ? "#eaf2fa" : "#ffffff", color: envioTipo === o.v ? "#005ca9" : "#6b7280", fontSize: 12, fontWeight: 700, cursor: "pointer" }}>
                       {o.l}
                     </button>
                   ))}
@@ -3377,7 +3377,7 @@ export default function CobrancaPage() {
                   ))}
                 </select>
                 {canais.length === 0 && (
-                  <p style={{ color: "#f59e0b", fontSize: 11, margin: "4px 0 0" }}>⚠️ Nenhum canal cadastrado. Configure em Chatbot → Conexões.</p>
+                  <p style={{ color: "#b45309", fontSize: 11, margin: "4px 0 0" }}>⚠️ Nenhum canal cadastrado. Configure em Chatbot → Conexões.</p>
                 )}
               </div>
 
@@ -3406,7 +3406,7 @@ export default function CobrancaPage() {
                     ))}
                   </select>
                   {templates.length === 0 && (
-                    <p style={{ color: "#f59e0b", fontSize: 11, margin: "4px 0 0" }}>⚠️ Nenhum template aprovado. Crie em Chatbot → Templates.</p>
+                    <p style={{ color: "#b45309", fontSize: 11, margin: "4px 0 0" }}>⚠️ Nenhum template aprovado. Crie em Chatbot → Templates.</p>
                   )}
                 </div>
               )}
@@ -3417,7 +3417,7 @@ export default function CobrancaPage() {
                   <input type="number" min={envioTipo === "webjs" ? 45 : 1} max={300} value={envioDelayMin} onChange={e => setEnvioDelayMin(parseInt(e.target.value) || (envioTipo === "webjs" ? 45 : 1))} style={inputStyle} placeholder="Mínimo" />
                   <input type="number" min={envioTipo === "webjs" ? 45 : 1} max={300} value={envioDelayMax} onChange={e => setEnvioDelayMax(parseInt(e.target.value) || (envioTipo === "webjs" ? 120 : 60))} style={inputStyle} placeholder="Máximo" />
                 </div>
-                <p style={{ color: "#9ca3af", fontSize: 10, margin: "4px 0 0" }}>💡 Recomendo 30-60s pra WebJS evitar ban. WABA pode ser mais rápido (1-3s).</p>
+                <p style={{ color: "#5b6b80", fontSize: 10, margin: "4px 0 0" }}>💡 Recomendo 30-60s pra WebJS evitar ban. WABA pode ser mais rápido (1-3s).</p>
               </div>
             </div>
 
@@ -3514,7 +3514,7 @@ export default function CobrancaPage() {
                   <div>
                     <label style={labelStyle}>Data prometida pelo cliente *</label>
                     <input type="date" value={statusPromessa} onChange={e => setStatusPromessa(e.target.value)} style={inputStyle} />
-                    <p style={{ color: "#9ca3af", fontSize: 10, margin: "4px 0 0" }}>💡 Se passar dessa data sem pagar, a fatura volta a aparecer como atrasada.</p>
+                    <p style={{ color: "#5b6b80", fontSize: 10, margin: "4px 0 0" }}>💡 Se passar dessa data sem pagar, a fatura volta a aparecer como atrasada.</p>
                   </div>
                 )}
                 <div>
@@ -3534,7 +3534,7 @@ export default function CobrancaPage() {
               <div style={{ padding: "14px 22px", borderTop: "1px solid #e5e7eb", background: "#fafbfc", display: "flex", justifyContent: "flex-end", gap: 8 }}>
                 <button onClick={() => setShowStatus(null)} style={btnSecundario}>Cancelar</button>
                 <button onClick={confirmarStatus}
-                  style={{ background: `linear-gradient(135deg, ${meta.color} 0%, ${meta.color}dd 100%)`, color: "#ffffff", border: "none", borderRadius: 10, padding: "10px 22px", fontSize: 13, cursor: "pointer", fontWeight: 700, boxShadow: `0 4px 12px ${meta.color}40` }}>
+                  style={{ background: `#005ca9`, color: "#ffffff", border: "none", borderRadius: 10, padding: "10px 22px", fontSize: 13, cursor: "pointer", fontWeight: 700, boxShadow: "0 4px 12px rgba(0, 92, 169, 0.25)" }}>
                   {meta.icone} Confirmar como {meta.label}
                 </button>
               </div>
@@ -3567,13 +3567,13 @@ export default function CobrancaPage() {
               background: "#fff",
               borderRadius: 18,
               boxShadow: "0 22px 70px rgba(15, 23, 42, 0.28)",
-              border: "1px solid #dbeafe",
+              border: "1px solid #dce8f5",
             }}
           >
             <div style={{ padding: "22px 24px 16px", borderBottom: "1px solid #e5e7eb", display: "flex", justifyContent: "space-between", gap: 16 }}>
               <div>
                 <h3 style={{ margin: 0, fontSize: 22, fontWeight: 900, color: "#0f172a" }}>Exportar Excel</h3>
-                <p style={{ margin: "6px 0 0", color: "#64748b", fontSize: 13, fontWeight: 600 }}>
+                <p style={{ margin: "6px 0 0", color: "#5b6b80", fontSize: 13, fontWeight: 600 }}>
                   Marque exatamente o que deseja exportar: dados, datas, abas e campos.
                 </p>
               </div>
@@ -3589,7 +3589,7 @@ export default function CobrancaPage() {
                   background: "#fff",
                   cursor: exportandoExcel ? "not-allowed" : "pointer",
                   fontWeight: 900,
-                  color: "#64748b",
+                  color: "#5b6b80",
                 }}
               >
                 X
@@ -3615,9 +3615,9 @@ export default function CobrancaPage() {
                       style={{
                         padding: "12px 14px",
                         borderRadius: 14,
-                        border: exportEscopo === valor ? "2px solid #2563eb" : "1px solid #dbeafe",
-                        background: exportEscopo === valor ? "#eff6ff" : "#fff",
-                        color: exportEscopo === valor ? "#1d4ed8" : "#334155",
+                        border: exportEscopo === valor ? "2px solid #005ca9" : "1px solid #dce8f5",
+                        background: exportEscopo === valor ? "#eaf2fa" : "#fff",
+                        color: exportEscopo === valor ? "#004a8c" : "#334155",
                         cursor: "pointer",
                         fontWeight: 900,
                         textAlign: "left",
@@ -3691,7 +3691,7 @@ export default function CobrancaPage() {
 
               <div style={{ background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: 16, padding: 14, color: "#475569", fontSize: 13, fontWeight: 700 }}>
                 Clientes encontrados para esta exportação:{" "}
-                <span style={{ color: "#2563eb", fontWeight: 900 }}>{clientesParaExportar().length.toLocaleString("pt-BR")}</span>
+                <span style={{ color: "#005ca9", fontWeight: 900 }}>{clientesParaExportar().length.toLocaleString("pt-BR")}</span>
               </div>
             </div>
 
@@ -3713,7 +3713,7 @@ export default function CobrancaPage() {
           erro:    { bg: "#fef2f2", border: "#fecaca", iconBg: "#fee2e2", icon: "#dc2626", titulo: "#991b1b", botao: "#dc2626", emoji: "⚠️" },
           aviso:   { bg: "#fffbeb", border: "#fde68a", iconBg: "#fef3c7", icon: "#d97706", titulo: "#92400e", botao: "#d97706", emoji: "🛡️" },
           sucesso: { bg: "#f0fdf4", border: "#bbf7d0", iconBg: "#dcfce7", icon: "#16a34a", titulo: "#14532d", botao: "#16a34a", emoji: "✅" },
-          info:    { bg: "#eff6ff", border: "#bfdbfe", iconBg: "#dbeafe", icon: "#2563eb", titulo: "#1e3a8a", botao: "#2563eb", emoji: "ℹ️" },
+          info:    { bg: "#eaf2fa", border: "#c5d8ec", iconBg: "#dce8f5", icon: "#005ca9", titulo: "#00254d", botao: "#005ca9", emoji: "ℹ️" },
         }[feedback.tipo];
         const ehConfirm = !!feedback.onConfirmar;
         return (
@@ -3990,7 +3990,7 @@ export default function CobrancaPage() {
                       <span className="cc-rot"><Ico n="bandeira" s={13} w={2.4} />Fatura prioritária{prioritaria?.fatura?.numero_fatura ? ` · M${prioritaria.fatura.numero_fatura}` : ""}</span>
                       {prioritaria ? (<>
                         <b className="acp-num" style={{ color: prioritaria.tom === "vencido" ? "#b91c1c" : "#0f172a" }}>{prioritaria.valor != null ? formatBRL(prioritaria.valor) : "Valor desconhecido"}</b>
-                        <span className="acp-num cc-res-sub" style={{ color: prioritaria.tom === "vencido" ? "#b91c1c" : prioritaria.tom === "hoje" ? "#b45309" : "#64748b" }}>{prioritaria.data ? `venc. ${dataCompleta(prioritaria.data)}` : "sem data de vencimento"}</span>
+                        <span className="acp-num cc-res-sub" style={{ color: prioritaria.tom === "vencido" ? "#b91c1c" : prioritaria.tom === "hoje" ? "#b45309" : "#5b6b80" }}>{prioritaria.data ? `venc. ${dataCompleta(prioritaria.data)}` : "sem data de vencimento"}</span>
                       </>) : <span className="cc-res-sub" style={{ color: "#15803d", fontWeight: 600 }}>Nenhuma fatura em aberto no ciclo</span>}
                     </div>
                     <div className="cc-res-sep" aria-hidden="true" />
@@ -4026,7 +4026,7 @@ export default function CobrancaPage() {
                               <div className="cc-li-cab">
                                 <b style={{ color: st.color }}>{st.label}</b>
                                 <span>Fatura {formatMesExtenso(r.numero_referencia)}</span>
-                                {r.promessa_data && <span style={{ color: "#1d4ed8" }}>Promessa para {formatData(r.promessa_data)}</span>}
+                                {r.promessa_data && <span style={{ color: "#004a8c" }}>Promessa para {formatData(r.promessa_data)}</span>}
                                 <span className="acp-num cc-li-data">{dataHora(r.updated_at)}</span>
                               </div>
                               {r.observacoes && <p>{r.observacoes}</p>}
@@ -4129,7 +4129,7 @@ export default function CobrancaPage() {
           <div onClick={ev => ev.stopPropagation()} style={{ ...cardStyle, width: "100%", maxWidth: 620, padding: 24, maxHeight: "92vh", overflowY: "auto" }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 4 }}>
               <h3 style={{ color: "#1f2937", fontSize: 16, fontWeight: 800, margin: 0 }}>✏️ Editar cliente</h3>
-              <button onClick={() => setEditCliente(null)} style={{ background: "transparent", border: "none", cursor: "pointer", fontSize: 18, color: "#9ca3af" }}>✕</button>
+              <button onClick={() => setEditCliente(null)} style={{ background: "transparent", border: "none", cursor: "pointer", fontSize: 18, color: "#5b6b80" }}>✕</button>
             </div>
             <p style={{ color: "#6b7280", fontSize: 12, margin: "0 0 16px" }}>Alterações salvam direto na venda do CRM.</p>
             <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr" : "1fr 1fr", gap: 12 }}>
@@ -4175,10 +4175,10 @@ export default function CobrancaPage() {
               </div>
               <div>
                 <label style={labelStyle}>🏷️ Custcode</label>
-                <input value={editForm.custcode || ""} onChange={e => setEditForm(f => ({ ...f, custcode: e.target.value }))} placeholder="ex: 1.347330633" style={{ ...inputStyle, fontFamily: "monospace", borderColor: "#bfdbfe" }} />
+                <input value={editForm.custcode || ""} onChange={e => setEditForm(f => ({ ...f, custcode: e.target.value }))} placeholder="ex: 1.347330633" style={{ ...inputStyle, fontFamily: "monospace", borderColor: "#c5d8ec" }} />
               </div>
             </div>
-            <p style={{ color: "#9ca3af", fontSize: 11, margin: "14px 0 0", lineHeight: 1.5 }}>💡 A <b>OS</b> é como a planilha de pagamento acha esse cliente. O <b>custcode</b> preenche sozinho quando você sobe a planilha na Atualização — aqui é só pra ajuste manual.</p>
+            <p style={{ color: "#5b6b80", fontSize: 11, margin: "14px 0 0", lineHeight: 1.5 }}>💡 A <b>OS</b> é como a planilha de pagamento acha esse cliente. O <b>custcode</b> preenche sozinho quando você sobe a planilha na Atualização — aqui é só pra ajuste manual.</p>
             <div style={{ display: "flex", gap: 8, marginTop: 18, justifyContent: "flex-end" }}>
               <button onClick={() => setEditCliente(null)} style={btnSecundario}>Cancelar</button>
               <button onClick={salvarEdicaoCliente} disabled={salvandoEdit} style={{ ...btnPrimario, opacity: salvandoEdit ? 0.6 : 1 }}>{salvandoEdit ? "⏳ Salvando..." : "💾 Salvar alterações"}</button>
@@ -4200,7 +4200,7 @@ function KPI({ cor, bg, icone, label, valor, sub, isMobile }: {
         <p style={{ color: "#6b7280", fontSize: 10, margin: 0, fontWeight: 600, textTransform: "uppercase", letterSpacing: 0.3 }}>{label}</p>
       </div>
       <p style={{ color: cor, fontSize: isMobile ? 19 : 25, fontWeight: 800, margin: 0, letterSpacing: -0.5 }}>{valor}</p>
-      <p style={{ color: "#9ca3af", fontSize: 10, margin: "4px 0 0", fontWeight: 500 }}>{sub}</p>
+      <p style={{ color: "#5b6b80", fontSize: 10, margin: "4px 0 0", fontWeight: 500 }}>{sub}</p>
     </div>
   );
 }

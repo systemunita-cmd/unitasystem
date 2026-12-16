@@ -69,8 +69,8 @@ export function ModuloBloqueado({ modulo }: { modulo: ModuloKey }) {
         <div style={{
           width: 80, height: 80, margin: "0 auto 24px",
           borderRadius: "50%",
-          background: "#eff6ff",
-          border: "2px solid #bfdbfe",
+          background: "#eaf2fa",
+          border: "2px solid #c5d8ec",
           display: "flex", alignItems: "center", justifyContent: "center",
           fontSize: 40,
         }}>🔒</div>
@@ -83,7 +83,7 @@ export function ModuloBloqueado({ modulo }: { modulo: ModuloKey }) {
         <button
           onClick={() => router.push("/crm/dashboard")}
           style={{
-            background: "linear-gradient(135deg, #2563eb 0%, #3b82f6 100%)",
+            background: "#005ca9",
             color: "white",
             border: "none",
             borderRadius: 10,
@@ -91,7 +91,7 @@ export function ModuloBloqueado({ modulo }: { modulo: ModuloKey }) {
             fontSize: 13,
             fontWeight: 700,
             cursor: "pointer",
-            boxShadow: "0 4px 12px rgba(37, 99, 235, 0.3)",
+            boxShadow: "0 4px 12px rgba(0, 92, 169, 0.3)",
           }}
         >
           ← Voltar ao Dashboard

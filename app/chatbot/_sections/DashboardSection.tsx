@@ -199,7 +199,7 @@ export function DashboardSection() {
 
   const cards = [
     { label: "Aguardando", value: atendimentosFiltrados.filter(a => classificarAtendimento(a) === "aguardando").length, color: "#f59e0b", icon: "⏳", bgLight: "#fffbeb" },
-    { label: "Em Atendimento", value: atendimentosFiltrados.filter(a => classificarAtendimento(a) === "abertos").length, color: "#2563eb", icon: "👤", bgLight: "#eff6ff" },
+    { label: "Em Atendimento", value: atendimentosFiltrados.filter(a => classificarAtendimento(a) === "abertos").length, color: "#005ca9", icon: "👤", bgLight: "#eaf2fa" },
     { label: "Resolvidos", value: atendimentosFiltrados.filter(a => classificarAtendimento(a) === "finalizados").length, color: "#16a34a", icon: "✅", bgLight: "#f0fdf4" },
     { label: "Total", value: atendimentosFiltrados.length, color: "#8b5cf6", icon: "📊", bgLight: "#f5f3ff" },
   ];
@@ -210,7 +210,7 @@ export function DashboardSection() {
     return Object.entries(map)
       .map(([id, count]) => {
         const canal = canais.find(c => String(c.id) === id);
-        return { id, nome: canal ? canal.nome : id === "sem-canal" ? "— Sem canal —" : `Canal ${id}`, tipo: canal?.tipo || "", count, cor: canal?.tipo === "waba" ? "#2563eb" : "#16a34a" };
+        return { id, nome: canal ? canal.nome : id === "sem-canal" ? "— Sem canal —" : `Canal ${id}`, tipo: canal?.tipo || "", count, cor: canal?.tipo === "waba" ? "#005ca9" : "#16a34a" };
       })
       .sort((a, b) => b.count - a.count);
   }, [atendimentosFiltrados, canais]);
@@ -305,7 +305,7 @@ export function DashboardSection() {
       if (chave === "BOT") return "#8b5cf6";
       if (chave === "sem-atendente") return "#6b7280";
       if (chave === "Humano") return "#64748b";
-      return "#2563eb";
+      return "#005ca9";
     };
     return Object.values(map)
       .map(b => ({ ...b, nome: nomeDe(b.chave), cor: corDe(b.chave), inicial: (nomeDe(b.chave).replace(/[^a-zA-Z0-9À-ÿ]/g, "").charAt(0) || "?").toUpperCase() }))
@@ -377,10 +377,10 @@ export function DashboardSection() {
           <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
             <div style={{
               width: 48, height: 48, borderRadius: 14,
-              background: "linear-gradient(135deg, #2563eb 0%, #3b82f6 100%)",
+              background: "linear-gradient(135deg, #005ca9 0%, #3a7fc2 100%)",
               display: "flex", alignItems: "center", justifyContent: "center",
               fontSize: 24,
-              boxShadow: "0 8px 20px rgba(37, 99, 235, 0.25)",
+              boxShadow: "0 8px 20px rgba(0, 92, 169, 0.25)",
             }}>
               <span style={{ filter: "saturate(0) brightness(2)" }}>📊</span>
             </div>
@@ -395,7 +395,7 @@ export function DashboardSection() {
             style={{
               background: atualizando ? "#10b98115" : "#ffffff",
               border: atualizando ? "1px solid #10b98140" : "1px solid #e5e7eb",
-              color: atualizando ? "#10b981" : "#4b5563",
+              color: atualizando ? "#15803d" : "#4b5563",
               borderRadius: 12, padding: "10px 18px", fontSize: 13, fontWeight: 600,
               cursor: atualizando ? "wait" : "pointer",
               display: "flex", alignItems: "center", gap: 8,
@@ -412,7 +412,7 @@ export function DashboardSection() {
             <p style={{ color: "#6b7280", fontSize: 11, fontWeight: 700, textTransform: "uppercase", margin: "0 0 10px", letterSpacing: 0.5 }}>Período</p>
             <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
               {([
-                { p: "hoje" as Periodo, label: "Hoje", icon: "📅", cor: "#2563eb" },
+                { p: "hoje" as Periodo, label: "Hoje", icon: "📅", cor: "#005ca9" },
                 { p: "semana" as Periodo, label: "7 dias", icon: "🗓️", cor: "#8b5cf6" },
                 { p: "mes" as Periodo, label: "30 dias", icon: "📆", cor: "#6366f1" },
                 { p: "ano" as Periodo, label: "365 dias", icon: "🗃️", cor: "#ec4899" },
@@ -446,7 +446,7 @@ export function DashboardSection() {
                   <IntervaloDatas de={dataCustomInicio} ate={dataCustomFim} larguraTotal ariaLabel="Período do painel"
                     onChange={(a, b) => { const fim = !b || b > hojeStr ? hojeStr : b; const ini = !a ? fim : a > fim ? fim : a; setDataCustomInicio(ini); setDataCustomFim(fim); }} />
                 </div>
-                <p style={{ color: "#9ca3af", fontSize: 11, margin: 0, paddingBottom: 12 }}>Escolha o intervalo que quer analisar</p>
+                <p style={{ color: "#5b6b80", fontSize: 11, margin: 0, paddingBottom: 12 }}>Escolha o intervalo que quer analisar</p>
               </div>
             )}
           </div>
@@ -522,7 +522,7 @@ export function DashboardSection() {
               📈 Desempenho ({serieGrafico.granularidade === "hora" ? "por hora" : serieGrafico.granularidade === "mes" ? "por mês" : "por dia"})
             </p>
             <div style={{ display: "flex", gap: 16, flexWrap: "wrap" }}>
-              {[{ cor: "#f59e0b", label: "Aguardando" }, { cor: "#2563eb", label: "Em atendimento" }, { cor: "#16a34a", label: "Resolvidos" }].map(l => (
+              {[{ cor: "#f59e0b", label: "Aguardando" }, { cor: "#005ca9", label: "Em atendimento" }, { cor: "#16a34a", label: "Resolvidos" }].map(l => (
                 <span key={l.label} style={{ display: "flex", alignItems: "center", gap: 6, color: "#4b5563", fontSize: 12, fontWeight: 500 }}>
                   <span style={{ width: 10, height: 10, background: l.cor, borderRadius: 3 }} /> {l.label}
                 </span>
@@ -531,7 +531,7 @@ export function DashboardSection() {
           </div>
 
           {serieGrafico.buckets.length === 0 ? (
-            <p style={{ color: "#9ca3af", fontSize: 13, margin: "30px 0", textAlign: "center" }}>Nenhum atendimento no período selecionado.</p>
+            <p style={{ color: "#5b6b80", fontSize: 13, margin: "30px 0", textAlign: "center" }}>Nenhum atendimento no período selecionado.</p>
           ) : (() => {
             const buckets = serieGrafico.buckets;
             const maxTotal = Math.max(...buckets.map(b => b.total), 1);
@@ -562,7 +562,7 @@ export function DashboardSection() {
                     <g key={b.rotulo + i}>
                       <title>{b.rotulo}: {b.total} total ({b.aguardando} aguardando, {b.em_atendimento} em atendimento, {b.resolvidos} resolvidos)</title>
                       {hAguardando > 0 && <rect x={x} y={yCursor} width={barW} height={hAguardando} fill="#f59e0b" rx="3" />}
-                      {hAtend > 0 && <rect x={x} y={yCursor + hAguardando} width={barW} height={hAtend} fill="#2563eb" rx={hResolv > 0 ? 0 : 3} />}
+                      {hAtend > 0 && <rect x={x} y={yCursor + hAguardando} width={barW} height={hAtend} fill="#005ca9" rx={hResolv > 0 ? 0 : 3} />}
                       {hResolv > 0 && <rect x={x} y={yCursor + hAguardando + hAtend} width={barW} height={hResolv} fill="#16a34a" rx="3" />}
                       {i % passoRotulo === 0 && <text x={x + barW / 2} y={h - padB + 16} fontSize="10" fill="#9ca3af" textAnchor="middle">{b.rotulo}</text>}
                       {totalH > 18 && <text x={x + barW / 2} y={yCursor - 4} fontSize="9" fill="#4b5563" textAnchor="middle" fontWeight="bold">{b.total}</text>}
@@ -573,7 +573,7 @@ export function DashboardSection() {
               </svg>
             );
           })()}
-          <p style={{ color: "#9ca3af", fontSize: 11, margin: "8px 0 0", textAlign: "center" }}>Passe o mouse sobre as barras pra ver detalhes</p>
+          <p style={{ color: "#5b6b80", fontSize: 11, margin: "8px 0 0", textAlign: "center" }}>Passe o mouse sobre as barras pra ver detalhes</p>
         </div>
 
         {/* BREAKDOWNS — Canal e Fila */}
@@ -581,7 +581,7 @@ export function DashboardSection() {
           <div style={{ flex: "1 1 320px", ...cardStyle, padding: 22, minHeight: 140 }}>
             <p style={{ color: "#1f2937", fontSize: 13, margin: "0 0 16px", fontWeight: 700 }}>📡 Por Canal / Conexão</p>
             {porCanal.length === 0 ? (
-              <p style={{ color: "#9ca3af", fontSize: 12, margin: 0 }}>Nenhum atendimento no período.</p>
+              <p style={{ color: "#5b6b80", fontSize: 12, margin: 0 }}>Nenhum atendimento no período.</p>
             ) : porCanal.map((c, i) => {
               const max = porCanal[0]?.count || 1;
               const pct = (c.count / max) * 100;
@@ -604,7 +604,7 @@ export function DashboardSection() {
           <div style={{ flex: "1 1 320px", ...cardStyle, padding: 22, minHeight: 140 }}>
             <p style={{ color: "#1f2937", fontSize: 13, margin: "0 0 16px", fontWeight: 700 }}>📋 Por Fila</p>
             {porFila.length === 0 ? (
-              <p style={{ color: "#9ca3af", fontSize: 12, margin: 0 }}>Nenhum atendimento no período.</p>
+              <p style={{ color: "#5b6b80", fontSize: 12, margin: 0 }}>Nenhum atendimento no período.</p>
             ) : porFila.map((f, i) => {
               const max = porFila[0]?.count || 1;
               const pct = (f.count / max) * 100;
@@ -612,7 +612,7 @@ export function DashboardSection() {
                 <div key={f.nome + i} style={{ marginBottom: 14 }}>
                   <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6, gap: 8 }}>
                     <span style={{ color: "#374151", fontSize: 13, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", fontWeight: 500 }}>{f.nome}</span>
-                    <span style={{ color: "#16a34a", fontSize: 14, fontWeight: 700, flexShrink: 0 }}>{f.count}</span>
+                    <span style={{ color: "#15803d", fontSize: 14, fontWeight: 700, flexShrink: 0 }}>{f.count}</span>
                   </div>
                   <div style={{ height: 8, background: "#f3f4f6", borderRadius: 4, overflow: "hidden" }}>
                     <div style={{ width: `${pct}%`, height: "100%", background: "linear-gradient(90deg, #16a34a, #22c55e)", transition: "width 0.3s", borderRadius: 4 }} />
@@ -636,7 +636,7 @@ export function DashboardSection() {
             </div>
           </div>
           {porAtendente.length === 0 ? (
-            <p style={{ color: "#9ca3af", fontSize: 12, margin: 0 }}>Nenhum atendimento no período.</p>
+            <p style={{ color: "#5b6b80", fontSize: 12, margin: 0 }}>Nenhum atendimento no período.</p>
           ) : porAtendente.map((a, i) => {
             const maxTotal = porAtendente[0]?.total || 1;
             const pctBarra = (a.total / maxTotal) * 100;
@@ -653,9 +653,9 @@ export function DashboardSection() {
                   }}>{a.inicial}</div>
                   <span style={{ color: "#1f2937", fontSize: 13, fontWeight: 600, flex: 1, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{a.nome}</span>
                   <span style={{ color: "#6b7280", fontSize: 12, flexShrink: 0, display: "flex", gap: 6 }}>
-                    <span style={{ color: "#f59e0b", fontWeight: 700 }}>{a.emAtendimento}</span>
+                    <span style={{ color: "#b45309", fontWeight: 700 }}>{a.emAtendimento}</span>
                     <span style={{ opacity: 0.3 }}>·</span>
-                    <span style={{ color: "#16a34a", fontWeight: 700 }}>{a.resolvidos}</span>
+                    <span style={{ color: "#15803d", fontWeight: 700 }}>{a.resolvidos}</span>
                     <span style={{ opacity: 0.3 }}>·</span>
                     <span style={{ color: "#1f2937", fontWeight: 700 }}>{a.total}</span>
                   </span>
@@ -680,8 +680,8 @@ export function DashboardSection() {
                 <div style={{ width: 40, height: 40, borderRadius: 10, background: "#16a34a15", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 20 }}>📱</div>
                 <p style={{ color: "#6b7280", fontSize: 12, margin: 0, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.5 }}>WhatsApp</p>
               </div>
-              <p style={{ color: "#16a34a", fontSize: 36, fontWeight: 800, margin: 0, letterSpacing: -1 }}>{porTipoCanal.webjs}</p>
-              <p style={{ color: "#9ca3af", fontSize: 12, margin: "4px 0 0" }}>tickets {labelPeriodo}</p>
+              <p style={{ color: "#15803d", fontSize: 36, fontWeight: 800, margin: 0, letterSpacing: -1 }}>{porTipoCanal.webjs}</p>
+              <p style={{ color: "#5b6b80", fontSize: 12, margin: "4px 0 0" }}>tickets {labelPeriodo}</p>
             </div>
             <div style={{ ...cardStyle, borderTop: "3px solid #8b5cf6", padding: 22 }}
               onMouseEnter={(e) => { e.currentTarget.style.boxShadow = "0 8px 20px rgba(139,92,246,0.15)"; e.currentTarget.style.transform = "translateY(-2px)"; }}
@@ -691,7 +691,7 @@ export function DashboardSection() {
                 <p style={{ color: "#6b7280", fontSize: 12, margin: 0, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.5 }}>API Oficial</p>
               </div>
               <p style={{ color: "#8b5cf6", fontSize: 36, fontWeight: 800, margin: 0, letterSpacing: -1 }}>{porTipoCanal.waba}</p>
-              <p style={{ color: "#9ca3af", fontSize: 12, margin: "4px 0 0" }}>tickets {labelPeriodo}</p>
+              <p style={{ color: "#5b6b80", fontSize: 12, margin: "4px 0 0" }}>tickets {labelPeriodo}</p>
             </div>
           </div>
         </div>
@@ -703,20 +703,20 @@ export function DashboardSection() {
             <div style={{ ...cardStyle, padding: 22 }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
                 <p style={{ color: "#1f2937", fontSize: 14, margin: 0, fontWeight: 700 }}>🥧 Distribuição de Status</p>
-                <span style={{ background: "#2563eb15", color: "#2563eb", fontSize: 12, padding: "4px 12px", borderRadius: 12, fontWeight: 700, border: "1px solid #2563eb30" }}>Total: {atendimentosFiltrados.length}</span>
+                <span style={{ background: "#2563eb15", color: "#005ca9", fontSize: 12, padding: "4px 12px", borderRadius: 12, fontWeight: 700, border: "1px solid #2563eb30" }}>Total: {atendimentosFiltrados.length}</span>
               </div>
               {(() => {
                 const aguardando = cards[0].value;
                 const emAtend = cards[1].value;
                 const resolvidos = cards[2].value;
                 const total = aguardando + emAtend + resolvidos;
-                if (total === 0) return <p style={{ color: "#9ca3af", fontSize: 13, textAlign: "center", padding: "40px 0" }}>Sem dados no período</p>;
+                if (total === 0) return <p style={{ color: "#5b6b80", fontSize: 13, textAlign: "center", padding: "40px 0" }}>Sem dados no período</p>;
                 const r = 80;
                 const cx = 110, cy = 110;
                 let anguloAcumulado = -Math.PI / 2;
                 const fatias = [
                   { valor: aguardando, cor: "#f59e0b", label: "Aguardando" },
-                  { valor: emAtend, cor: "#2563eb", label: "Em Atendimento" },
+                  { valor: emAtend, cor: "#005ca9", label: "Em Atendimento" },
                   { valor: resolvidos, cor: "#16a34a", label: "Resolvidos" },
                 ].filter(f => f.valor > 0);
                 return (
@@ -765,12 +765,12 @@ export function DashboardSection() {
             <div style={{ ...cardStyle, padding: 22 }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
                 <p style={{ color: "#1f2937", fontSize: 14, margin: 0, fontWeight: 700 }}>📊 Tickets por Status</p>
-                <span style={{ background: "#2563eb15", color: "#2563eb", fontSize: 12, padding: "4px 12px", borderRadius: 12, fontWeight: 700, border: "1px solid #2563eb30" }}>Total: {atendimentosFiltrados.length}</span>
+                <span style={{ background: "#2563eb15", color: "#005ca9", fontSize: 12, padding: "4px 12px", borderRadius: 12, fontWeight: 700, border: "1px solid #2563eb30" }}>Total: {atendimentosFiltrados.length}</span>
               </div>
               {(() => {
                 const dados = [
                   { label: "Aguardando", valor: cards[0].value, cor: "#f59e0b" },
-                  { label: "Em Atendimento", valor: cards[1].value, cor: "#2563eb" },
+                  { label: "Em Atendimento", valor: cards[1].value, cor: "#005ca9" },
                   { label: "Resolvidos", valor: cards[2].value, cor: "#16a34a" },
                 ];
                 const max = Math.max(...dados.map(d => d.valor), 1);
@@ -812,7 +812,7 @@ export function DashboardSection() {
         <div style={{ ...cardStyle, padding: 22 }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
             <p style={{ color: "#1f2937", fontSize: 14, margin: 0, fontWeight: 700 }}>📈 Evolução dos Tickets</p>
-            <span style={{ background: "#2563eb15", color: "#2563eb", fontSize: 12, padding: "4px 12px", borderRadius: 12, fontWeight: 700, border: "1px solid #2563eb30" }}>Total: {atendimentosFiltrados.length}</span>
+            <span style={{ background: "#2563eb15", color: "#005ca9", fontSize: 12, padding: "4px 12px", borderRadius: 12, fontWeight: 700, border: "1px solid #2563eb30" }}>Total: {atendimentosFiltrados.length}</span>
           </div>
           {(() => {
             const pontos = [
@@ -837,8 +837,8 @@ export function DashboardSection() {
               <svg viewBox={`0 0 ${w} ${h}`} style={{ width: "100%", height: "auto", display: "block" }}>
                 <defs>
                   <linearGradient id="gradEvolucao" x1="0%" y1="0%" x2="0%" y2="100%">
-                    <stop offset="0%" stopColor="#2563eb" stopOpacity="0.2" />
-                    <stop offset="100%" stopColor="#2563eb" stopOpacity="0" />
+                    <stop offset="0%" stopColor="#005ca9" stopOpacity="0.2" />
+                    <stop offset="100%" stopColor="#005ca9" stopOpacity="0" />
                   </linearGradient>
                 </defs>
                 {[0.25, 0.5, 0.75, 1].map((p, i) => (
@@ -848,10 +848,10 @@ export function DashboardSection() {
                   </g>
                 ))}
                 <path d={pathArea} fill="url(#gradEvolucao)" />
-                <path d={path} fill="none" stroke="#2563eb" strokeWidth="2.5" />
+                <path d={path} fill="none" stroke="#005ca9" strokeWidth="2.5" />
                 {coords.map((c, i) => (
                   <g key={i}>
-                    <circle cx={c.x} cy={c.y} r="7" fill="#2563eb" stroke="#ffffff" strokeWidth="2"><title>{c.label}: {c.valor}</title></circle>
+                    <circle cx={c.x} cy={c.y} r="7" fill="#005ca9" stroke="#ffffff" strokeWidth="2"><title>{c.label}: {c.valor}</title></circle>
                     <circle cx={c.x} cy={c.y} r="3" fill="white" />
                     <text x={c.x} y={c.y - 14} fontSize="12" fill="#1f2937" textAnchor="middle" fontWeight="bold">{c.valor}</text>
                     <text x={c.x} y={h - padB + 18} fontSize="11" fill="#6b7280" textAnchor="middle">{c.label}</text>
@@ -868,7 +868,7 @@ export function DashboardSection() {
           <div style={{ ...cardStyle, padding: 22 }}>
             <p style={{ color: "#1f2937", fontSize: 14, margin: "0 0 16px", fontWeight: 700 }}>🟢 Status dos Atendentes</p>
             {statusAtendentes.length === 0 ? (
-              <p style={{ color: "#9ca3af", fontSize: 13, textAlign: "center", padding: "20px 0" }}>Nenhum atendente cadastrado</p>
+              <p style={{ color: "#5b6b80", fontSize: 13, textAlign: "center", padding: "20px 0" }}>Nenhum atendente cadastrado</p>
             ) : (
               <div style={{ display: "flex", flexDirection: "column", gap: 8, maxHeight: 320, overflowY: "auto" }}>
                 {statusAtendentes.map(a => (
@@ -882,7 +882,7 @@ export function DashboardSection() {
                         width: 36, height: 36, borderRadius: "50%",
                         background: a.online ? "#16a34a20" : "#f3f4f6",
                         display: "flex", alignItems: "center", justifyContent: "center",
-                        color: a.online ? "#16a34a" : "#6b7280", fontWeight: 700, fontSize: 14,
+                        color: a.online ? "#15803d" : "#6b7280", fontWeight: 700, fontSize: 14,
                         border: `1px solid ${a.online ? "#16a34a40" : "#e5e7eb"}`,
                       }}>{a.nome.charAt(0).toUpperCase()}</div>
                       <span style={{
@@ -895,10 +895,10 @@ export function DashboardSection() {
                     </div>
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <p style={{ color: "#1f2937", fontSize: 13, margin: 0, fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{a.nome}</p>
-                      <p style={{ color: a.online ? "#16a34a" : "#9ca3af", fontSize: 11, margin: "2px 0 0", fontWeight: 500 }}>{a.online ? "🟢 Ativo agora" : "⚫ Inativo"}</p>
+                      <p style={{ color: a.online ? "#15803d" : "#9ca3af", fontSize: 11, margin: "2px 0 0", fontWeight: 500 }}>{a.online ? "🟢 Ativo agora" : "⚫ Inativo"}</p>
                     </div>
                     {a.atendendoAgora > 0 && (
-                      <span style={{ background: "#2563eb15", color: "#2563eb", fontSize: 11, padding: "4px 12px", borderRadius: 12, fontWeight: 700, whiteSpace: "nowrap", border: "1px solid #2563eb30" }}>
+                      <span style={{ background: "#2563eb15", color: "#005ca9", fontSize: 11, padding: "4px 12px", borderRadius: 12, fontWeight: 700, whiteSpace: "nowrap", border: "1px solid #2563eb30" }}>
                         {a.atendendoAgora} ativo{a.atendendoAgora > 1 ? "s" : ""}
                       </span>
                     )}
@@ -906,7 +906,7 @@ export function DashboardSection() {
                 ))}
               </div>
             )}
-            <p style={{ color: "#9ca3af", fontSize: 10, margin: "12px 0 0", lineHeight: 1.4 }}>"Ativo" = atendente que tratou pelo menos 1 chat nas últimas 4h</p>
+            <p style={{ color: "#5b6b80", fontSize: 10, margin: "12px 0 0", lineHeight: 1.4 }}>"Ativo" = atendente que tratou pelo menos 1 chat nas últimas 4h</p>
           </div>
 
           <div style={{ ...cardStyle, padding: 22 }}>

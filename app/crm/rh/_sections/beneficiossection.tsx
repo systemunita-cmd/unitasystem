@@ -4,8 +4,8 @@ import { supabase } from "../../../lib/supabase";
 import { usePermissao } from "../../../hooks/usePermissao";
 
 // 🧑‍💼 RH · Benefícios (CONECTADO — tabela 'beneficios'; custoEmpresa↔custo_empresa)
-const COR = "#4f46e5";
-const COR_TEXTO = "#4338ca";
+const COR = "#005ca9";
+const COR_TEXTO = "#003366";
 const card = {
   background: "#ffffff",
   borderRadius: 14,
@@ -169,7 +169,7 @@ export function BeneficiosSection() {
               width: 48,
               height: 48,
               borderRadius: 14,
-              background: `linear-gradient(135deg, ${COR} 0%, #6366f1 100%)`,
+              background: `linear-gradient(135deg, ${COR} 0%, #3a7fc2 100%)`,
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
@@ -194,7 +194,7 @@ export function BeneficiosSection() {
             setModal(true);
           }}
           style={{
-            background: `linear-gradient(135deg, ${COR} 0%, #6366f1 100%)`,
+            background: COR,
             color: "white",
             border: "none",
             borderRadius: 12,
@@ -211,7 +211,7 @@ export function BeneficiosSection() {
       </div>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 14 }}>
         {[
-          { label: "Benefícios", value: String(lista.length), cor: "#6366f1", icon: "🎁" },
+          { label: "Benefícios", value: String(lista.length), cor: "#3a7fc2", icon: "🎁" },
           { label: "Adesões totais", value: String(totalAdesoes), cor: "#16a34a", icon: "👥" },
           { label: "Custo mensal", value: real(custoMensal), cor: "#f59e0b", icon: "💰" },
         ].map((s) => (
@@ -250,8 +250,8 @@ export function BeneficiosSection() {
         ))}
       </div>
       <div style={{ ...card, padding: 18 }}>
-        <div style={{display:"flex",justifyContent:"space-between",gap:12,alignItems:"center",marginBottom:12,flexWrap:"wrap"}}><div><h3 style={{margin:0,fontSize:15,color:"#1f2937"}}>Banco de horas e impacto nos benefícios</h3><p style={{margin:"3px 0 0",fontSize:11,color:"#64748b"}}>Salário desconta horas. VT e VA/VR só perdem dias completos conforme as regras abaixo.</p></div><div style={{display:"flex",gap:7,alignItems:"center",flexWrap:"wrap"}}><span style={{fontSize:11,fontWeight:800,color:"#4338ca",background:"#eef2ff",padding:"6px 10px",borderRadius:12}}>DIA ÚTIL {regras.limite_dia_util_horas}H</span><span style={{fontSize:11,fontWeight:800,color:"#0369a1",background:"#e0f2fe",padding:"6px 10px",borderRadius:12}}>SÁBADO {regras.limite_sabado_horas}H · VT {regras.descontar_vt_sabado?"SIM":"NÃO"} · VA {regras.descontar_va_sabado?"SIM":"NÃO"}</span>{isSuperAdmin&&<button onClick={()=>setModalRegras(true)} style={{background:"#4f46e5",color:"white",border:0,borderRadius:9,padding:"7px 11px",fontSize:11,fontWeight:800,cursor:"pointer"}}>⚙️ Editar regras</button>}</div></div>
-        <div style={{overflowX:"auto"}}><table style={{width:"100%",borderCollapse:"collapse",fontSize:12}}><thead><tr style={{background:"#f8fafc"}}>{["Colaborador","Trabalhado / vencido","Saldo","Faltas integrais","VT por dia","VA/VR por dia","Salário por horas"].map(h=><th key={h} style={{padding:"9px 10px",textAlign:h==="Colaborador"?"left":"right",color:"#64748b"}}>{h}</th>)}</tr></thead><tbody>{impactos.map(x=><tr key={x.nome} style={{borderTop:"1px solid #e5e7eb"}}><td style={{padding:"9px 10px",fontWeight:700}}>{x.nome}</td><td style={{padding:"9px 10px",textAlign:"right"}}>{(x.trabalhado/60).toFixed(1)}h / {(x.previsto/60).toFixed(1)}h</td><td style={{padding:"9px 10px",textAlign:"right",fontWeight:800,color:x.saldo<0?"#dc2626":"#16a34a"}}>{x.saldo>=0?"+":""}{(x.saldo/60).toFixed(1)}h</td><td style={{padding:"9px 10px",textAlign:"right"}}>{x.faltasUtil} útil · {x.faltasSabado} sáb.</td><td style={{padding:"9px 10px",textAlign:"right",color:"#dc2626"}}>{real(x.descontoVt)}</td><td style={{padding:"9px 10px",textAlign:"right",color:"#dc2626"}}>{real(x.descontoVa)}</td><td style={{padding:"9px 10px",textAlign:"right",color:"#dc2626"}}>{real(x.descontoSalario)}</td></tr>)}</tbody></table></div>
+        <div style={{display:"flex",justifyContent:"space-between",gap:12,alignItems:"center",marginBottom:12,flexWrap:"wrap"}}><div><h3 style={{margin:0,fontSize:15,color:"#1f2937"}}>Banco de horas e impacto nos benefícios</h3><p style={{margin:"3px 0 0",fontSize:11,color:"#5b6b80"}}>Salário desconta horas. VT e VA/VR só perdem dias completos conforme as regras abaixo.</p></div><div style={{display:"flex",gap:7,alignItems:"center",flexWrap:"wrap"}}><span style={{fontSize:11,fontWeight:800,color:"#003366",background:"#eaf2fa",padding:"6px 10px",borderRadius:12}}>DIA ÚTIL {regras.limite_dia_util_horas}H</span><span style={{fontSize:11,fontWeight:800,color:"#0369a1",background:"#e0f2fe",padding:"6px 10px",borderRadius:12}}>SÁBADO {regras.limite_sabado_horas}H · VT {regras.descontar_vt_sabado?"SIM":"NÃO"} · VA {regras.descontar_va_sabado?"SIM":"NÃO"}</span>{isSuperAdmin&&<button onClick={()=>setModalRegras(true)} style={{background:"#005ca9",color:"white",border:0,borderRadius:9,padding:"7px 11px",fontSize:11,fontWeight:800,cursor:"pointer"}}>⚙️ Editar regras</button>}</div></div>
+        <div style={{overflowX:"auto"}}><table style={{width:"100%",borderCollapse:"collapse",fontSize:12}}><thead><tr style={{background:"#f8fafc"}}>{["Colaborador","Trabalhado / vencido","Saldo","Faltas integrais","VT por dia","VA/VR por dia","Salário por horas"].map(h=><th key={h} style={{padding:"9px 10px",textAlign:h==="Colaborador"?"left":"right",color:"#5b6b80"}}>{h}</th>)}</tr></thead><tbody>{impactos.map(x=><tr key={x.nome} style={{borderTop:"1px solid #e5e7eb"}}><td style={{padding:"9px 10px",fontWeight:700}}>{x.nome}</td><td style={{padding:"9px 10px",textAlign:"right"}}>{(x.trabalhado/60).toFixed(1)}h / {(x.previsto/60).toFixed(1)}h</td><td style={{padding:"9px 10px",textAlign:"right",fontWeight:800,color:x.saldo<0?"#dc2626":"#15803d"}}>{x.saldo>=0?"+":""}{(x.saldo/60).toFixed(1)}h</td><td style={{padding:"9px 10px",textAlign:"right"}}>{x.faltasUtil} útil · {x.faltasSabado} sáb.</td><td style={{padding:"9px 10px",textAlign:"right",color:"#dc2626"}}>{real(x.descontoVt)}</td><td style={{padding:"9px 10px",textAlign:"right",color:"#dc2626"}}>{real(x.descontoVa)}</td><td style={{padding:"9px 10px",textAlign:"right",color:"#dc2626"}}>{real(x.descontoSalario)}</td></tr>)}</tbody></table></div>
       </div>
       {carregando ? (
         <div style={{ ...card, padding: 40, textAlign: "center" }}>
@@ -332,9 +332,9 @@ export function BeneficiosSection() {
                         setModal(true);
                       }}
                       style={{
-                        background: "#eef2ff",
+                        background: "#eaf2fa",
                         color: COR_TEXTO,
-                        border: "1px solid #c7d2fe",
+                        border: "1px solid #c5d8ec",
                         borderRadius: 8,
                         padding: "4px 9px",
                         fontSize: 11,
@@ -372,7 +372,7 @@ export function BeneficiosSection() {
                   <div>
                     <p
                       style={{
-                        color: "#9ca3af",
+                        color: "#5b6b80",
                         fontSize: 10,
                         margin: 0,
                         fontWeight: 700,
@@ -388,7 +388,7 @@ export function BeneficiosSection() {
                   <div style={{ textAlign: "right" }}>
                     <p
                       style={{
-                        color: "#9ca3af",
+                        color: "#5b6b80",
                         fontSize: 10,
                         margin: 0,
                         fontWeight: 700,
@@ -409,11 +409,11 @@ export function BeneficiosSection() {
       )}
       {modalRegras && isSuperAdmin && (
         <div onClick={()=>setModalRegras(false)} style={{position:"fixed",inset:0,background:"rgba(15,23,42,.55)",zIndex:2100,display:"flex",alignItems:"center",justifyContent:"center",padding:20}}><div onClick={e=>e.stopPropagation()} style={{...card,width:"100%",maxWidth:620,overflow:"hidden"}}>
-          <div style={{padding:"18px 22px",borderBottom:"1px solid #e5e7eb"}}><h3 style={{margin:0,fontSize:17,color:"#1f2937"}}>Editor das regras de cálculo</h3><p style={{margin:"4px 0 0",fontSize:12,color:"#64748b"}}>Exclusivo do super administrador. Alterações valem no próximo cálculo/reprocessamento da folha.</p></div>
+          <div style={{padding:"18px 22px",borderBottom:"1px solid #e5e7eb"}}><h3 style={{margin:0,fontSize:17,color:"#1f2937"}}>Editor das regras de cálculo</h3><p style={{margin:"4px 0 0",fontSize:12,color:"#5b6b80"}}>Exclusivo do super administrador. Alterações valem no próximo cálculo/reprocessamento da folha.</p></div>
           <div style={{padding:22,display:"grid",gap:16}}><div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:12}}><Campo label="Limite de falta — dia útil (h)"><input type="number" min="1" value={regras.limite_dia_util_horas} onChange={e=>setRegras(v=>({...v,limite_dia_util_horas:Number(e.target.value)}))} style={inputStyle}/></Campo><Campo label="Limite de falta — sábado (h)"><input type="number" min="1" value={regras.limite_sabado_horas} onChange={e=>setRegras(v=>({...v,limite_sabado_horas:Number(e.target.value)}))} style={inputStyle}/></Campo></div>
           <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:12}}>{[["VT em dia útil","descontar_vt_dia_util"],["VA/VR em dia útil","descontar_va_dia_util"],["VT no sábado","descontar_vt_sabado"],["VA/VR no sábado","descontar_va_sabado"]].map(([label,key])=><label key={key} style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:10,padding:"11px 13px",border:"1px solid #e5e7eb",borderRadius:10,fontSize:12,fontWeight:700,color:"#334155"}}>{label}<input type="checkbox" checked={!!(regras as any)[key]} onChange={e=>setRegras(v=>({...v,[key]:e.target.checked}))}/></label>)}</div>
           <div style={{background:"#f0fdf4",border:"1px solid #bbf7d0",borderRadius:10,padding:11,fontSize:11,color:"#166534"}}>Atrasos e saídas antecipadas afetam somente o salário. Benefícios só são reduzidos quando houver falta integral já encerrada.</div></div>
-          <div style={{padding:"14px 22px",borderTop:"1px solid #e5e7eb",display:"flex",justifyContent:"flex-end",gap:9}}><button onClick={()=>setModalRegras(false)} style={{background:"white",border:"1px solid #e5e7eb",borderRadius:9,padding:"9px 15px",fontWeight:700,cursor:"pointer"}}>Cancelar</button><button onClick={salvarRegras} disabled={salvandoRegras} style={{background:"#4f46e5",color:"white",border:0,borderRadius:9,padding:"9px 16px",fontWeight:800,cursor:"pointer"}}>{salvandoRegras?"Salvando...":"Salvar regras"}</button></div>
+          <div style={{padding:"14px 22px",borderTop:"1px solid #e5e7eb",display:"flex",justifyContent:"flex-end",gap:9}}><button onClick={()=>setModalRegras(false)} style={{background:"white",border:"1px solid #e5e7eb",borderRadius:9,padding:"9px 15px",fontWeight:700,cursor:"pointer"}}>Cancelar</button><button onClick={salvarRegras} disabled={salvandoRegras} style={{background:"#005ca9",color:"white",border:0,borderRadius:9,padding:"9px 16px",fontWeight:800,cursor:"pointer"}}>{salvandoRegras?"Salvando...":"Salvar regras"}</button></div>
         </div></div>
       )}
       {modal && (
@@ -529,7 +529,7 @@ export function BeneficiosSection() {
                 onClick={salvar}
                 disabled={salvando}
                 style={{
-                  background: `linear-gradient(135deg, ${COR} 0%, #6366f1 100%)`,
+                  background: COR,
                   color: "white",
                   border: "none",
                   borderRadius: 10,

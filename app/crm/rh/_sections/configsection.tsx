@@ -2,7 +2,7 @@
 import { useState, useEffect } from "react";
 import { supabase } from "../../../lib/supabase";
 // 🧑‍💼 RH · Configurações (CONECTADO — 'rh_config' id=1, coluna jsonb 'config')
-const COR = "#4f46e5";
+const COR = "#005ca9";
 const card = {
   background: "#ffffff",
   borderRadius: 14,
@@ -120,7 +120,7 @@ export function ConfigSection() {
               width: 48,
               height: 48,
               borderRadius: 14,
-              background: `linear-gradient(135deg, ${COR} 0%, #6366f1 100%)`,
+              background: `linear-gradient(135deg, ${COR} 0%, #3a7fc2 100%)`,
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
@@ -143,8 +143,8 @@ export function ConfigSection() {
           onClick={salvar}
           disabled={salvando || carregando}
           style={{
-            background: ok ? "#f0fdf4" : `linear-gradient(135deg, ${COR} 0%, #6366f1 100%)`,
-            color: ok ? "#16a34a" : "white",
+            background: ok ? "#f0fdf4" : COR,
+            color: ok ? "#15803d" : "white",
             border: ok ? "1px solid #bbf7d0" : "none",
             borderRadius: 12,
             padding: "11px 20px",
@@ -173,7 +173,7 @@ export function ConfigSection() {
                     width: 36,
                     height: 36,
                     borderRadius: 10,
-                    background: "#eef2ff",
+                    background: "#eaf2fa",
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
@@ -215,7 +215,7 @@ export function ConfigSection() {
                             right: 14,
                             top: "50%",
                             transform: "translateY(-50%)",
-                            color: "#9ca3af",
+                            color: "#5b6b80",
                             fontSize: 12,
                             fontWeight: 600,
                             pointerEvents: "none",

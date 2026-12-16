@@ -72,15 +72,15 @@ type FunilConfig = {
 
 // ─── PERÍODOS ───────────────────────────────────────────────────────────────
 const PERIODOS: { key: PeriodoKey; label: string; curto: string; dias: number; icone: string; cor: string }[] = [
-  { key: "semanal",    label: "Últimos 7 dias",  curto: "7d",   dias: 7,    icone: "📅", cor: "#2563eb" },
-  { key: "mensal",     label: "Últimos 30 dias", curto: "30d",  dias: 30,   icone: "📊", cor: "#3b82f6" },
+  { key: "semanal",    label: "Últimos 7 dias",  curto: "7d",   dias: 7,    icone: "📅", cor: "#005ca9" },
+  { key: "mensal",     label: "Últimos 30 dias", curto: "30d",  dias: 30,   icone: "📊", cor: "#3a7fc2" },
   { key: "trimestral", label: "Últimos 90 dias", curto: "90d",  dias: 90,   icone: "📈", cor: "#8b5cf6" },
   { key: "ano",        label: "Último 1 ano",    curto: "1ano", dias: 365,  icone: "🗓️", cor: "#f59e0b" },
   { key: "tudo",       label: "Tudo",            curto: "Tudo", dias: 99999, icone: "♾️", cor: "#6b7280" },
 ];
 const PERIODOS_MAP = PERIODOS.reduce((a, p) => { a[p.key] = p; return a; }, {} as Record<PeriodoKey, typeof PERIODOS[number]>);
 
-const PALETA = ["#3b82f6", "#2563eb", "#f59e0b", "#8b5cf6", "#ec4899", "#06b6d4", "#dc2626", "#14b8a6", "#a855f7", "#0ea5e9", "#f97316", "#84cc16"];
+const PALETA = ["#3a7fc2", "#005ca9", "#f59e0b", "#8b5cf6", "#ec4899", "#06b6d4", "#dc2626", "#14b8a6", "#a855f7", "#0ea5e9", "#f97316", "#84cc16"];
 const DIAS_SEMANA = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
 const DIAS_SEMANA_LONGO = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
 
@@ -268,7 +268,7 @@ const sectionTitleStyle = {
 
 // Cores semânticas do funil de instalação
 const COR = {
-  entrou: "#6366f1",
+  entrou: "#005ca9",
   instalou: "#16a34a",
   andamento: "#f59e0b",
   cancInt: "#dc2626",
@@ -779,8 +779,8 @@ export default function Funil() {
     : periodoInfo.curto;
 
   const TABS: { key: AbaKey; label: string; icone: string; color: string }[] = [
-    { key: "visao",      label: "Resumo geral",    icone: "📊", color: "#2563eb" },
-    { key: "status",     label: "Por status",      icone: "🏷️", color: "#3b82f6" },
+    { key: "visao",      label: "Resumo geral",    icone: "📊", color: "#005ca9" },
+    { key: "status",     label: "Por status",      icone: "🏷️", color: "#3a7fc2" },
     { key: "vendedores", label: "Vendedores",      icone: "👥", color: "#0891b2" },
     { key: "dimensoes",  label: "Por categoria",   icone: "🧩", color: "#8b5cf6" },
     { key: "metas",      label: "Meta de instalação", icone: "🏆", color: "#eab308" },
@@ -794,12 +794,12 @@ export default function Funil() {
 
       {/* ═══ BANNER DEMO ═══ */}
       {modoDemo && (
-        <div style={{ background: "linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%)", border: "1px solid #bfdbfe", borderLeft: "4px solid #2563eb", borderRadius: 12, padding: "12px 18px", display: "flex", alignItems: "center", gap: 12 }}>
+        <div style={{ background: "linear-gradient(135deg, #eaf2fa 0%, #dce8f5 100%)", border: "1px solid #c5d8ec", borderLeft: "4px solid #005ca9", borderRadius: 12, padding: "12px 18px", display: "flex", alignItems: "center", gap: 12 }}>
           <span style={{ fontSize: 22 }}>💡</span>
           <div style={{ flex: 1, minWidth: 0 }}>
-            <p style={{ color: "#1e40af", fontSize: 13.5, margin: 0, fontWeight: 700 }}>Modo demonstração ativo</p>
-            <p style={{ color: "#3b82f6", fontSize: 12, margin: "2px 0 0", lineHeight: 1.4 }}>
-              Mostrando 240 propostas fictícias — a tabela <code style={{ background: "#dbeafe", padding: "1px 6px", borderRadius: 4, fontFamily: "monospace", fontSize: 11.5 }}>proposta</code> ainda não foi criada ou está vazia.
+            <p style={{ color: "#003366", fontSize: 13.5, margin: 0, fontWeight: 700 }}>Modo demonstração ativo</p>
+            <p style={{ color: "#3a7fc2", fontSize: 12, margin: "2px 0 0", lineHeight: 1.4 }}>
+              Mostrando 240 propostas fictícias — a tabela <code style={{ background: "#dce8f5", padding: "1px 6px", borderRadius: 4, fontFamily: "monospace", fontSize: 11.5 }}>proposta</code> ainda não foi criada ou está vazia.
             </p>
           </div>
         </div>
@@ -808,29 +808,29 @@ export default function Funil() {
       {/* ═══ HEADER ═══ */}
       <div style={{ display: "flex", flexDirection: isMobile ? "column" : "row", justifyContent: "space-between", alignItems: isMobile ? "stretch" : "center", gap: 14 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-          <div style={{ width: 48, height: 48, borderRadius: 14, background: "linear-gradient(135deg, #2563eb 0%, #3b82f6 100%)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 24, flexShrink: 0 }}>
+          <div style={{ width: 48, height: 48, borderRadius: 14, background: "linear-gradient(135deg, #005ca9 0%, #3a7fc2 100%)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 24, flexShrink: 0 }}>
             <span style={{ filter: "saturate(0) brightness(2)" }}>🎯</span>
           </div>
           <div>
             <h1 style={{ color: "#1f2937", fontSize: isMobile ? 20 : 24, fontWeight: 700, margin: 0, letterSpacing: -0.3 }}>Funil de Instalação</h1>
             <p style={{ color: "#6b7280", fontSize: 12, margin: "2px 0 0" }}>
-              <b style={{ color: "#2563eb" }}>{m.total}</b> entradas · <b style={{ color: COR.instalou }}>{m.instalado}</b> instaladas · {periodoLabelCurto}
+              <b style={{ color: "#005ca9" }}>{m.total}</b> entradas · <b style={{ color: COR.instalou }}>{m.instalado}</b> instaladas · {periodoLabelCurto}
               {equipeId && <> · <span style={{ color: "#a855f7", fontWeight: 700 }}>👥 equipe</span></>}
             </p>
           </div>
         </div>
         <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
           <EquipeSelector />
-          <button onClick={() => setShowConfig(s => !s)} style={{ ...inputStyle, display: "flex", alignItems: "center", gap: 6, background: showConfig ? "#eff6ff" : "#ffffff", color: showConfig ? "#2563eb" : "#6b7280", borderColor: showConfig ? "#bfdbfe" : "#e5e7eb" }}>⚙️ Ajustar</button>
+          <button onClick={() => setShowConfig(s => !s)} style={{ ...inputStyle, display: "flex", alignItems: "center", gap: 6, background: showConfig ? "#eaf2fa" : "#ffffff", color: showConfig ? "#005ca9" : "#6b7280", borderColor: showConfig ? "#c5d8ec" : "#e5e7eb" }}>⚙️ Ajustar</button>
         </div>
       </div>
 
       {/* ═══ CONFIG ═══ */}
       {showConfig && config && (
-        <div style={{ ...cardStyle, padding: isMobile ? 16 : 20, borderTop: "3px solid #2563eb" }}>
+        <div style={{ ...cardStyle, padding: isMobile ? 16 : 20, borderTop: "3px solid #005ca9" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14, flexWrap: "wrap", gap: 8 }}>
             <h3 style={{ ...sectionTitleStyle, margin: 0, fontSize: 14 }}>
-              <span style={{ width: 28, height: 28, borderRadius: 8, background: "#eff6ff", display: "inline-flex", alignItems: "center", justifyContent: "center", fontSize: 13 }}>⚙️</span>
+              <span style={{ width: 28, height: 28, borderRadius: 8, background: "#eaf2fa", display: "inline-flex", alignItems: "center", justifyContent: "center", fontSize: 13 }}>⚙️</span>
               Como classificar os status
             </h3>
             <button onClick={() => salvarConfigFunil(autoDetectarConfig(campos))} style={{ background: "#f9fafb", color: "#6b7280", border: "1px solid #e5e7eb", borderRadius: 8, padding: "6px 12px", fontSize: 11, cursor: "pointer", fontWeight: 700 }}>🔄 Auto-detectar</button>
@@ -855,7 +855,7 @@ export default function Funil() {
             </div>
           </div>
           {opcoesStatus.length === 0 ? (
-            <p style={{ color: "#9ca3af", fontSize: 12, fontStyle: "italic" }}>O campo de status não tem opções definidas no Editor de Proposta.</p>
+            <p style={{ color: "#5b6b80", fontSize: 12, fontStyle: "italic" }}>O campo de status não tem opções definidas no Editor de Proposta.</p>
           ) : (
             <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
               {opcoesStatus.map(opt => {
@@ -877,7 +877,7 @@ export default function Funil() {
                   </div>
                 );
               })}
-              <p style={{ color: "#9ca3af", fontSize: 11, margin: "4px 0 0", lineHeight: 1.4 }}>Situações sem marcação contam como <b style={{ color: COR.andamento }}>em andamento</b>. Suas escolhas ficam salvas neste navegador.</p>
+              <p style={{ color: "#5b6b80", fontSize: 11, margin: "4px 0 0", lineHeight: 1.4 }}>Situações sem marcação contam como <b style={{ color: COR.andamento }}>em andamento</b>. Suas escolhas ficam salvas neste navegador.</p>
             </div>
           )}
           <div style={{ marginTop: 18, paddingTop: 18, borderTop: "1px dashed #e5e7eb", display: "grid", gridTemplateColumns: isMobile ? "1fr" : "1fr 1fr", gap: 12 }}>
@@ -901,10 +901,10 @@ export default function Funil() {
             {PERIODOS.map(p => {
               const at = periodo === p.key;
               return (
-                <button key={p.key} onClick={() => setPeriodo(p.key)} style={{ background: at ? `${p.cor}15` : "#ffffff", color: at ? p.cor : "#6b7280", border: `1px solid ${at ? `${p.cor}50` : "#e5e7eb"}`, borderRadius: 10, padding: "8px 14px", fontSize: 12, cursor: "pointer", fontWeight: at ? 700 : 600 }}>{p.icone} {p.label}</button>
+                <button key={p.key} onClick={() => setPeriodo(p.key)} style={{ background: at ? "#eaf2fa" : "#ffffff", color: at ? "#003366" : "#5b6b80", border: `1px solid ${at ? "#005ca9" : "#e5e7eb"}`, borderRadius: 10, padding: "8px 14px", fontSize: 12, cursor: "pointer", fontWeight: at ? 700 : 600 }}>{p.icone} {p.label}</button>
               );
             })}
-            <button onClick={() => setPeriodo("custom")} style={{ background: periodo === "custom" ? "#ec489915" : "#ffffff", color: periodo === "custom" ? "#ec4899" : "#6b7280", border: `1px solid ${periodo === "custom" ? "#ec489950" : "#e5e7eb"}`, borderRadius: 10, padding: "8px 14px", fontSize: 12, cursor: "pointer", fontWeight: periodo === "custom" ? 700 : 600 }}>📅 Personalizado</button>
+            <button onClick={() => setPeriodo("custom")} style={{ background: periodo === "custom" ? "#eaf2fa" : "#ffffff", color: periodo === "custom" ? "#003366" : "#5b6b80", border: `1px solid ${periodo === "custom" ? "#005ca9" : "#e5e7eb"}`, borderRadius: 10, padding: "8px 14px", fontSize: 12, cursor: "pointer", fontWeight: periodo === "custom" ? 700 : 600 }}>📅 Personalizado</button>
           </div>
           {periodo === "custom" && (
             <div style={{ display: "flex", gap: 10, marginTop: 10, flexWrap: "wrap", alignItems: "flex-end", background: "#fdf2f8", border: "1px solid #fbcfe8", borderRadius: 10, padding: 12 }}>
@@ -965,7 +965,7 @@ export default function Funil() {
         {TABS.map(t => {
           const at = aba === t.key;
           return (
-            <button key={t.key} onClick={() => setAba(t.key)} style={{ background: at ? `linear-gradient(135deg, ${t.color} 0%, ${t.color}dd 100%)` : "transparent", color: at ? "white" : "#6b7280", border: "none", borderRadius: 10, padding: "9px 16px", fontSize: 12, cursor: "pointer", fontWeight: 700, whiteSpace: "nowrap", flexShrink: 0 }}>{t.icone} {t.label}</button>
+            <button key={t.key} onClick={() => setAba(t.key)} style={{ background: at ? `#005ca9` : "transparent", color: at ? "white" : "#6b7280", border: "none", borderRadius: 10, padding: "9px 16px", fontSize: 12, cursor: "pointer", fontWeight: 700, whiteSpace: "nowrap", flexShrink: 0 }}>{t.icone} {t.label}</button>
           );
         })}
       </div>
@@ -976,7 +976,7 @@ export default function Funil() {
         <div style={{ ...cardStyle, padding: 48, textAlign: "center", color: "#6b7280" }}>Carregando configuração...</div>
       ) : m.total === 0 ? (
         <div style={{ ...cardStyle, padding: 48, textAlign: "center" }}>
-          <div style={{ width: 80, height: 80, borderRadius: 20, background: "linear-gradient(135deg, #2563eb 0%, #3b82f6 100%)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 40, margin: "0 auto 16px" }}>
+          <div style={{ width: 80, height: 80, borderRadius: 20, background: "linear-gradient(135deg, #005ca9 0%, #3a7fc2 100%)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 40, margin: "0 auto 16px" }}>
             <span style={{ filter: "saturate(0) brightness(2)" }}>🎯</span>
           </div>
           <h3 style={{ color: "#1f2937", fontSize: 16, fontWeight: 700, margin: "0 0 8px" }}>Sem registros no período</h3>
@@ -988,7 +988,7 @@ export default function Funil() {
           {aba === "visao" && (
             <>
               {/* Resumo em palavras */}
-              <div style={{ ...cardStyle, padding: isMobile ? 16 : 20, borderLeft: "4px solid #2563eb", background: "linear-gradient(135deg,#f8faff,#ffffff)" }}>
+              <div style={{ ...cardStyle, padding: isMobile ? 16 : 20, borderLeft: "4px solid #005ca9", background: "linear-gradient(135deg,#f8faff,#ffffff)" }}>
                 <p style={{ color: "#6b7280", fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.5, margin: "0 0 6px" }}>📣 Em poucas palavras</p>
                 <p style={{ color: "#1f2937", fontSize: isMobile ? 15 : 17, fontWeight: 600, margin: 0, lineHeight: 1.6 }}>
                   {`Entraram ${formatNum(m.total)} vendas. ${formatNum(m.instalado)} instalaram (${m.pctInstalado}%). ${formatNum(m.canceladoTotal)} cancelaram (${m.pctCancelado}%) — ${formatNum(m.cancInt)} internas e ${formatNum(m.cancExt)} externas. ${formatNum(m.andamento)} ainda em andamento.`}
@@ -998,7 +998,7 @@ export default function Funil() {
               {/* 4 números grandes que SOMAM ao total (Entraram = Instalaram + Andamento + Cancelaram) */}
               <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr 1fr" : "repeat(4, 1fr)", gap: isMobile ? 10 : 14 }}>
                 {[
-                  { emoji: "📥", titulo: "ENTRARAM", numero: formatNum(m.total), sub: "vendas no período", cor: COR.entrou, bg: "#eef2ff", trend: m.tTotal },
+                  { emoji: "📥", titulo: "ENTRARAM", numero: formatNum(m.total), sub: "vendas no período", cor: COR.entrou, bg: "#eaf2fa", trend: m.tTotal },
                   { emoji: "✅", titulo: "INSTALARAM", numero: formatNum(m.instalado), sub: `${m.pctInstalado}% das que entraram`, cor: COR.instalou, bg: "#f0fdf4", trend: m.tInstalado },
                   { emoji: "🔄", titulo: "EM ANDAMENTO", numero: formatNum(m.andamento), sub: `${m.pctAndamento}% ainda abertas`, cor: COR.andamento, bg: "#fffbeb" },
                   { emoji: "❌", titulo: "CANCELARAM", numero: formatNum(m.canceladoTotal), sub: `${m.pctCancelado}% das que entraram`, cor: COR.cancel, bg: "#fef2f2", trend: m.tCancelado },
@@ -1010,11 +1010,11 @@ export default function Funil() {
                         <p style={{ color: "#6b7280", fontSize: 10.5, fontWeight: 700, margin: 0 }}>{c.titulo}</p>
                       </div>
                       {typeof c.trend === "number" && c.trend !== 0 && (
-                        <span style={{ background: c.trend > 0 ? "#f0fdf4" : "#fef2f2", color: c.trend > 0 ? "#16a34a" : "#dc2626", border: `1px solid ${c.trend > 0 ? "#bbf7d0" : "#fecaca"}`, borderRadius: 8, padding: "2px 6px", fontSize: 9.5, fontWeight: 700 }}>{c.trend > 0 ? "▲" : "▼"} {Math.abs(c.trend)}%</span>
+                        <span style={{ background: c.trend > 0 ? "#f0fdf4" : "#fef2f2", color: c.trend > 0 ? "#15803d" : "#dc2626", border: `1px solid ${c.trend > 0 ? "#bbf7d0" : "#fecaca"}`, borderRadius: 8, padding: "2px 6px", fontSize: 9.5, fontWeight: 700 }}>{c.trend > 0 ? "▲" : "▼"} {Math.abs(c.trend)}%</span>
                       )}
                     </div>
                     <p style={{ color: c.cor, fontSize: isMobile ? 24 : 30, fontWeight: 800, margin: 0, letterSpacing: -0.5 }}>{c.numero}</p>
-                    <p style={{ color: "#9ca3af", fontSize: 11.5, margin: "3px 0 0", fontWeight: 500 }}>{c.sub}</p>
+                    <p style={{ color: "#5b6b80", fontSize: 11.5, margin: "3px 0 0", fontWeight: 500 }}>{c.sub}</p>
                   </div>
                 ))}
               </div>
@@ -1040,7 +1040,7 @@ export default function Funil() {
                   <div key={c.titulo} style={{ ...cardStyle, padding: isMobile ? 12 : 16, borderLeft: `4px solid ${c.cor}` }}>
                     <p style={{ color: "#6b7280", fontSize: 10.5, fontWeight: 700, margin: "0 0 4px" }}>{c.titulo}</p>
                     <p style={{ color: c.cor, fontSize: isMobile ? 20 : 26, fontWeight: 800, margin: 0, letterSpacing: -0.5 }}>{formatNum(c.numero)}</p>
-                    <p style={{ color: "#9ca3af", fontSize: 11, margin: "3px 0 0", fontWeight: 500 }}>{c.sub}</p>
+                    <p style={{ color: "#5b6b80", fontSize: 11, margin: "3px 0 0", fontWeight: 500 }}>{c.sub}</p>
                   </div>
                 ))}
               </div>
@@ -1051,21 +1051,21 @@ export default function Funil() {
                   <div style={{ width: 50, height: 50, borderRadius: 14, background: "#f0fdf4", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 24, flexShrink: 0 }}>🎯</div>
                   <div>
                     <p style={{ color: "#1f2937", fontSize: isMobile ? 14 : 16, fontWeight: 700, margin: 0 }}>Taxa de instalação: <span style={{ color: COR.instalou }}>{m.pctInstalado}%</span></p>
-                    <p style={{ color: "#9ca3af", fontSize: 12, margin: "3px 0 0" }}>{m.instalado} instaladas de {m.total} que entraram.</p>
+                    <p style={{ color: "#5b6b80", fontSize: 12, margin: "3px 0 0" }}>{m.instalado} instaladas de {m.total} que entraram.</p>
                   </div>
                 </div>
                 <div style={{ ...cardStyle, padding: isMobile ? 16 : 18, display: "flex", alignItems: "center", gap: 14 }}>
                   <div style={{ width: 50, height: 50, borderRadius: 14, background: "#fef2f2", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 24, flexShrink: 0 }}>📉</div>
                   <div>
                     <p style={{ color: "#1f2937", fontSize: isMobile ? 14 : 16, fontWeight: 700, margin: 0 }}>Taxa de cancelamento: <span style={{ color: COR.cancel }}>{m.pctCancelado}%</span></p>
-                    <p style={{ color: "#9ca3af", fontSize: 12, margin: "3px 0 0" }}>{m.pctCancIntDoCancel}% internas · {m.pctCancExtDoCancel}% externas.</p>
+                    <p style={{ color: "#5b6b80", fontSize: 12, margin: "3px 0 0" }}>{m.pctCancIntDoCancel}% internas · {m.pctCancExtDoCancel}% externas.</p>
                   </div>
                 </div>
                 <div style={{ ...cardStyle, padding: isMobile ? 16 : 18, display: "flex", alignItems: "center", gap: 14 }}>
-                  <div style={{ width: 50, height: 50, borderRadius: 14, background: "#eef2ff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 24, flexShrink: 0 }}>⚖️</div>
+                  <div style={{ width: 50, height: 50, borderRadius: 14, background: "#eaf2fa", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 24, flexShrink: 0 }}>⚖️</div>
                   <div>
                     <p style={{ color: "#1f2937", fontSize: isMobile ? 14 : 16, fontWeight: 700, margin: 0 }}>Já decididas: <span style={{ color: COR.instalou }}>{m.taxaInstalacaoDecididos}%</span> instalaram</p>
-                    <p style={{ color: "#9ca3af", fontSize: 12, margin: "3px 0 0" }}>de {m.decididos} que já instalaram ou cancelaram.</p>
+                    <p style={{ color: "#5b6b80", fontSize: 12, margin: "3px 0 0" }}>de {m.decididos} que já instalaram ou cancelaram.</p>
                   </div>
                 </div>
               </div>
@@ -1073,7 +1073,7 @@ export default function Funil() {
               {/* FUNIL: Entrou → Instalou → Cancelou */}
               <div style={{ ...cardStyle, padding: isMobile ? 16 : 24 }}>
                 <h3 style={sectionTitleStyle}>
-                  <span style={{ width: 32, height: 32, borderRadius: 8, background: "#eff6ff", display: "inline-flex", alignItems: "center", justifyContent: "center", fontSize: 15 }}>📊</span>
+                  <span style={{ width: 32, height: 32, borderRadius: 8, background: "#eaf2fa", display: "inline-flex", alignItems: "center", justifyContent: "center", fontSize: 15 }}>📊</span>
                   Funil — Entrou → Instalou → Cancelou
                 </h3>
                 <div style={{ maxWidth: 640, margin: "0 auto", display: "flex", flexDirection: "column", gap: 8 }}>
@@ -1102,12 +1102,12 @@ export default function Funil() {
             <div style={{ ...cardStyle, overflow: "hidden" }}>
               <div style={{ padding: "16px 20px", borderBottom: "1px solid #e5e7eb" }}>
                 <h3 style={{ ...sectionTitleStyle, margin: 0 }}>
-                  <span style={{ width: 32, height: 32, borderRadius: 8, background: "#eff6ff", display: "inline-flex", alignItems: "center", justifyContent: "center", fontSize: 15 }}>🏷️</span>
+                  <span style={{ width: 32, height: 32, borderRadius: 8, background: "#eaf2fa", display: "inline-flex", alignItems: "center", justifyContent: "center", fontSize: 15 }}>🏷️</span>
                   Cada status — quantas e quanto representa
                 </h3>
               </div>
               {statusBreakdown.length === 0 ? (
-                <p style={{ color: "#9ca3af", fontSize: 13, fontStyle: "italic", padding: 24, textAlign: "center" }}>Sem dados.</p>
+                <p style={{ color: "#5b6b80", fontSize: 13, fontStyle: "italic", padding: 24, textAlign: "center" }}>Sem dados.</p>
               ) : (
                 <div style={{ padding: isMobile ? 14 : 20, display: "flex", flexDirection: "column", gap: 10 }}>
                   {statusBreakdown.map(s => {
@@ -1136,12 +1136,12 @@ export default function Funil() {
             <div style={{ ...cardStyle, overflow: "hidden" }}>
               <div style={{ padding: "16px 20px", borderBottom: "1px solid #e5e7eb" }}>
                 <h3 style={{ ...sectionTitleStyle, margin: 0 }}>
-                  <span style={{ width: 32, height: 32, borderRadius: 8, background: "#eff6ff", display: "inline-flex", alignItems: "center", justifyContent: "center", fontSize: 15 }}>👥</span>
+                  <span style={{ width: 32, height: 32, borderRadius: 8, background: "#eaf2fa", display: "inline-flex", alignItems: "center", justifyContent: "center", fontSize: 15 }}>👥</span>
                   Por vendedor — foco em instalação
                 </h3>
               </div>
               {vendedoresStats.length === 0 ? (
-                <p style={{ color: "#9ca3af", fontSize: 13, fontStyle: "italic", padding: 24, textAlign: "center" }}>Sem dados de vendedores.</p>
+                <p style={{ color: "#5b6b80", fontSize: 13, fontStyle: "italic", padding: 24, textAlign: "center" }}>Sem dados de vendedores.</p>
               ) : (
                 <div style={{ overflowX: "auto", WebkitOverflowScrolling: "touch" }}>
                   <table style={{ width: "100%", borderCollapse: "collapse", minWidth: isMobile ? 760 : "auto" }}>
@@ -1157,14 +1157,14 @@ export default function Funil() {
                         const corTaxa = v.taxaInstalacao >= 60 ? "#16a34a" : v.taxaInstalacao >= 30 ? "#f59e0b" : "#dc2626";
                         return (
                           <tr key={v.email} style={{ borderTop: "1px solid #f3f4f6", background: i % 2 === 0 ? "#ffffff" : "#fafbfc" }}>
-                            <td style={{ padding: "14px", fontSize: 16 }}>{i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : <span style={{ color: "#9ca3af", fontSize: 12 }}>#{i + 1}</span>}</td>
+                            <td style={{ padding: "14px", fontSize: 16 }}>{i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : <span style={{ color: "#5b6b80", fontSize: 12 }}>#{i + 1}</span>}</td>
                             <td style={{ padding: "14px", color: "#1f2937", fontSize: 13, fontWeight: 700 }}>{v.nome}</td>
-                            <td style={{ padding: "14px", color: "#2563eb", fontSize: 13, fontWeight: 700 }}>{v.total}</td>
-                            <td style={{ padding: "14px" }}><span style={{ background: "#f0fdf4", color: "#16a34a", border: "1px solid #bbf7d0", fontSize: 12, padding: "3px 10px", borderRadius: 10, fontWeight: 700 }}>{v.instalado}</span></td>
+                            <td style={{ padding: "14px", color: "#005ca9", fontSize: 13, fontWeight: 700 }}>{v.total}</td>
+                            <td style={{ padding: "14px" }}><span style={{ background: "#f0fdf4", color: "#15803d", border: "1px solid #bbf7d0", fontSize: 12, padding: "3px 10px", borderRadius: 10, fontWeight: 700 }}>{v.instalado}</span></td>
                             <td style={{ padding: "14px" }}><span style={{ background: `${corTaxa}15`, color: corTaxa, fontSize: 13, padding: "4px 12px", borderRadius: 10, fontWeight: 800 }}>{v.taxaInstalacao}%</span></td>
                             <td style={{ padding: "14px" }}><span style={{ background: "#fef2f2", color: "#dc2626", border: "1px solid #fecaca", fontSize: 12, padding: "3px 10px", borderRadius: 10, fontWeight: 700 }}>{v.cancInt}</span></td>
                             <td style={{ padding: "14px" }}><span style={{ background: "#fef2f2", color: "#b91c1c", border: "1px solid #fecaca", fontSize: 12, padding: "3px 10px", borderRadius: 10, fontWeight: 700 }}>{v.cancExt}</span></td>
-                            <td style={{ padding: "14px", color: "#f59e0b", fontSize: 13, fontWeight: 700 }}>{v.andamento}</td>
+                            <td style={{ padding: "14px", color: "#b45309", fontSize: 13, fontWeight: 700 }}>{v.andamento}</td>
                           </tr>
                         );
                       })}
@@ -1181,11 +1181,11 @@ export default function Funil() {
               <div style={{ ...cardStyle, padding: isMobile ? 14 : 18 }}>
                 <p style={{ color: "#6b7280", fontSize: 12, margin: "0 0 12px", fontWeight: 600 }}>Quebra as instalações por qualquer campo de seleção. Escolha a categoria:</p>
                 {dimensoesDisponiveis.length === 0 ? (
-                  <p style={{ color: "#9ca3af", fontSize: 13, fontStyle: "italic" }}>Nenhum campo do tipo "Seleção" configurado.</p>
+                  <p style={{ color: "#5b6b80", fontSize: 13, fontStyle: "italic" }}>Nenhum campo do tipo "Seleção" configurado.</p>
                 ) : (
                   <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                     {dimensoesDisponiveis.map(dim => (
-                      <button key={dim.slug} onClick={() => setDimensaoSel(dim.slug)} style={{ ...chipStyle, background: dimensaoSel === dim.slug ? "#8b5cf6" : "#ffffff", color: dimensaoSel === dim.slug ? "white" : "#6b7280", borderColor: dimensaoSel === dim.slug ? "#8b5cf6" : "#e5e7eb", fontWeight: dimensaoSel === dim.slug ? 700 : 600 }}>{dim.label}</button>
+                      <button key={dim.slug} onClick={() => setDimensaoSel(dim.slug)} style={{ ...chipStyle, background: dimensaoSel === dim.slug ? "#005ca9" : "#ffffff", color: dimensaoSel === dim.slug ? "white" : "#6b7280", borderColor: dimensaoSel === dim.slug ? "#005ca9" : "#e5e7eb", fontWeight: dimensaoSel === dim.slug ? 700 : 600 }}>{dim.label}</button>
                     ))}
                   </div>
                 )}
@@ -1228,11 +1228,11 @@ export default function Funil() {
                             return (
                               <tr key={d.valor} style={{ borderTop: "1px solid #f3f4f6", background: i % 2 === 0 ? "#ffffff" : "#fafbfc" }}>
                                 <td style={{ padding: "12px 16px", color: "#1f2937", fontSize: 13, fontWeight: 700 }}>{d.valor}</td>
-                                <td style={{ padding: "12px 16px", color: "#2563eb", fontSize: 13, fontWeight: 700 }}>{d.qtd}</td>
-                                <td style={{ padding: "12px 16px" }}><span style={{ background: "#f0fdf4", color: "#16a34a", border: "1px solid #bbf7d0", fontSize: 12, padding: "3px 10px", borderRadius: 10, fontWeight: 700 }}>{d.instalado}</span></td>
+                                <td style={{ padding: "12px 16px", color: "#005ca9", fontSize: 13, fontWeight: 700 }}>{d.qtd}</td>
+                                <td style={{ padding: "12px 16px" }}><span style={{ background: "#f0fdf4", color: "#15803d", border: "1px solid #bbf7d0", fontSize: 12, padding: "3px 10px", borderRadius: 10, fontWeight: 700 }}>{d.instalado}</span></td>
                                 <td style={{ padding: "12px 16px" }}><span style={{ background: `${corTaxa}15`, color: corTaxa, fontSize: 12, padding: "3px 10px", borderRadius: 10, fontWeight: 800 }}>{d.taxaInstalacao}%</span></td>
                                 <td style={{ padding: "12px 16px" }}><span style={{ background: "#fef2f2", color: "#dc2626", border: "1px solid #fecaca", fontSize: 12, padding: "3px 10px", borderRadius: 10, fontWeight: 700 }}>{d.cancelado}</span></td>
-                                <td style={{ padding: "12px 16px", color: "#f59e0b", fontSize: 13, fontWeight: 600 }}>{d.andamento}</td>
+                                <td style={{ padding: "12px 16px", color: "#b45309", fontSize: 13, fontWeight: 600 }}>{d.andamento}</td>
                               </tr>
                             );
                           })}
@@ -1253,7 +1253,7 @@ export default function Funil() {
                   <p style={{ fontSize: 36, margin: "0 0 8px" }}>🏆</p>
                   <h3 style={{ color: "#1f2937", fontSize: 16, fontWeight: 700, margin: "0 0 6px" }}>Defina sua meta de instalações</h3>
                   <p style={{ color: "#6b7280", fontSize: 13, margin: "0 0 16px" }}>Configure a meta de instalações do mês em ⚙️ Ajustar pra acompanhar o ritmo.</p>
-                  <button onClick={() => setShowConfig(true)} style={{ background: "linear-gradient(135deg, #eab308 0%, #ca8a04 100%)", color: "white", border: "none", borderRadius: 10, padding: "10px 20px", fontSize: 13, cursor: "pointer", fontWeight: 700 }}>⚙️ Definir meta</button>
+                  <button onClick={() => setShowConfig(true)} style={{ background: "#005ca9", color: "white", border: "none", borderRadius: 10, padding: "10px 20px", fontSize: 13, cursor: "pointer", fontWeight: 700 }}>⚙️ Definir meta</button>
                 </div>
               ) : (
                 <div style={{ ...cardStyle, padding: isMobile ? 16 : 24 }}>
@@ -1267,24 +1267,24 @@ export default function Funil() {
                   <div style={{ background: "#f9fafb", border: "1px solid #e5e7eb", borderRadius: 12, padding: 18, maxWidth: 560 }}>
                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 10 }}>
                       <span style={{ color: "#1f2937", fontSize: 13, fontWeight: 700 }}>✅ Instalações</span>
-                      <span style={{ color: metas.pctMeta >= 100 ? "#16a34a" : "#6b7280", fontSize: 22, fontWeight: 800 }}>{metas.pctMeta}%</span>
+                      <span style={{ color: metas.pctMeta >= 100 ? "#15803d" : "#6b7280", fontSize: 22, fontWeight: 800 }}>{metas.pctMeta}%</span>
                     </div>
                     <div style={{ background: "#e5e7eb", borderRadius: 8, height: 16, overflow: "hidden", marginBottom: 6, position: "relative" }}>
                       <div style={{ background: metas.pctMeta >= 100 ? "linear-gradient(90deg,#16a34a,#22c55e)" : "linear-gradient(90deg,#eab308,#facc15)", width: `${Math.min(100, metas.pctMeta)}%`, height: "100%", transition: "width 0.4s" }} />
                       <div style={{ position: "absolute", top: -2, left: `${metas.pctRitmo}%`, width: 2, height: 20, background: "#6b7280" }} title="ritmo esperado" />
                     </div>
-                    <p style={{ color: "#6b7280", fontSize: 12, margin: "0 0 12px" }}><b style={{ color: "#16a34a" }}>{metas.instaladasMes}</b> de <b>{metas.meta}</b> instalações</p>
+                    <p style={{ color: "#6b7280", fontSize: 12, margin: "0 0 12px" }}><b style={{ color: "#15803d" }}>{metas.instaladasMes}</b> de <b>{metas.meta}</b> instalações</p>
                     <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
                       <div style={{ background: "#ffffff", border: "1px solid #f3f4f6", borderRadius: 8, padding: 10 }}>
-                        <p style={{ color: "#9ca3af", fontSize: 10, margin: 0, fontWeight: 600, textTransform: "uppercase" }}>Falta</p>
+                        <p style={{ color: "#5b6b80", fontSize: 10, margin: 0, fontWeight: 600, textTransform: "uppercase" }}>Falta</p>
                         <p style={{ color: "#dc2626", fontSize: 18, fontWeight: 800, margin: "2px 0 0" }}>{metas.falta}</p>
                       </div>
                       <div style={{ background: "#ffffff", border: "1px solid #f3f4f6", borderRadius: 8, padding: 10 }}>
-                        <p style={{ color: "#9ca3af", fontSize: 10, margin: 0, fontWeight: 600, textTransform: "uppercase" }}>Projeção</p>
-                        <p style={{ color: metas.projecao >= metas.meta ? "#16a34a" : "#f59e0b", fontSize: 18, fontWeight: 800, margin: "2px 0 0" }}>{metas.projecao}</p>
+                        <p style={{ color: "#5b6b80", fontSize: 10, margin: 0, fontWeight: 600, textTransform: "uppercase" }}>Projeção</p>
+                        <p style={{ color: metas.projecao >= metas.meta ? "#15803d" : "#b45309", fontSize: 18, fontWeight: 800, margin: "2px 0 0" }}>{metas.projecao}</p>
                       </div>
                     </div>
-                    <p style={{ color: metas.noRitmo ? "#16a34a" : "#dc2626", fontSize: 11, fontWeight: 700, margin: "10px 0 0", textAlign: "center" }}>{metas.noRitmo ? "✅ No ritmo pra bater a meta" : "⚠️ Abaixo do ritmo necessário"}</p>
+                    <p style={{ color: metas.noRitmo ? "#15803d" : "#dc2626", fontSize: 11, fontWeight: 700, margin: "10px 0 0", textAlign: "center" }}>{metas.noRitmo ? "✅ No ritmo pra bater a meta" : "⚠️ Abaixo do ritmo necessário"}</p>
                   </div>
                 </div>
               )}
@@ -1301,7 +1301,7 @@ export default function Funil() {
                 </h3>
                 <div style={{ display: "flex", gap: 4 }}>
                   {(["dia", "semana", "mes"] as const).map(mm => (
-                    <button key={mm} onClick={() => setAgrupTempo(mm)} style={{ ...chipStyle, background: agrupTempo === mm ? "#eff6ff" : "#ffffff", color: agrupTempo === mm ? "#2563eb" : "#6b7280", borderColor: agrupTempo === mm ? "#2563eb" : "#e5e7eb", fontWeight: agrupTempo === mm ? 700 : 600 }}>{mm === "dia" ? "Diário" : mm === "semana" ? "Semanal" : "Mensal"}</button>
+                    <button key={mm} onClick={() => setAgrupTempo(mm)} style={{ ...chipStyle, background: agrupTempo === mm ? "#eaf2fa" : "#ffffff", color: agrupTempo === mm ? "#005ca9" : "#6b7280", borderColor: agrupTempo === mm ? "#005ca9" : "#e5e7eb", fontWeight: agrupTempo === mm ? 700 : 600 }}>{mm === "dia" ? "Diário" : mm === "semana" ? "Semanal" : "Mensal"}</button>
                   ))}
                 </div>
               </div>
@@ -1312,7 +1312,7 @@ export default function Funil() {
                   <YAxis stroke="#6b7280" fontSize={10} allowDecimals={false} />
                   <Tooltip contentStyle={{ background: "#ffffff", border: "1px solid #e5e7eb", borderRadius: 10, fontSize: 12 }} />
                   <Legend wrapperStyle={{ fontSize: 11 }} iconType="circle" />
-                  <Line type="monotone" dataKey="entrou" stroke="#6366f1" strokeWidth={2} dot={false} name="Entraram" />
+                  <Line type="monotone" dataKey="entrou" stroke="#005ca9" strokeWidth={2} dot={false} name="Entraram" />
                   <Line type="monotone" dataKey="instalou" stroke="#16a34a" strokeWidth={2.5} dot={false} name="Instalaram" />
                   <Line type="monotone" dataKey="cancelou" stroke="#dc2626" strokeWidth={2} dot={false} name="Cancelaram" />
                 </LineChart>
@@ -1330,7 +1330,7 @@ export default function Funil() {
                 <div>
                   <p style={{ color: "#6b7280", fontSize: 12, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.5, margin: 0 }}>Horário de pico de entradas</p>
                   <p style={{ color: "#0d9488", fontSize: isMobile ? 18 : 22, fontWeight: 800, margin: "2px 0 0", letterSpacing: -0.3 }}>{picoHorario.qtd > 0 ? `${DIAS_SEMANA_LONGO[picoHorario.dia]} às ${picoHorario.hora}h` : "Sem dados"}</p>
-                  <p style={{ color: "#9ca3af", fontSize: 12, margin: "2px 0 0" }}>{picoHorario.qtd > 0 ? `${picoHorario.qtd} entrada(s) nesse horário` : "—"}</p>
+                  <p style={{ color: "#5b6b80", fontSize: 12, margin: "2px 0 0" }}>{picoHorario.qtd > 0 ? `${picoHorario.qtd} entrada(s) nesse horário` : "—"}</p>
                 </div>
               </div>
 
@@ -1343,7 +1343,7 @@ export default function Funil() {
                   <div style={{ minWidth: 680 }}>
                     <div style={{ display: "grid", gridTemplateColumns: "40px repeat(24, 1fr)", gap: 2, marginBottom: 2 }}>
                       <div />
-                      {Array.from({ length: 24 }, (_, h) => <div key={h} style={{ textAlign: "center", color: "#9ca3af", fontSize: 8, fontWeight: 600 }}>{h}</div>)}
+                      {Array.from({ length: 24 }, (_, h) => <div key={h} style={{ textAlign: "center", color: "#5b6b80", fontSize: 8, fontWeight: 600 }}>{h}</div>)}
                     </div>
                     {DIAS_SEMANA.map((dia, di) => (
                       <div key={dia} style={{ display: "grid", gridTemplateColumns: "40px repeat(24, 1fr)", gap: 2, marginBottom: 2 }}>
@@ -1395,7 +1395,7 @@ export default function Funil() {
                 <span style={{ color: "#1f2937", fontSize: 13, fontWeight: 700 }}>{listaOrdenada.length} registro(s)</span>
                 <div style={{ marginLeft: "auto", display: "flex", gap: 6, flexWrap: "wrap" }}>
                   {([{ k: "recente", l: "📅 Recente" }, { k: "antiga", l: "🕰️ Antiga" }, { k: "nome_az", l: "🔤 Nome" }] as { k: OrdemLista; l: string }[]).map(o => (
-                    <button key={o.k} onClick={() => setListaOrdem(o.k)} style={{ ...chipStyle, fontSize: 11, background: listaOrdem === o.k ? "#eef2ff" : "#f9fafb", color: listaOrdem === o.k ? "#6366f1" : "#6b7280", borderColor: listaOrdem === o.k ? "#6366f1" : "#e5e7eb", fontWeight: listaOrdem === o.k ? 700 : 600 }}>{o.l}</button>
+                    <button key={o.k} onClick={() => setListaOrdem(o.k)} style={{ ...chipStyle, fontSize: 11, background: listaOrdem === o.k ? "#eaf2fa" : "#f9fafb", color: listaOrdem === o.k ? "#003366" : "#5b6b80", borderColor: listaOrdem === o.k ? "#005ca9" : "#e5e7eb", fontWeight: listaOrdem === o.k ? 700 : 600 }}>{o.l}</button>
                   ))}
                 </div>
               </div>

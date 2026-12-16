@@ -9,12 +9,12 @@ import { supabase } from "../../../lib/supabase";
 // qtdFuncionarios = contagem real em 'funcionarios' por departamento.
 // ═══════════════════════════════════════════════════════════════════════
 
-const COR = "#4f46e5";
-const COR_TEXTO = "#4338ca";
+const COR = "#005ca9";
+const COR_TEXTO = "#003366";
 const card = { background: "#ffffff", borderRadius: 14, border: "1px solid #e5e7eb", boxShadow: "0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04)" };
 const inputStyle = { width: "100%", background: "#ffffff", border: "1px solid #e5e7eb", borderRadius: 10, padding: "10px 14px", color: "#1f2937", fontSize: 13, boxSizing: "border-box" as const, outline: "none" };
 
-const PALETA = ["#6366f1", "#0ea5e9", "#f59e0b", "#10b981", "#ec4899", "#8b5cf6", "#ef4444", "#14b8a6"];
+const PALETA = ["#3a7fc2", "#0ea5e9", "#f59e0b", "#10b981", "#ec4899", "#8b5cf6", "#ef4444", "#14b8a6"];
 
 type Departamento = { id: string; nome: string; gestor: string; centroCusto: string; descricao: string; equipeId: string; filaId: string; qtdFuncionarios: number };
 const FORM_VAZIO: Departamento = { id: "", nome: "", gestor: "", centroCusto: "", descricao: "", equipeId: "", filaId: "", qtdFuncionarios: 0 };
@@ -117,7 +117,7 @@ export function DepartamentosSection() {
 
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 14, flexWrap: "wrap" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-          <div style={{ width: 48, height: 48, borderRadius: 14, background: `linear-gradient(135deg, ${COR} 0%, #6366f1 100%)`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 24, boxShadow: `0 8px 20px ${COR}30` }}>
+          <div style={{ width: 48, height: 48, borderRadius: 14, background: `linear-gradient(135deg, ${COR} 0%, #3a7fc2 100%)`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 24, boxShadow: `0 8px 20px ${COR}30` }}>
             <span style={{ filter: "saturate(0) brightness(2)" }}>🏢</span>
           </div>
           <div>
@@ -126,14 +126,14 @@ export function DepartamentosSection() {
           </div>
         </div>
         <button onClick={abrirNovo}
-          style={{ background: `linear-gradient(135deg, ${COR} 0%, #6366f1 100%)`, color: "white", border: "none", borderRadius: 12, padding: "11px 20px", fontSize: 13, cursor: "pointer", fontWeight: 700, boxShadow: `0 4px 12px ${COR}40`, whiteSpace: "nowrap" }}>
+          style={{ background: COR, color: "white", border: "none", borderRadius: 12, padding: "11px 20px", fontSize: 13, cursor: "pointer", fontWeight: 700, boxShadow: `0 4px 12px ${COR}40`, whiteSpace: "nowrap" }}>
           + Novo Departamento
         </button>
       </div>
 
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: 14 }}>
         {[
-          { label: "Departamentos", value: String(lista.length), cor: "#6366f1", icon: "🏢" },
+          { label: "Departamentos", value: String(lista.length), cor: "#3a7fc2", icon: "🏢" },
           { label: "Pessoas alocadas", value: String(totalPessoas), cor: "#16a34a", icon: "👥" },
           { label: "Maior área", value: maior.nome || "—", cor: "#f59e0b", icon: "🏆" },
         ].map(s => (
@@ -171,11 +171,11 @@ export function DepartamentosSection() {
                     <div style={{ width: 40, height: 40, borderRadius: 11, background: `${cor}15`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 18, flexShrink: 0 }}>🏢</div>
                     <div style={{ minWidth: 0 }}>
                       <p style={{ color: "#1f2937", fontSize: 15, fontWeight: 800, margin: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{d.nome}</p>
-                      <p style={{ color: "#9ca3af", fontSize: 11, margin: "2px 0 0" }}>{d.centroCusto || "—"}</p>
+                      <p style={{ color: "#5b6b80", fontSize: 11, margin: "2px 0 0" }}>{d.centroCusto || "—"}</p>
                     </div>
                   </div>
                   <div style={{ display: "flex", gap: 4, flexShrink: 0 }}>
-                    <button onClick={() => abrirEditar(d)} style={{ background: "#eef2ff", color: COR_TEXTO, border: "1px solid #c7d2fe", borderRadius: 8, padding: "4px 9px", fontSize: 11, cursor: "pointer", fontWeight: 600 }}>✏️</button>
+                    <button onClick={() => abrirEditar(d)} style={{ background: "#eaf2fa", color: COR_TEXTO, border: "1px solid #c5d8ec", borderRadius: 8, padding: "4px 9px", fontSize: 11, cursor: "pointer", fontWeight: 600 }}>✏️</button>
                     <button onClick={() => excluir(d)} style={{ background: "#fef2f2", color: "#dc2626", border: "1px solid #fecaca", borderRadius: 8, padding: "4px 9px", fontSize: 11, cursor: "pointer", fontWeight: 600 }}>🗑️</button>
                   </div>
                 </div>
@@ -185,12 +185,12 @@ export function DepartamentosSection() {
                 <div style={{ display: "flex", alignItems: "center", gap: 8, paddingTop: 4 }}>
                   <div style={{ width: 26, height: 26, borderRadius: "50%", background: `linear-gradient(135deg, ${cor} 0%, ${cor}cc 100%)`, display: "flex", alignItems: "center", justifyContent: "center", color: "white", fontSize: 11, fontWeight: 700, flexShrink: 0 }}>{(d.gestor || "?").charAt(0)}</div>
                   <span style={{ color: "#374151", fontSize: 12, fontWeight: 600 }}>{d.gestor || "Sem gestor"}</span>
-                  <span style={{ color: "#9ca3af", fontSize: 11 }}>· gestor</span>
+                  <span style={{ color: "#5b6b80", fontSize: 11 }}>· gestor</span>
                 </div>
 
                 {(d.equipeId || d.filaId) && (
                   <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
-                    {d.equipeId && equipeNome(d.equipeId) && <span style={{ background: "#eff6ff", color: "#2563eb", border: "1px solid #bfdbfe", borderRadius: 20, padding: "2px 10px", fontSize: 11, fontWeight: 700 }}>👥 {equipeNome(d.equipeId)}</span>}
+                    {d.equipeId && equipeNome(d.equipeId) && <span style={{ background: "#eaf2fa", color: "#005ca9", border: "1px solid #c5d8ec", borderRadius: 20, padding: "2px 10px", fontSize: 11, fontWeight: 700 }}>👥 {equipeNome(d.equipeId)}</span>}
                     {d.filaId && filaNome(d.filaId) && <span style={{ background: "#f5f3ff", color: "#7c3aed", border: "1px solid #ddd6fe", borderRadius: 20, padding: "2px 10px", fontSize: 11, fontWeight: 700 }}>📋 {filaNome(d.filaId)}</span>}
                   </div>
                 )}
@@ -238,7 +238,7 @@ export function DepartamentosSection() {
                 </Campo>
               </div>
               {equipes.length === 0 && filas.length === 0 && (
-                <p style={{ color: "#9ca3af", fontSize: 11, margin: "-4px 0 0" }}>Nenhuma equipe/fila cadastrada no sistema ainda. Crie em <b>Configurações</b>.</p>
+                <p style={{ color: "#5b6b80", fontSize: 11, margin: "-4px 0 0" }}>Nenhuma equipe/fila cadastrada no sistema ainda. Crie em <b>Configurações</b>.</p>
               )}
               <Campo label="Descrição">
                 <textarea value={form.descricao} onChange={e => set("descricao", e.target.value)} rows={3} style={{ ...inputStyle, resize: "vertical" }} placeholder="O que esse departamento faz..." />
@@ -246,7 +246,7 @@ export function DepartamentosSection() {
             </div>
             <div style={{ padding: "14px 24px", borderTop: "1px solid #e5e7eb", display: "flex", gap: 10, justifyContent: "flex-end", background: "#f9fafb" }}>
               <button onClick={fechar} style={{ background: "#ffffff", color: "#374151", border: "1px solid #e5e7eb", borderRadius: 10, padding: "9px 18px", fontSize: 13, cursor: "pointer", fontWeight: 600 }}>Cancelar</button>
-              <button onClick={salvar} disabled={salvando} style={{ background: `linear-gradient(135deg, ${COR} 0%, #6366f1 100%)`, color: "white", border: "none", borderRadius: 10, padding: "9px 22px", fontSize: 13, cursor: salvando ? "wait" : "pointer", fontWeight: 700, boxShadow: `0 4px 12px ${COR}40`, opacity: salvando ? 0.7 : 1 }}>{salvando ? "Salvando..." : editando ? "💾 Salvar" : "+ Cadastrar"}</button>
+              <button onClick={salvar} disabled={salvando} style={{ background: COR, color: "white", border: "none", borderRadius: 10, padding: "9px 22px", fontSize: 13, cursor: salvando ? "wait" : "pointer", fontWeight: 700, boxShadow: `0 4px 12px ${COR}40`, opacity: salvando ? 0.7 : 1 }}>{salvando ? "Salvando..." : editando ? "💾 Salvar" : "+ Cadastrar"}</button>
             </div>
           </div>
         </div>

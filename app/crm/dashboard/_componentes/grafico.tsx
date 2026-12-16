@@ -7,7 +7,7 @@ import { Esqueleto, Secao, Vazio } from "./ui";
 
 const UNIDADE: Record<Metrica, [string, string]> = { propostas: ["proposta", "propostas"], biometria_ok: ["aprovação para instalação", "aprovações para instalação"], instalacoes: ["instalação", "instalações"] };
 const ROTULO_SELETOR: Record<Metrica, string> = { propostas: "Propostas", biometria_ok: "Aprovadas", instalacoes: "Instalações" };
-const COR = { normal: "#0F8A64", acima: "#064E3B", hoje: "#D1FAE5", hojeBorda: "#047857", zero: "#CBD5E1", meta: "#D97706", ritmo: "#334155", futuro: "#FAFBFC" };
+const COR = { normal: "#005CA9", acima: "#15803D", hoje: "#DCE8F5", hojeBorda: "#003366", zero: "#CBD5E1", meta: "#D97706", ritmo: "#334155", futuro: "#FAFBFC" };
 const LARGURA_MIN_DIA = 17;   // abaixo disso o gráfico ganha rolagem horizontal (celular)
 
 /**
@@ -92,7 +92,7 @@ export function ProducaoDiaria({ mes, metrica, onMetrica, serie, carregando, mos
   ] : [];
 
   return (
-    <Secao id="sec-producao" titulo="Produção diária do mês" icone="barras" tom="verde" className={className}
+    <Secao id="sec-producao" titulo="Produção diária do mês" icone="barras" tom="marca" className={className}
       sub={<>{ROTULO_METRICA[metrica]} por dia · {nomeMes(mes)}{metaDiaria === null && metrica !== "propostas" && serie ? " · sem meta configurada para esta métrica" : ""}</>}
       corpoEstilo={{ display: "flex", flexDirection: "column" }}
       acao={<div className="seg" role="group" aria-label="Métrica do gráfico">
@@ -118,7 +118,7 @@ export function ProducaoDiaria({ mes, metrica, onMetrica, serie, carregando, mos
                         if (!d) return <g />;
                         return (
                           <g>
-                            {d.hoje && <rect x={t.x - 12} y={t.y + 1} width={24} height={18} rx={6} fill="#047857" />}
+                            {d.hoje && <rect x={t.x - 12} y={t.y + 1} width={24} height={18} rx={6} fill="#003366" />}
                             <text x={t.x} y={t.y + 14} textAnchor="middle" fontSize={11.5} fontWeight={d.hoje ? 700 : 500}
                               fill={d.hoje ? "#fff" : d.futuro || !d.produtivo ? "#B4BFCD" : "#5B6B80"}>{t.payload.value}</text>
                           </g>

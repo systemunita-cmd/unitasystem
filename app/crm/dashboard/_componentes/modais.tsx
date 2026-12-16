@@ -235,7 +235,7 @@ export function ModalMeta({ mesInicial, pdvInicial, equipeInicial, pdvs, equipes
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 10 }}>
             {([["biometria_ok", ROTULO_APROVACAO, "1ª entrada da venda em Aguardando instalação, no dia. Nome provisório até a operação confirmar se equivale a Biometria OK."],
               ["instalacoes", "Instalações concluídas", "Vendas Instaladas/Backlog, no dia da instalação (regra oficial de metas e comissão)."]] as [TipoMeta, string, string][]).map(([t, r, d]) => (
-              <label key={t} style={{ display: "flex", gap: 10, padding: "10px 12px", borderRadius: 10, cursor: "pointer", border: `1px solid ${tipo === t ? "var(--verde)" : "var(--borda)"}`, background: tipo === t ? "var(--verde-s)" : "#fff", boxShadow: tipo === t ? "0 0 0 1px var(--verde)" : "none" }}>
+              <label key={t} style={{ display: "flex", gap: 10, padding: "10px 12px", borderRadius: 10, cursor: "pointer", border: `1px solid ${tipo === t ? "var(--acao)" : "var(--borda)"}`, background: tipo === t ? "var(--verde-s)" : "#fff", boxShadow: tipo === t ? "0 0 0 1px var(--verde)" : "none" }}>
                 <input type="radio" name="m-tipo" value={t} checked={tipo === t} onChange={() => setTipo(t)} style={{ marginTop: 3 }} />
                 <span><span style={{ display: "block", fontSize: 13.5, fontWeight: 650 }}>{r}</span><span style={{ fontSize: 12, color: "var(--texto3)" }}>{d}</span></span>
               </label>
@@ -258,7 +258,7 @@ export function ModalMeta({ mesInicial, pdvInicial, equipeInicial, pdvs, equipes
             {SEMANA.map(([d, r]) => {
               const on = dias.includes(d);
               return <button key={d} type="button" aria-pressed={on} onClick={() => setDias(x => on ? x.filter(y => y !== d) : [...x, d])}
-                style={{ height: 34, minWidth: 48, borderRadius: 8, border: `1px solid ${on ? "var(--verde-esc)" : "var(--borda)"}`, background: on ? "var(--verde-esc)" : "#fff", color: on ? "#fff" : "var(--texto3)", fontSize: 13, fontWeight: 600, cursor: "pointer" }}>{r}</button>;
+                style={{ height: 34, minWidth: 48, borderRadius: 8, border: `1px solid ${on ? "var(--marca)" : "var(--borda)"}`, background: on ? "var(--marca)" : "#fff", color: on ? "#fff" : "var(--texto3)", fontSize: 13, fontWeight: 600, cursor: "pointer" }}>{r}</button>;
             })}
           </div>
         </fieldset>

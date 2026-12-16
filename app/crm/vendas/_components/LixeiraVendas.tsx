@@ -58,7 +58,7 @@ export function LixeiraVendas({ onFechar, onRestaurada }: { onFechar: () => void
     alert("✅ Venda restaurada!");
   };
 
-  const th: React.CSSProperties = { textAlign: "left", padding: "9px 10px", fontSize: 10, fontWeight: 800, color: "#64748b", textTransform: "uppercase", letterSpacing: ".04em", borderBottom: "1px solid #e5e7eb", whiteSpace: "nowrap", background: "#f8fafc", position: "sticky", top: 0 };
+  const th: React.CSSProperties = { textAlign: "left", padding: "9px 10px", fontSize: 10, fontWeight: 800, color: "#5b6b80", textTransform: "uppercase", letterSpacing: ".04em", borderBottom: "1px solid #e5e7eb", whiteSpace: "nowrap", background: "#f8fafc", position: "sticky", top: 0 };
   const td: React.CSSProperties = { padding: "9px 10px", fontSize: 12, color: "#1f2937", borderBottom: "1px solid #f1f5f9", verticalAlign: "top" };
 
   return (
@@ -69,11 +69,11 @@ export function LixeiraVendas({ onFechar, onRestaurada }: { onFechar: () => void
         <div style={{ padding: "16px 20px", borderBottom: "1px solid #e5e7eb", display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 12 }}>
           <div>
             <h2 style={{ margin: 0, fontSize: 18, fontWeight: 800, color: "#1f2937" }}>🗑️ Lixeira de vendas</h2>
-            <p style={{ margin: "4px 0 0", fontSize: 12, color: "#64748b" }}>
+            <p style={{ margin: "4px 0 0", fontSize: 12, color: "#5b6b80" }}>
               Vendas excluídas ficam guardadas aqui com faturas, suporte e inadimplência. Enquanto estão na lixeira não contam em comissão, cobrança nem relatórios.
             </p>
           </div>
-          <button onClick={onFechar} disabled={restaurando != null} aria-label="Fechar" style={{ border: "none", background: "transparent", fontSize: 22, cursor: "pointer", color: "#64748b" }}>×</button>
+          <button onClick={onFechar} disabled={restaurando != null} aria-label="Fechar" style={{ border: "none", background: "transparent", fontSize: 22, cursor: "pointer", color: "#5b6b80" }}>×</button>
         </div>
         <div style={{ padding: "12px 20px", display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap", borderBottom: "1px solid #f1f5f9" }}>
           <input value={busca} onChange={e => setBusca(e.target.value)} placeholder="🔍 Buscar por cliente, CPF, vendedor, plano ou nº" aria-label="Buscar na lixeira"
@@ -84,19 +84,19 @@ export function LixeiraVendas({ onFechar, onRestaurada }: { onFechar: () => void
           <span style={{ fontSize: 12, fontWeight: 700, color: "#b91c1c", background: "#fef2f2", border: "1px solid #fecaca", borderRadius: 999, padding: "4px 10px" }}>{naLixeira} na lixeira</span>
         </div>
         <div style={{ overflow: "auto", flex: 1 }}>
-          {carregando ? <p style={{ padding: 24, color: "#64748b", fontSize: 13 }}>Carregando...</p>
+          {carregando ? <p style={{ padding: 24, color: "#5b6b80", fontSize: 13 }}>Carregando...</p>
             : erro ? <p style={{ padding: 24, color: "#b91c1c", fontSize: 13 }}>Erro ao abrir a lixeira: {erro}</p>
-            : visiveis.length === 0 ? <p style={{ padding: 24, color: "#64748b", fontSize: 13 }}>{itens.length === 0 ? "A lixeira está vazia. As vendas excluídas a partir de agora aparecem aqui." : "Nenhuma venda encontrada com esse filtro."}</p>
+            : visiveis.length === 0 ? <p style={{ padding: 24, color: "#5b6b80", fontSize: 13 }}>{itens.length === 0 ? "A lixeira está vazia. As vendas excluídas a partir de agora aparecem aqui." : "Nenhuma venda encontrada com esse filtro."}</p>
             : <table style={{ width: "100%", borderCollapse: "collapse" }}>
               <thead><tr>{["Nº", "Cliente", "Vendedor", "Plano", "Status", "Lançada", "Excluída", "Junto", ""].map(h => <th key={h} style={th}>{h}</th>)}</tr></thead>
               <tbody>{visiveis.map(i => <tr key={i.id} data-item-lixeira={i.id} style={{ background: i.restaurada_em ? "#f8fafc" : undefined }}>
-                <td style={{ ...td, color: "#64748b" }}>{i.proposta_id}</td>
-                <td style={td}><b>{i.nome || "—"}</b>{i.cpf && <div style={{ color: "#64748b", fontSize: 11 }}>{i.cpf}</div>}</td>
+                <td style={{ ...td, color: "#5b6b80" }}>{i.proposta_id}</td>
+                <td style={td}><b>{i.nome || "—"}</b>{i.cpf && <div style={{ color: "#5b6b80", fontSize: 11 }}>{i.cpf}</div>}</td>
                 <td style={td}>{i.vendedor || "—"}</td>
                 <td style={td}>{i.plano || "—"}</td>
-                <td style={td}>{i.status_venda || "—"}{i.data_instalacao && <div style={{ color: "#64748b", fontSize: 11 }}>Inst. {data(i.data_instalacao)}</div>}</td>
+                <td style={td}>{i.status_venda || "—"}{i.data_instalacao && <div style={{ color: "#5b6b80", fontSize: 11 }}>Inst. {data(i.data_instalacao)}</div>}</td>
                 <td style={td}>{data(i.criada_em)}</td>
-                <td style={td}>{dataHora(i.excluida_em)}<div style={{ color: "#64748b", fontSize: 11 }}>{i.excluida_por || "sistema"}</div></td>
+                <td style={td}>{dataHora(i.excluida_em)}<div style={{ color: "#5b6b80", fontSize: 11 }}>{i.excluida_por || "sistema"}</div></td>
                 <td style={{ ...td, fontSize: 11, color: "#475569" }}>{[i.qtd_faturas ? `${i.qtd_faturas} fatura(s)` : "", i.qtd_suporte ? `${i.qtd_suporte} suporte` : "", i.qtd_inadimplencia ? `${i.qtd_inadimplencia} inadimpl.` : ""].filter(Boolean).join(" · ") || "—"}</td>
                 <td style={{ ...td, whiteSpace: "nowrap" }}>
                   {i.restaurada_em
@@ -104,7 +104,7 @@ export function LixeiraVendas({ onFechar, onRestaurada }: { onFechar: () => void
                     : i.ja_existe
                       ? <span title="Já existe uma venda com esse número na lista" style={{ fontSize: 11, color: "#92400e" }}>⚠️ Nº já em uso</span>
                       : <button onClick={() => restaurar(i)} disabled={restaurando != null}
-                          style={{ background: "#ecfdf5", color: "#047857", border: "1px solid #a7f3d0", borderRadius: 8, padding: "6px 12px", fontSize: 12, fontWeight: 700, cursor: restaurando != null ? "wait" : "pointer" }}>
+                          style={{ background: "#ffffff", color: "#003366", border: "1px solid #cbd5e1", borderRadius: 8, padding: "6px 12px", fontSize: 12, fontWeight: 700, cursor: restaurando != null ? "wait" : "pointer" }}>
                           {restaurando === i.id ? "Restaurando..." : "↩️ Restaurar"}
                         </button>}
                 </td>

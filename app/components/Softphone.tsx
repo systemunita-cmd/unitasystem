@@ -127,16 +127,16 @@ export function Softphone() {
           height: tamanho,
           borderRadius: "50%",
           background: temChamada
-            ? "linear-gradient(135deg, #2563eb 0%, #3b82f6 100%)"
+            ? "#005ca9"
             : "#ffffff",
           border: temChamada ? "none" : "1px solid #e5e7eb",
           cursor: "pointer",
           boxShadow: temChamada
-            ? "0 8px 24px rgba(37,99,235,0.45), 0 0 0 4px rgba(37,99,235,0.15)"
+            ? "0 8px 24px rgba(0, 92, 169,0.45), 0 0 0 4px rgba(0, 92, 169,0.15)"
             : "0 4px 16px rgba(0,0,0,0.10), 0 1px 3px rgba(0,0,0,0.06)",
           zIndex: 9000,
           fontSize: isMobile ? 18 : 24,
-          color: temChamada ? "white" : "#2563eb",
+          color: temChamada ? "white" : "#005ca9",
           opacity,
           animation: temChamada ? "pulse 1.5s infinite" : "none",
           transition: "opacity 0.2s, transform 0.15s",
@@ -185,7 +185,7 @@ export function Softphone() {
       }}>
         {/* HEADER */}
         <div style={{
-          background: "linear-gradient(135deg, #2563eb 0%, #3b82f6 100%)",
+          background: "linear-gradient(135deg, #005ca9 0%, #3a7fc2 100%)",
           padding: "12px 16px",
           display: "flex", justifyContent: "space-between", alignItems: "center",
         }}>
@@ -299,7 +299,7 @@ function ChamadaAtivaView({ chamada, segundosConectado, labelStatus, corStatus, 
               style={{
                 width: 50, height: 50, borderRadius: "50%",
                 background: chamada.mudo
-                  ? "linear-gradient(135deg, #dc2626 0%, #ef4444 100%)"
+                  ? "#dc2626"
                   : "#f3f4f6",
                 border: chamada.mudo ? "none" : "1px solid #e5e7eb",
                 color: chamada.mudo ? "white" : "#1f2937",
@@ -313,12 +313,12 @@ function ChamadaAtivaView({ chamada, segundosConectado, labelStatus, corStatus, 
               style={{
                 width: 50, height: 50, borderRadius: "50%",
                 background: mostrarTeclado
-                  ? "linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%)"
+                  ? "#005ca9"
                   : "#f3f4f6",
                 border: mostrarTeclado ? "none" : "1px solid #e5e7eb",
                 color: mostrarTeclado ? "white" : "#1f2937",
                 fontSize: 18, cursor: "pointer",
-                boxShadow: mostrarTeclado ? "0 4px 12px rgba(99,102,241,0.3)" : "0 1px 3px rgba(0,0,0,0.08)",
+                boxShadow: mostrarTeclado ? "0 4px 12px rgba(0,92,169,0.3)" : "0 1px 3px rgba(0,0,0,0.08)",
                 transition: "all 0.15s",
               }}>
               🔢
@@ -328,7 +328,7 @@ function ChamadaAtivaView({ chamada, segundosConectado, labelStatus, corStatus, 
         <button onClick={encerrar} title="Desligar"
           style={{
             width: 60, height: 60, borderRadius: "50%",
-            background: "linear-gradient(135deg, #dc2626 0%, #ef4444 100%)",
+            background: "#dc2626",
             border: "none", color: "white", fontSize: 26, cursor: "pointer",
             boxShadow: "0 8px 20px rgba(220,38,38,0.4)",
             transform: "rotate(135deg)",
@@ -389,14 +389,14 @@ function TecladoView({ numero, setNumero, adicionar, apagar, chamar, formatarNum
           style={{
             flex: 2, padding: 13,
             background: numero
-              ? "linear-gradient(135deg, #2563eb 0%, #3b82f6 100%)"
+              ? "#005ca9"
               : "#f3f4f6",
             border: "none", borderRadius: 12,
             cursor: numero ? "pointer" : "not-allowed",
             color: numero ? "white" : "#9ca3af",
             fontSize: 14, fontWeight: 700,
             opacity: numero ? 1 : 0.5,
-            boxShadow: numero ? "0 4px 12px rgba(37,99,235,0.3)" : "none",
+            boxShadow: numero ? "0 4px 12px rgba(0, 92, 169,0.3)" : "none",
             transition: "all 0.15s",
           }}>
           📞 Ligar
@@ -435,8 +435,8 @@ function TecladoNumerico({ adicionar, compacto = false }: { adicionar: (d: strin
             boxShadow: "0 1px 2px rgba(0,0,0,0.04)",
           }}
           onMouseDown={e => {
-            e.currentTarget.style.background = "#eff6ff";
-            e.currentTarget.style.borderColor = "#2563eb";
+            e.currentTarget.style.background = "#eaf2fa";
+            e.currentTarget.style.borderColor = "#005ca9";
             e.currentTarget.style.transform = "scale(0.96)";
           }}
           onMouseUp={e => {
@@ -451,7 +451,7 @@ function TecladoNumerico({ adicionar, compacto = false }: { adicionar: (d: strin
           }}
         >
           <span style={{ fontSize: fontePrimaria, fontWeight: 700, color: "#1f2937" }}>{num}</span>
-          {letras && <span style={{ fontSize: fonteSecundaria, color: "#9ca3af", marginTop: -2, fontWeight: 600, letterSpacing: 0.5 }}>{letras}</span>}
+          {letras && <span style={{ fontSize: fonteSecundaria, color: "#5b6b80", marginTop: -2, fontWeight: 600, letterSpacing: 0.5 }}>{letras}</span>}
         </button>
       ))}
     </div>

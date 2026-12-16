@@ -43,7 +43,7 @@ const TIPOS_CUSTOM: { valor: TipoCustom; label: string; icone: string; categoria
 ];
 
 const TIPO_INFO: Record<string, { icone: string; cor: string; bg: string; descricao: string }> = {
-  texto:    { icone: "📝", cor: "#3b82f6", bg: "#eff6ff", descricao: "Linha única de texto livre" },
+  texto:    { icone: "📝", cor: "#3a7fc2", bg: "#eaf2fa", descricao: "Linha única de texto livre" },
   textarea: { icone: "📄", cor: "#6366f1", bg: "#eef2ff", descricao: "Múltiplas linhas de texto" },
   numero:   { icone: "🔢", cor: "#06b6d4", bg: "#ecfeff", descricao: "Apenas números" },
   moeda:    { icone: "💰", cor: "#16a34a", bg: "#f0fdf4", descricao: "Valor monetário (R$)" },
@@ -54,7 +54,7 @@ const TIPO_INFO: Record<string, { icone: string; cor: string; bg: string; descri
   equipe:   { icone: "🏢", cor: "#a855f7", bg: "#faf5ff", descricao: "Lê automaticamente os Empresas/PDVs cadastrados" },
   fila:     { icone: "🎯", cor: "#06b6d4", bg: "#ecfeff", descricao: "Lê automaticamente as equipes cadastradas" },
   fila_operacional: { icone: "📥", cor: "#0ea5e9", bg: "#f0f9ff", descricao: "Lê automaticamente as filas vinculadas à equipe" },
-  usuario:  { icone: "👤", cor: "#2563eb", bg: "#eff6ff", descricao: "Lê automaticamente os usuários do sistema" },
+  usuario:  { icone: "👤", cor: "#005ca9", bg: "#eaf2fa", descricao: "Lê automaticamente os usuários do sistema" },
   etiqueta: { icone: "🏷️", cor: "#ec4899", bg: "#fdf2f8", descricao: "Lê automaticamente as etiquetas cadastradas" },
 };
 
@@ -67,7 +67,7 @@ const labelToSlug = (label: string): string =>
     .slice(0, 50);
 
 const SECAO_META: Record<string, { icone: string; cor: string; descricao: string; ordem: number }> = {
-  pessoal:        { icone: "👤", cor: "#2563eb", descricao: "Identificação do cliente",        ordem: 1 },
+  pessoal:        { icone: "👤", cor: "#005ca9", descricao: "Identificação do cliente",        ordem: 1 },
   endereco:       { icone: "📍", cor: "#06b6d4", descricao: "Onde será a instalação",           ordem: 2 },
   contato:        { icone: "📱", cor: "#8b5cf6", descricao: "Como falar com o cliente",         ordem: 3 },
   plano:          { icone: "📦", cor: "#f59e0b", descricao: "Serviço contratado",               ordem: 4 },
@@ -576,10 +576,10 @@ export default function EditorProposta() {
           </p>
           <button onClick={() => router.back()}
             style={{
-              background: "linear-gradient(135deg, #2563eb 0%, #3b82f6 100%)",
+              background: "#005ca9",
               color: "white", border: "none", borderRadius: 12,
               padding: "11px 24px", fontSize: 13, fontWeight: 700, cursor: "pointer",
-              boxShadow: "0 4px 12px rgba(37,99,235,0.3)",
+              boxShadow: "0 4px 12px rgba(0, 92, 169,0.3)",
             }}>← Voltar</button>
         </div>
       </div>
@@ -601,9 +601,9 @@ export default function EditorProposta() {
           <div style={{ display: "flex", alignItems: "center", gap: 12, minWidth: 0, flex: 1 }}>
             <div style={{
               width: isMobile ? 40 : 46, height: isMobile ? 40 : 46, borderRadius: 12,
-              background: "linear-gradient(135deg, #2563eb 0%, #3b82f6 50%, #4f46e5 100%)",
+              background: "linear-gradient(135deg, #00254d 0%, #003366 50%, #005ca9 100%)",
               display: "flex", alignItems: "center", justifyContent: "center",
-              fontSize: 22, boxShadow: "0 8px 20px rgba(37,99,235,0.30)",
+              fontSize: 22, boxShadow: "0 8px 20px rgba(0, 92, 169,0.30)",
               flexShrink: 0,
             }}>
               <span style={{ filter: "saturate(0) brightness(2)" }}>🛠️</span>
@@ -611,16 +611,16 @@ export default function EditorProposta() {
             <div style={{ minWidth: 0, flex: 1 }}>
               <div style={{ display: "flex", alignItems: "baseline", gap: 8, flexWrap: "wrap" }}>
                 <h1 style={{ color: "#1f2937", fontSize: isMobile ? 16 : 18, fontWeight: 800, margin: 0, letterSpacing: -0.3 }}>Editor de Proposta</h1>
-                <span style={{ color: "#2563eb", fontSize: 13, fontWeight: 600 }}>· {stats.total} campos</span>
+                <span style={{ color: "#005ca9", fontSize: 13, fontWeight: 600 }}>· {stats.total} campos</span>
               </div>
               <div style={{ display: "flex", gap: 10, alignItems: "center", marginTop: 3, flexWrap: "wrap" }}>
                 <p style={{ color: "#6b7280", fontSize: 11, margin: 0 }}>
-                  UnitaSystem · <b style={{ color: "#2563eb" }}>Grupo Unita</b>
+                  UnitaSystem · <b style={{ color: "#005ca9" }}>Grupo Unita</b>
                 </p>
-                <span style={{ color: "#9ca3af", fontSize: 11 }}>
+                <span style={{ color: "#5b6b80", fontSize: 11 }}>
                   {stats.fixos} fixos · {stats.custom} personalizados · {stats.visiveis} visíveis · {stats.obrigatorios} obrigatórios
                 </span>
-                {dirty && <span style={{ fontSize: 10, color: "#f59e0b", fontWeight: 700, fontStyle: "italic" }}>● mudanças não salvas</span>}
+                {dirty && <span style={{ fontSize: 10, color: "#b45309", fontWeight: 700, fontStyle: "italic" }}>● mudanças não salvas</span>}
               </div>
             </div>
           </div>
@@ -637,11 +637,11 @@ export default function EditorProposta() {
             <button onClick={salvar} disabled={salvando || loading}
               title="Ctrl+S"
               style={{
-                background: salvando ? "#1e40af" : "linear-gradient(135deg, #2563eb 0%, #3b82f6 100%)",
+                background: salvando ? "#003366" : "#005ca9",
                 color: "white", border: "none", borderRadius: 10,
                 padding: "8px 18px", fontSize: 12, fontWeight: 700,
                 cursor: salvando || loading ? "not-allowed" : "pointer",
-                boxShadow: "0 4px 12px rgba(37,99,235,0.3)",
+                boxShadow: "0 4px 12px rgba(0, 92, 169,0.3)",
                 whiteSpace: "nowrap",
               }}>
               {salvando ? "⏳ Salvando..." : "💾 Salvar Tudo"}
@@ -700,12 +700,12 @@ export default function EditorProposta() {
               </div>
             </div>
 
-            <div style={{ ...cardStyle, padding: 14, background: "linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%)", border: "1px solid #bfdbfe" }}>
-              <p style={{ color: "#1e40af", fontSize: 10, textTransform: "uppercase", letterSpacing: 0.6, margin: "0 0 8px", fontWeight: 800 }}>
+            <div style={{ ...cardStyle, padding: 14, background: "linear-gradient(135deg, #eaf2fa 0%, #dce8f5 100%)", border: "1px solid #c5d8ec" }}>
+              <p style={{ color: "#003366", fontSize: 10, textTransform: "uppercase", letterSpacing: 0.6, margin: "0 0 8px", fontWeight: 800 }}>
                 📊 Resumo
               </p>
               <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-                <Stat label="Visíveis" valor={`${stats.visiveis}/${stats.total}`} cor="#2563eb" />
+                <Stat label="Visíveis" valor={`${stats.visiveis}/${stats.total}`} cor="#005ca9" />
                 <Stat label="Obrigatórios" valor={stats.obrigatorios.toString()} cor="#16a34a" />
                 <Stat label="Na tela principal" valor={stats.mostrarLista.toString()} cor="#f59e0b" />
                 <Stat label="Personalizados" valor={stats.custom.toString()} cor="#4f46e5" />
@@ -755,7 +755,7 @@ export default function EditorProposta() {
             <div style={{ flex: 1 }} />
             <button onClick={adicionarCustom}
               style={{
-                background: "linear-gradient(135deg, #4f46e5 0%, #6366f1 100%)",
+                background: "#005ca9",
                 color: "white", border: "none", borderRadius: 10,
                 padding: "9px 18px", fontSize: 12, fontWeight: 700, cursor: "pointer",
                 boxShadow: "0 4px 12px rgba(79,70,229,0.3)",
@@ -763,11 +763,11 @@ export default function EditorProposta() {
               }}>+ Campo Personalizado</button>
           </div>
 
-          <div style={{ background: "linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%)", border: "1px solid #bfdbfe", borderLeft: "4px solid #2563eb", borderRadius: 12, padding: "10px 16px", display: "flex", gap: 12, alignItems: "flex-start" }}>
+          <div style={{ background: "linear-gradient(135deg, #eaf2fa 0%, #dce8f5 100%)", border: "1px solid #c5d8ec", borderLeft: "4px solid #005ca9", borderRadius: 12, padding: "10px 16px", display: "flex", gap: 12, alignItems: "flex-start" }}>
             <span style={{ fontSize: 20, lineHeight: 1 }}>💡</span>
             <div style={{ flex: 1 }}>
-              <p style={{ color: "#1e40af", fontSize: 12, fontWeight: 700, margin: 0 }}>Setas ↑▼ movem livremente</p>
-              <p style={{ color: "#2563eb", fontSize: 11, margin: "2px 0 0", lineHeight: 1.5 }}>
+              <p style={{ color: "#003366", fontSize: 12, fontWeight: 700, margin: 0 }}>Setas ↑▼ movem livremente</p>
+              <p style={{ color: "#005ca9", fontSize: 11, margin: "2px 0 0", lineHeight: 1.5 }}>
                 Você pode mover qualquer campo pra qualquer posição. Os campos personalizados <b>herdam automaticamente a seção</b> do campo padrão anterior — então onde você colocar aqui, é exatamente onde vai aparecer na <b>Nova Proposta</b>.
               </p>
             </div>
@@ -820,7 +820,7 @@ export default function EditorProposta() {
                     }}><span style={{ filter: "saturate(0) brightness(2)" }}>{g.meta.icone}</span></div>
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <h2 style={{ color: "#1f2937", fontSize: 14, fontWeight: 800, margin: 0, letterSpacing: -0.2 }}>{g.label}</h2>
-                      {g.meta.descricao && <p style={{ color: "#9ca3af", fontSize: 11, margin: "2px 0 0" }}>{g.meta.descricao}</p>}
+                      {g.meta.descricao && <p style={{ color: "#5b6b80", fontSize: 11, margin: "2px 0 0" }}>{g.meta.descricao}</p>}
                     </div>
                     <span style={{
                       background: `${g.meta.cor}10`,
@@ -865,7 +865,7 @@ export default function EditorProposta() {
               <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
                 <div style={{
                   width: 40, height: 40, borderRadius: 10,
-                  background: dirty ? "linear-gradient(135deg, #f59e0b 0%, #d97706 100%)" : "linear-gradient(135deg, #2563eb 0%, #3b82f6 100%)",
+                  background: dirty ? "linear-gradient(135deg, #f59e0b 0%, #d97706 100%)" : "linear-gradient(135deg, #005ca9 0%, #3a7fc2 100%)",
                   display: "flex", alignItems: "center", justifyContent: "center",
                   fontSize: 20,
                   flexShrink: 0,
@@ -880,11 +880,11 @@ export default function EditorProposta() {
                 </div>
                 <button onClick={salvar} disabled={salvando || loading}
                   style={{
-                    background: salvando ? "#1e40af" : "linear-gradient(135deg, #2563eb 0%, #3b82f6 100%)",
+                    background: salvando ? "#003366" : "#005ca9",
                     color: "white", border: "none", borderRadius: 10,
                     padding: "11px 28px", fontSize: 13, fontWeight: 700,
                     cursor: salvando || loading ? "not-allowed" : "pointer",
-                    boxShadow: "0 4px 12px rgba(37,99,235,0.3)",
+                    boxShadow: "0 4px 12px rgba(0, 92, 169,0.3)",
                     whiteSpace: "nowrap",
                   }}>{salvando ? "⏳ Salvando..." : "💾 Salvar Tudo"}</button>
               </div>
@@ -907,9 +907,9 @@ function Stat({ label, valor, cor }: { label: string; valor: string; cor: string
 
 function CampoCard({ campo, idx, totalCampos, secaoMeta, inputStyle, isMobile, atualizar, mover, remover, adicionarOpcao, atualizarOpcao, removerOpcao, planoAtivo, alternarPlano }: any) {
   const ehFixo = campo.origem === "fixo";
-  const corBadge = ehFixo ? "#2563eb" : "#4f46e5";
-  const bgBadge = ehFixo ? "#eff6ff" : "#eef2ff";
-  const borderBadge = ehFixo ? "#bfdbfe" : "#c7d2fe";
+  const corBadge = ehFixo ? "#005ca9" : "#4f46e5";
+  const bgBadge = ehFixo ? "#eaf2fa" : "#eef2ff";
+  const borderBadge = ehFixo ? "#c5d8ec" : "#c7d2fe";
   const labelBadge = ehFixo ? "🔒 Padrão" : "✨ Personalizado";
   const opacidade = !campo.visivel ? 0.55 : 1;
 
@@ -966,7 +966,7 @@ function CampoCard({ campo, idx, totalCampos, secaoMeta, inputStyle, isMobile, a
             style={{ ...inputStyle, fontSize: 13, fontWeight: 600 }}
           />
           {ehFixo && campo.label !== campo.labelPadrao && (
-            <p style={{ color: "#9ca3af", fontSize: 10, margin: "4px 0 0", fontStyle: "italic" }}>
+            <p style={{ color: "#5b6b80", fontSize: 10, margin: "4px 0 0", fontStyle: "italic" }}>
               Padrão: {campo.labelPadrao} · slug: <code style={{ color: "#6b7280", background: "#f3f4f6", padding: "1px 5px", borderRadius: 4, border: "1px solid #e5e7eb" }}>{campo.slug}</code>
             </p>
           )}
@@ -1012,7 +1012,7 @@ function CampoCard({ campo, idx, totalCampos, secaoMeta, inputStyle, isMobile, a
           title={ehFixo ? "Ocultar campo (não pode ser deletado)" : "Remover campo"}
           style={{
             background: ehFixo ? "#fffbeb" : "#fef2f2",
-            color: ehFixo ? "#f59e0b" : "#dc2626",
+            color: ehFixo ? "#b45309" : "#dc2626",
             border: `1px solid ${ehFixo ? "#fde68a" : "#fecaca"}`,
             borderRadius: 10, padding: "9px 12px", fontSize: 14,
             cursor: "pointer", height: 38, whiteSpace: "nowrap", fontWeight: 600,
@@ -1087,19 +1087,19 @@ function CampoCard({ campo, idx, totalCampos, secaoMeta, inputStyle, isMobile, a
           <input type="checkbox" checked={campo.obrigatorio}
             onChange={(e) => atualizar(idx, { obrigatorio: e.target.checked })}
             style={{ accentColor: "#16a34a", width: 14, height: 14, cursor: "pointer" }} />
-          <span style={{ color: campo.obrigatorio ? "#16a34a" : "#6b7280", fontSize: 11, fontWeight: 600 }}>⭐ Obrigatório</span>
+          <span style={{ color: campo.obrigatorio ? "#15803d" : "#6b7280", fontSize: 11, fontWeight: 600 }}>⭐ Obrigatório</span>
         </label>
 
         <label style={{
           display: "flex", alignItems: "center", gap: 6, cursor: "pointer",
-          background: campo.visivel ? "#eff6ff" : "#f3f4f6",
-          border: `1px solid ${campo.visivel ? "#bfdbfe" : "#e5e7eb"}`,
+          background: campo.visivel ? "#eaf2fa" : "#f3f4f6",
+          border: `1px solid ${campo.visivel ? "#c5d8ec" : "#e5e7eb"}`,
           padding: "5px 11px", borderRadius: 8,
         }}>
           <input type="checkbox" checked={campo.visivel}
             onChange={(e) => atualizar(idx, { visivel: e.target.checked })}
-            style={{ accentColor: campo.visivel ? "#2563eb" : "#9ca3af", width: 14, height: 14, cursor: "pointer" }} />
-          <span style={{ color: campo.visivel ? "#2563eb" : "#6b7280", fontSize: 11, fontWeight: 600 }}>
+            style={{ accentColor: campo.visivel ? "#005ca9" : "#9ca3af", width: 14, height: 14, cursor: "pointer" }} />
+          <span style={{ color: campo.visivel ? "#005ca9" : "#6b7280", fontSize: 11, fontWeight: 600 }}>
             {campo.visivel ? "👁️ Visível" : "🙈 Oculto"}
           </span>
         </label>
@@ -1113,7 +1113,7 @@ function CampoCard({ campo, idx, totalCampos, secaoMeta, inputStyle, isMobile, a
           <input type="checkbox" checked={!!(campo as any).mostrar_na_lista}
             onChange={(e) => atualizar(idx, { mostrar_na_lista: e.target.checked } as any)}
             style={{ accentColor: "#f59e0b", width: 14, height: 14, cursor: "pointer" }} />
-          <span style={{ color: (campo as any).mostrar_na_lista ? "#d97706" : "#6b7280", fontSize: 11, fontWeight: 600 }}>
+          <span style={{ color: (campo as any).mostrar_na_lista ? "#b45309" : "#6b7280", fontSize: 11, fontWeight: 600 }}>
             📊 Tela principal
           </span>
         </label>
@@ -1134,7 +1134,7 @@ function CampoCard({ campo, idx, totalCampos, secaoMeta, inputStyle, isMobile, a
           <p style={{ color: "#6b7280", fontSize: 11, textTransform: "uppercase", letterSpacing: 0.5, margin: "0 0 8px", fontWeight: 700 }}>
             📋 Opções do dropdown
             {ehFixo && (
-              <span style={{ color: "#9ca3af", fontSize: 10, marginLeft: 8, textTransform: "none", fontWeight: 500, fontStyle: "italic" }}>
+              <span style={{ color: "#5b6b80", fontSize: 10, marginLeft: 8, textTransform: "none", fontWeight: 500, fontStyle: "italic" }}>
                 (você pode editar — vai sobrescrever a do sistema)
               </span>
             )}
@@ -1148,13 +1148,13 @@ function CampoCard({ campo, idx, totalCampos, secaoMeta, inputStyle, isMobile, a
                 style={{ ...inputStyle, padding: "6px 12px", fontSize: 12, textDecoration: ativo ? "none" : "line-through", background: ativo ? "#fff" : "#f8fafc" }} />
               {ehPlano && <button type="button" onClick={() => alternarPlano(op)} disabled={!op.trim()}
                 title={ativo ? "Inativar somente para novas vendas" : "Reativar plano"}
-                style={{ minWidth: 88, background: ativo ? "#ecfdf5" : "#f1f5f9", color: ativo ? "#15803d" : "#64748b", border: `1px solid ${ativo ? "#bbf7d0" : "#cbd5e1"}`, borderRadius: 8, padding: "6px 10px", fontSize: 10, cursor: op.trim() ? "pointer" : "not-allowed", fontWeight: 800 }}>{ativo ? "Ativo" : "Inativo"}</button>}
+                style={{ minWidth: 88, background: ativo ? "#ecfdf5" : "#f1f5f9", color: ativo ? "#15803d" : "#5b6b80", border: `1px solid ${ativo ? "#bbf7d0" : "#cbd5e1"}`, borderRadius: 8, padding: "6px 10px", fontSize: 10, cursor: op.trim() ? "pointer" : "not-allowed", fontWeight: 800 }}>{ativo ? "Ativo" : "Inativo"}</button>}
               <button onClick={() => removerOpcao(idx, opIdx)}
                 style={{ background: "#fef2f2", color: "#dc2626", border: "1px solid #fecaca", borderRadius: 8, padding: "6px 12px", fontSize: 12, cursor: "pointer", fontWeight: 600 }}>✕</button>
             </div>;
           })}
           <button onClick={() => adicionarOpcao(idx)}
-            style={{ background: "#eff6ff", color: "#2563eb", border: "1px solid #bfdbfe", borderRadius: 8, padding: "6px 14px", fontSize: 12, cursor: "pointer", fontWeight: 700, marginTop: 4 }}>
+            style={{ background: "#eaf2fa", color: "#005ca9", border: "1px solid #c5d8ec", borderRadius: 8, padding: "6px 14px", fontSize: 12, cursor: "pointer", fontWeight: 700, marginTop: 4 }}>
             ➕ Adicionar opção
           </button>
         </div>

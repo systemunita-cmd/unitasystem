@@ -3,8 +3,8 @@ import { useState, useMemo, useEffect } from "react";
 import { supabase } from "../../../lib/supabase";
 import { baixarPdfHolerites, imprimirPdfHolerites } from "./holeritepdf";
 // 🧑‍💼 RH · Holerites (CONECTADO — 'holerites'; proventos/descontos jsonb [{rotulo,valor}])
-const COR = "#4f46e5";
-const COR_TEXTO = "#4338ca";
+const COR = "#005ca9";
+const COR_TEXTO = "#003366";
 const card = {
   background: "#ffffff",
   borderRadius: 14,
@@ -196,7 +196,7 @@ export function HoleritesSection() {
               width: 48,
               height: 48,
               borderRadius: 14,
-              background: `linear-gradient(135deg, ${COR} 0%, #6366f1 100%)`,
+              background: `linear-gradient(135deg, ${COR} 0%, #3a7fc2 100%)`,
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
@@ -240,7 +240,7 @@ export function HoleritesSection() {
           )}
           {itens.length > 0 && (
             <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-              <button onClick={() => baixarPdfHolerites(itens, `holerites-${comp}.pdf`)} style={{ background: "#ffffff", color: COR_TEXTO, border: "1px solid #c7d2fe", borderRadius: 9, padding: "9px 13px", fontSize: 12, cursor: "pointer", fontWeight: 700 }}>
+              <button onClick={() => baixarPdfHolerites(itens, `holerites-${comp}.pdf`)} style={{ background: "#ffffff", color: COR_TEXTO, border: "1px solid #c5d8ec", borderRadius: 9, padding: "9px 13px", fontSize: 12, cursor: "pointer", fontWeight: 700 }}>
                 Baixar todos em PDF
               </button>
               <button onClick={() => imprimirPdfHolerites(itens)} style={{ background: COR, color: "#ffffff", border: "none", borderRadius: 9, padding: "9px 13px", fontSize: 12, cursor: "pointer", fontWeight: 700 }}>
@@ -286,7 +286,7 @@ export function HoleritesSection() {
                 onClick={gerarHolerites}
                 disabled={gerando}
                 style={{
-                  background: `linear-gradient(135deg, ${COR} 0%, #6366f1 100%)`,
+                  background: COR,
                   color: "white",
                   border: "none",
                   borderRadius: 8,
@@ -315,7 +315,7 @@ export function HoleritesSection() {
             {todos.length === 0 ? "Nenhum holerite gerado ainda." : "Sem holerites nesta competência."}
           </p>
           {todos.length === 0 && (
-            <p style={{ color: "#9ca3af", fontSize: 12, margin: "6px 0 0", lineHeight: 1.5 }}>
+            <p style={{ color: "#5b6b80", fontSize: 12, margin: "6px 0 0", lineHeight: 1.5 }}>
               {compsFolha.length > 0
                 ? 'Use o botão "⚙️ Gerar" lá em cima pra criar os contracheques a partir da folha do mês.'
                 : "Gere uma folha primeiro no módulo Folha de Pagamento — depois volte aqui pra emitir os holerites."}
@@ -364,12 +364,12 @@ export function HoleritesSection() {
                     >
                       <td style={{ padding: "12px 16px" }}>
                         <p style={{ color: "#1f2937", fontSize: 13, fontWeight: 700, margin: 0 }}>{h.nome}</p>
-                        <p style={{ color: "#9ca3af", fontSize: 11, margin: "2px 0 0" }}>{h.cargo}</p>
+                        <p style={{ color: "#5b6b80", fontSize: 11, margin: "2px 0 0" }}>{h.cargo}</p>
                       </td>
                       <td style={{ padding: "12px 16px", color: "#6b7280", fontSize: 12 }}>
                         {h.competencia}
                       </td>
-                      <td style={{ padding: "12px 16px", color: "#16a34a", fontSize: 12 }}>{real(p)}</td>
+                      <td style={{ padding: "12px 16px", color: "#15803d", fontSize: 12 }}>{real(p)}</td>
                       <td style={{ padding: "12px 16px", color: "#dc2626", fontSize: 12 }}>{real(d)}</td>
                       <td style={{ padding: "12px 16px", color: "#1f2937", fontSize: 12, fontWeight: 800 }}>
                         {real(p - d)}
@@ -378,7 +378,7 @@ export function HoleritesSection() {
                         <span
                           style={{
                             background: h.pago ? "#f0fdf4" : "#fffbeb",
-                            color: h.pago ? "#16a34a" : "#f59e0b",
+                            color: h.pago ? "#15803d" : "#b45309",
                             border: `1px solid ${h.pago ? "#bbf7d0" : "#fde68a"}`,
                             fontSize: 11,
                             padding: "3px 10px",
@@ -392,8 +392,8 @@ export function HoleritesSection() {
                       </td>
                       <td style={{ padding: "12px 16px" }}>
                         <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-                          <button onClick={() => setVer(h)} style={{ background: "#eef2ff", color: COR_TEXTO, border: "1px solid #c7d2fe", borderRadius: 8, padding: "6px 10px", fontSize: 11, cursor: "pointer", fontWeight: 700 }}>Ver</button>
-                          <button onClick={() => baixarPdfHolerites([h], `holerite-${h.competencia}-${h.nome.replace(/\s+/g, "-")}.pdf`)} style={{ background: "#f0fdf4", color: "#15803d", border: "1px solid #bbf7d0", borderRadius: 8, padding: "6px 10px", fontSize: 11, cursor: "pointer", fontWeight: 700 }}>PDF</button>
+                          <button onClick={() => setVer(h)} style={{ background: "#eaf2fa", color: COR_TEXTO, border: "1px solid #c5d8ec", borderRadius: 8, padding: "6px 10px", fontSize: 11, cursor: "pointer", fontWeight: 700 }}>Ver</button>
+                          <button onClick={() => baixarPdfHolerites([h], `holerite-${h.competencia}-${h.nome.replace(/\s+/g, "-")}.pdf`)} style={{ background: "#ffffff", color: "#003366", border: "1px solid #cbd5e1", borderRadius: 8, padding: "6px 10px", fontSize: 11, cursor: "pointer", fontWeight: 700 }}>PDF</button>
                           <button onClick={() => imprimirPdfHolerites([h])} style={{ background: "#f8fafc", color: "#334155", border: "1px solid #cbd5e1", borderRadius: 8, padding: "6px 10px", fontSize: 11, cursor: "pointer", fontWeight: 700 }}>Imprimir</button>
                         </div>
                       </td>
@@ -450,7 +450,7 @@ export function HoleritesSection() {
                 </p>
               </div>
               <div style={{ display: "flex", gap: 7, alignItems: "center", flexWrap: "wrap", justifyContent: "flex-end" }}>
-                <button onClick={() => baixarPdfHolerites([ver], `holerite-${ver.competencia}-${ver.nome.replace(/\s+/g, "-")}.pdf`)} style={{ background: "#f0fdf4", color: "#15803d", border: "1px solid #bbf7d0", borderRadius: 8, padding: "7px 10px", fontSize: 11, cursor: "pointer", fontWeight: 700 }}>Baixar PDF</button>
+                <button onClick={() => baixarPdfHolerites([ver], `holerite-${ver.competencia}-${ver.nome.replace(/\s+/g, "-")}.pdf`)} style={{ background: "#ffffff", color: "#003366", border: "1px solid #cbd5e1", borderRadius: 8, padding: "7px 10px", fontSize: 11, cursor: "pointer", fontWeight: 700 }}>Baixar PDF</button>
                 <button onClick={() => imprimirPdfHolerites([ver])} style={{ background: COR, color: "white", border: "none", borderRadius: 8, padding: "7px 10px", fontSize: 11, cursor: "pointer", fontWeight: 700 }}>Imprimir</button>
                 <button onClick={() => setVer(null)} aria-label="Fechar" style={{ background: "#f3f4f6", border: "none", color: "#6b7280", fontSize: 16, cursor: "pointer", width: 32, height: 32, borderRadius: 8 }}>×</button>
               </div>
@@ -458,7 +458,7 @@ export function HoleritesSection() {
             <div style={{ padding: 24, overflowY: "auto" }}>
               <p
                 style={{
-                  color: "#16a34a",
+                  color: "#15803d",
                   fontSize: 12,
                   fontWeight: 800,
                   textTransform: "uppercase",
@@ -478,7 +478,7 @@ export function HoleritesSection() {
                   }}
                 >
                   <span style={{ color: "#4b5563", fontSize: 13 }}>{l.rotulo}</span>
-                  <span style={{ color: "#16a34a", fontSize: 13, fontWeight: 600 }}>{real(l.valor)}</span>
+                  <span style={{ color: "#15803d", fontSize: 13, fontWeight: 600 }}>{real(l.valor)}</span>
                 </div>
               ))}
               <p
@@ -512,7 +512,7 @@ export function HoleritesSection() {
                   justifyContent: "space-between",
                   marginTop: 16,
                   padding: "12px 14px",
-                  background: "#eef2ff",
+                  background: "#eaf2fa",
                   borderRadius: 10,
                 }}
               >

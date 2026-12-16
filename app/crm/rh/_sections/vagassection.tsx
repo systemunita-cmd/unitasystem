@@ -2,8 +2,8 @@
 import { useState, useMemo, useEffect } from "react";
 import { supabase } from "../../../lib/supabase";
 // 🧑‍💼 RH · Vagas (CONECTADO — 'vagas'; abertaEm↔aberta_em; candidatos = contagem em 'candidatos' por vaga)
-const COR = "#4f46e5";
-const COR_TEXTO = "#4338ca";
+const COR = "#005ca9";
+const COR_TEXTO = "#003366";
 const card = {
   background: "#ffffff",
   borderRadius: 14,
@@ -172,7 +172,7 @@ export function VagasSection() {
               width: 48,
               height: 48,
               borderRadius: 14,
-              background: `linear-gradient(135deg, ${COR} 0%, #6366f1 100%)`,
+              background: `linear-gradient(135deg, ${COR} 0%, #3a7fc2 100%)`,
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
@@ -197,7 +197,7 @@ export function VagasSection() {
             setModal(true);
           }}
           style={{
-            background: `linear-gradient(135deg, ${COR} 0%, #6366f1 100%)`,
+            background: COR,
             color: "white",
             border: "none",
             borderRadius: 12,
@@ -215,7 +215,7 @@ export function VagasSection() {
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))", gap: 14 }}>
         {[
           { label: "Vagas abertas", value: String(stats.abertas), cor: "#16a34a", icon: "📢" },
-          { label: "Candidatos", value: String(stats.candidatos), cor: "#6366f1", icon: "👥" },
+          { label: "Candidatos", value: String(stats.candidatos), cor: "#3a7fc2", icon: "👥" },
           { label: "Total de vagas", value: String(stats.total), cor: "#0ea5e9", icon: "📋" },
         ].map((s) => (
           <div key={s.label} style={{ ...card, padding: 16, borderTop: `3px solid ${s.cor}` }}>
@@ -354,13 +354,13 @@ export function VagasSection() {
                 >
                   <span style={{ color: "#6b7280", fontSize: 12 }}>👥 {v.candidatos} candidato(s)</span>
                   <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-                    <span style={{ color: "#9ca3af", fontSize: 11 }}>{dataBR(v.abertaEm)}</span>
+                    <span style={{ color: "#5b6b80", fontSize: 11 }}>{dataBR(v.abertaEm)}</span>
                     <button
                       onClick={() => abrirEditar(v)}
                       style={{
-                        background: "#eef2ff",
-                        color: "#4338ca",
-                        border: "1px solid #c7d2fe",
+                        background: "#eaf2fa",
+                        color: "#003366",
+                        border: "1px solid #c5d8ec",
                         borderRadius: 8,
                         padding: "3px 8px",
                         fontSize: 11,
@@ -531,7 +531,7 @@ export function VagasSection() {
                 onClick={salvar}
                 disabled={salvando}
                 style={{
-                  background: `linear-gradient(135deg, ${COR} 0%, #6366f1 100%)`,
+                  background: COR,
                   color: "white",
                   border: "none",
                   borderRadius: 10,

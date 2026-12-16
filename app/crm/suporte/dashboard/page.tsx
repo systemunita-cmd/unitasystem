@@ -162,7 +162,7 @@ export default function SuporteDashboard() {
     <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-          <div style={{ width: 46, height: 46, borderRadius: 13, background: "linear-gradient(135deg, #0891b2 0%, #06b6d4 100%)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 22, boxShadow: "0 8px 20px rgba(8,145,178,0.25)" }}>
+          <div style={{ width: 46, height: 46, borderRadius: 13, background: "linear-gradient(135deg, #003366 0%, #005ca9 100%)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 22, boxShadow: "0 8px 20px rgba(0,92,169,0.25)" }}>
             <span style={{ filter: "saturate(0) brightness(2)" }}>📊</span>
           </div>
           <div>
@@ -173,7 +173,7 @@ export default function SuporteDashboard() {
           </div>
         </div>
         <button onClick={() => router.push("/crm/suporte")}
-          style={{ background: "#f0fdfa", color: "#0d9488", border: "1px solid #99f6e4", borderRadius: 10, padding: "10px 16px", fontSize: 13, cursor: "pointer", fontWeight: 800 }}>
+          style={{ background: "#ffffff", color: "#003366", border: "1px solid #cbd5e1", borderRadius: 10, padding: "10px 16px", fontSize: 13, cursor: "pointer", fontWeight: 800 }}>
           Voltar ao Suporte
         </button>
       </div>
@@ -182,7 +182,7 @@ export default function SuporteDashboard() {
         <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
           {([["todos", "Todos"], ["hoje", "Hoje"], ["7d", "7 dias"], ["30d", "30 dias"], ["custom", "Personalizado"]] as [typeof range, string][]).map(([k, l]) => (
             <button key={k} onClick={() => aplicarRange(k)}
-              style={{ background: range === k ? "#0891b2" : "#fff", color: range === k ? "#fff" : "#6b7280", border: `1px solid ${range === k ? "#0891b2" : "#e5e7eb"}`, borderRadius: 20, padding: "7px 14px", fontSize: 12, fontWeight: 800, cursor: "pointer", whiteSpace: "nowrap" }}>
+              style={{ background: range === k ? "#005ca9" : "#fff", color: range === k ? "#fff" : "#6b7280", border: `1px solid ${range === k ? "#005ca9" : "#e5e7eb"}`, borderRadius: 20, padding: "7px 14px", fontSize: 12, fontWeight: 800, cursor: "pointer", whiteSpace: "nowrap" }}>
               {l}
             </button>
           ))}
@@ -200,16 +200,16 @@ export default function SuporteDashboard() {
         <>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: 10 }}>
             {[
-              ["Total abertos", metricas.total, "#0891b2", "#ecfeff"],
+              ["Total abertos", metricas.total, "#005ca9", "#eaf2fa"],
               ["Suportes ativos", metricas.ativos, "#d97706", "#fffbeb"],
               ["Abertos", metricas.abertos, "#dc2626", "#fef2f2"],
               ["Pendentes", metricas.pendentes, "#7c3aed", "#f5f3ff"],
               ["Não resolvidos", metricas.naoResolvidos, "#be123c", "#fff1f2"],
               ["Concluidos", metricas.concluidos, "#16a34a", "#f0fdf4"],
-              ["Taxa conclusao", `${metricas.taxaConclusao}%`, "#2563eb", "#eff6ff"],
+              ["Taxa conclusao", `${metricas.taxaConclusao}%`, "#005ca9", "#eaf2fa"],
             ].map(([label, valor, cor, bg]) => (
               <div key={String(label)} style={{ ...card, padding: 14, background: String(bg), borderTop: `3px solid ${cor}` }}>
-                <p style={{ color: "#64748b", fontSize: 10, fontWeight: 900, textTransform: "uppercase", margin: 0 }}>{label}</p>
+                <p style={{ color: "#5b6b80", fontSize: 10, fontWeight: 900, textTransform: "uppercase", margin: 0 }}>{label}</p>
                 <p style={{ color: String(cor), fontSize: 24, fontWeight: 950, margin: "5px 0 0" }}>
                   {typeof valor === "number" ? valor.toLocaleString("pt-BR") : valor}
                 </p>
@@ -227,13 +227,13 @@ export default function SuporteDashboard() {
                   <thead>
                     <tr style={{ background: "#f8fafc" }}>
                       {["Cliente", "Status", "Observacao", "Criado por", "Data"].map(h => (
-                        <th key={h} style={{ textAlign: "left", padding: "10px 12px", color: "#64748b", fontSize: 11, textTransform: "uppercase", borderBottom: "1px solid #e5e7eb" }}>{h}</th>
+                        <th key={h} style={{ textAlign: "left", padding: "10px 12px", color: "#5b6b80", fontSize: 11, textTransform: "uppercase", borderBottom: "1px solid #e5e7eb" }}>{h}</th>
                       ))}
                     </tr>
                   </thead>
                   <tbody>
                     {ultimos.length === 0 ? (
-                      <tr><td colSpan={5} style={{ padding: 28, textAlign: "center", color: "#94a3b8", fontSize: 13 }}>Nenhum chamado no periodo.</td></tr>
+                      <tr><td colSpan={5} style={{ padding: 28, textAlign: "center", color: "#5b6b80", fontSize: 13 }}>Nenhum chamado no periodo.</td></tr>
                     ) : ultimos.map(c => {
                       const p = propostasMap.get(c.proposta_id);
                       const meta = STATUS_META[c.status] || { cor: "#64748b", bg: "#f8fafc", border: "#e2e8f0" };
@@ -241,14 +241,14 @@ export default function SuporteDashboard() {
                         <tr key={c.id} style={{ borderTop: "1px solid #f1f5f9" }}>
                           <td style={{ padding: "10px 12px" }}>
                             <p style={{ margin: 0, color: "#0f172a", fontSize: 12.5, fontWeight: 900 }}>{p?.nome || `Venda #${c.proposta_id}`}</p>
-                            <p style={{ margin: "2px 0 0", color: "#64748b", fontSize: 11 }}>{p?.cpf || ""} {p?.plano ? `· ${p.plano}` : ""}</p>
+                            <p style={{ margin: "2px 0 0", color: "#5b6b80", fontSize: 11 }}>{p?.cpf || ""} {p?.plano ? `· ${p.plano}` : ""}</p>
                           </td>
                           <td style={{ padding: "10px 12px" }}>
                             <span style={{ background: meta.bg, color: meta.cor, border: `1px solid ${meta.border}`, borderRadius: 10, padding: "3px 9px", fontSize: 10.5, fontWeight: 900, whiteSpace: "nowrap" }}>{c.status}</span>
                           </td>
                           <td style={{ padding: "10px 12px", color: "#334155", fontSize: 12, maxWidth: 280 }}>{c.observacoes || "-"}</td>
-                          <td style={{ padding: "10px 12px", color: "#64748b", fontSize: 12 }}>{String(c.criado_por || "").split("@")[0] || "-"}</td>
-                          <td style={{ padding: "10px 12px", color: "#64748b", fontSize: 12, whiteSpace: "nowrap" }}>{fmtData(c.created_at)}</td>
+                          <td style={{ padding: "10px 12px", color: "#5b6b80", fontSize: 12 }}>{String(c.criado_por || "").split("@")[0] || "-"}</td>
+                          <td style={{ padding: "10px 12px", color: "#5b6b80", fontSize: 12, whiteSpace: "nowrap" }}>{fmtData(c.created_at)}</td>
                         </tr>
                       );
                     })}
@@ -261,17 +261,17 @@ export default function SuporteDashboard() {
               <h2 style={{ margin: 0, color: "#1f2937", fontSize: 15, fontWeight: 900 }}>Chamados por status da venda</h2>
               <div style={{ display: "flex", flexDirection: "column", gap: 10, marginTop: 14 }}>
                 {porStatusVenda.length === 0 ? (
-                  <p style={{ color: "#94a3b8", fontSize: 13, margin: 0 }}>Sem dados no periodo.</p>
+                  <p style={{ color: "#5b6b80", fontSize: 13, margin: 0 }}>Sem dados no periodo.</p>
                 ) : porStatusVenda.map(([status, total]) => {
                   const pct = metricas.total > 0 ? Math.round((total / metricas.total) * 100) : 0;
                   return (
                     <div key={status}>
                       <div style={{ display: "flex", justifyContent: "space-between", gap: 8, marginBottom: 4 }}>
                         <span style={{ color: "#334155", fontSize: 12, fontWeight: 800 }}>{status}</span>
-                        <span style={{ color: "#0891b2", fontSize: 12, fontWeight: 900 }}>{total}</span>
+                        <span style={{ color: "#003366", fontSize: 12, fontWeight: 900 }}>{total}</span>
                       </div>
                       <div style={{ height: 8, background: "#f1f5f9", borderRadius: 999, overflow: "hidden" }}>
-                        <div style={{ width: `${pct}%`, height: "100%", background: "#06b6d4", borderRadius: 999 }} />
+                        <div style={{ width: `${pct}%`, height: "100%", background: "#005ca9", borderRadius: 999 }} />
                       </div>
                     </div>
                   );

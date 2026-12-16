@@ -262,7 +262,7 @@ export function ConfigVendasPlanos({ isMobile, cardStyle, IS, podeGerenciar }: P
               Inativar um plano só o tira das propostas novas.
             </p>
           </div>
-          {podeGerenciar && <button onClick={abrirNovo} style={{ ...btn("#ffffff", "linear-gradient(135deg,#2563eb,#3b82f6)"), border: "none", padding: "10px 16px", fontSize: 13 }}>➕ Adicionar plano</button>}
+          {podeGerenciar && <button onClick={abrirNovo} style={{ ...btn("#ffffff", "#005ca9"), border: "none", padding: "10px 16px", fontSize: 13 }}>➕ Adicionar plano</button>}
         </div>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 12 }}>
           <input placeholder="🔍 Buscar plano..." value={busca} onChange={e => setBusca(e.target.value)} style={{ ...IS, maxWidth: 280 }} />
@@ -273,7 +273,7 @@ export function ConfigVendasPlanos({ isMobile, cardStyle, IS, podeGerenciar }: P
           <span style={{ fontSize: 11.5, color: "#6b7280", fontWeight: 700 }}>Categoria:</span>
           {([["todas", "Todas"], ["fibra", "Fibra"], ["combo", "Combo"], ["sem", "Sem categoria"]] as const).map(([k, rot]) => (
             <button key={k} onClick={() => setFiltroCategoria(k)} aria-pressed={filtroCategoria === k}
-              style={{ ...btn(filtroCategoria === k ? "#ffffff" : "#475569", filtroCategoria === k ? "#2563eb" : "#f8fafc"), border: filtroCategoria === k ? "none" : "1px solid #e2e8f0" }}>{rot}</button>
+              style={{ ...btn(filtroCategoria === k ? "#ffffff" : "#475569", filtroCategoria === k ? "#005ca9" : "#f8fafc"), border: filtroCategoria === k ? "none" : "1px solid #e2e8f0" }}>{rot}</button>
           ))}
           {podeGerenciar && semCategoria.length > 0 && (
             <button onClick={aplicarSugestao} disabled={classificando} style={{ ...btn("#7c3aed", "#f5f3ff"), marginLeft: 6 }}>
@@ -323,7 +323,7 @@ export function ConfigVendasPlanos({ isMobile, cardStyle, IS, podeGerenciar }: P
                       <td style={{ ...td, color: "#6b7280", fontSize: 11.5 }}>{l.atual ? <>{dataHora(l.atual.vigente_desde)}{l.atual.criado_por && l.atual.origem !== "carga_inicial" ? <><br />por {l.atual.criado_por}</> : null}</> : "—"}</td>
                       <td style={{ ...td, textAlign: "right" }}>
                         <div style={{ display: "flex", gap: 6, justifyContent: "flex-end", flexWrap: "wrap" }}>
-                          {podeGerenciar && <button onClick={() => abrirAlterar(l)} style={btn("#2563eb", "#eff6ff")}>✏️ Alterar valores</button>}
+                          {podeGerenciar && <button onClick={() => abrirAlterar(l)} style={btn("#005ca9", "#eaf2fa")}>✏️ Alterar valores</button>}
                           <button onClick={() => setHistoricoAberto(aberto ? null : l.chave)} style={btn("#475569", "#f8fafc")}>🕘 Histórico ({l.historico.length})</button>
                           {podeGerenciar && l.noCatalogo && <button onClick={() => alternarAtivo(l)} style={l.ativo ? btn("#b45309", "#fffbeb") : btn("#15803d", "#f0fdf4")}>{l.ativo ? "Inativar" : "Reativar"}</button>}
                         </div>
@@ -391,7 +391,7 @@ export function ConfigVendasPlanos({ isMobile, cardStyle, IS, podeGerenciar }: P
             <div style={{ display: "flex", gap: 8, justifyContent: "flex-end", marginTop: 6 }}>
               <button disabled={salvando} onClick={() => setEditando(null)} style={btn("#475569", "#f8fafc")}>Cancelar</button>
               {!confirmando
-                ? <button disabled={salvando} onClick={() => { const p = validar(); if (p) { setAviso(p); return; } setAviso(null); setConfirmando(true); }} style={{ ...btn("#ffffff", "#2563eb"), border: "none" }}>Continuar</button>
+                ? <button disabled={salvando} onClick={() => { const p = validar(); if (p) { setAviso(p); return; } setAviso(null); setConfirmando(true); }} style={{ ...btn("#ffffff", "#005ca9"), border: "none" }}>Continuar</button>
                 : <button disabled={salvando} onClick={salvar} style={{ ...btn("#ffffff", "#16a34a"), border: "none" }}>{salvando ? "Salvando..." : "Confirmar e salvar"}</button>}
             </div>
           </div>

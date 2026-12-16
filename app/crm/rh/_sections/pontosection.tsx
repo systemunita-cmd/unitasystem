@@ -10,8 +10,8 @@ import { useTemPermissao } from "../../../hooks/useTemPermissao";
 // tipo e link 📍 pro mapa de onde a pessoa bateu. Calcula horas por dia.
 // ═══════════════════════════════════════════════════════════════════════
 
-const COR = "#4f46e5";
-const COR_TEXTO = "#4338ca";
+const COR = "#005ca9";
+const COR_TEXTO = "#003366";
 const card = {
   background: "#ffffff",
   borderRadius: 14,
@@ -75,7 +75,7 @@ const AUSENCIA_COR: Record<string, { cor: string; bg: string }> = {
   "Atestado Médico":          { cor: "#7c3aed", bg: "#ede9fe" },
   "Comparecimento Médico":    { cor: "#6d28d9", bg: "#f3e8ff" },
   "Licença Maternidade":      { cor: "#be185d", bg: "#fce7f3" },
-  "Licença Paternidade":      { cor: "#1d4ed8", bg: "#dbeafe" },
+  "Licença Paternidade":      { cor: "#004a8c", bg: "#dce8f5" },
   "Licença Casamento":        { cor: "#be123c", bg: "#ffe4e6" },
   "Licença Falecimento":      { cor: "#334155", bg: "#e2e8f0" },
   "Suspensão Disciplinar":    { cor: "#b91c1c", bg: "#fee2e2" },
@@ -84,7 +84,7 @@ const AUSENCIA_COR: Record<string, { cor: string; bg: string }> = {
   "Afastamento INSS":         { cor: "#075985", bg: "#e0f2fe" },
   "Acidente de Trabalho":     { cor: "#c2410c", bg: "#ffedd5" },
   "Treinamento Externo":      { cor: "#0f766e", bg: "#ccfbf1" },
-  "Convocação Judicial":      { cor: "#4f46e5", bg: "#e0e7ff" },
+  "Convocação Judicial":      { cor: "#005ca9", bg: "#dce8f5" },
   "Doação de Sangue":         { cor: "#be123c", bg: "#ffe4e6" },
   "Viagem a Trabalho":        { cor: "#0369a1", bg: "#e0f2fe" },
 };
@@ -457,7 +457,7 @@ export function PontoSection() {
         : ehFalta ? "FALTA" : fmtSaldo(saldo);
       const saldoCor = ausenciaDoDia ? "color:#b45309;font-weight:700;"
         : ehFalta ? "color:#dc2626;font-weight:700;"
-        : saldo < 0 ? "color:#dc2626;" : saldo > 0 ? "color:#16a34a;" : "color:#6b7280;";
+        : saldo < 0 ? "color:#dc2626;" : saldo > 0 ? "color:#15803d;" : "color:#6b7280;";
 
       linhas.push(`<tr style="${corLinha}">
         <td style="padding:5px 8px;border:1px solid #e5e7eb;white-space:nowrap;">${dia}/${String(mm).padStart(2,"0")} <span style="color:#9ca3af;text-transform:capitalize;">${escapeHtml(nomeDow.replace(".",""))}</span></td>
@@ -481,7 +481,7 @@ export function PontoSection() {
         h1 { font-size: 18px; margin: 0; }
         .sub { color: #6b7280; font-size: 12px; margin: 2px 0 0; }
         table { border-collapse: collapse; width: 100%; font-size: 11px; margin-top: 14px; }
-        th { background: #4f46e5; color: #fff; padding: 6px 8px; border: 1px solid #4f46e5; font-size: 10px; text-transform: uppercase; letter-spacing: 0.3px; }
+        th { background: #005ca9; color: #fff; padding: 6px 8px; border: 1px solid #005ca9; font-size: 10px; text-transform: uppercase; letter-spacing: 0.3px; }
         .resumo { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
         .box { border: 1px solid #e5e7eb; border-radius: 8px; padding: 10px 14px; min-width: 120px; }
         .box .v { font-size: 18px; font-weight: 800; }
@@ -490,7 +490,7 @@ export function PontoSection() {
         .assin div { flex: 1; border-top: 1px solid #1f2937; padding-top: 6px; text-align: center; font-size: 11px; color: #374151; }
         @media print { body { margin: 12mm; } .noprint { display: none; } }
       </style></head><body>
-      <div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #4f46e5;padding-bottom:10px;">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #005ca9;padding-bottom:10px;">
         <div>
           <h1>Folha de Ponto</h1>
           <p class="sub">Grupo Unita · UnitaSystem</p>
@@ -516,10 +516,10 @@ export function PontoSection() {
       <div class="resumo">
         <div class="box"><div class="v">${fmtHoras(totalTrab)}</div><div class="l">Total trabalhado</div></div>
         <div class="box"><div class="v">${fmtHoras(totalPrev)}</div><div class="l">Total previsto</div></div>
-        <div class="box"><div class="v" style="color:#16a34a;">${fmtHoras(totalExtra)}</div><div class="l">Crédito no banco</div></div>
+        <div class="box"><div class="v" style="color:#15803d;">${fmtHoras(totalExtra)}</div><div class="l">Crédito no banco</div></div>
         <div class="box"><div class="v" style="color:#dc2626;">${fmtHoras(totalDebito)}</div><div class="l">Débito no banco</div></div>
         <div class="box"><div class="v" style="color:#dc2626;">${faltas}</div><div class="l">Faltas</div></div>
-        <div class="box"><div class="v" style="${saldoFinal < 0 ? "color:#dc2626;" : "color:#16a34a;"}">${fmtSaldo(saldoFinal)}</div><div class="l">Saldo do banco</div></div>
+        <div class="box"><div class="v" style="${saldoFinal < 0 ? "color:#dc2626;" : "color:#15803d;"}">${fmtSaldo(saldoFinal)}</div><div class="l">Saldo do banco</div></div>
       </div>
       <div class="assin">
         <div>Assinatura do funcionário</div>
@@ -527,7 +527,7 @@ export function PontoSection() {
       </div>
       <p class="sub" style="margin-top:20px;font-size:9px;color:#9ca3af;">Documento gerado em ${new Date().toLocaleString("pt-BR")} · Dias futuros não entram no débito e o dia atual é calculado somente até o horário transcorrido. Jornada base: 8h seg–sex, 4h sáb. Conferir antes de assinar.</p>
       <div class="noprint" style="margin-top:24px;text-align:center;">
-        <button onclick="window.print()" style="background:#4f46e5;color:#fff;border:none;border-radius:8px;padding:12px 28px;font-size:14px;font-weight:700;cursor:pointer;">🖨️ Imprimir / Salvar PDF</button>
+        <button onclick="window.print()" style="background:#005ca9;color:#fff;border:none;border-radius:8px;padding:12px 28px;font-size:14px;font-weight:700;cursor:pointer;">🖨️ Imprimir / Salvar PDF</button>
       </div>
     </body></html>`);
     win.document.close();
@@ -560,7 +560,7 @@ export function PontoSection() {
               width: 48,
               height: 48,
               borderRadius: 14,
-              background: `linear-gradient(135deg, ${COR} 0%, #6366f1 100%)`,
+              background: `linear-gradient(135deg, ${COR} 0%, #3a7fc2 100%)`,
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
@@ -599,7 +599,7 @@ export function PontoSection() {
       {/* STATS */}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 14 }}>
         {[
-          { label: "Funcionários", value: String(stats.pessoas), cor: "#6366f1", icon: "👥" },
+          { label: "Funcionários", value: String(stats.pessoas), cor: "#3a7fc2", icon: "👥" },
           { label: "Batidas no mês", value: String(stats.batidas), cor: "#0ea5e9", icon: "🕐" },
           { label: "Horas trabalhadas", value: fmtHoras(stats.horas), cor: "#16a34a", icon: "⏱️" },
         ].map((s) => (
@@ -670,7 +670,7 @@ export function PontoSection() {
                         width: 38,
                         height: 38,
                         borderRadius: "50%",
-                        background: `linear-gradient(135deg, ${COR} 0%, #6366f1 100%)`,
+                        background: `linear-gradient(135deg, ${COR} 0%, #3a7fc2 100%)`,
                         display: "flex",
                         alignItems: "center",
                         justifyContent: "center",
@@ -685,27 +685,27 @@ export function PontoSection() {
                       <p style={{ color: "#1f2937", fontSize: 14, fontWeight: 700, margin: 0 }}>
                         {f.funcionario}
                       </p>
-                      <p style={{ color: "#9ca3af", fontSize: 11, margin: "2px 0 0" }}>
+                      <p style={{ color: "#5b6b80", fontSize: 11, margin: "2px 0 0" }}>
                         {f.cargo} · {f.dias.length} dia(s) com registro
                       </p>
                     </div>
                   </div>
                   <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-                    <span style={{ color: "#16a34a", fontSize: 16, fontWeight: 800 }}>
+                    <span style={{ color: "#15803d", fontSize: 16, fontWeight: 800 }}>
                       {fmtHoras(f.totalHoras)}
                     </span>
                     <button
                       onClick={(e) => { e.stopPropagation(); gerarFolhaPonto(f); }}
                       title="Gerar folha de ponto pra assinatura (PDF)"
                       style={{
-                        background: "#eef2ff", color: "#4338ca", border: "1px solid #c7d2fe",
+                        background: "#eaf2fa", color: "#003366", border: "1px solid #c5d8ec",
                         borderRadius: 8, padding: "6px 12px", fontSize: 12, fontWeight: 700,
                         cursor: "pointer", whiteSpace: "nowrap",
                       }}
                     >
                       🖨️ Folha
                     </button>
-                    <span style={{ color: "#9ca3af", fontSize: 14 }}>{exp ? "▲" : "▼"}</span>
+                    <span style={{ color: "#5b6b80", fontSize: 14 }}>{exp ? "▲" : "▼"}</span>
                   </div>
                 </div>
 
@@ -724,19 +724,19 @@ export function PontoSection() {
                         >
                           <span style={{ color: "#374151", fontSize: 13, fontWeight: 700 }}>📅 {d.dia}</span>
                           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                            <span style={{ color: "#16a34a", fontSize: 12, fontWeight: 700 }}>
+                            <span style={{ color: "#15803d", fontSize: 12, fontWeight: 700 }}>
                               {fmtHoras(d.horas)} trabalhadas
                             </span>
                             {podeEditar && (
                               <>
                                 <button onClick={() => abrirNovo(f.funcionario, f.cargo, d.dia)}
                                   title="Adicionar batida neste dia"
-                                  style={{ background: "#eef2ff", color: "#4338ca", border: "1px solid #c7d2fe", borderRadius: 8, padding: "3px 9px", fontSize: 11, fontWeight: 700, cursor: "pointer", whiteSpace: "nowrap" }}>
+                                  style={{ background: "#eaf2fa", color: "#003366", border: "1px solid #c5d8ec", borderRadius: 8, padding: "3px 9px", fontSize: 11, fontWeight: 700, cursor: "pointer", whiteSpace: "nowrap" }}>
                                   + batida
                                 </button>
                                 <button onClick={() => abrirAusencia(f.funcionario, f.cargo, d.dia)}
                                   title="Lançar folga, falta ou atestado neste dia"
-                                  style={{ background: "#fff7ed", color: "#c2410c", border: "1px solid #fed7aa", borderRadius: 8, padding: "3px 9px", fontSize: 11, fontWeight: 700, cursor: "pointer", whiteSpace: "nowrap" }}>
+                                  style={{ background: "#ffffff", color: "#003366", border: "1px solid #cbd5e1", borderRadius: 8, padding: "3px 9px", fontSize: 11, fontWeight: 700, cursor: "pointer", whiteSpace: "nowrap" }}>
                                   + ausência
                                 </button>
                               </>
@@ -793,7 +793,7 @@ export function PontoSection() {
                                     <p style={{ color: "#1f2937", fontSize: 13, fontWeight: 700, margin: 0 }}>
                                       {horaFmt(b.data_hora)}
                                     </p>
-                                    <p style={{ color: "#9ca3af", fontSize: 10, margin: 0 }}>{b.tipo}</p>
+                                    <p style={{ color: "#5b6b80", fontSize: 10, margin: 0 }}>{b.tipo}</p>
                                   </div>
                                   {mapsUrl ? (
                                     <a
@@ -897,7 +897,7 @@ export function PontoSection() {
                 Cancelar
               </button>
               <button onClick={salvarEdit} disabled={salvandoEdit}
-                style={{ background: salvandoEdit ? "#a5b4fc" : COR, color: "#fff", border: "none", borderRadius: 10, padding: "10px 18px", fontSize: 13, fontWeight: 800, cursor: salvandoEdit ? "wait" : "pointer" }}>
+                style={{ background: salvandoEdit ? "#94a3b8" : COR, color: "#fff", border: "none", borderRadius: 10, padding: "10px 18px", fontSize: 13, fontWeight: 800, cursor: salvandoEdit ? "wait" : "pointer" }}>
                 {salvandoEdit ? "Salvando..." : "Salvar"}
               </button>
             </div>
@@ -944,7 +944,7 @@ export function PontoSection() {
                   📍 Ver no mapa onde bateu
                 </a>
               ) : (
-                <span style={{ color: "#9ca3af", fontSize: 13 }}>Sem localização</span>
+                <span style={{ color: "#5b6b80", fontSize: 13 }}>Sem localização</span>
               )}
               <button
                 onClick={() => setFotoModal(null)}

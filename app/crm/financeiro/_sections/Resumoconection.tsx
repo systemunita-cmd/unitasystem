@@ -7,8 +7,8 @@ import { supabase } from "../../../lib/supabase";
 // entra das operadoras × sai (despesas, incluindo folha) = resultado.
 // ═══════════════════════════════════════════════════════════════════════
 
-const COR = "#5b8f74";
-const COR_TEXTO = "#365f4b";
+const COR = "#005ca9";
+const COR_TEXTO = "#003366";
 const card = {
   background: "#ffffff",
   borderRadius: 14,
@@ -127,7 +127,7 @@ export function ResumoSection() {
             width: 48,
             height: 48,
             borderRadius: 14,
-            background: `linear-gradient(135deg, ${COR} 0%, #7fb095 100%)`,
+            background: `linear-gradient(135deg, ${COR} 0%, #3a7fc2 100%)`,
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
@@ -175,7 +175,7 @@ export function ResumoSection() {
             </p>
             <p
               style={{
-                color: m.resultado >= 0 ? "#16a34a" : "#dc2626",
+                color: m.resultado >= 0 ? "#15803d" : "#dc2626",
                 fontSize: 34,
                 fontWeight: 800,
                 margin: "6px 0 0",
@@ -184,9 +184,9 @@ export function ResumoSection() {
             >
               {real(m.resultado)}
             </p>
-            <p style={{ color: "#9ca3af", fontSize: 12, margin: "6px 0 0" }}>
+            <p style={{ color: "#5b6b80", fontSize: 12, margin: "6px 0 0" }}>
               Saldo previsto (com o que está em aberto):{" "}
-              <b style={{ color: m.previsto >= 0 ? "#16a34a" : "#dc2626" }}>{real(m.previsto)}</b>
+              <b style={{ color: m.previsto >= 0 ? "#15803d" : "#dc2626" }}>{real(m.previsto)}</b>
             </p>
           </div>
 
@@ -292,7 +292,7 @@ export function ResumoSection() {
                 <span
                   style={{
                     background: "#f0fdf4",
-                    color: "#16a34a",
+                    color: "#15803d",
                     border: "1px solid #bbf7d0",
                     padding: "5px 12px",
                     borderRadius: 10,
@@ -306,9 +306,9 @@ export function ResumoSection() {
               ) : (
                 <span
                   style={{
-                    background: "#f3f8f5",
+                    background: "#f3f7fc",
                     color: COR_TEXTO,
-                    border: "1px solid #bfd9ca",
+                    border: "1px solid #c5d8ec",
                     padding: "5px 12px",
                     borderRadius: 10,
                     fontSize: 11,
@@ -328,7 +328,7 @@ export function ResumoSection() {
               Saídas por tipo
             </h3>
             {m.despesasCat.length === 0 ? (
-              <p style={{ color: "#9ca3af", fontSize: 13, textAlign: "center", padding: "12px 0" }}>
+              <p style={{ color: "#5b6b80", fontSize: 13, textAlign: "center", padding: "12px 0" }}>
                 Nenhuma despesa lançada ainda.
               </p>
             ) : (
@@ -342,7 +342,7 @@ export function ResumoSection() {
                       <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 4 }}>
                         <span style={{ color: "#4b5563", fontSize: 13, fontWeight: 600 }}>{d.cat}</span>
                         <span style={{ color: "#1f2937", fontSize: 13, fontWeight: 700 }}>
-                          {real(d.valor)} <span style={{ color: "#9ca3af", fontWeight: 400 }}>({pct}%)</span>
+                          {real(d.valor)} <span style={{ color: "#5b6b80", fontWeight: 400 }}>({pct}%)</span>
                         </span>
                       </div>
                       <div style={{ height: 8, background: "#f1f5f9", borderRadius: 6, overflow: "hidden" }}>
@@ -399,7 +399,7 @@ export function ResumoSection() {
             style={{
               background: "transparent",
               border: "none",
-              color: "#9ca3af",
+              color: "#5b6b80",
               fontSize: 16,
               cursor: "pointer",
               flexShrink: 0,

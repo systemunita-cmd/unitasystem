@@ -11,7 +11,7 @@ import { supabase } from "../../../lib/supabase";
 // como AJUSTE somado ao saldo (abono, extra aprovada à parte, etc.).
 // ═══════════════════════════════════════════════════════════════════════
 
-const COR = "#4f46e5";
+const COR = "#005ca9";
 const card = {
   background: "#ffffff",
   borderRadius: 14,
@@ -175,7 +175,7 @@ export function BancoHorasSection() {
               width: 48,
               height: 48,
               borderRadius: 14,
-              background: `linear-gradient(135deg, ${COR} 0%, #6366f1 100%)`,
+              background: `linear-gradient(135deg, ${COR} 0%, #3a7fc2 100%)`,
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
@@ -195,7 +195,7 @@ export function BancoHorasSection() {
           </div>
         </div>
         <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
-          <span style={{ color: "#64748b", fontSize: 11, fontWeight: 700 }}>
+          <span style={{ color: "#5b6b80", fontSize: 11, fontWeight: 700 }}>
             Jornada individual do cadastro do funcionário
           </span>
           <input
@@ -219,7 +219,7 @@ export function BancoHorasSection() {
               setModal(true);
             }}
             style={{
-              background: `linear-gradient(135deg, ${COR} 0%, #6366f1 100%)`,
+              background: COR,
               color: "white",
               border: "none",
               borderRadius: 12,
@@ -243,7 +243,7 @@ export function BancoHorasSection() {
       {/* STATS */}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 14 }}>
         {[
-          { label: "Colaboradores", value: String(saldos.length), cor: "#6366f1", icon: "👥" },
+          { label: "Colaboradores", value: String(saldos.length), cor: "#3a7fc2", icon: "👥" },
           { label: "Saldo positivo", value: hh(totalPos), cor: "#16a34a", icon: "➕" },
           { label: "Saldo negativo", value: hh(totalNeg), cor: "#dc2626", icon: "➖" },
         ].map((s) => (
@@ -292,7 +292,7 @@ export function BancoHorasSection() {
           <p style={{ color: "#6b7280", fontSize: 13, margin: "0 0 4px" }}>
             Nenhuma batida de ponto neste mês ainda.
           </p>
-          <p style={{ color: "#9ca3af", fontSize: 12, margin: 0 }}>
+          <p style={{ color: "#5b6b80", fontSize: 12, margin: 0 }}>
             Assim que os funcionários baterem o ponto, o saldo aparece aqui automaticamente.
           </p>
         </div>
@@ -318,7 +318,7 @@ export function BancoHorasSection() {
                         width: 38,
                         height: 38,
                         borderRadius: "50%",
-                        background: `linear-gradient(135deg, ${COR} 0%, #6366f1 100%)`,
+                        background: `linear-gradient(135deg, ${COR} 0%, #3a7fc2 100%)`,
                         display: "flex",
                         alignItems: "center",
                         justifyContent: "center",
@@ -333,7 +333,7 @@ export function BancoHorasSection() {
                       <p style={{ color: "#1f2937", fontSize: 14, fontWeight: 700, margin: 0 }}>
                         {s.funcionario}
                       </p>
-                      <p style={{ color: "#9ca3af", fontSize: 11, margin: "2px 0 0" }}>
+                      <p style={{ color: "#5b6b80", fontSize: 11, margin: "2px 0 0" }}>
                         {s.horasTrab.toFixed(1)}h trabalhadas de {s.horasEsper.toFixed(1)}h - {s.faltas} falta(s) integral(is){s.incompletas.length ? ` - ${s.incompletas.length} batida(s) incompleta(s)` : ""}
                       </p>
                     </div>
@@ -341,14 +341,14 @@ export function BancoHorasSection() {
                   <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
                     <span
                       style={{
-                        color: s.saldoFinal >= 0 ? "#16a34a" : "#dc2626",
+                        color: s.saldoFinal >= 0 ? "#15803d" : "#dc2626",
                         fontSize: 18,
                         fontWeight: 800,
                       }}
                     >
                       {hh(s.saldoFinal)}
                     </span>
-                    <span style={{ color: "#9ca3af", fontSize: 14 }}>{exp ? "▲" : "▼"}</span>
+                    <span style={{ color: "#5b6b80", fontSize: 14 }}>{exp ? "▲" : "▼"}</span>
                   </div>
                 </div>
 
@@ -386,7 +386,7 @@ export function BancoHorasSection() {
                       <>
                         <p
                           style={{
-                            color: "#9ca3af",
+                            color: "#5b6b80",
                             fontSize: 10,
                             fontWeight: 700,
                             textTransform: "uppercase",
@@ -412,7 +412,7 @@ export function BancoHorasSection() {
                             </span>
                             <span
                               style={{
-                                color: d.saldo >= 0 ? "#16a34a" : "#dc2626",
+                                color: d.saldo >= 0 ? "#15803d" : "#dc2626",
                                 fontSize: 12,
                                 fontWeight: 700,
                               }}
@@ -429,7 +429,7 @@ export function BancoHorasSection() {
                       <>
                         <p
                           style={{
-                            color: "#9ca3af",
+                            color: "#5b6b80",
                             fontSize: 10,
                             fontWeight: 700,
                             textTransform: "uppercase",
@@ -452,12 +452,12 @@ export function BancoHorasSection() {
                           >
                             <span style={{ color: "#4b5563", fontSize: 12 }}>
                               {l.descricao || "Ajuste"}{" "}
-                              {l.data && <span style={{ color: "#9ca3af" }}>· {dataBR(l.data)}</span>}
+                              {l.data && <span style={{ color: "#5b6b80" }}>· {dataBR(l.data)}</span>}
                             </span>
                             <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                               <span
                                 style={{
-                                  color: l.horas >= 0 ? "#16a34a" : "#dc2626",
+                                  color: l.horas >= 0 ? "#15803d" : "#dc2626",
                                   fontSize: 12,
                                   fontWeight: 700,
                                 }}
@@ -604,7 +604,7 @@ export function BancoHorasSection() {
                 onClick={salvar}
                 disabled={salvando}
                 style={{
-                  background: `linear-gradient(135deg, ${COR} 0%, #6366f1 100%)`,
+                  background: COR,
                   color: "white",
                   border: "none",
                   borderRadius: 10,
@@ -637,7 +637,7 @@ function Pill({ label, valor, cor, forte }: { label: string; valor: string; cor:
     >
       <p
         style={{
-          color: "#9ca3af",
+          color: "#5b6b80",
           fontSize: 9,
           margin: 0,
           textTransform: "uppercase",

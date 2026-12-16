@@ -8,6 +8,7 @@ import { usePermissao } from "../hooks/usePermissao";
 import BaterPontoPage from "./ponto/page";
 import { EVENTO_ENTRADA_REGISTRADA } from "../lib/ponto_eventos";
 import { ehGrupoVendedor } from "../lib/inicio_por_cargo";
+import { IconeNav, type NomeIcone } from "../components/IconeNav";
 
 // ═══════════════════════════════════════════════════════════════════════
 // CRM LAYOUT — Grupo Unita (single-tenant)
@@ -218,13 +219,13 @@ export default function CRMLayout({ children }: { children: React.ReactNode }) {
   // 🏠 "Início" (tela do vendedor): vendedores (e o super admin, para conferir)
   const veInicio = podeVerCRM && (perm.superAdmin || ehGrupoVendedor(perm.grupoNome));
   const menuItems = [
-    ...(veInicio ? [{ path: "/crm/inicio", icon: "🏠", label: "Início" }] : []),
-    ...(podeVerCRM ? [{ path: "/crm/dashboard", icon: "📊", label: "Visão Geral" }] : []),
+    ...(veInicio ? [{ path: "/crm/inicio", icon: "inicio" as NomeIcone, label: "Início" }] : []),
+    ...(podeVerCRM ? [{ path: "/crm/dashboard", icon: "visao" as NomeIcone, label: "Visão Geral" }] : []),
   ];
   const crmSubItens = [
-    { path: "/crm/funil", icon: "🎯", label: "Funil de Vendas" },
-    { path: "/crm/vendas", icon: "💰", label: "Vendas" },
-    { path: "/crm/contatos", icon: "👥", label: "Contatos" },
+    { path: "/crm/funil", icon: "funil" as NomeIcone, label: "Funil de Vendas" },
+    { path: "/crm/vendas", icon: "vendas" as NomeIcone, label: "Vendas" },
+    { path: "/crm/contatos", icon: "contatos" as NomeIcone, label: "Contatos" },
   ];
   const naCRM = crmSubItens.some((i) => pathname?.startsWith(i.path));
 
@@ -234,8 +235,8 @@ export default function CRMLayout({ children }: { children: React.ReactNode }) {
   //    A planilha é aberta pelo botão "Atualizar planilha" dentro das telas.
   const cobrancaVeTudo = perm.superAdmin || perm.grupoNome === "Administração Geral";
   const cobrancaSubItens = [
-    { path: "/crm/cobranca/dashboard", icon: "📊", label: "Dashboard", slug: "cobranca_dashboard.acessar" },
-    { path: "/crm/cobranca/negociacoes", icon: "🤝", label: "Negociações", slug: "cobranca_negociacoes.acessar" },
+    { path: "/crm/cobranca/dashboard", icon: "dashboard" as NomeIcone, label: "Dashboard", slug: "cobranca_dashboard.acessar" },
+    { path: "/crm/cobranca/negociacoes", icon: "negociacoes" as NomeIcone, label: "Negociações", slug: "cobranca_negociacoes.acessar" },
   ].filter((i) => cobrancaVeTudo || perm.escopo(i.slug as any) !== "none");
 
   // 🛡️ Label/ícone: prioriza o NOME DO GRUPO. Fallback pro role legado.
@@ -243,7 +244,6 @@ export default function CRMLayout({ children }: { children: React.ReactNode }) {
     perm.grupoNome ||
     (role === "admin" ? "Administrador" : role === "supervisor" ? "Supervisor" : "Atendente");
 
-  const roleIcon = grupoIcone || (role === "admin" ? "👑" : role === "supervisor" ? "🔍" : "👤");
 
   // Avatar = inicial do email
   const inicial = (userNome || userEmail || "?").charAt(0).toUpperCase();
@@ -252,16 +252,16 @@ export default function CRMLayout({ children }: { children: React.ReactNode }) {
   if (pontoLiberado === false) {
     return (
       <AuthGuard>
-        <div style={{ position: "fixed", inset: 0, background: "#f8fafc", overflowY: "auto", fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" }}>
+        <div style={{ position: "fixed", inset: 0, background: "var(--u-fundo)", overflowY: "auto", fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" }}>
           <div style={{ maxWidth: 760, margin: "0 auto", padding: "20px 16px 32px" }}>
-            <div style={{ background: "linear-gradient(135deg, #4f46e5 0%, #6366f1 100%)", borderRadius: 12, padding: "14px 20px", color: "#fff", marginBottom: 18, boxShadow: "0 6px 18px rgba(79,70,229,0.3)", display: "flex", alignItems: "center", gap: 12, justifyContent: "center", textAlign: "center", flexWrap: "wrap" }}>
+            <div style={{ background: "linear-gradient(135deg, var(--u-marca-profunda) 0%, var(--u-marca) 100%)", borderRadius: 12, padding: "14px 20px", color: "#fff", marginBottom: 18, boxShadow: "0 6px 18px rgba(0,37,77,0.22)", display: "flex", alignItems: "center", gap: 12, justifyContent: "center", textAlign: "center", flexWrap: "wrap" }}>
               <span style={{ fontSize: 22 }}>🔒</span>
               <span style={{ fontSize: 14, fontWeight: 700 }}>Bata o ponto (entrada) para liberar o sistema.</span>
             </div>
             <BaterPontoPage />
             <div style={{ textAlign: "center", marginTop: 20, display: "flex", gap: 10, justifyContent: "center", flexWrap: "wrap" }}>
               <button onClick={() => { setPontoLiberado(null); }}
-                style={{ background: "#4f46e5", color: "#fff", border: "none", borderRadius: 10, padding: "12px 24px", fontSize: 14, fontWeight: 700, cursor: "pointer" }}>
+                style={{ background: "var(--u-acao)", color: "#fff", border: "none", borderRadius: 10, padding: "12px 24px", fontSize: 14, fontWeight: 700, cursor: "pointer" }}>
                 ✅ Já bati — atualizar e liberar
               </button>
               <button onClick={signOut}
@@ -290,7 +290,7 @@ export default function CRMLayout({ children }: { children: React.ReactNode }) {
           paddingTop: isMobile ? 56 : 0,
           boxSizing: "border-box",
           fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
-          background: "#f8fafc",
+          background: "var(--u-fundo)",
         }}
       >
         {/* 📱 barra do topo no celular: fundo para o ☰ e o "Seções" (que continuam fixos por cima dela) */}
@@ -301,8 +301,8 @@ export default function CRMLayout({ children }: { children: React.ReactNode }) {
         {/* Estilos globais para hover/transições */}
         <style>{`
           @keyframes glow {
-            0%, 100% { box-shadow: 0 6px 16px rgba(37, 99, 235, 0.35), 0 0 0 1px rgba(37, 99, 235, 0.2), inset 0 1px 0 rgba(255,255,255,0.25); }
-            50% { box-shadow: 0 6px 18px rgba(37, 99, 235, 0.45), 0 0 0 1px rgba(37, 99, 235, 0.25), inset 0 1px 0 rgba(255,255,255,0.25); }
+            0%, 100% { box-shadow: 0 6px 16px rgba(0, 92, 169, 0.35), 0 0 0 1px rgba(0, 92, 169, 0.2), inset 0 1px 0 rgba(255,255,255,0.25); }
+            50% { box-shadow: 0 6px 18px rgba(0, 92, 169, 0.45), 0 0 0 1px rgba(0, 92, 169, 0.25), inset 0 1px 0 rgba(255,255,255,0.25); }
           }
           .menu-item {
             display: flex;
@@ -327,15 +327,15 @@ export default function CRMLayout({ children }: { children: React.ReactNode }) {
             color: #0f172a;
           }
           .menu-item.active {
-            background: #eff6ff;
-            border-left-color: #2563eb;
-            color: #1d4ed8;
+            background: #eaf2fa;
+            border-left-color: #005ca9;
+            color: #004a8c;
             font-weight: 700;
             margin-left: -3px;
             border-radius: 0 8px 8px 0;
           }
           .menu-item.active:hover {
-            background: #dbeafe;
+            background: #dce8f5;
           }
           .shortcut-btn {
             display: flex;
@@ -352,28 +352,28 @@ export default function CRMLayout({ children }: { children: React.ReactNode }) {
             font-family: inherit;
           }
           .shortcut-ponto {
-            background: #eff6ff;
-            border: 1px solid #bfdbfe;
-            color: #1d4ed8;
+            background: #eaf2fa;
+            border: 1px solid #c5d8ec;
+            color: #004a8c;
           }
           .shortcut-ponto:hover {
-            background: #dbeafe;
-            border-color: #93c5fd;
-            box-shadow: 0 2px 6px rgba(37, 99, 235, 0.15);
+            background: #dce8f5;
+            border-color: #8fb6de;
+            box-shadow: 0 2px 6px rgba(0, 92, 169, 0.15);
           }
           .shortcut-ponto.active {
-            background: #dbeafe;
-            border-color: #2563eb;
+            background: #dce8f5;
+            border-color: #005ca9;
           }
           .shortcut-chatbot {
-            background: #eff6ff;
-            border: 1px solid #bfdbfe;
-            color: #1d4ed8;
+            background: #eaf2fa;
+            border: 1px solid #c5d8ec;
+            color: #004a8c;
           }
           .shortcut-chatbot:hover {
-            background: #dbeafe;
-            border-color: #93c5fd;
-            box-shadow: 0 2px 6px rgba(37, 99, 235, 0.15);
+            background: #dce8f5;
+            border-color: #8fb6de;
+            box-shadow: 0 2px 6px rgba(0, 92, 169, 0.15);
           }
           .shortcut-telefonia {
             background: #f5f3ff;
@@ -459,28 +459,6 @@ export default function CRMLayout({ children }: { children: React.ReactNode }) {
             background: #f1f5f9;
             border-color: #94a3b8;
           }
-          .logout-btn {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            padding: 11px 14px;
-            background: #fef2f2;
-            border: 1px solid #fecaca;
-            border-radius: 10px;
-            cursor: pointer;
-            color: #dc2626;
-            font-size: 13.5px;
-            font-weight: 700;
-            text-align: left;
-            width: 100%;
-            transition: all 0.15s ease;
-            font-family: inherit;
-          }
-          .logout-btn:hover {
-            background: #fee2e2;
-            border-color: #f87171;
-            box-shadow: 0 2px 6px rgba(220, 38, 38, 0.15);
-          }
         `}</style>
 
         {/* ═══ BOTÃO HAMBÚRGUER (mobile) ═══ */}
@@ -535,7 +513,9 @@ export default function CRMLayout({ children }: { children: React.ReactNode }) {
         )}
 
         {/* ═══ SIDEBAR ═══ */}
-        <div
+        <nav
+          aria-label="Menu principal"
+          className="u-nav"
           style={{
             width: isMobile ? 280 : 240,
             background: "#ffffff",
@@ -574,7 +554,7 @@ export default function CRMLayout({ children }: { children: React.ReactNode }) {
                   width: 38,
                   height: 38,
                   borderRadius: 10,
-                  background: "linear-gradient(135deg, #1e40af 0%, #2563eb 50%, #3b82f6 100%)",
+                  background: "linear-gradient(135deg, var(--u-marca-profunda) 0%, var(--u-marca) 55%, var(--u-acao) 100%)",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
@@ -583,7 +563,7 @@ export default function CRMLayout({ children }: { children: React.ReactNode }) {
                   fontSize: 17,
                   letterSpacing: -0.5,
                   flexShrink: 0,
-                  animation: "glow 3s ease-in-out infinite",
+                  boxShadow: "0 4px 12px rgba(0, 37, 77, 0.25)",
                 }}
               >
                 U
@@ -603,7 +583,7 @@ export default function CRMLayout({ children }: { children: React.ReactNode }) {
                 </span>
                 <span
                   style={{
-                    color: "#64748b",
+                    color: "#5b6b80",
                     fontSize: 10,
                     display: "block",
                     fontWeight: 600,
@@ -620,7 +600,7 @@ export default function CRMLayout({ children }: { children: React.ReactNode }) {
               <button
                 onClick={() => setMenuMobileAberto(false)}
                 title="Fechar menu"
-                style={{ background: "#f1f5f9", border: "none", color: "#64748b", fontSize: 16, cursor: "pointer", width: 30, height: 30, borderRadius: 8, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}
+                className="u-nav-icone"
               >
                 ✕
               </button>
@@ -628,7 +608,7 @@ export default function CRMLayout({ children }: { children: React.ReactNode }) {
               <button
                 onClick={() => colapsar(true)}
                 title="Recolher menu (tela cheia)"
-                style={{ background: "#f1f5f9", border: "none", color: "#64748b", fontSize: 16, cursor: "pointer", width: 30, height: 30, borderRadius: 8, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}
+                className="u-nav-icone"
               >
                 «
               </button>
@@ -638,11 +618,10 @@ export default function CRMLayout({ children }: { children: React.ReactNode }) {
           {/* Card de usuário */}
           <div
             style={{
-              background: "linear-gradient(135deg, #f8fafc 0%, #eff6ff 100%)",
-              border: "1px solid #e0e7ff",
-              borderRadius: 12,
-              padding: "10px 12px",
-              marginBottom: 14,
+              borderTop: "1px solid var(--u-borda-padrao)",
+              borderBottom: "1px solid var(--u-borda-padrao)",
+              padding: "12px 4px",
+              marginBottom: 10,
               display: "flex",
               alignItems: "center",
               gap: 10,
@@ -654,14 +633,13 @@ export default function CRMLayout({ children }: { children: React.ReactNode }) {
                 width: 36,
                 height: 36,
                 borderRadius: "50%",
-                background: "linear-gradient(135deg, #2563eb 0%, #3b82f6 100%)",
+                background: "linear-gradient(135deg, var(--u-marca) 0%, var(--u-acao) 100%)",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
                 color: "#ffffff",
                 fontWeight: 700,
                 fontSize: 15,
-                boxShadow: "0 4px 10px rgba(37, 99, 235, 0.3)",
                 flexShrink: 0,
               }}
             >
@@ -683,14 +661,16 @@ export default function CRMLayout({ children }: { children: React.ReactNode }) {
               </p>
               <p
                 style={{
-                  color: "#1d4ed8",
-                  fontSize: 10.5,
+                  color: "var(--u-texto2)",
+                  fontSize: 11,
                   margin: "2px 0 0",
-                  fontWeight: 600,
-                  letterSpacing: 0.2,
+                  fontWeight: 500,
+                  overflow: "hidden",
+                  textOverflow: "ellipsis",
+                  whiteSpace: "nowrap",
                 }}
               >
-                {roleIcon} {roleLabel}
+                {roleLabel}
               </p>
             </div>
           </div>
@@ -699,27 +679,24 @@ export default function CRMLayout({ children }: { children: React.ReactNode }) {
           {menuItems.map((item) => {
             const ativo = isActive(item.path);
             return (
-              <button key={item.path} onClick={() => navegarPara(item.path)}
-                onMouseEnter={(e) => { if (!ativo) e.currentTarget.style.background = "#f3f4f6"; }}
-                onMouseLeave={(e) => { if (!ativo) e.currentTarget.style.background = "transparent"; }}
-                style={{ display: "flex", alignItems: "center", gap: 10, padding: "9px 14px", background: ativo ? "#f0fdf4" : "transparent", border: "none", borderLeft: ativo ? "3px solid #16a34a" : "3px solid transparent", borderRadius: ativo ? "0 8px 8px 0" : 8, cursor: "pointer", color: ativo ? "#16a34a" : "#4b5563", fontSize: 13, fontWeight: ativo ? 700 : 500, textAlign: "left", width: "100%", marginLeft: ativo ? -3 : 0, fontFamily: "inherit", transition: "background 0.1s" }}>
-                <span>{item.icon}</span> {item.label}
+              <button key={item.path} onClick={() => navegarPara(item.path)} aria-current={ativo ? "page" : undefined} className="u-nav-item">
+                <IconeNav nome={item.icon} /> {item.label}
               </button>
             );
           })}
 
-          {/* Separador + módulos (botões coloridos, igual Wolf) */}
-          <div style={{ borderTop: "1px solid #e5e7eb", marginTop: 10, paddingTop: 10, display: "flex", flexDirection: "column", gap: 6 }}>
+          {/* Separador + módulos — identidade azul (15/12/2026): todos neutros; o azul marca só o módulo aberto */}
+          <div style={{ borderTop: "1px solid var(--u-borda-padrao)", marginTop: 8, paddingTop: 8, display: "flex", flexDirection: "column", gap: 2 }}>
             {[
-              { cond: podeVerCRM, path: "/crm/funil", crm: true, icon: "\uD83C\uDFAF", label: "CRM", bg: "#f0fdf4", bgA: "#dcfce7", bd: "#bbf7d0", bdA: "#16a34a", color: "#16a34a" },
-              { cond: podeVerChatbot, path: "/chatbot", icon: "\uD83D\uDCAC", label: "Chatbot", bg: "#eff6ff", bgA: "#dbeafe", bd: "#bfdbfe", bdA: "#3b82f6", color: "#3b82f6" },
-              { cond: podeVerTelefonia, path: "/crm/telefonia", icon: "\uD83D\uDCDE", label: "Telefonia", bg: "#f0fdfa", bgA: "#ccfbf1", bd: "#99f6e4", bdA: "#0d9488", color: "#0d9488" },
-              { cond: podeVerCobranca, path: "/crm/cobranca", icon: "\uD83D\uDCB0", label: "Cobrança", bg: "#fef2f2", bgA: "#fee2e2", bd: "#fecaca", bdA: "#dc2626", color: "#dc2626" },
-              { cond: podeVerSuporte, path: "/crm/suporte", icon: "\uD83D\uDEE0\uFE0F", label: "Suporte", bg: "#f0fdfa", bgA: "#ccfbf1", bd: "#99f6e4", bdA: "#0d9488", color: "#0d9488" },
-              { cond: podeVerRH, path: "/crm/rh", icon: "\uD83E\uDDD1\u200D\uD83D\uDCBC", label: "RH", bg: "#eef2ff", bgA: "#e0e7ff", bd: "#c7d2fe", bdA: "#4f46e5", color: "#4f46e5" },
-              { cond: podeBaterPonto, path: "/crm/ponto", icon: "\uD83D\uDD50", label: "Bater Ponto", bg: "#fdf2f8", bgA: "#fce7f3", bd: "#f9a8d4", bdA: "#db2777", color: "#db2777" },
-              { cond: podeVerFinanceiro, path: "/crm/financeiro", icon: "\uD83D\uDCB5", label: "Financeiro", bg: "#fffbeb", bgA: "#fef3c7", bd: "#fcd34d", bdA: "#d97706", color: "#d97706" },
-              { cond: podeVerConfiguracoes, path: "/crm/configuracoes", icon: "\u2699\uFE0F", label: "Configurações", bg: "#f8fafc", bgA: "#f1f5f9", bd: "#e2e8f0", bdA: "#64748b", color: "#475569" },
+              { cond: podeVerCRM, path: "/crm/funil", crm: true, icon: "crm" as NomeIcone, label: "CRM" },
+              { cond: podeVerChatbot, path: "/chatbot", icon: "chat" as NomeIcone, label: "Chatbot" },
+              { cond: podeVerTelefonia, path: "/crm/telefonia", icon: "telefone" as NomeIcone, label: "Telefonia" },
+              { cond: podeVerCobranca, path: "/crm/cobranca", icon: "cobranca" as NomeIcone, label: "Cobrança" },
+              { cond: podeVerSuporte, path: "/crm/suporte", icon: "suporte" as NomeIcone, label: "Suporte" },
+              { cond: podeVerRH, path: "/crm/rh", icon: "rh" as NomeIcone, label: "RH" },
+              { cond: podeBaterPonto, path: "/crm/ponto", icon: "ponto" as NomeIcone, label: "Bater Ponto" },
+              { cond: podeVerFinanceiro, path: "/crm/financeiro", icon: "financeiro" as NomeIcone, label: "Financeiro" },
+              { cond: podeVerConfiguracoes, path: "/crm/configuracoes", icon: "configuracoes" as NomeIcone, label: "Configurações" },
             ].filter((m) => m.cond).map((m) => {
               const ativo = m.crm ? naCRM : isActive(m.path);
               const subItens = m.path === "/crm/cobranca" ? cobrancaSubItens : [];
@@ -728,24 +705,21 @@ export default function CRMLayout({ children }: { children: React.ReactNode }) {
                 <Fragment key={m.path}>
                 <button onClick={() => { if (temSub) setCobrancaAberta((v) => !v); else navegarPara(m.path); }}
                   aria-expanded={temSub ? cobrancaAberta : undefined}
-                  onMouseEnter={(e) => { if (!ativo) { e.currentTarget.style.background = m.bgA; e.currentTarget.style.boxShadow = "0 2px 6px rgba(0,0,0,0.08)"; } }}
-                  onMouseLeave={(e) => { if (!ativo) { e.currentTarget.style.background = m.bg; e.currentTarget.style.boxShadow = "none"; } }}
-                  style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 14px", background: ativo ? m.bgA : m.bg, border: `1px solid ${ativo ? m.bdA : m.bd}`, borderRadius: 10, cursor: "pointer", color: m.color, fontSize: 13, fontWeight: 700, textAlign: "left", width: "100%", fontFamily: "inherit", transition: "all 0.15s" }}>
-                  <span>{m.icon}</span> {m.label}
+                  aria-current={ativo && !temSub ? "page" : undefined}
+                  className={`u-nav-item${ativo && temSub ? " grupo-ativo" : ""}`}>
+                  <IconeNav nome={m.icon} /> {m.label}
                   {temSub && (
-                    <span aria-hidden="true" style={{ marginLeft: "auto", fontSize: 10, transition: "transform 0.15s", transform: cobrancaAberta ? "rotate(180deg)" : "none" }}>▼</span>
+                    <span aria-hidden="true" className="u-nav-seta"><IconeNav nome="seta" tamanho={14} /></span>
                   )}
                 </button>
                 {temSub && cobrancaAberta && (
-                  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginLeft: 20, paddingLeft: 8, borderLeft: `2px solid ${m.bd}` }}>
+                  <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
                     {subItens.map((s) => {
                       const subAtivo = isActive(s.path);
                       return (
-                        <button key={s.path} onClick={() => navegarPara(s.path)}
-                          onMouseEnter={(e) => { if (!subAtivo) e.currentTarget.style.background = "#f3f4f6"; }}
-                          onMouseLeave={(e) => { if (!subAtivo) e.currentTarget.style.background = "transparent"; }}
-                          style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 10px", background: subAtivo ? m.bg : "transparent", border: "none", borderRadius: 8, cursor: "pointer", color: subAtivo ? m.color : "#4b5563", fontSize: 12.5, fontWeight: subAtivo ? 700 : 500, textAlign: "left", width: "100%", fontFamily: "inherit", transition: "background 0.1s" }}>
-                          <span>{s.icon}</span> {s.label}
+                        <button key={s.path} onClick={() => navegarPara(s.path)} aria-current={subAtivo ? "page" : undefined}
+                          className="u-nav-item u-nav-item--sub" style={{ paddingLeft: 22 }}>
+                          <IconeNav nome={s.icon} tamanho={16} /> {s.label}
                         </button>
                       );
                     })}
@@ -764,40 +738,37 @@ export default function CRMLayout({ children }: { children: React.ReactNode }) {
               paddingTop: 12,
             }}
           >
-            <button onClick={signOut} className="logout-btn">
-              <span>🚪</span> Sair
+            <button onClick={signOut} className="u-nav-item u-nav-item--sair">
+              <IconeNav nome="sair" /> Sair
             </button>
           </div>
-        </div>
+        </nav>
 
         {/* ═══ SUB-BARRA CRM (igual Wolf) ═══ */}
         {podeVerCRM && naCRM && !isMobile && !menuColapsado && (
-          <div style={{ width: 230, background: "#ffffff", borderRight: "1px solid #e2e8f0", display: "flex", flexDirection: "column", padding: 16, gap: 4, flexShrink: 0, overflowY: "auto" }}>
+          <nav aria-label="Seções do CRM" className="u-nav" style={{ width: 230, background: "#ffffff", borderRight: "1px solid #e2e8f0", display: "flex", flexDirection: "column", padding: 16, gap: 2, flexShrink: 0, overflowY: "auto" }}>
             <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "4px 6px 14px" }}>
-              <div style={{ width: 38, height: 38, borderRadius: 10, background: "linear-gradient(135deg, #16a34a 0%, #22c55e 100%)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 18, color: "#fff", boxShadow: "0 4px 10px rgba(22,163,74,0.3)" }}>{"\uD83C\uDFAF"}</div>
+              <div style={{ width: 38, height: 38, borderRadius: 10, background: "linear-gradient(135deg, var(--u-marca) 0%, var(--u-acao) 100%)", display: "flex", alignItems: "center", justifyContent: "center", color: "#fff" }}><IconeNav nome="crm" tamanho={20} /></div>
               <div>
                 <div style={{ fontSize: 14, fontWeight: 800, color: "#111827" }}>CRM</div>
-                <div style={{ fontSize: 10, fontWeight: 700, color: "#9ca3af", letterSpacing: 0.8, textTransform: "uppercase" }}>Comercial & Vendas</div>
+                <div style={{ fontSize: 10, fontWeight: 700, color: "#5b6b80", letterSpacing: 0.8, textTransform: "uppercase" }}>Comercial & Vendas</div>
               </div>
             </div>
             {crmSubItens.map((item) => {
               const ativo = isActive(item.path);
               return (
-                <button key={item.path} onClick={() => navegarPara(item.path)}
-                  onMouseEnter={(e) => { if (!ativo) e.currentTarget.style.background = "#f3f4f6"; }}
-                  onMouseLeave={(e) => { if (!ativo) e.currentTarget.style.background = "transparent"; }}
-                  style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 14px", background: ativo ? "#f0fdf4" : "transparent", border: "none", borderLeft: ativo ? "3px solid #16a34a" : "3px solid transparent", borderRadius: ativo ? "0 8px 8px 0" : 8, cursor: "pointer", color: ativo ? "#16a34a" : "#4b5563", fontSize: 13, fontWeight: ativo ? 700 : 500, textAlign: "left", width: "100%", marginLeft: ativo ? -3 : 0, fontFamily: "inherit", transition: "background 0.1s" }}>
-                  <span>{item.icon}</span> {item.label}
+                <button key={item.path} onClick={() => navegarPara(item.path)} aria-current={ativo ? "page" : undefined} className="u-nav-item">
+                  <IconeNav nome={item.icon} /> {item.label}
                 </button>
               );
             })}
-          </div>
+          </nav>
         )}
 
         {/* ═══ "☰ Seções" — sub-barra CRM no MOBILE (igual Wolf (crm)/layout) ═══ */}
         {podeVerCRM && naCRM && isMobile && !secoesAberto && (
           <button onClick={() => setSecoesAberto(true)} title="Abrir seções"
-            style={{ position: "fixed", top: 8, right: 8, zIndex: 65, background: "#ffffff", border: "1px solid #e5e7eb", color: "#15803d", borderRadius: 10, padding: "8px 14px", fontSize: 14, cursor: "pointer", lineHeight: 1, boxShadow: "0 4px 12px rgba(0,0,0,0.08), 0 2px 4px rgba(0,0,0,0.04)", fontWeight: 700, fontFamily: "inherit" }}>
+            style={{ position: "fixed", top: 8, right: 8, zIndex: 65, background: "#ffffff", border: "1px solid #e5e7eb", color: "var(--u-marca)", borderRadius: 10, padding: "8px 14px", fontSize: 14, cursor: "pointer", lineHeight: 1, boxShadow: "0 4px 12px rgba(0,0,0,0.08), 0 2px 4px rgba(0,0,0,0.04)", fontWeight: 700, fontFamily: "inherit" }}>
             ☰ Seções
           </button>
         )}
@@ -809,26 +780,25 @@ export default function CRMLayout({ children }: { children: React.ReactNode }) {
         )}
 
         {podeVerCRM && naCRM && isMobile && (
-          <div style={{ width: 260, background: "#ffffff", borderRight: "1px solid #e2e8f0", display: "flex", flexDirection: "column", padding: 16, gap: 4, position: "fixed", top: 0, left: 0, bottom: 0, height: "100vh", zIndex: 1100, transform: secoesAberto ? "translateX(0)" : "translateX(-100%)", transition: "transform 0.25s ease", boxShadow: "4px 0 16px rgba(0,0,0,0.1)", overflowY: "auto" }}>
+          <div className="u-nav" style={{ width: 260, background: "#ffffff", borderRight: "1px solid #e2e8f0", display: "flex", flexDirection: "column", padding: 16, gap: 2, position: "fixed", top: 0, left: 0, bottom: 0, height: "100vh", zIndex: 1100, transform: secoesAberto ? "translateX(0)" : "translateX(-100%)", transition: "transform 0.25s ease", boxShadow: "4px 0 16px rgba(0,0,0,0.1)", overflowY: "auto" }}>
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, padding: "4px 6px 14px" }}>
               <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                <div style={{ width: 38, height: 38, borderRadius: 10, background: "linear-gradient(135deg, #16a34a 0%, #22c55e 100%)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 18, color: "#fff", boxShadow: "0 4px 10px rgba(22,163,74,0.3)" }}>{"\uD83C\uDFAF"}</div>
+                <div style={{ width: 38, height: 38, borderRadius: 10, background: "linear-gradient(135deg, var(--u-marca) 0%, var(--u-acao) 100%)", display: "flex", alignItems: "center", justifyContent: "center", color: "#fff" }}><IconeNav nome="crm" tamanho={20} /></div>
                 <div>
                   <div style={{ fontSize: 14, fontWeight: 800, color: "#111827" }}>CRM</div>
-                  <div style={{ fontSize: 10, fontWeight: 700, color: "#9ca3af", letterSpacing: 0.8, textTransform: "uppercase" }}>Comercial & Vendas</div>
+                  <div style={{ fontSize: 10, fontWeight: 700, color: "#5b6b80", letterSpacing: 0.8, textTransform: "uppercase" }}>Comercial & Vendas</div>
                 </div>
               </div>
               <button onClick={() => setSecoesAberto(false)} title="Fechar"
-                style={{ background: "#f3f4f6", border: "none", color: "#6b7280", fontSize: 16, cursor: "pointer", width: 30, height: 30, borderRadius: 8, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, fontFamily: "inherit" }}>
+                className="u-nav-icone">
                 ✕
               </button>
             </div>
             {crmSubItens.map((item) => {
               const ativo = isActive(item.path);
               return (
-                <button key={item.path} onClick={() => navegarPara(item.path)}
-                  style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 14px", background: ativo ? "#f0fdf4" : "transparent", border: "none", borderLeft: ativo ? "3px solid #16a34a" : "3px solid transparent", borderRadius: ativo ? "0 8px 8px 0" : 8, cursor: "pointer", color: ativo ? "#16a34a" : "#4b5563", fontSize: 13, fontWeight: ativo ? 700 : 500, textAlign: "left", width: "100%", marginLeft: ativo ? -3 : 0, fontFamily: "inherit", transition: "background 0.1s" }}>
-                  <span>{item.icon}</span> {item.label}
+                <button key={item.path} onClick={() => navegarPara(item.path)} aria-current={ativo ? "page" : undefined} className="u-nav-item">
+                  <IconeNav nome={item.icon} /> {item.label}
                 </button>
               );
             })}

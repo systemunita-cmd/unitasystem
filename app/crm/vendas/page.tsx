@@ -65,7 +65,7 @@ const SUPORTE_STATUS_META: Record<string, { label: string; cor: string; bg: stri
   ativo: { label: "Suporte ativo", cor: "#d97706", bg: "#fffbeb", border: "#fbbf24" },
   pendente: { label: "Suporte pendente", cor: "#7c3aed", bg: "#f5f3ff", border: "#c4b5fd" },
   finalizado: { label: "Suporte finalizado", cor: "#16a34a", bg: "#f0fdf4", border: "#86efac" },
-  sem: { label: "Sem suporte", cor: "#9ca3af", bg: "#f9fafb", border: "#e5e7eb" },
+  sem: { label: "Sem suporte", cor: "#5b6b80", bg: "#f9fafb", border: "#e5e7eb" },
 };
 
 const classificarSuporte = (status?: string | null): keyof typeof SUPORTE_STATUS_META => {
@@ -77,7 +77,7 @@ const classificarSuporte = (status?: string | null): keyof typeof SUPORTE_STATUS
 };
 
 const DESCONTO_META: Record<"todos" | "ativo" | "sem", { label: string; cor: string; bg: string; border: string }> = {
-  todos: { label: "Desconto: Todos", cor: "#2563eb", bg: "#eff6ff", border: "#bfdbfe" },
+  todos: { label: "Desconto: Todos", cor: "#005ca9", bg: "#eaf2fa", border: "#c5d8ec" },
   ativo: { label: "Desconto ativo", cor: "#16a34a", bg: "#f0fdf4", border: "#86efac" },
   sem: { label: "Sem desconto", cor: "#64748b", bg: "#f8fafc", border: "#cbd5e1" },
 };
@@ -102,7 +102,7 @@ const valorAtivoLike = (v: any): boolean => {
 //    palavras-chave pra status novos criados no Editor de Proposta
 const STATUS_VENDA_META: Record<string, { cor: string; emoji: string }> = {
   "PENDENTE":               { cor: "#f59e0b", emoji: "⏳" },
-  "AGUARDANDO AUDITORIA":   { cor: "#3b82f6", emoji: "🔍" },
+  "AGUARDANDO AUDITORIA":   { cor: "#3a7fc2", emoji: "🔍" },
   "AUDITADA":               { cor: "#0d9488", emoji: "📋" },
   "AGUARDANDO BIOMETRIA":   { cor: "#a855f7", emoji: "🪪" },
   "AGUARDANDO INSTALACAO":  { cor: "#0ea5e9", emoji: "🔧" },
@@ -125,7 +125,7 @@ const statusMeta = (s: any): { cor: string; emoji: string } => {
   if (/REPROVAD/.test(t)) return { cor: "#ef4444", emoji: "⛔" };
   if (/INSTALADA/.test(t)) return { cor: "#16a34a", emoji: "✅" };
   if (/BIOMETRIA/.test(t)) return { cor: "#a855f7", emoji: "🪪" };
-  if (/AGUARDANDO AUDITORIA/.test(t)) return { cor: "#3b82f6", emoji: "🔍" };
+  if (/AGUARDANDO AUDITORIA/.test(t)) return { cor: "#3a7fc2", emoji: "🔍" };
   if (/AUDIT/.test(t)) return { cor: "#0d9488", emoji: "📋" };
   if (/AGUARDANDO/.test(t)) return { cor: "#0ea5e9", emoji: "⏳" };
   if (/PENDENTE/.test(t)) return { cor: "#f59e0b", emoji: "⏳" };
@@ -996,7 +996,7 @@ export default function Vendas() {
     }
     if (c.slug === "valor_plano") {
       return (
-        <span style={{ color: "#16a34a", fontSize: 13, fontWeight: 800, letterSpacing: -0.2, whiteSpace: "nowrap" }}>
+        <span style={{ color: "#15803d", fontSize: 13, fontWeight: 800, letterSpacing: -0.2, whiteSpace: "nowrap" }}>
           R$ {Number(raw || 0).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
         </span>
       );
@@ -1061,12 +1061,12 @@ export default function Vendas() {
         <span style={{ display: "block", whiteSpace: "nowrap" }}>
           <span title={raw == null ? "" : String(raw)} style={{ color: "#374151", fontSize: 12, fontWeight: 600, display: "block" }}>{raw == null || raw === "" ? "—" : planoCurto(String(raw))}</span>
           <span style={{ display: "block", marginTop: 1 }}>
-            <span data-valor-plano="1" style={{ color: "#16a34a", fontSize: 12, fontWeight: 800 }}>
+            <span data-valor-plano="1" style={{ color: "#15803d", fontSize: 12, fontWeight: 800 }}>
               {valor == null || (valor as any) === "" ? "—" : `R$ ${Number(valor || 0).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
             </span>
             {v.forma_pagamento && <>
               <span style={{ color: "#d1d5db", margin: "0 6px" }}>|</span>
-              <span data-forma-pagamento="1" title={String(v.forma_pagamento)} style={{ color: formaCurta(v.forma_pagamento) === "DACC" ? "#2563eb" : "#b45309", fontSize: 11, fontWeight: 800 }}>{formaCurta(v.forma_pagamento)}</span>
+              <span data-forma-pagamento="1" title={String(v.forma_pagamento)} style={{ color: formaCurta(v.forma_pagamento) === "DACC" ? "#005ca9" : "#b45309", fontSize: 11, fontWeight: 800 }}>{formaCurta(v.forma_pagamento)}</span>
             </>}
           </span>
         </span>
@@ -1094,7 +1094,7 @@ export default function Vendas() {
       return (
         <span data-data-venda="1" title={horaCompleta ? `Lançada em ${dt} às ${horaCompleta}` : undefined} style={{ whiteSpace: "nowrap", display: "block", fontSize: 12 }}>
           <span style={{ color: "#6b7280" }}>{dt}</span>
-          {hora && <span style={{ color: "#2563eb", fontWeight: 700 }}> {hora}</span>}
+          {hora && <span style={{ color: "#005ca9", fontWeight: 700 }}> {hora}</span>}
         </span>
       );
     }
@@ -1118,7 +1118,7 @@ export default function Vendas() {
       </span>;
     }
     if (c.tipo === "checkbox") {
-      return <span style={{ color: raw === true ? "#16a34a" : "#9ca3af", fontSize: 12, fontWeight: 600 }}>
+      return <span style={{ color: raw === true ? "#15803d" : "#9ca3af", fontSize: 12, fontWeight: 600 }}>
         {raw === true ? "✓ Sim" : "Não"}
       </span>;
     }
@@ -1129,7 +1129,7 @@ export default function Vendas() {
     // 🔤 Campos de seleção mostram o NOME, não o id cru (ex.: PDV/equipe = "UNITA GYN")
     if ((c.tipo as string) === "arquivo") {
       const n = Array.isArray(raw) ? raw.length : 0;
-      return <span style={{ color: n ? "#2563eb" : "#d1d5db", fontSize: 12, fontWeight: 600 }}>{n ? `📎 ${n}` : "—"}</span>;
+      return <span style={{ color: n ? "#005ca9" : "#d1d5db", fontSize: 12, fontWeight: 600 }}>{n ? `📎 ${n}` : "—"}</span>;
     }
     if (c.tipo === "equipe") {
       return <span style={{ color: "#4b5563", fontSize: 12 }}>{nomePorId(equipesParaNome, raw)}</span>;
@@ -1192,7 +1192,7 @@ export default function Vendas() {
     return (
       <span style={{ whiteSpace: "nowrap" }}>
         <span style={{ color: "#6b7280", fontSize: 12, display: "block" }}>{dt}</span>
-        <span style={{ color: "#9ca3af", fontSize: 10.5, fontWeight: 600, display: "block", marginTop: 1 }}>📌 cadastro {hora}</span>
+        <span style={{ color: "#5b6b80", fontSize: 10.5, fontWeight: 600, display: "block", marginTop: 1 }}>📌 cadastro {hora}</span>
       </span>
     );
   };
@@ -1255,7 +1255,7 @@ export default function Vendas() {
       const ate = filtrosColuna[`${c.slug}__ate`] ?? "";
       return (
         <div style={{ display: "flex", flexDirection: "column", gap: 3 }} data-filtro-data={c.slug}>
-          {rotuloTodos !== "Todos" && <span style={{ fontSize: 9.5, fontWeight: 800, color: "#64748b", textTransform: "uppercase", letterSpacing: 0.4, marginTop: 2 }}>{rotuloTodos}</span>}
+          {rotuloTodos !== "Todos" && <span style={{ fontSize: 9.5, fontWeight: 800, color: "#5b6b80", textTransform: "uppercase", letterSpacing: 0.4, marginTop: 2 }}>{rotuloTodos}</span>}
           {/* 📅 14/11/2026: um calendário só para início e fim */}
           <IntervaloDatas de={de} ate={ate} larguraTotal ariaLabel={`Período de ${c.label}`}
             onChange={(a, b) => { setarFiltroColuna(`${c.slug}__de`, a); setarFiltroColuna(`${c.slug}__ate`, b); }} />
@@ -1298,11 +1298,11 @@ export default function Vendas() {
       const curto = !!val && tamanhoBusca(val) < MIN_BUSCA;
       return (
         <div style={{ display: "grid", gap: 3 }}>
-          {rotuloTodos !== "Todos" && <span style={{ fontSize: 9.5, fontWeight: 800, color: "#64748b", textTransform: "uppercase", letterSpacing: 0.4, marginTop: 2 }}>{rotuloTodos}</span>}
+          {rotuloTodos !== "Todos" && <span style={{ fontSize: 9.5, fontWeight: 800, color: "#5b6b80", textTransform: "uppercase", letterSpacing: 0.4, marginTop: 2 }}>{rotuloTodos}</span>}
           <input data-filtro-texto={c.slug} aria-label={`Pesquisar ${c.label}`} placeholder={`Digite ${c.slug === "cpf" ? "o CPF" : c.slug.startsWith("telefone") ? "o telefone" : ""}…`.replace("Digite …", "Digite para pesquisar…")}
             value={val} onChange={e => setarFiltroColuna(c.slug, e.target.value)}
-            style={{ ...filtroInputStyle, width: "100%", boxSizing: "border-box", borderColor: val && !curto ? "#93c5fd" : undefined, background: val && !curto ? "#eff6ff" : undefined }} />
-          {curto && <small style={{ color: "#9ca3af", fontSize: 10.5, textTransform: "none", letterSpacing: 0, fontWeight: 500 }}>Digite pelo menos 3 letras ou números</small>}
+            style={{ ...filtroInputStyle, width: "100%", boxSizing: "border-box", borderColor: val && !curto ? "#8fb6de" : undefined, background: val && !curto ? "#eaf2fa" : undefined }} />
+          {curto && <small style={{ color: "#5b6b80", fontSize: 10.5, textTransform: "none", letterSpacing: 0, fontWeight: 500 }}>Digite pelo menos 3 letras ou números</small>}
         </div>
       );
     }
@@ -2321,7 +2321,7 @@ export default function Vendas() {
           <div>{lab}
             <input data-data-venda-travada="1" value={hora ? `${txt} às ${hora}` : txt} disabled title="Só a Administração Geral corrige a data da venda"
               style={{ ...inputStyle, background: "#f3f4f6", color: "#374151", cursor: "not-allowed" }} />
-            <small style={{ color: "#9ca3af", fontSize: 10.5 }}>🔒 dia do lançamento</small>
+            <small style={{ color: "#5b6b80", fontSize: 10.5 }}>🔒 dia do lançamento</small>
           </div>
         );
       }
@@ -2338,7 +2338,7 @@ export default function Vendas() {
                 style={{ ...inputStyle, flex: 1, ...(erroNasc ? { borderColor: "#fca5a5", background: "#fff7f7" } : {}) }} />
               <button type="button" onClick={() => txtData && copiarValor(`fixo-${c.slug}`, txtData)}
                 title={txtData ? `Copiar ${txtData}` : "Sem data pra copiar"}
-                style={{ background: copiado ? "#f0fdf4" : "#eff6ff", color: copiado ? "#16a34a" : "#2563eb", border: `1px solid ${copiado ? "#bbf7d0" : "#bfdbfe"}`, borderRadius: 8, padding: "8px 10px", fontSize: 12, cursor: "pointer", fontWeight: 700, whiteSpace: "nowrap", flexShrink: 0 }}>
+                style={{ background: copiado ? "#f0fdf4" : "#eaf2fa", color: copiado ? "#15803d" : "#005ca9", border: `1px solid ${copiado ? "#bbf7d0" : "#c5d8ec"}`, borderRadius: 8, padding: "8px 10px", fontSize: 12, cursor: "pointer", fontWeight: 700, whiteSpace: "nowrap", flexShrink: 0 }}>
                 {copiado ? "✓" : "📋"}
               </button>
             </div>
@@ -2394,14 +2394,14 @@ export default function Vendas() {
           <div>{lab}
             <input data-campo="cep" placeholder={c.placeholder || "00000-000"} value={val} inputMode="numeric"
               onChange={e => { const v = mascaraCEP(e.target.value); set(v); setCepEdit({ status: "" }); if (v.replace(/\D/g, "").length === 8) buscar(v); }} style={inputStyle} />
-            {cepEdit.status === "buscando" && <small style={{ color: "#2563eb", fontSize: 10.5, fontWeight: 700 }}>🔍 Buscando o endereço...</small>}
+            {cepEdit.status === "buscando" && <small style={{ color: "#005ca9", fontSize: 10.5, fontWeight: 700 }}>🔍 Buscando o endereço...</small>}
             {cepEdit.status === "nao_achou" && <small data-cep-nao-achado="1" style={{ color: "#b45309", fontSize: 10.5, fontWeight: 700 }}>⚠️ CEP não encontrado — confira os números.</small>}
             {cepEdit.status === "erro" && <small style={{ color: "#b45309", fontSize: 10.5, fontWeight: 700 }}>Não deu para consultar o CEP agora.</small>}
             {cepEdit.status === "" && ruaSugerida && (
               <small data-cep-sugestao="1" style={{ color: "#4b5563", fontSize: 10.5 }}>
                 Endereço do CEP: <b>{ruaSugerida}</b>{" "}
                 <button type="button" onClick={() => setForm(f => ({ ...f, endereco: ruaSugerida }))}
-                  style={{ background: "#eff6ff", color: "#2563eb", border: "1px solid #bfdbfe", borderRadius: 6, padding: "0 7px", fontSize: 10.5, fontWeight: 800, cursor: "pointer" }}>Usar</button>
+                  style={{ background: "#eaf2fa", color: "#005ca9", border: "1px solid #c5d8ec", borderRadius: 6, padding: "0 7px", fontSize: 10.5, fontWeight: 800, cursor: "pointer" }}>Usar</button>
               </small>
             )}
           </div>
@@ -2431,7 +2431,7 @@ export default function Vendas() {
           <div>{lab}
             <input data-preco-travado="1" value={val === "" || val == null ? "" : Number.isNaN(lerValorBR(val)) ? String(val) : formatarValorBR(lerValorBR(val) as number)} disabled
               title="Só a Administração Geral altera o valor de uma venda" style={{ ...inputStyle, background: "#f3f4f6", color: "#374151", cursor: "not-allowed", fontWeight: 700 }} />
-            <small style={{ color: "#9ca3af", fontSize: 10.5 }}>🔒 definido pela tabela de planos</small>
+            <small style={{ color: "#5b6b80", fontSize: 10.5 }}>🔒 definido pela tabela de planos</small>
           </div>
         );
       }
@@ -2482,7 +2482,7 @@ export default function Vendas() {
                           placeholder="Escreva o motivo (curto e claro)"
                           onChange={e => setDadosCustomizadosEdit(prev => ({ ...prev, motivo_reprovacao_detalhe: e.target.value }))}
                           style={{ ...inputStyle, borderColor: detalhe.trim().length >= 3 ? undefined : "#fca5a5", background: detalhe.trim().length >= 3 ? undefined : "#fff7f7" }} />
-                        <small style={{ color: "#9ca3af", fontSize: 10.5 }}>Vai também para as Observações da venda.</small>
+                        <small style={{ color: "#5b6b80", fontSize: 10.5 }}>Vai também para as Observações da venda.</small>
                       </div>
                     );
                   })()}
@@ -2506,15 +2506,15 @@ export default function Vendas() {
         <div style={{ gridColumn: "1 / -1" }}>{lab}
           <label style={{
             display: "block", padding: "12px 14px", background: "#fafbfc",
-            border: "2px dashed #93c5fd", borderRadius: 10,
+            border: "2px dashed #8fb6de", borderRadius: 10,
             cursor: carregando ? "wait" : "pointer", textAlign: "center" as const,
           }}>
             <input type="file" multiple disabled={carregando} style={{ display: "none" }}
               onChange={(e) => { if (e.target.files && e.target.files.length > 0) { uploadArquivoEdit(c.slug, e.target.files); e.target.value = ""; } }} />
-            <p style={{ color: carregando ? "#9ca3af" : "#2563eb", fontSize: 13, margin: 0, fontWeight: 700 }}>
+            <p style={{ color: carregando ? "#9ca3af" : "#005ca9", fontSize: 13, margin: 0, fontWeight: 700 }}>
               {carregando ? "Enviando..." : "Clique para anexar arquivos"}
             </p>
-            <p style={{ color: "#9ca3af", fontSize: 11, margin: "4px 0 0" }}>Vários arquivos · até 20 MB cada</p>
+            <p style={{ color: "#5b6b80", fontSize: 11, margin: "4px 0 0" }}>Vários arquivos · até 20 MB cada</p>
           </label>
           {arquivos.length > 0 && (
             <div style={{ marginTop: 8, display: "flex", flexDirection: "column" as const, gap: 6 }}>
@@ -2523,9 +2523,9 @@ export default function Vendas() {
                   <span style={{ fontSize: 20 }}>{iconeArquivo(a.tipo)}</span>
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <p style={{ color: "#1f2937", fontSize: 12, margin: 0, fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" as const }}>{a.nome}</p>
-                    <p style={{ color: "#9ca3af", fontSize: 10, margin: "1px 0 0" }}>{formatarTamanhoArquivo(a.tamanho)}</p>
+                    <p style={{ color: "#5b6b80", fontSize: 10, margin: "1px 0 0" }}>{formatarTamanhoArquivo(a.tamanho)}</p>
                   </div>
-                  <a href={a.url} target="_blank" rel="noopener noreferrer" download style={{ color: "#2563eb", fontSize: 11, fontWeight: 600, textDecoration: "none", padding: "4px 10px", border: "1px solid #bfdbfe", borderRadius: 6 }}>Baixar</a>
+                  <a href={a.url} target="_blank" rel="noopener noreferrer" download style={{ color: "#005ca9", fontSize: 11, fontWeight: 600, textDecoration: "none", padding: "4px 10px", border: "1px solid #c5d8ec", borderRadius: 6 }}>Baixar</a>
                   <button type="button" onClick={() => removerAnexoEdit(c.slug, i)} style={{ background: "#fef2f2", color: "#dc2626", border: "1px solid #fecaca", borderRadius: 6, padding: "4px 10px", fontSize: 11, cursor: "pointer", fontWeight: 600 }}>Remover</button>
                 </div>
               ))}
@@ -2547,7 +2547,7 @@ export default function Vendas() {
             <input type="date" value={val ? String(val).slice(0, 10) : ""} onChange={e => set(e.target.value)} style={{ ...inputStyle, flex: 1 }} />
             <button type="button" onClick={() => txtData && copiarValor(`custom-${c.slug}`, txtData)}
               title={txtData ? `Copiar ${txtData}` : "Sem data pra copiar"}
-              style={{ background: copiado ? "#f0fdf4" : "#eff6ff", color: copiado ? "#16a34a" : "#2563eb", border: `1px solid ${copiado ? "#bbf7d0" : "#bfdbfe"}`, borderRadius: 8, padding: "8px 10px", fontSize: 12, cursor: "pointer", fontWeight: 700, whiteSpace: "nowrap", flexShrink: 0 }}>
+              style={{ background: copiado ? "#f0fdf4" : "#eaf2fa", color: copiado ? "#15803d" : "#005ca9", border: `1px solid ${copiado ? "#bbf7d0" : "#c5d8ec"}`, borderRadius: 8, padding: "8px 10px", fontSize: 12, cursor: "pointer", fontWeight: 700, whiteSpace: "nowrap", flexShrink: 0 }}>
               {copiado ? "✓" : "📋"}
             </button>
           </div>
@@ -2576,7 +2576,7 @@ export default function Vendas() {
             transition: "all 0.15s",
           }}>
             <input type="checkbox" checked={marcado} onChange={e => set(e.target.checked)} style={{ accentColor: "#16a34a", width: 16, height: 16, cursor: "pointer" }} />
-            <span style={{ color: marcado ? "#16a34a" : "#6b7280", fontSize: 13, fontWeight: 600 }}>{marcado ? "Sim" : "Não"}</span>
+            <span style={{ color: marcado ? "#15803d" : "#6b7280", fontSize: 13, fontWeight: 600 }}>{marcado ? "Sim" : "Não"}</span>
           </label>
         </div>
       );
@@ -2832,7 +2832,7 @@ export default function Vendas() {
   };
   const selectExtra = (chave: string, rotulo: string, opcoes: [string, string][]) => (
     <div key={chave} style={{ display: "grid", gap: 3 }}>
-      <span style={{ fontSize: 9.5, fontWeight: 800, color: "#64748b", textTransform: "uppercase", letterSpacing: 0.4, marginTop: 2 }}>{rotulo}</span>
+      <span style={{ fontSize: 9.5, fontWeight: 800, color: "#5b6b80", textTransform: "uppercase", letterSpacing: 0.4, marginTop: 2 }}>{rotulo}</span>
       <select className="u-select u-select--sm" data-filtro={chave.replace(/^__/, "")} aria-label={`Filtrar ${rotulo}`} value={filtrosColuna[chave] || ""} onChange={e => setarFiltroColuna(chave, e.target.value)} style={filtroInputStyle}>
         <option value="">Todos</option>
         {opcoes.map(([v, t]) => <option key={v} value={v}>{t}</option>)}
@@ -2863,9 +2863,9 @@ export default function Vendas() {
     (c.slug === "data_proposta" && ultimaNaData && c.origem === "fixo")
       ? (
         <div style={{ display: "grid", gap: 4 }}>
-          <span style={{ fontSize: 9.5, fontWeight: 800, color: "#64748b", textTransform: "uppercase", letterSpacing: 0.4 }}>Data da venda</span>
+          <span style={{ fontSize: 9.5, fontWeight: 800, color: "#5b6b80", textTransform: "uppercase", letterSpacing: 0.4 }}>Data da venda</span>
           {renderFiltroColuna(c)}
-          <span style={{ fontSize: 9.5, fontWeight: 800, color: "#64748b", textTransform: "uppercase", letterSpacing: 0.4, marginTop: 4 }}>Última alteração</span>
+          <span style={{ fontSize: 9.5, fontWeight: 800, color: "#5b6b80", textTransform: "uppercase", letterSpacing: 0.4, marginTop: 4 }}>Última alteração</span>
           <div data-filtro-data="__ultima_alteracao">
             <IntervaloDatas de={filtrosColuna["__ultima_alteracao__de"] ?? ""} ate={filtrosColuna["__ultima_alteracao__ate"] ?? ""} larguraTotal ariaLabel="Período da última alteração"
               onChange={(a, b) => { setarFiltroColuna("__ultima_alteracao__de", a); setarFiltroColuna("__ultima_alteracao__ate", b); }} />
@@ -2882,7 +2882,7 @@ export default function Vendas() {
                       : c.especial === "suporte"
                         ? (() => {
                           const valSup = filtrosColuna["__suporte"] ?? "";
-                          const metaSup = valSup ? SUPORTE_STATUS_META[valSup] : { cor: "#2563eb", bg: "#eff6ff", border: "#bfdbfe" };
+                          const metaSup = valSup ? SUPORTE_STATUS_META[valSup] : { cor: "#005ca9", bg: "#eaf2fa", border: "#c5d8ec" };
                           return (
                             <select className="u-select u-select--sm" value={valSup} onChange={e => setarFiltroColuna("__suporte", e.target.value)}
                               style={{
@@ -2931,7 +2931,7 @@ export default function Vendas() {
   const elFiltroSuporte = () => (
     <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
       {([
-        { k: "todos", l: "Suporte: Todos", cor: "#2563eb", bg: "#eff6ff", border: "#bfdbfe" },
+        { k: "todos", l: "Suporte: Todos", cor: "#005ca9", bg: "#eaf2fa", border: "#c5d8ec" },
         { k: "ativo", l: "Ativo", cor: SUPORTE_STATUS_META.ativo.cor, bg: SUPORTE_STATUS_META.ativo.bg, border: SUPORTE_STATUS_META.ativo.border },
         { k: "pendente", l: "Pendente", cor: SUPORTE_STATUS_META.pendente.cor, bg: SUPORTE_STATUS_META.pendente.bg, border: SUPORTE_STATUS_META.pendente.border },
         { k: "finalizado", l: "Finalizado", cor: SUPORTE_STATUS_META.finalizado.cor, bg: SUPORTE_STATUS_META.finalizado.bg, border: SUPORTE_STATUS_META.finalizado.border },
@@ -2988,7 +2988,7 @@ export default function Vendas() {
   );
   const elFiltroModif = () => (
     <select className="u-select" value={filtroModif} onChange={e => setFiltroModif(e.target.value as "qualquer" | "hoje" | "7d" | "30d")}
-      style={{ ...inputStyle, maxWidth: 250, borderColor: filtroModif !== "qualquer" ? "#bfdbfe" : "#e5e7eb", background: filtroModif !== "qualquer" ? "#eff6ff" : "#ffffff", fontWeight: filtroModif !== "qualquer" ? 700 : 400 }}>
+      style={{ ...inputStyle, maxWidth: 250, borderColor: filtroModif !== "qualquer" ? "#c5d8ec" : "#e5e7eb", background: filtroModif !== "qualquer" ? "#eaf2fa" : "#ffffff", fontWeight: filtroModif !== "qualquer" ? 700 : 400 }}>
       <option value="qualquer">🕘 Modificação: qualquer data</option>
       <option value="hoje">🕘 Modificadas hoje</option>
       <option value="7d">🕘 Modificadas nos últimos 7 dias</option>
@@ -3018,13 +3018,13 @@ export default function Vendas() {
         `}</style>
         <div style={{ display: "grid", gridTemplateColumns: "1fr 48px", gap: 8 }}>
         <button type="button" data-btn-filtros-celular="1" onClick={() => setFiltrosCelularAbertos(true)}
-          style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8, background: totalFiltrosCelular() ? "#2563eb" : "#fff", color: totalFiltrosCelular() ? "#fff" : "#2563eb",
-            border: "1px solid #bfdbfe", borderRadius: 12, padding: "11px 14px", fontSize: 14, fontWeight: 800, cursor: "pointer" }}>
+          style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8, background: totalFiltrosCelular() ? "#005ca9" : "#fff", color: totalFiltrosCelular() ? "#fff" : "#005ca9",
+            border: "1px solid #c5d8ec", borderRadius: 12, padding: "11px 14px", fontSize: 14, fontWeight: 800, cursor: "pointer" }}>
           <svg width="15" height="15" viewBox="0 0 24 24" fill={totalFiltrosCelular() ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 5h18l-7 8.5V19l-4 2v-7.5L3 5z" /></svg>
           Filtros{totalFiltrosCelular() ? ` (${totalFiltrosCelular()})` : ""}
         </button>
         <button type="button" onClick={recarregarTudo} disabled={atualizando} aria-label="Atualizar vendas" title="Atualizar"
-          style={{ border: "1px solid #bfdbfe", background: "#fff", color: "#2563eb", borderRadius: 12, fontSize: 18, cursor: atualizando ? "wait" : "pointer" }}>
+          style={{ border: "1px solid #c5d8ec", background: "#fff", color: "#005ca9", borderRadius: 12, fontSize: 18, cursor: atualizando ? "wait" : "pointer" }}>
           <span style={{ display: "inline-block", animation: atualizando ? "giraAtualiza 0.8s linear infinite" : "none" }}>🔄</span>
         </button>
         </div>
@@ -3066,9 +3066,9 @@ export default function Vendas() {
             <button type="button" onClick={() => setFiltrosCelularAbertos(false)} aria-label="Fechar filtros" style={{ border: "none", background: "#f3f4f6", borderRadius: 10, width: 36, height: 36, fontSize: 18, cursor: "pointer" }}>×</button>
           </div>
           <div style={{ overflowY: "auto", padding: "8px 16px", display: "grid", gap: 8 }}>
-            <details data-grupo-filtro="__geral" open style={{ border: `1px solid ${totalFiltrosGerais ? "#93c5fd" : "#e5e7eb"}`, borderRadius: 12, padding: "10px 12px", background: totalFiltrosGerais ? "#f8fbff" : "#fff" }}>
+            <details data-grupo-filtro="__geral" open style={{ border: `1px solid ${totalFiltrosGerais ? "#8fb6de" : "#e5e7eb"}`, borderRadius: 12, padding: "10px 12px", background: totalFiltrosGerais ? "#f8fbff" : "#fff" }}>
               <summary style={{ cursor: "pointer", fontSize: 13, fontWeight: 800, color: "#374151", listStyle: "revert" }}>
-                Geral{totalFiltrosGerais ? <span style={{ marginLeft: 8, background: "#2563eb", color: "#fff", borderRadius: 999, padding: "1px 7px", fontSize: 11 }}>{totalFiltrosGerais}</span> : null}
+                Geral{totalFiltrosGerais ? <span style={{ marginLeft: 8, background: "#005ca9", color: "#fff", borderRadius: 999, padding: "1px 7px", fontSize: 11 }}>{totalFiltrosGerais}</span> : null}
               </summary>
               <div data-filtros-gerais="1" style={{ display: "grid", gap: 10, marginTop: 10 }}>
                 {elFiltroStatus()}
@@ -3080,9 +3080,9 @@ export default function Vendas() {
             {colunas.map((c: any) => {
               const n = chavesFiltroDaColuna(c).filter(filtroConta).length;
               return (
-                <details key={`${c.origem}-${c.slug}`} data-grupo-filtro={c.slug} open={n > 0} style={{ border: `1px solid ${n ? "#93c5fd" : "#e5e7eb"}`, borderRadius: 12, padding: "10px 12px", background: n ? "#f8fbff" : "#fff" }}>
+                <details key={`${c.origem}-${c.slug}`} data-grupo-filtro={c.slug} open={n > 0} style={{ border: `1px solid ${n ? "#8fb6de" : "#e5e7eb"}`, borderRadius: 12, padding: "10px 12px", background: n ? "#f8fbff" : "#fff" }}>
                   <summary style={{ cursor: "pointer", fontSize: 13, fontWeight: 800, color: "#374151", listStyle: "revert" }}>
-                    {c.label}{n ? <span style={{ marginLeft: 8, background: "#2563eb", color: "#fff", borderRadius: 999, padding: "1px 7px", fontSize: 11 }}>{n}</span> : null}
+                    {c.label}{n ? <span style={{ marginLeft: 8, background: "#005ca9", color: "#fff", borderRadius: 999, padding: "1px 7px", fontSize: 11 }}>{n}</span> : null}
                   </summary>
                   <div style={{ display: "grid", gap: 6, marginTop: 10 }}>{conteudoFiltroColuna(c)}{filtrosExtrasDaColuna(c)}</div>
                 </details>
@@ -3093,7 +3093,7 @@ export default function Vendas() {
             <button type="button" disabled={!totalFiltrosCelular()} onClick={() => { setFiltrosColuna({}); setFiltroStatus("todos"); setFiltroSuporte("todos"); setFiltroDesconto("todos"); setFiltroModif("qualquer"); }}
               style={{ flex: 1, border: "1px solid #fecaca", background: totalFiltrosCelular() ? "#fef2f2" : "#f9fafb", color: totalFiltrosCelular() ? "#dc2626" : "#cbd5e1", borderRadius: 12, padding: "12px", fontSize: 14, fontWeight: 700 }}>Limpar</button>
             <button type="button" onClick={() => setFiltrosCelularAbertos(false)}
-              style={{ flex: 2, border: "none", background: "#2563eb", color: "#fff", borderRadius: 12, padding: "12px", fontSize: 14, fontWeight: 800 }}>Ver {propostasFiltradas.length.toLocaleString("pt-BR")} venda(s)</button>
+              style={{ flex: 2, border: "none", background: "#005ca9", color: "#fff", borderRadius: 12, padding: "12px", fontSize: 14, fontWeight: 800 }}>Ver {propostasFiltradas.length.toLocaleString("pt-BR")} venda(s)</button>
           </div>
         </div>
       </div>
@@ -3145,8 +3145,8 @@ export default function Vendas() {
   const paginaAtual = Math.min(pagina, totalPaginas);
   const propostasPagina = propostasFiltradas.slice((paginaAtual - 1) * POR_PAGINA, paginaAtual * POR_PAGINA);
   const btnPag = (off: boolean) => ({
-    background: off ? "#f3f4f6" : "#ffffff", color: off ? "#9ca3af" : "#2563eb",
-    border: "1px solid " + (off ? "#e5e7eb" : "#bfdbfe"),
+    background: off ? "#f3f4f6" : "#ffffff", color: off ? "#9ca3af" : "#005ca9",
+    border: "1px solid " + (off ? "#e5e7eb" : "#c5d8ec"),
     borderRadius: 8, padding: "6px 12px", fontSize: 12, fontWeight: 600,
     cursor: off ? "default" : "pointer",
   } as const);
@@ -3204,7 +3204,7 @@ export default function Vendas() {
     <>
               {/* 🏢 Seletor de tipo de pessoa — igual à tela de criação (editando um bloco: só no de Dados pessoais) */}
               <div style={{ display: !blocoEdit || blocoEdit === "pessoais" ? "flex" : "none", gap: 10, alignItems: "center", flexWrap: "wrap", marginBottom: 16 }}>
-                <span style={{ fontSize: 11, fontWeight: 800, color: "#9ca3af", letterSpacing: 0.3 }}>TIPO DE CLIENTE</span>
+                <span style={{ fontSize: 11, fontWeight: 800, color: "#5b6b80", letterSpacing: 0.3 }}>TIPO DE CLIENTE</span>
                 {(["cpf", "cnpj"] as const).map(t => {
                   const ativo = tipoEdit === t;
                   return (
@@ -3215,9 +3215,9 @@ export default function Vendas() {
                       style={{
                         padding: "8px 16px", borderRadius: 10, cursor: "pointer",
                         fontSize: 13, fontWeight: 700,
-                        border: ativo ? "2px solid #2563eb" : "1px solid #e5e7eb",
-                        background: ativo ? "#eff6ff" : "#fff",
-                        color: ativo ? "#1d4ed8" : "#6b7280",
+                        border: ativo ? "2px solid #005ca9" : "1px solid #e5e7eb",
+                        background: ativo ? "#eaf2fa" : "#fff",
+                        color: ativo ? "#004a8c" : "#6b7280",
                       }}>
                       {t === "cpf" ? "👤 CPF (Pessoa Física)" : "🏢 CNPJ (Pessoa Jurídica)"}
                     </button>
@@ -3227,14 +3227,14 @@ export default function Vendas() {
     </>
   );
   const painelEdicaoInline = (): ReactNode => (
-    <div data-edicao-inline={blocoEdit || ""} style={{ background: "#fff", border: "2px solid #93c5fd", borderRadius: 12, padding: 14 }}>
+    <div data-edicao-inline={blocoEdit || ""} style={{ background: "#fff", border: "2px solid #8fb6de", borderRadius: 12, padding: 14 }}>
       {renderSeletorTipoEdicao()}
       {renderGradeEdicao()}
       <div style={{ display: "flex", gap: 8, justifyContent: "flex-end", marginTop: 14 }}>
         <button type="button" data-cancelar-inline="1" onClick={cancelarEdicaoInline}
           style={{ background: "#fff", color: "#6b7280", border: "1px solid #e5e7eb", borderRadius: 9, padding: "8px 18px", fontSize: 12.5, cursor: "pointer", fontWeight: 600 }}>Cancelar</button>
         <button type="button" data-salvar-inline="1" onClick={salvar} disabled={salvando}
-          style={{ background: salvando ? "#1e40af" : "linear-gradient(135deg, #2563eb 0%, #3b82f6 100%)", color: "#fff", border: "none", borderRadius: 9, padding: "8px 22px", fontSize: 12.5, cursor: salvando ? "not-allowed" : "pointer", fontWeight: 700 }}>
+          style={{ background: salvando ? "#003366" : "#005ca9", color: "#fff", border: "none", borderRadius: 9, padding: "8px 22px", fontSize: 12.5, cursor: salvando ? "not-allowed" : "pointer", fontWeight: 700 }}>
           {salvando ? "⏳ Salvando..." : "💾 Salvar"}
         </button>
       </div>
@@ -3257,8 +3257,8 @@ export default function Vendas() {
       <input data-campo={slug} value={d[slug] ?? ""} placeholder={ph} onChange={e => muda(slug, e.target.value.toUpperCase().trim())} style={inputStyle} />
     );
     return (
-      <div key="bloco_movel" data-bloco-movel="1" style={{ gridColumn: "1 / -1", border: "1px dashed #bfdbfe", borderRadius: 12, padding: 14, background: "#f8faff", marginTop: 4 }}>
-        <div style={{ fontSize: 11, fontWeight: 800, color: "#2563eb", letterSpacing: 0.3, marginBottom: 10 }}>📱 LINHA MÓVEL (COMBO)</div>
+      <div key="bloco_movel" data-bloco-movel="1" style={{ gridColumn: "1 / -1", border: "1px dashed #c5d8ec", borderRadius: 12, padding: 14, background: "#f8faff", marginTop: 4 }}>
+        <div style={{ fontSize: 11, fontWeight: 800, color: "#005ca9", letterSpacing: 0.3, marginBottom: 10 }}>📱 LINHA MÓVEL (COMBO)</div>
         <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr" : "1fr 1fr 1fr", gap: 12 }}>
           <div data-campo-edit="movel_status">{lab(ROTULO_MOVEL.movel_status)}{sel("movel_status", MOVEL_STATUS)}</div>
           {vis.includes("movel_iccid") && <div data-campo-edit="movel_iccid">{lab(ROTULO_MOVEL.movel_iccid + " (opcional)")}{txt("movel_iccid", "Número do chip")}</div>}
@@ -3328,8 +3328,8 @@ export default function Vendas() {
                         <label style={{ color: "#6b7280", fontSize: 10, textTransform: "uppercase", letterSpacing: 0.5, display: "block", marginBottom: 5, fontWeight: 700 }}>Inscrição Estadual</label>
                         <input value={dadosCustomizadosEdit.cnpj_inscricao_estadual ?? ""} onChange={e => setDadosCustomizadosEdit(prev => ({ ...prev, cnpj_inscricao_estadual: e.target.value }))} style={inputStyle} />
                       </div>,
-                      <div key="bloco_socio" style={{ gridColumn: "1 / -1", border: "1px dashed #bfdbfe", borderRadius: 12, padding: 14, background: "#f8faff", marginTop: 4 }}>
-                        <div style={{ fontSize: 11, fontWeight: 800, color: "#2563eb", letterSpacing: 0.3, marginBottom: 10 }}>👤 DADOS DO SÓCIO</div>
+                      <div key="bloco_socio" style={{ gridColumn: "1 / -1", border: "1px dashed #c5d8ec", borderRadius: 12, padding: 14, background: "#f8faff", marginTop: 4 }}>
+                        <div style={{ fontSize: 11, fontWeight: 800, color: "#005ca9", letterSpacing: 0.3, marginBottom: 10 }}>👤 DADOS DO SÓCIO</div>
                         <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr" : "1fr 1fr 1fr", gap: 12 }}>
                           {([
                             ["socio_nome", "Nome do Sócio", "text"],
@@ -3454,13 +3454,13 @@ export default function Vendas() {
             }}>
             <div style={{ padding: "18px 24px", borderBottom: "1px solid #e5e7eb", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
               <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-                <div style={{ width: 36, height: 36, borderRadius: 10, background: "#eff6ff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 16 }}>✏️</div>
+                <div style={{ width: 36, height: 36, borderRadius: 10, background: "#eaf2fa", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 16 }}>✏️</div>
                 <h2 style={{ color: "#1f2937", fontSize: 17, fontWeight: 700, margin: 0 }}>
-                  {blocoEdit ? <>Editar {tituloBlocoEdit(blocoEdit)}</> : "Editar Proposta"} <span style={{ color: "#9ca3af", fontWeight: 500 }}>#{propostaEditando.id}</span>
+                  {blocoEdit ? <>Editar {tituloBlocoEdit(blocoEdit)}</> : "Editar Proposta"} <span style={{ color: "#5b6b80", fontWeight: 500 }}>#{propostaEditando.id}</span>
                 </h2>
                 {blocoEdit && (
                   <button type="button" data-editar-tudo="1" onClick={() => setBlocoEdit(null)}
-                    style={{ background: "none", border: "none", color: "#2563eb", fontSize: 12, fontWeight: 700, cursor: "pointer", textDecoration: "underline", padding: 0 }}>
+                    style={{ background: "none", border: "none", color: "#005ca9", fontSize: 12, fontWeight: 700, cursor: "pointer", textDecoration: "underline", padding: 0 }}>
                     Editar tudo
                   </button>
                 )}
@@ -3481,10 +3481,10 @@ export default function Vendas() {
               </button>
               <button onClick={salvar} disabled={salvando}
                 style={{
-                  background: salvando ? "#1e40af" : "linear-gradient(135deg, #2563eb 0%, #3b82f6 100%)",
+                  background: salvando ? "#003366" : "#005ca9",
                   color: "white", border: "none", borderRadius: 10,
                   padding: "10px 28px", fontSize: 13, cursor: salvando ? "not-allowed" : "pointer", fontWeight: 700,
-                  boxShadow: "0 4px 12px rgba(37,99,235,0.3)",
+                  boxShadow: "0 4px 12px rgba(0, 92, 169,0.3)",
                 }}>
                 {salvando ? "⏳ Salvando..." : "💾 Salvar"}
               </button>
@@ -3506,7 +3506,7 @@ export default function Vendas() {
               background: "#fff", border: "1px solid #e5e7eb", borderRadius: 12, boxShadow: "0 12px 32px rgba(15,23,42,0.16)", padding: 12, display: "grid", gap: 10 }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
               <b style={{ fontSize: 11, color: "#374151", textTransform: "uppercase", letterSpacing: 0.5 }}>Filtrar: {c.label}</b>
-              <button type="button" onClick={() => setFiltroAberto(null)} aria-label="Fechar filtro" style={{ border: "none", background: "transparent", color: "#9ca3af", fontSize: 18, lineHeight: 1, cursor: "pointer" }}>×</button>
+              <button type="button" onClick={() => setFiltroAberto(null)} aria-label="Fechar filtro" style={{ border: "none", background: "transparent", color: "#5b6b80", fontSize: 18, lineHeight: 1, cursor: "pointer" }}>×</button>
             </div>
             <div style={{ display: "grid", gap: 6 }}>{conteudoFiltroColuna(c)}{filtrosExtrasDaColuna(c)}</div>
             <div style={{ display: "flex", justifyContent: "space-between", gap: 8, borderTop: "1px solid #f1f5f9", paddingTop: 8 }}>
@@ -3515,7 +3515,7 @@ export default function Vendas() {
                 Limpar{ativos ? ` (${ativos})` : ""}
               </button>
               <button type="button" onClick={() => setFiltroAberto(null)}
-                style={{ border: "none", background: "#2563eb", color: "#fff", borderRadius: 8, padding: "6px 14px", fontSize: 11, fontWeight: 700, cursor: "pointer" }}>Pronto</button>
+                style={{ border: "none", background: "#005ca9", color: "#fff", borderRadius: 8, padding: "6px 14px", fontSize: 11, fontWeight: 700, cursor: "pointer" }}>Pronto</button>
             </div>
           </div>
         );
@@ -3553,7 +3553,7 @@ export default function Vendas() {
             <div style={{ padding: 20, overflowY: "auto" }}>
               <div style={{ display: "flex", gap: 8, marginBottom: 14, flexWrap: "wrap" }}>
                 <button onClick={() => setExportCampos(colunasExportaveis.map(c => c.slug))}
-                  style={{ background: "#eff6ff", color: "#2563eb", border: "1px solid #bfdbfe", borderRadius: 8, padding: "7px 12px", fontSize: 12, fontWeight: 700, cursor: "pointer" }}>
+                  style={{ background: "#eaf2fa", color: "#005ca9", border: "1px solid #c5d8ec", borderRadius: 8, padding: "7px 12px", fontSize: 12, fontWeight: 700, cursor: "pointer" }}>
                   Selecionar todos
                 </button>
                 <button onClick={() => setExportCampos([])}
@@ -3569,13 +3569,13 @@ export default function Vendas() {
                     <label key={c.slug}
                       style={{
                         display: "flex", alignItems: "center", gap: 10,
-                        border: `1px solid ${marcado ? "#bfdbfe" : "#e5e7eb"}`,
-                        background: marcado ? "#eff6ff" : "#ffffff",
+                        border: `1px solid ${marcado ? "#c5d8ec" : "#e5e7eb"}`,
+                        background: marcado ? "#eaf2fa" : "#ffffff",
                         borderRadius: 10, padding: "9px 11px", cursor: "pointer",
                       }}>
                       <input type="checkbox" checked={marcado} onChange={() => toggleCampoExport(c.slug)}
-                        style={{ width: 16, height: 16, accentColor: "#2563eb", cursor: "pointer" }} />
-                      <span style={{ color: marcado ? "#1d4ed8" : "#374151", fontSize: 12.5, fontWeight: 700 }}>{c.label}</span>
+                        style={{ width: 16, height: 16, accentColor: "#005ca9", cursor: "pointer" }} />
+                      <span style={{ color: marcado ? "#004a8c" : "#374151", fontSize: 12.5, fontWeight: 700 }}>{c.label}</span>
                     </label>
                   );
                 })}
@@ -3589,11 +3589,11 @@ export default function Vendas() {
               </button>
               <button onClick={exportarExcel} disabled={exportando || exportCampos.length === 0}
                 style={{
-                  background: exportando || exportCampos.length === 0 ? "#f3f4f6" : "linear-gradient(135deg, #16a34a 0%, #22c55e 100%)",
+                  background: exportando || exportCampos.length === 0 ? "#f3f4f6" : "#005ca9",
                   color: exportando || exportCampos.length === 0 ? "#9ca3af" : "#ffffff",
                   border: "none", borderRadius: 10, padding: "10px 22px", fontSize: 13,
                   cursor: exportando || exportCampos.length === 0 ? "not-allowed" : "pointer", fontWeight: 800,
-                  boxShadow: exportando || exportCampos.length === 0 ? "none" : "0 4px 12px rgba(22,163,74,0.28)",
+                  boxShadow: exportando || exportCampos.length === 0 ? "none" : "0 4px 12px rgba(0, 92, 169,0.28)",
                 }}>
                 {exportando ? "Exportando..." : "Baixar Excel"}
               </button>
@@ -3605,9 +3605,9 @@ export default function Vendas() {
       {/* ═══ BANNER MODO DEMO ═══ */}
       {modoDemo && (
         <div style={{
-          background: "linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%)",
-          border: "1px solid #bfdbfe",
-          borderLeft: "4px solid #2563eb",
+          background: "linear-gradient(135deg, #eaf2fa 0%, #dce8f5 100%)",
+          border: "1px solid #c5d8ec",
+          borderLeft: "4px solid #005ca9",
           borderRadius: 12,
           padding: "12px 18px",
           display: "flex",
@@ -3616,11 +3616,11 @@ export default function Vendas() {
         }}>
           <span style={{ fontSize: 22 }}>💡</span>
           <div style={{ flex: 1, minWidth: 0 }}>
-            <p style={{ color: "#1e40af", fontSize: 13.5, margin: 0, fontWeight: 700 }}>
+            <p style={{ color: "#003366", fontSize: 13.5, margin: 0, fontWeight: 700 }}>
               Modo demonstração ativo
             </p>
-            <p style={{ color: "#3b82f6", fontSize: 12, margin: "2px 0 0", lineHeight: 1.4 }}>
-              Mostrando 220 propostas fictícias — crie a tabela <code style={{ background: "#dbeafe", padding: "1px 6px", borderRadius: 4, fontFamily: "monospace", fontSize: 11.5 }}>proposta</code> no Supabase pra começar a usar de verdade. Edição/exclusão estão desabilitadas.
+            <p style={{ color: "#3a7fc2", fontSize: 12, margin: "2px 0 0", lineHeight: 1.4 }}>
+              Mostrando 220 propostas fictícias — crie a tabela <code style={{ background: "#dce8f5", padding: "1px 6px", borderRadius: 4, fontFamily: "monospace", fontSize: 11.5 }}>proposta</code> no Supabase pra começar a usar de verdade. Edição/exclusão estão desabilitadas.
             </p>
           </div>
         </div>
@@ -3631,9 +3631,9 @@ export default function Vendas() {
         <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
           <div style={{
             width: 48, height: 48, borderRadius: 14,
-            background: "linear-gradient(135deg, #2563eb 0%, #3b82f6 100%)",
+            background: "linear-gradient(135deg, #005ca9 0%, #3a7fc2 100%)",
             display: "flex", alignItems: "center", justifyContent: "center",
-            fontSize: 24, boxShadow: "0 8px 20px rgba(37,99,235,0.25)",
+            fontSize: 24, boxShadow: "0 8px 20px rgba(0, 92, 169,0.25)",
             flexShrink: 0,
           }}>
             <span style={{ filter: "saturate(0) brightness(2)" }}>💰</span>
@@ -3642,8 +3642,8 @@ export default function Vendas() {
             <h1 style={{ color: "#1f2937", fontSize: isMobile ? 20 : 24, fontWeight: 700, margin: 0, letterSpacing: -0.3 }}>Vendas</h1>
             <p style={{ color: "#6b7280", fontSize: 12, margin: "2px 0 0" }}>
               {podeVerTudo
-                ? <><b style={{ color: "#2563eb" }}>{totalGeralConhecido && !telaCarregando ? totalGeral : "…"}</b> proposta(s) cadastrada(s){!semNumero && totalGeralConhecido && totalVisivel !== totalGeral && <> · <b>{totalVisivel}</b> filtradas</>}</>
-                : <><b style={{ color: "#2563eb" }}>{semNumero ? "…" : totalVisivel}</b> proposta(s) suas{!semNumero && totalGeralConhecido && totalGeral > totalVisivel ? <> · {totalGeral - totalVisivel} de outros vendedores ocultas</> : ""}</>}
+                ? <><b style={{ color: "#005ca9" }}>{totalGeralConhecido && !telaCarregando ? totalGeral : "…"}</b> proposta(s) cadastrada(s){!semNumero && totalGeralConhecido && totalVisivel !== totalGeral && <> · <b>{totalVisivel}</b> filtradas</>}</>
+                : <><b style={{ color: "#005ca9" }}>{semNumero ? "…" : totalVisivel}</b> proposta(s) suas{!semNumero && totalGeralConhecido && totalGeral > totalVisivel ? <> · {totalGeral - totalVisivel} de outros vendedores ocultas</> : ""}</>}
               {!telaCarregando && !cargaCompleta && <span style={{ color: "#9ca3af", fontStyle: "italic" }}> · ⏳ carregando as demais vendas…</span>}
             </p>
           </div>
@@ -3659,15 +3659,15 @@ export default function Vendas() {
             return (
               <div style={{
                 display: "flex", alignItems: "center", gap: 8,
-                background: filaFiltro ? "#eff6ff" : "#ffffff",
-                border: `1px solid ${filaFiltro ? "#bfdbfe" : "#e5e7eb"}`,
+                background: filaFiltro ? "#eaf2fa" : "#ffffff",
+                border: `1px solid ${filaFiltro ? "#c5d8ec" : "#e5e7eb"}`,
                 borderRadius: 12, padding: "6px 12px 6px 14px",
                 boxShadow: "0 1px 3px rgba(0,0,0,0.04)",
               }}>
                 <span style={{ fontSize: 14, lineHeight: 1 }}>🎯</span>
                 <span style={{ color: "#6b7280", fontSize: 10, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.5, whiteSpace: "nowrap" }}>Equipe</span>
                 <select className="u-select u-select--sem-borda" value={filaFiltro} onChange={e => setFilaFiltro(e.target.value)}
-                  style={{ background: "transparent", border: "none", outline: "none", color: filaFiltro ? "#2563eb" : "#1f2937", fontSize: 13, fontWeight: 700, cursor: "pointer", padding: "4px 0", minWidth: 130 }}>
+                  style={{ background: "transparent", border: "none", outline: "none", color: filaFiltro ? "#005ca9" : "#1f2937", fontSize: 13, fontWeight: 700, cursor: "pointer", padding: "4px 0", minWidth: 130 }}>
                   <option value="">🌐 Todas as equipes</option>
                   {filasDoPdv.map(f => <option key={f.id} value={f.id}>{f.nome}</option>)}
                 </select>
@@ -3689,9 +3689,9 @@ export default function Vendas() {
             title={aguardandoTudo ? "Aguarde: carregando as demais vendas" : undefined}
             style={{
               flex: isMobile ? 1 : "0 0 auto",
-              background: (propostasFiltradas.length === 0 || aguardandoTudo) ? "#f3f4f6" : "#ecfdf5",
-              color: (propostasFiltradas.length === 0 || aguardandoTudo) ? "#9ca3af" : "#15803d",
-              border: `1px solid ${(propostasFiltradas.length === 0 || aguardandoTudo) ? "#e5e7eb" : "#bbf7d0"}`,
+              background: (propostasFiltradas.length === 0 || aguardandoTudo) ? "#f3f4f6" : "#ffffff",
+              color: (propostasFiltradas.length === 0 || aguardandoTudo) ? "#9ca3af" : "#003366",
+              border: `1px solid ${(propostasFiltradas.length === 0 || aguardandoTudo) ? "#e5e7eb" : "#cbd5e1"}`,
               borderRadius: 10, padding: "10px 18px", fontSize: 13,
               cursor: (propostasFiltradas.length === 0 || aguardandoTudo) ? "not-allowed" : "pointer", fontWeight: 700, whiteSpace: "nowrap",
             }}>
@@ -3702,7 +3702,7 @@ export default function Vendas() {
             <button onClick={() => setShowLixeira(true)} title="Vendas excluídas — ver e restaurar"
               style={{
                 flex: isMobile ? 1 : "0 0 auto",
-                background: "#fef2f2", color: "#b91c1c", border: "1px solid #fecaca",
+                background: "#ffffff", color: "#003366", border: "1px solid #cbd5e1",
                 borderRadius: 10, padding: "10px 18px", fontSize: 13, cursor: "pointer", fontWeight: 700, whiteSpace: "nowrap",
               }}>
               🗑️ Lixeira
@@ -3713,7 +3713,7 @@ export default function Vendas() {
             <button onClick={() => router.push("/crm/editor-proposta")} title="Configurar campos da proposta"
               style={{
                 flex: isMobile ? 1 : "0 0 auto",
-                background: "#f3e8ff", color: "#a855f7", border: "1px solid #ddd6fe",
+                background: "#ffffff", color: "#003366", border: "1px solid #cbd5e1",
                 borderRadius: 10, padding: "10px 18px", fontSize: 13,
                 cursor: "pointer", fontWeight: 700, whiteSpace: "nowrap",
               }}>
@@ -3723,10 +3723,10 @@ export default function Vendas() {
           <button onClick={() => router.push("/crm/proposta")}
             style={{
               flex: isMobile ? 1 : "0 0 auto",
-              background: "linear-gradient(135deg, #2563eb 0%, #3b82f6 100%)",
+              background: "#005ca9",
               color: "white", border: "none", borderRadius: 10,
               padding: "10px 22px", fontSize: 13, cursor: "pointer", fontWeight: 700,
-              whiteSpace: "nowrap", boxShadow: "0 4px 12px rgba(37,99,235,0.3)",
+              whiteSpace: "nowrap", boxShadow: "0 4px 12px rgba(0, 92, 169,0.3)",
             }}>
             📋 Nova Proposta
           </button>
@@ -3741,18 +3741,18 @@ export default function Vendas() {
       <div data-kpis-celular={isMobile ? "1" : undefined} style={isMobile
         ? { display: "flex", gap: 8, overflowX: "auto", paddingBottom: 4, scrollSnapType: "x proximity" }
         : { display: "grid", gridTemplateColumns: "repeat(5, 1fr)", gap: 12 }}>
-        <div style={{ ...cardStyle, padding: 14, borderTop: "3px solid #2563eb" }}>
+        <div style={{ ...cardStyle, padding: 14, borderTop: "3px solid #005ca9" }}>
           <p style={{ color: "#6b7280", fontSize: 10, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.5, margin: 0 }}>📊 Visíveis</p>
-          <p style={{ color: "#2563eb", fontSize: 22, fontWeight: 800, margin: "4px 0 0", letterSpacing: -0.5 }}>{numCard(totalVisivel)}</p>
+          <p style={{ color: "#005ca9", fontSize: 22, fontWeight: 800, margin: "4px 0 0", letterSpacing: -0.5 }}>{numCard(totalVisivel)}</p>
         </div>
         <div style={{ ...cardStyle, padding: 14, borderTop: "3px solid #16a34a" }}>
           <p style={{ color: "#6b7280", fontSize: 10, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.5, margin: 0 }}>✅ Instaladas</p>
-          <p style={{ color: "#16a34a", fontSize: 22, fontWeight: 800, margin: "4px 0 0", letterSpacing: -0.5 }}>{numCard(kpis.instaladas)}</p>
+          <p style={{ color: "#15803d", fontSize: 22, fontWeight: 800, margin: "4px 0 0", letterSpacing: -0.5 }}>{numCard(kpis.instaladas)}</p>
         </div>
         <div style={{ ...cardStyle, padding: 14, borderTop: "3px solid #0ea5e9" }}>
           <p style={{ color: "#6b7280", fontSize: 10, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.5, margin: 0 }}>🔧 Aguardando Instalação</p>
-          <p style={{ color: "#0ea5e9", fontSize: 22, fontWeight: 800, margin: "4px 0 0", letterSpacing: -0.5 }}>{numCard(kpis.aguardando)}</p>
-          <p style={{ color: "#9ca3af", fontSize: 10, margin: "2px 0 0", fontWeight: 500 }}>
+          <p style={{ color: "#0369a1", fontSize: 22, fontWeight: 800, margin: "4px 0 0", letterSpacing: -0.5 }}>{numCard(kpis.aguardando)}</p>
+          <p style={{ color: "#5b6b80", fontSize: 10, margin: "2px 0 0", fontWeight: 500 }}>
             receita: R$ {reaisCard(kpis.receitaAguardando)}
           </p>
         </div>
@@ -3762,10 +3762,10 @@ export default function Vendas() {
         </div>
         <div style={{ ...cardStyle, padding: 14, borderTop: "3px solid #06b6d4", gridColumn: isMobile ? "1 / -1" : undefined }}>
           <p style={{ color: "#6b7280", fontSize: 10, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.5, margin: 0 }}>💰 Receita Instaladas</p>
-          <p style={{ color: "#16a34a", fontSize: 18, fontWeight: 800, margin: "4px 0 0", letterSpacing: -0.3 }}>
+          <p style={{ color: "#15803d", fontSize: 18, fontWeight: 800, margin: "4px 0 0", letterSpacing: -0.3 }}>
             R$ {reaisCard(kpis.receita)}
           </p>
-          <p style={{ color: "#9ca3af", fontSize: 10, margin: "2px 0 0", fontWeight: 500 }}>
+          <p style={{ color: "#5b6b80", fontSize: 10, margin: "2px 0 0", fontWeight: 500 }}>
             ticket: R$ {reaisCard(kpis.ticketMedio)}
           </p>
         </div>
@@ -3776,7 +3776,7 @@ export default function Vendas() {
         <span style={{ display: "grid", gap: 3, flex: "1 1 200px", maxWidth: isMobile ? "none" : 360 }}>
         <input placeholder="🔍 Buscar por nome, CPF, vendedor..." value={busca} onChange={e => setBusca(e.target.value)}
           style={{ ...inputStyle, maxWidth: isMobile ? "none" : 360, width: "100%", boxSizing: "border-box", borderRadius: 20 }} />
-          {busca.trim() && tamanhoBusca(busca) < MIN_BUSCA && <small data-aviso-busca="1" style={{ color: "#9ca3af", fontSize: 11, paddingLeft: 12 }}>Digite pelo menos 3 letras ou números</small>}
+          {busca.trim() && tamanhoBusca(busca) < MIN_BUSCA && <small data-aviso-busca="1" style={{ color: "#5b6b80", fontSize: 11, paddingLeft: 12 }}>Digite pelo menos 3 letras ou números</small>}
         </span>
         {!isMobile && elFiltroStatus()}
         {!isMobile && elFiltroSuporte()}
@@ -3792,7 +3792,7 @@ export default function Vendas() {
             const at = rangeRapido === o.k;
             return (
               <button key={o.k} onClick={() => aplicarRange(o.k)}
-                style={{ background: at ? "#2563eb" : "#ffffff", color: at ? "#ffffff" : "#6b7280", border: `1px solid ${at ? "#2563eb" : "#e5e7eb"}`, borderRadius: 20, padding: "7px 14px", fontSize: 12, fontWeight: at ? 700 : 600, cursor: "pointer", whiteSpace: "nowrap" }}>
+                style={{ background: at ? "#005ca9" : "#ffffff", color: at ? "#ffffff" : "#6b7280", border: `1px solid ${at ? "#005ca9" : "#e5e7eb"}`, borderRadius: 20, padding: "7px 14px", fontSize: 12, fontWeight: at ? 700 : 600, cursor: "pointer", whiteSpace: "nowrap" }}>
                 {o.l}
               </button>
             );
@@ -3860,8 +3860,8 @@ export default function Vendas() {
                       <button type="button" data-btn-filtro={chave} aria-label={`Filtrar ${c.label}`} title={ativos ? `${ativos} filtro(s) ativo(s)` : `Filtrar ${c.label}`}
                         onClick={e => { e.stopPropagation(); abrirFiltroColuna(chave, e.currentTarget); }}
                         style={{
-                          display: "inline-flex", alignItems: "center", gap: 3, border: `1px solid ${ativos || aberto ? "#93c5fd" : "transparent"}`,
-                          background: ativos ? "#2563eb" : aberto ? "#eff6ff" : "transparent", color: ativos ? "#fff" : aberto ? "#2563eb" : "#9ca3af",
+                          display: "inline-flex", alignItems: "center", gap: 3, border: `1px solid ${ativos || aberto ? "#8fb6de" : "transparent"}`,
+                          background: ativos ? "#005ca9" : aberto ? "#eaf2fa" : "transparent", color: ativos ? "#fff" : aberto ? "#005ca9" : "#9ca3af",
                           borderRadius: 6, padding: "2px 4px", cursor: "pointer", lineHeight: 1,
                         }}>
                         <svg width="12" height="12" viewBox="0 0 24 24" fill={ativos ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 5h18l-7 8.5V19l-4 2v-7.5L3 5z" /></svg>
@@ -3884,10 +3884,10 @@ export default function Vendas() {
                 <tr><td colSpan={colunasRender.length + 1} style={{ padding: 48, textAlign: "center" }}>
                   <div style={{
                     width: 72, height: 72, borderRadius: 18,
-                    background: "linear-gradient(135deg, #2563eb 0%, #3b82f6 100%)",
+                    background: "linear-gradient(135deg, #005ca9 0%, #3a7fc2 100%)",
                     display: "flex", alignItems: "center", justifyContent: "center",
                     fontSize: 36, margin: "0 auto 14px",
-                    boxShadow: "0 12px 24px rgba(37,99,235,0.25)",
+                    boxShadow: "0 12px 24px rgba(0, 92, 169,0.25)",
                   }}>
                     <span style={{ filter: "saturate(0) brightness(2)" }}>💰</span>
                   </div>
@@ -3915,7 +3915,7 @@ export default function Vendas() {
                     <td style={{ padding: "12px 16px" }}>
                       <div style={{ display: "flex", gap: 6 }}>
                         <button onClick={() => setPropostaVisualizando(v)} title="Visualizar"
-                          style={{ background: "#ecfeff", color: "#0891b2", border: "1px solid #a5f3fc", borderRadius: 8, padding: "5px 11px", fontSize: 11, cursor: "pointer", fontWeight: 600 }}>👁️</button>
+                          style={{ background: "#ffffff", color: "#003366", border: "1px solid #cbd5e1", borderRadius: 8, padding: "5px 11px", fontSize: 11, cursor: "pointer", fontWeight: 600 }}>👁️</button>
                         {/* ✏️ 19/11/2026: botão Editar saiu da lista — a edição é feita pelos detalhes (👁️), com ✏️ em cada bloco */}
                         {podeExcluir && (
                           <button onClick={() => excluir(v)} title="Excluir"
@@ -3952,7 +3952,7 @@ export default function Vendas() {
         <p style={{ color: "#9ca3af", fontSize: 11, fontStyle: "italic", margin: 0 }}>🔒 {bloqueadoPorCargo ? "Vendedores e supervisores não podem editar nem excluir vendas depois de lançadas." : "Você não tem permissão para excluir vendas."}</p>
       )}
       {!podeVerTudo && (
-        <p style={{ color: "#9ca3af", fontSize: 11, fontStyle: "italic", margin: 0 }}>👤 Você só vê suas próprias propostas. Pra ver as da equipe, peça ao admin para habilitar <b style={{ color: "#6b7280" }}>"Ver vendas da equipe"</b>.</p>
+        <p style={{ color: "#5b6b80", fontSize: 11, fontStyle: "italic", margin: 0 }}>👤 Você só vê suas próprias propostas. Pra ver as da equipe, peça ao admin para habilitar <b style={{ color: "#6b7280" }}>"Ver vendas da equipe"</b>.</p>
       )}
 
       {/* ═══ MODAL DE VISUALIZAÇÃO ═══ */}
@@ -3971,16 +3971,16 @@ export default function Vendas() {
                 <div style={{ width: 36, height: 36, borderRadius: 10, background: "#ecfeff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 16 }}>👁️</div>
                 <div>
                   <h2 style={{ color: "#1f2937", fontSize: 17, fontWeight: 700, margin: 0 }}>Detalhes da Proposta</h2>
-                  <p style={{ color: "#6b7280", fontSize: 12, margin: "2px 0 0" }}>{propostaVisualizando.nome} <span style={{ color: "#d1d5db" }}>·</span> #{propostaVisualizando.id}{propostaVisualizando.created_at && <> <span style={{ color: "#d1d5db" }}>·</span> <b style={{ color: "#2563eb" }}>⏰ cadastrada {new Date(propostaVisualizando.created_at).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", second: "2-digit" })}</b></>}{propostaVisualizando.updated_at && <> <span style={{ color: "#d1d5db" }}>·</span> <b style={{ color: "#7c3aed" }}>✏️ modificada {new Date(propostaVisualizando.updated_at).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" })}{propostaVisualizando.atualizado_por ? ` por ${nomeVendedor(propostaVisualizando.atualizado_por)}` : ""}</b></>}</p>
+                  <p style={{ color: "#6b7280", fontSize: 12, margin: "2px 0 0" }}>{propostaVisualizando.nome} <span style={{ color: "#d1d5db" }}>·</span> #{propostaVisualizando.id}{propostaVisualizando.created_at && <> <span style={{ color: "#d1d5db" }}>·</span> <b style={{ color: "#005ca9" }}>⏰ cadastrada {new Date(propostaVisualizando.created_at).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", second: "2-digit" })}</b></>}{propostaVisualizando.updated_at && <> <span style={{ color: "#d1d5db" }}>·</span> <b style={{ color: "#7c3aed" }}>✏️ modificada {new Date(propostaVisualizando.updated_at).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" })}{propostaVisualizando.atualizado_por ? ` por ${nomeVendedor(propostaVisualizando.atualizado_por)}` : ""}</b></>}</p>
                 </div>
               </div>
               <div style={{ display: "flex", gap: 8 }}>
                 {!bloqueadoPorCargo && <button onClick={() => { const p = propostaVisualizando; setPropostaVisualizando(null); abrirEditar(p); }}
                   style={{
-                    background: "linear-gradient(135deg, #2563eb 0%, #3b82f6 100%)",
+                    background: "#005ca9",
                     color: "white", border: "none", borderRadius: 10,
                     padding: "8px 14px", fontSize: 12, fontWeight: 700, cursor: "pointer",
-                    boxShadow: "0 4px 12px rgba(37,99,235,0.3)",
+                    boxShadow: "0 4px 12px rgba(0, 92, 169,0.3)",
                   }}>✏️ Editar</button>}
                 <button onClick={() => { if (edicaoInline) cancelarEdicaoInline(); setPropostaVisualizando(null); }}
                   style={{ background: "#f3f4f6", color: "#6b7280", border: "1px solid #e5e7eb", borderRadius: 10, padding: "8px 14px", fontSize: 12, cursor: "pointer", fontWeight: 600 }}>✕ Fechar</button>
@@ -4007,15 +4007,15 @@ export default function Vendas() {
                   borderLeft: "4px solid #16a34a",
                 }}>
                   <p style={{ color: "#15803d", fontSize: 10, margin: 0, textTransform: "uppercase", fontWeight: 700, letterSpacing: 0.5 }}>Valor</p>
-                  <p style={{ color: "#16a34a", fontSize: 16, margin: "5px 0 0", fontWeight: 800, letterSpacing: -0.3 }}>R$ {Number(propostaVisualizando.valor_plano || 0).toFixed(2).replace(".", ",")}</p>
+                  <p style={{ color: "#15803d", fontSize: 16, margin: "5px 0 0", fontWeight: 800, letterSpacing: -0.3 }}>R$ {Number(propostaVisualizando.valor_plano || 0).toFixed(2).replace(".", ",")}</p>
                 </div>
                 <div style={{
-                  background: "#eff6ff", borderRadius: 12, padding: 14,
-                  border: "1px solid #bfdbfe",
-                  borderLeft: "4px solid #2563eb",
+                  background: "#eaf2fa", borderRadius: 12, padding: 14,
+                  border: "1px solid #c5d8ec",
+                  borderLeft: "4px solid #005ca9",
                 }}>
-                  <p style={{ color: "#1e40af", fontSize: 10, margin: 0, textTransform: "uppercase", fontWeight: 700, letterSpacing: 0.5 }}>Vendedor</p>
-                  <p style={{ color: "#1e40af", fontSize: 14, margin: "5px 0 0", fontWeight: 700 }}>{nomeVendedor(propostaVisualizando.vendedor)}</p>
+                  <p style={{ color: "#003366", fontSize: 10, margin: 0, textTransform: "uppercase", fontWeight: 700, letterSpacing: 0.5 }}>Vendedor</p>
+                  <p style={{ color: "#003366", fontSize: 14, margin: "5px 0 0", fontWeight: 700 }}>{nomeVendedor(propostaVisualizando.vendedor)}</p>
                 </div>
               </div>
 
@@ -4126,7 +4126,7 @@ export default function Vendas() {
                   <div key={c.slug} style={{ marginTop: 18 }}>
                     <h3 style={{ color: "#6b7280", fontSize: 11, fontWeight: 700, margin: "0 0 10px", textTransform: "uppercase" as const, letterSpacing: 0.5 }}>{c.label}</h3>
                     {arquivos.length === 0 ? (
-                      <p style={{ color: "#9ca3af", fontSize: 12, margin: 0, fontStyle: "italic" as const }}>Nenhum arquivo anexado</p>
+                      <p style={{ color: "#5b6b80", fontSize: 12, margin: 0, fontStyle: "italic" as const }}>Nenhum arquivo anexado</p>
                     ) : (
                       <div style={{ display: "flex", flexDirection: "column" as const, gap: 6 }}>
                         {arquivos.map((a, i) => {
@@ -4140,14 +4140,14 @@ export default function Vendas() {
                               <button type="button" onClick={abrir} title={visual ? "Visualizar" : "Baixar"}
                                 style={{ flex: 1, minWidth: 0, background: "none", border: "none", padding: 0, textAlign: "left", cursor: "pointer", fontFamily: "inherit" }}>
                                 <p style={{ color: "#1f2937", fontSize: 12, margin: 0, fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" as const }}>{a.nome}</p>
-                                <p style={{ color: "#9ca3af", fontSize: 10, margin: "1px 0 0" }}>{formatarTamanhoArquivo(a.tamanho)}</p>
+                                <p style={{ color: "#5b6b80", fontSize: 10, margin: "1px 0 0" }}>{formatarTamanhoArquivo(a.tamanho)}</p>
                               </button>
                               {visual && (
                                 <button type="button" data-visualizar-anexo="1" onClick={() => abrirGaleria(arquivos, i)}
-                                  style={{ background: "#ecfeff", color: "#0e7490", border: "1px solid #a5f3fc", borderRadius: 7, padding: "4px 10px", fontSize: 11, fontWeight: 700, cursor: "pointer" }}>👁️ Visualizar</button>
+                                  style={{ background: "#ffffff", color: "#003366", border: "1px solid #cbd5e1", borderRadius: 7, padding: "4px 10px", fontSize: 11, fontWeight: 700, cursor: "pointer" }}>👁️ Visualizar</button>
                               )}
                               <button type="button" data-baixar-anexo="1" onClick={() => baixarAnexo(a)}
-                                style={{ background: "#eff6ff", color: "#2563eb", border: "1px solid #bfdbfe", borderRadius: 7, padding: "4px 10px", fontSize: 11, fontWeight: 700, cursor: "pointer" }}>⬇️ Baixar</button>
+                                style={{ background: "#eaf2fa", color: "#005ca9", border: "1px solid #c5d8ec", borderRadius: 7, padding: "4px 10px", fontSize: 11, fontWeight: 700, cursor: "pointer" }}>⬇️ Baixar</button>
                             </div>
                           );
                         })}
@@ -4165,20 +4165,20 @@ export default function Vendas() {
                     <div key={l.id} data-comentario={l.id} style={{ background: "#fffbeb", border: "1px solid #fde68a", borderRadius: 10, padding: "9px 12px" }}>
                       <div style={{ display: "flex", justifyContent: "space-between", gap: 8, flexWrap: "wrap" }}>
                         <b style={{ color: "#92400e", fontSize: 12 }}>{nomeVendedor(l.usuario || "")}</b>
-                        <span style={{ color: "#9ca3af", fontSize: 11 }}>{l.created_at ? new Date(l.created_at).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", year: "2-digit", hour: "2-digit", minute: "2-digit" }) : ""}</span>
+                        <span style={{ color: "#5b6b80", fontSize: 11 }}>{l.created_at ? new Date(l.created_at).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", year: "2-digit", hour: "2-digit", minute: "2-digit" }) : ""}</span>
                       </div>
                       <div style={{ color: "#1f2937", fontSize: 13, marginTop: 3, whiteSpace: "pre-wrap", wordBreak: "break-word" }}>{String(l.detalhes?.texto ?? "")}</div>
                     </div>
                   ))}
                   {!carregandoLogs && !logsProposta.some((l: any) => l.acao === "comentario") && (
-                    <p style={{ color: "#9ca3af", fontSize: 12, margin: 0, fontStyle: "italic" }}>Nenhum comentário ainda.</p>
+                    <p style={{ color: "#5b6b80", fontSize: 12, margin: 0, fontStyle: "italic" }}>Nenhum comentário ainda.</p>
                   )}
                   <div style={{ display: "flex", gap: 8, alignItems: "flex-end" }}>
                     <textarea data-novo-comentario="1" value={textoComentario} onChange={e => setTextoComentario(e.target.value)} maxLength={1000} rows={2}
                       placeholder="Escreva um comentário sobre esta venda…"
                       style={{ flex: 1, border: "1px solid #e5e7eb", borderRadius: 10, padding: "8px 10px", fontSize: 13, fontFamily: "inherit", resize: "vertical", minHeight: 40 }} />
                     <button type="button" data-enviar-comentario="1" disabled={enviandoComentario || !textoComentario.trim()} onClick={() => enviarComentario(propostaVisualizando)}
-                      style={{ background: textoComentario.trim() ? "#2563eb" : "#cbd5e1", color: "#fff", border: "none", borderRadius: 10, padding: "9px 14px", fontSize: 12.5, fontWeight: 700, cursor: textoComentario.trim() ? "pointer" : "default", whiteSpace: "nowrap" }}>
+                      style={{ background: textoComentario.trim() ? "#005ca9" : "#cbd5e1", color: "#fff", border: "none", borderRadius: 10, padding: "9px 14px", fontSize: 12.5, fontWeight: 700, cursor: textoComentario.trim() ? "pointer" : "default", whiteSpace: "nowrap" }}>
                       {enviandoComentario ? "Enviando…" : "Comentar"}
                     </button>
                   </div>
@@ -4203,25 +4203,25 @@ export default function Vendas() {
                         const dets: any[] = Array.isArray(l.detalhes) ? l.detalhes : [];
                         const ehExclusao = l.acao === "excluiu";
                         return (
-                          <div key={l.id} style={{ background: "#f9fafb", border: "1px solid #e5e7eb", borderLeft: `3px solid ${ehExclusao ? "#dc2626" : "#2563eb"}`, borderRadius: 10, padding: "10px 14px" }}>
+                          <div key={l.id} style={{ background: "#f9fafb", border: "1px solid #e5e7eb", borderLeft: `3px solid ${ehExclusao ? "#dc2626" : "#005ca9"}`, borderRadius: 10, padding: "10px 14px" }}>
                             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
                               <span style={{ color: "#1f2937", fontSize: 12.5, fontWeight: 700 }}>
                                 {ehExclusao ? "🗑️" : "✏️"} {nomeVendedor(l.usuario || "")} {ehExclusao ? "excluiu a venda" : "editou a venda"}
                               </span>
-                              <span style={{ color: "#9ca3af", fontSize: 11, whiteSpace: "nowrap" }}>{quando}</span>
+                              <span style={{ color: "#5b6b80", fontSize: 11, whiteSpace: "nowrap" }}>{quando}</span>
                             </div>
                             {dets.length > 0 && (
                               <div style={{ display: "flex", flexDirection: "column", gap: 3, marginTop: 6 }}>
                                 {dets.slice(0, 10).map((d: any, di: number) => (
                                   <div key={di} style={{ fontSize: 11.5, color: "#4b5563", lineHeight: 1.45 }}>
                                     <b style={{ color: "#374151" }}>{labelCampoLog(String(d?.campo || ""))}:</b>{" "}
-                                    <span style={{ color: "#9ca3af" }}>{fmtLogVal(d?.de)}</span>
-                                    <span style={{ color: "#2563eb", fontWeight: 700 }}> → </span>
+                                    <span style={{ color: "#5b6b80" }}>{fmtLogVal(d?.de)}</span>
+                                    <span style={{ color: "#005ca9", fontWeight: 700 }}> → </span>
                                     <span style={{ color: "#1f2937", fontWeight: 600 }}>{fmtLogVal(d?.para)}</span>
                                   </div>
                                 ))}
                                 {dets.length > 10 && (
-                                  <span style={{ color: "#9ca3af", fontSize: 11 }}>+ {dets.length - 10} outra(s) alteração(ões)</span>
+                                  <span style={{ color: "#5b6b80", fontSize: 11 }}>+ {dets.length - 10} outra(s) alteração(ões)</span>
                                 )}
                               </div>
                             )}
@@ -4229,14 +4229,14 @@ export default function Vendas() {
                         );
                       })}
                       {!logsTabelaFalta && !logsProposta.some((l: any) => l.acao !== "comentario") && (
-                        <p style={{ color: "#9ca3af", fontSize: 12, margin: 0, fontStyle: "italic" }}>Nenhuma edição registrada — os logs valem pras edições feitas a partir de agora.</p>
+                        <p style={{ color: "#5b6b80", fontSize: 12, margin: 0, fontStyle: "italic" }}>Nenhuma edição registrada — os logs valem pras edições feitas a partir de agora.</p>
                       )}
                       {/* 📌 Cadastro da venda (sempre o evento mais antigo) */}
                       <div style={{ background: "#f0fdf4", border: "1px solid #bbf7d0", borderLeft: "3px solid #16a34a", borderRadius: 10, padding: "10px 14px", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
                         <span style={{ color: "#14532d", fontSize: 12.5, fontWeight: 700 }}>
                           📌 {nomeVendedor(propostaVisualizando.criado_por || propostaVisualizando.vendedor || "")} cadastrou a venda
                         </span>
-                        <span style={{ color: "#9ca3af", fontSize: 11, whiteSpace: "nowrap" }}>
+                        <span style={{ color: "#5b6b80", fontSize: 11, whiteSpace: "nowrap" }}>
                           {propostaVisualizando.created_at ? new Date(propostaVisualizando.created_at).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", year: "2-digit", hour: "2-digit", minute: "2-digit" }) : ""}
                         </span>
                       </div>
@@ -4261,13 +4261,13 @@ export default function Vendas() {
                 <span style={{ fontSize: 18 }}>{iconeArquivo(anexoAberto.tipo)}</span>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ fontSize: 13, fontWeight: 700, color: "#1f2937", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{anexoAberto.nome}</div>
-                  <div style={{ fontSize: 10.5, color: "#9ca3af" }}>
+                  <div style={{ fontSize: 10.5, color: "#5b6b80" }}>
                     {formatarTamanhoArquivo(anexoAberto.tamanho)}
                     {galeriaAnexos!.lista.length > 1 && <span data-contador-anexo="1"> · {galeriaAnexos!.i + 1} de {galeriaAnexos!.lista.length}</span>}
                   </div>
                 </div>
                 <button type="button" onClick={() => baixarAnexo(anexoAberto)}
-                  style={{ background: "#eff6ff", color: "#2563eb", border: "1px solid #bfdbfe", borderRadius: 8, padding: "6px 12px", fontSize: 12, fontWeight: 700, cursor: "pointer" }}>⬇️ Baixar</button>
+                  style={{ background: "#eaf2fa", color: "#005ca9", border: "1px solid #c5d8ec", borderRadius: 8, padding: "6px 12px", fontSize: 12, fontWeight: 700, cursor: "pointer" }}>⬇️ Baixar</button>
                 <button type="button" data-fechar-anexo="1" onClick={fecharGaleria} aria-label="Fechar"
                   style={{ background: "#f3f4f6", border: "none", color: "#6b7280", fontSize: 15, width: 32, height: 32, borderRadius: 8, cursor: "pointer" }}>✕</button>
               </div>
@@ -4281,7 +4281,7 @@ export default function Vendas() {
                 {visual === "audio" && (
                   <div style={{ padding: "22px 60px", width: "100%", boxSizing: "border-box" }}>
                     <audio key={anexoAberto.url} data-player-audio="1" src={anexoAberto.url} controls autoPlay style={{ width: "100%" }} />
-                    <p style={{ fontSize: 11, color: "#9ca3af", margin: "8px 0 0", textAlign: "center" }}>Se o áudio não tocar neste aparelho, use "Baixar".</p>
+                    <p style={{ fontSize: 11, color: "#5b6b80", margin: "8px 0 0", textAlign: "center" }}>Se o áudio não tocar neste aparelho, use "Baixar".</p>
                   </div>
                 )}
                 {!visual && (
@@ -4309,7 +4309,7 @@ export default function Vendas() {
                     return (
                       <button type="button" key={k} data-miniatura={k} title={m.nome} onClick={() => setGaleriaAnexos(g => (g ? { ...g, i: k } : g))}
                         style={{ flexShrink: 0, width: 64, height: 64, borderRadius: 9, padding: 0, overflow: "hidden", cursor: "pointer", background: "#fff",
-                          border: atual ? "3px solid #2563eb" : "1px solid #e5e7eb", opacity: atual ? 1 : 0.75, display: "flex", alignItems: "center", justifyContent: "center" }}>
+                          border: atual ? "3px solid #005ca9" : "1px solid #e5e7eb", opacity: atual ? 1 : 0.75, display: "flex", alignItems: "center", justifyContent: "center" }}>
                         {ehImg
                           ? <img src={m.url} alt="" loading="lazy" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
                           : <span style={{ fontSize: 24 }}>{iconeArquivo(m.tipo)}</span>}
@@ -4330,9 +4330,9 @@ export default function Vendas() {
           {notifs.map(n => (
             <div key={n.id} onClick={() => setNotifs(prev => prev.filter(x => x.id !== n.id))}
               style={{
-                background: "linear-gradient(135deg, #2563eb 0%, #3b82f6 100%)",
+                background: "linear-gradient(135deg, #005ca9 0%, #3a7fc2 100%)",
                 color: "#ffffff", borderRadius: 12, padding: "12px 16px",
-                boxShadow: "0 10px 28px rgba(37,99,235,0.45)",
+                boxShadow: "0 10px 28px rgba(0, 92, 169,0.45)",
                 cursor: "pointer", animation: "notifIn 0.25s ease-out",
               }}
               title="Clique pra fechar">
@@ -4354,7 +4354,7 @@ export default function Vendas() {
           style={{
             width: 42, height: 42, borderRadius: "50%",
             background: "#ffffff",
-            color: "#2563eb", border: "1px solid #bfdbfe",
+            color: "#005ca9", border: "1px solid #c5d8ec",
             cursor: atualizando ? "wait" : "pointer", fontSize: 17,
             boxShadow: "0 6px 16px rgba(0,0,0,0.10)",
             display: "flex", alignItems: "center", justifyContent: "center",
@@ -4367,9 +4367,9 @@ export default function Vendas() {
             title="Ir para o topo"
             style={{
               width: 42, height: 42, borderRadius: "50%",
-              background: "linear-gradient(135deg, #2563eb 0%, #3b82f6 100%)",
+              background: "#005ca9",
               color: "white", border: "none", cursor: "pointer", fontSize: 18,
-              boxShadow: "0 6px 16px rgba(37,99,235,0.35)",
+              boxShadow: "0 6px 16px rgba(0, 92, 169,0.35)",
               display: "flex", alignItems: "center", justifyContent: "center",
               fontWeight: 700,
             }}>↑</button>
@@ -4379,7 +4379,7 @@ export default function Vendas() {
           style={{
             width: 42, height: 42, borderRadius: "50%",
             background: "#ffffff",
-            color: "#2563eb", border: "1px solid #bfdbfe", cursor: "pointer", fontSize: 18,
+            color: "#005ca9", border: "1px solid #c5d8ec", cursor: "pointer", fontSize: 18,
             boxShadow: "0 6px 16px rgba(0,0,0,0.10)",
             display: "flex", alignItems: "center", justifyContent: "center",
             fontWeight: 700,
@@ -4393,7 +4393,7 @@ type LinhaView = { label: string; valor: any; largo?: boolean };
 function BotaoEditarBloco({ onClick, rotulo }: { onClick: () => void; rotulo: string }) {
   return (
     <button type="button" data-editar-bloco={rotulo} onClick={onClick} title={`Editar ${rotulo}`} aria-label={`Editar ${rotulo}`}
-      style={{ background: "#eff6ff", color: "#2563eb", border: "1px solid #bfdbfe", borderRadius: 7, padding: "2px 8px", fontSize: 10.5, fontWeight: 800, cursor: "pointer", textTransform: "none", letterSpacing: 0 }}>
+      style={{ background: "#eaf2fa", color: "#005ca9", border: "1px solid #c5d8ec", borderRadius: 7, padding: "2px 8px", fontSize: 10.5, fontWeight: 800, cursor: "pointer", textTransform: "none", letterSpacing: 0 }}>
       ✏️ Editar
     </button>
   );
@@ -4408,7 +4408,7 @@ function ViewSection({ titulo, campos, cor, onEditar, edicao }: { titulo: string
         {onEditar && <BotaoEditarBloco onClick={onEditar} rotulo={titulo.replace(/^\W+\s*/u, "")} />}
       </div>
       {edicao ? edicao : todosVazios ? (
-        <p style={{ color: "#9ca3af", fontSize: 12, margin: 0, fontStyle: "italic" }}>Nenhuma informação cadastrada</p>
+        <p style={{ color: "#5b6b80", fontSize: 12, margin: 0, fontStyle: "italic" }}>Nenhuma informação cadastrada</p>
       ) : (
         <div style={{
           display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))",
@@ -4419,7 +4419,7 @@ function ViewSection({ titulo, campos, cor, onEditar, edicao }: { titulo: string
             const tem = valor !== "" && valor !== null && valor !== undefined;
             return (
               <div key={label} style={largo ? { gridColumn: "1 / -1" } : undefined}>
-                <p style={{ color: "#9ca3af", fontSize: 10, margin: 0, textTransform: "uppercase", letterSpacing: 0.3, fontWeight: 700 }}>{label}</p>
+                <p style={{ color: "#5b6b80", fontSize: 10, margin: 0, textTransform: "uppercase", letterSpacing: 0.3, fontWeight: 700 }}>{label}</p>
                 <p style={{
                   color: tem ? "#1f2937" : "#d1d5db", fontSize: 13, margin: "3px 0 0", wordBreak: "break-word",
                   whiteSpace: largo ? "pre-wrap" : undefined, fontWeight: tem ? 600 : 400,

@@ -112,7 +112,7 @@ export function IntervaloDatas({ de, ate, onChange, placeholder = "Escolher perÃ
         onClick={() => (aberto ? setAberto(false) : abrir())}
         style={{
           display: "inline-flex", alignItems: "center", gap: 6, width: larguraTotal ? "100%" : undefined, boxSizing: "border-box",
-          border: `1px solid ${ativo ? "#93c5fd" : "#e5e7eb"}`, background: ativo ? "#eff6ff" : "#fff", color: ativo ? "#1d4ed8" : "#6b7280",
+          border: `1px solid ${ativo ? "#8fb6de" : "#e5e7eb"}`, background: ativo ? "#eaf2fa" : "#fff", color: ativo ? "#004a8c" : "#6b7280",
           borderRadius: compacto ? 7 : 10, padding: compacto ? "5px 8px" : "8px 12px", fontSize: compacto ? 11 : 13, fontWeight: ativo ? 700 : 500, cursor: "pointer", whiteSpace: "nowrap", textAlign: "left",
         }}>
         <span aria-hidden="true">ðŸ“…</span>
@@ -136,7 +136,7 @@ export function IntervaloDatas({ de, ate, onChange, placeholder = "Escolher perÃ
               style={{ border: "none", background: "#f3f4f6", borderRadius: 8, width: 34, height: 34, cursor: "pointer", fontSize: 16 }}>â€º</button>
           </div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: 2 }} onMouseLeave={() => setPassando("")}>
-            {DIAS.map((d, i) => <span key={i} style={{ textAlign: "center", fontSize: 11, fontWeight: 800, color: "#9ca3af", padding: "2px 0" }}>{d}</span>)}
+            {DIAS.map((d, i) => <span key={i} style={{ textAlign: "center", fontSize: 11, fontWeight: 800, color: "#5b6b80", padding: "2px 0" }}>{d}</span>)}
             {celulas.map((d, i) => {
               if (!d) return <span key={i} />;
               const ponta = d === faixaA || d === faixaB;
@@ -144,8 +144,8 @@ export function IntervaloDatas({ de, ate, onChange, placeholder = "Escolher perÃ
               return (
                 <button key={d} type="button" data-dia={d} onClick={() => escolherDia(d)} onMouseEnter={() => inicioTemp && setPassando(d)}
                   style={{
-                    height: 36, border: d === hojeIso && !ponta ? "1px solid #93c5fd" : "1px solid transparent", borderRadius: 8, cursor: "pointer", fontSize: 13,
-                    background: ponta ? "#2563eb" : meio ? "#dbeafe" : "transparent", color: ponta ? "#fff" : meio ? "#1e3a8a" : "#1f2937", fontWeight: ponta || d === hojeIso ? 800 : 500,
+                    height: 36, border: d === hojeIso && !ponta ? "1px solid #8fb6de" : "1px solid transparent", borderRadius: 8, cursor: "pointer", fontSize: 13,
+                    background: ponta ? "#005ca9" : meio ? "#dce8f5" : "transparent", color: ponta ? "#fff" : meio ? "#00254d" : "#1f2937", fontWeight: ponta || d === hojeIso ? 800 : 500,
                   }}>{Number(d.slice(8))}</button>
               );
             })}

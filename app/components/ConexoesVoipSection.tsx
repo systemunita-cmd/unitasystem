@@ -124,7 +124,7 @@ export default function ConexoesVoipSection() {
   return (
     <div style={{ padding: 32, display: "flex", flexDirection: "column", gap: 24, background: "#f8fafc", minHeight: "100vh" }}>
       <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-        <div style={{ width: 48, height: 48, borderRadius: 14, background: "linear-gradient(135deg, #16a34a 0%, #22c55e 100%)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 24, boxShadow: "0 8px 20px rgba(22,163,74,0.25)" }}><span style={{ filter: "saturate(0) brightness(2)" }}>📞</span></div>
+        <div style={{ width: 48, height: 48, borderRadius: 14, background: "linear-gradient(135deg, #005ca9 0%, #3a7fc2 100%)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 24, boxShadow: "0 8px 20px rgba(0, 92, 169,0.25)" }}><span style={{ filter: "saturate(0) brightness(2)" }}>📞</span></div>
         <div>
           <h1 style={{ color: "#1f2937", fontSize: 24, fontWeight: 700, margin: 0 }}>Telefonia VOIP</h1>
           <p style={{ color: "#6b7280", fontSize: 13, margin: "2px 0 0" }}>Conecte um provedor VOIP (Twilio ou Zenvia) pra fazer ligações pelo sistema.</p>
@@ -144,7 +144,7 @@ export default function ConexoesVoipSection() {
         <div style={{ ...card, padding: 48, textAlign: "center", border: "1px dashed #d1d5db" }}>
           <h3 style={{ color: "#1f2937", fontSize: 16, fontWeight: 700, margin: "0 0 6px" }}>📞 Nenhum provedor conectado ainda</h3>
           <p style={{ color: "#6b7280", fontSize: 13, margin: "0 0 18px" }}>Conecte Twilio ou Zenvia pra começar a fazer ligações.</p>
-          <button onClick={abrirNovo} style={{ background: "linear-gradient(135deg, #16a34a 0%, #22c55e 100%)", color: "#fff", border: "none", borderRadius: 12, padding: "12px 24px", fontSize: 13, cursor: "pointer", fontWeight: 700 }}>+ Conectar Provedor</button>
+          <button onClick={abrirNovo} style={{ background: "#005ca9", color: "#fff", border: "none", borderRadius: 12, padding: "12px 24px", fontSize: 13, cursor: "pointer", fontWeight: 700 }}>+ Conectar Provedor</button>
         </div>
       ) : (
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(340px, 1fr))", gap: 14 }}>
@@ -155,15 +155,15 @@ export default function ConexoesVoipSection() {
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 10, gap: 8 }}>
                   <div style={{ minWidth: 0, flex: 1 }}>
                     <p style={{ color: "#1f2937", fontSize: 15, fontWeight: 700, margin: 0 }}>{c.provider === "twilio" ? "🌐" : "🇧🇷"} {c.nome}</p>
-                    <p style={{ color: "#9ca3af", fontSize: 11, margin: "3px 0 0", textTransform: "uppercase", fontWeight: 600 }}>{c.provider} · ID {c.id}</p>
+                    <p style={{ color: "#5b6b80", fontSize: 11, margin: "3px 0 0", textTransform: "uppercase", fontWeight: 600 }}>{c.provider} · ID {c.id}</p>
                   </div>
                   <span style={{ background: `${cor}15`, color: cor, border: `1px solid ${cor}40`, fontSize: 11, padding: "4px 10px", borderRadius: 10, fontWeight: 700 }}>{c.status === "conectado" ? "🟢" : "⚫"} {c.status}</span>
                 </div>
-                {c.twilio_numero_did && <p style={{ color: "#6b7280", fontSize: 11, margin: "8px 0" }}>☎️ DID: <code style={{ color: "#3b82f6", fontFamily: "monospace", background: "#eff6ff", padding: "2px 6px", borderRadius: 4, fontWeight: 600 }}>{c.twilio_numero_did}</code></p>}
-                {c.zenvia_numero_did && <p style={{ color: "#6b7280", fontSize: 11, margin: "8px 0" }}>☎️ DID: <code style={{ color: "#3b82f6", fontFamily: "monospace", background: "#eff6ff", padding: "2px 6px", borderRadius: 4, fontWeight: 600 }}>{c.zenvia_numero_did}</code></p>}
+                {c.twilio_numero_did && <p style={{ color: "#6b7280", fontSize: 11, margin: "8px 0" }}>☎️ DID: <code style={{ color: "#3a7fc2", fontFamily: "monospace", background: "#eaf2fa", padding: "2px 6px", borderRadius: 4, fontWeight: 600 }}>{c.twilio_numero_did}</code></p>}
+                {c.zenvia_numero_did && <p style={{ color: "#6b7280", fontSize: 11, margin: "8px 0" }}>☎️ DID: <code style={{ color: "#3a7fc2", fontFamily: "monospace", background: "#eaf2fa", padding: "2px 6px", borderRadius: 4, fontWeight: 600 }}>{c.zenvia_numero_did}</code></p>}
                 <p style={{ color: "#6b7280", fontSize: 11, margin: "8px 0" }}>🕘 <b style={{ color: "#374151" }}>{c.horario_inicio}–{c.horario_fim}</b> · <b style={{ color: "#374151" }}>{(c.dias_permitidos || []).length} dias</b> · {c.permite_gravacao ? "🎙️ Grava" : "🔇 Sem gravação"}</p>
                 <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 12 }}>
-                  <button onClick={() => abrirEditar(c)} style={{ background: "#fffbeb", color: "#f59e0b", border: "1px solid #fde68a", borderRadius: 8, padding: "6px 14px", fontSize: 11, cursor: "pointer", fontWeight: 600 }}>✏️ Editar</button>
+                  <button onClick={() => abrirEditar(c)} style={{ background: "#ffffff", color: "#003366", border: "1px solid #cbd5e1", borderRadius: 8, padding: "6px 14px", fontSize: 11, cursor: "pointer", fontWeight: 600 }}>✏️ Editar</button>
                   <button onClick={() => deletar(c)} style={{ background: "#fef2f2", color: "#dc2626", border: "1px solid #fecaca", borderRadius: 8, padding: "6px 14px", fontSize: 11, cursor: "pointer", fontWeight: 600 }}>🗑️ Deletar</button>
                 </div>
               </div>
@@ -220,7 +220,7 @@ export default function ConexoesVoipSection() {
                   <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
                     {[["seg","Seg"],["ter","Ter"],["qua","Qua"],["qui","Qui"],["sex","Sex"],["sab","Sáb"],["dom","Dom"]].map(([id, l]) => {
                       const at = (f.dias || []).includes(id);
-                      return <button key={id} onClick={() => toggleDia(id)} style={{ background: at ? "#f0fdf4" : "#f9fafb", border: `1px solid ${at ? "#16a34a" : "#e5e7eb"}`, color: at ? "#16a34a" : "#6b7280", borderRadius: 10, padding: "7px 16px", fontSize: 12, cursor: "pointer", fontWeight: 700 }}>{l}</button>;
+                      return <button key={id} onClick={() => toggleDia(id)} style={{ background: at ? "#f0fdf4" : "#f9fafb", border: `1px solid ${at ? "#16a34a" : "#e5e7eb"}`, color: at ? "#15803d" : "#6b7280", borderRadius: 10, padding: "7px 16px", fontSize: 12, cursor: "pointer", fontWeight: 700 }}>{l}</button>;
                     })}
                   </div>
                 </div>
@@ -233,7 +233,7 @@ export default function ConexoesVoipSection() {
             {provider && (
               <div style={{ padding: "14px 24px", borderTop: "1px solid #e5e7eb", display: "flex", justifyContent: "flex-end", gap: 10, background: "#f9fafb" }}>
                 <button onClick={() => setShowModal(false)} disabled={enviando} style={{ background: "#fff", color: "#6b7280", border: "1px solid #e5e7eb", borderRadius: 10, padding: "10px 20px", fontSize: 13, cursor: "pointer", fontWeight: 600 }}>Cancelar</button>
-                <button onClick={salvar} disabled={enviando} style={{ background: "linear-gradient(135deg, #16a34a 0%, #22c55e 100%)", color: "#fff", border: "none", borderRadius: 10, padding: "10px 24px", fontSize: 13, cursor: "pointer", fontWeight: 700 }}>{enviando ? "⏳ Salvando..." : modoEdicao ? "💾 Salvar" : "🔌 Salvar conexão"}</button>
+                <button onClick={salvar} disabled={enviando} style={{ background: "#005ca9", color: "#fff", border: "none", borderRadius: 10, padding: "10px 24px", fontSize: 13, cursor: "pointer", fontWeight: 700 }}>{enviando ? "⏳ Salvando..." : modoEdicao ? "💾 Salvar" : "🔌 Salvar conexão"}</button>
               </div>
             )}
           </div>

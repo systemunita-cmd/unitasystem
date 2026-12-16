@@ -1,19 +1,73 @@
 @import "tailwindcss";
 
+/* ═══ Design System Grupo Unita — identidade institucional azul-escuro (15/12/2026) ═══
+   Fonte única das cores em CSS. Espelho em TS: app/lib/tema.ts (o teste
+   testes/tema_tokens.test.mjs confere que os dois lados são iguais).
+   • Azul conduz a identidade (navegação ativa, ações, links, foco, cabeçalhos).
+   • Branco e neutros predominam. Verde = só sucesso/positivo (não é mais identidade).
+   • Cores semânticas: --u-sucesso / --u-info / --u-atencao / --u-erro / --u-neutro.
+     As variantes *-texto são os tons para texto pequeno (WCAG AA sobre branco). */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* institucionais */
+  --u-marca: #003366;          /* brand-primary */
+  --u-marca-profunda: #00254D; /* brand-deep */
+  --u-acao: #005CA9;           /* brand-action */
+  --u-acao-hover: #004A8C;
+  --u-marca-suave: #EAF2FA;    /* brand-soft */
+  --u-marca-suave2: #DCE8F5;
+  --u-marca-borda: #C5D8EC;
+  --u-marca-media: #3A7FC2;
+  --u-marca-clara: #8FB6DE;
+  /* superfícies e texto */
+  --u-fundo: #F6F8FB;          /* surface-background */
+  --u-card: #FFFFFF;           /* surface-card */
+  --u-texto: #0F172A;          /* text-primary */
+  --u-texto2: #5B6B80;         /* text-secondary (etapa 02: AA também sobre o fundo geral) */
+  --u-borda-padrao: #E2E8F0;   /* border-default */
+  --u-borda-forte: #CBD5E1;
+  /* semânticas */
+  --u-sucesso: #15803D; --u-sucesso-texto: #15803D; --u-sucesso-suave: #F0FDF4; --u-sucesso-borda: #BBF7D0;
+  --u-info: #0284C7;    --u-info-texto: #0369A1;    --u-info-suave: #F0F9FF;    --u-info-borda: #BAE6FD;
+  --u-atencao: #D97706; --u-atencao-texto: #B45309; --u-atencao-suave: #FFFBEB; --u-atencao-borda: #FDE68A;
+  --u-erro: #DC2626;    --u-erro-texto: #B91C1C;    --u-erro-suave: #FEF2F2;    --u-erro-borda: #FECACA;
+  --u-neutro: #64748B;  --u-neutro-texto: #5B6B80;  --u-neutro-suave: #F1F5F9;  --u-neutro-borda: #E2E8F0;
+  /* foco */
+  --u-foco-padrao: #005CA9;
+  --u-foco-anel-padrao: rgba(0, 92, 169, 0.28);
+
+  --background: var(--u-fundo);
+  --foreground: var(--u-texto);
   /* Sistema Unita é sempre claro — trava o tema pra inputs/scrollbars
      nativos não virarem escuros quando o SO está em modo dark. */
   color-scheme: light;
 }
 
+/* Cores do Tailwind ligadas aos tokens: bg-marca, text-acao, border-borda, bg-sucesso-suave… */
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --color-primary: #2563eb;          /* azul principal — equivalente ao blue-600 */
-  --color-primary-hover: #1d4ed8;    /* azul mais escuro pro hover (blue-700) */
-  --color-primary-light: #dbeafe;    /* azul bem claro pra fundos (blue-100) */
+  --color-primary: var(--u-acao);              /* mantido por compatibilidade */
+  --color-primary-hover: var(--u-acao-hover);
+  --color-primary-light: var(--u-marca-suave);
+  --color-marca: var(--u-marca);
+  --color-marca-profunda: var(--u-marca-profunda);
+  --color-acao: var(--u-acao);
+  --color-acao-hover: var(--u-acao-hover);
+  --color-marca-suave: var(--u-marca-suave);
+  --color-marca-borda: var(--u-marca-borda);
+  --color-fundo: var(--u-fundo);
+  --color-card: var(--u-card);
+  --color-texto: var(--u-texto);
+  --color-texto2: var(--u-texto2);
+  --color-borda: var(--u-borda-padrao);
+  --color-sucesso: var(--u-sucesso);
+  --color-sucesso-suave: var(--u-sucesso-suave);
+  --color-info: var(--u-info);
+  --color-info-suave: var(--u-info-suave);
+  --color-atencao: var(--u-atencao);
+  --color-atencao-suave: var(--u-atencao-suave);
+  --color-erro: var(--u-erro);
+  --color-erro-suave: var(--u-erro-suave);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
@@ -24,18 +78,98 @@
 
 html {
   color-scheme: light;
-  background: #f8fafc;
+  background: var(--u-fundo);
 }
 
 html,
 body {
-  /* Fundo cinza bem claro padrão dos painéis — nunca preto.
+  /* Fundo cinza-azulado bem claro padrão dos painéis — nunca preto.
      Cobre qualquer área que sobre, sem faixas escuras. */
   min-height: 100%;
-  background: #f8fafc;
+  background: var(--u-fundo);
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+/* ─── Estados base da identidade (sem !important: telas com estilo próprio prevalecem) ─── */
+/* Seleção de texto: cor padrão do navegador (16/12/2026). A seleção azul-clara personalizada parecia
+   "fundo" decorativo atrás de cada texto quando algo ficava selecionado por duplo clique/Ctrl+A. */
+/* Botões, abas e menus não selecionam texto por acidente ao clicar (o conteúdo continua selecionável) */
+:where(button, [role="button"], [role="tab"], .u-nav) { -webkit-user-select: none; user-select: none; }
+/* checkbox, radio, range e barra de progresso nativos no azul de ação */
+input, progress { accent-color: var(--u-acao); }
+/* foco pelo teclado visível em todo o sistema (o mouse não mostra o contorno) */
+:where(button, a, [role="button"], [tabindex], summary, input, textarea, select):focus-visible {
+  outline: 2px solid var(--u-foco, var(--u-foco-padrao));
+  outline-offset: 2px;
+}
+:where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), textarea):focus-visible {
+  outline-offset: 0;
+  box-shadow: 0 0 0 3px var(--u-foco-anel, var(--u-foco-anel-padrao));
+}
+:where(button, [role="button"]):disabled { cursor: not-allowed; }
+
+/* ─── Peças base para telas novas (as telas existentes mantêm seus estilos) ───
+   <button className="u-btn u-btn--primario">  ação principal
+   <button className="u-btn u-btn--secundario"> ação secundária
+   <button className="u-btn u-btn--terciario">  ação leve (texto azul, sem preenchimento)
+   <button className="u-btn u-btn--perigo">    SÓ ações destrutivas (excluir, desligar, zerar)
+   Desabilitado: tons neutros em todas as variantes (fundo #E2E8F0, texto #94A3B8). Gradiente não é usado em botões.
+   <div className="u-card">                    cartão branco com borda padrão
+   <a className="u-link">                      link no azul de ação */
+.u-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 36px; padding: 0 16px; border-radius: 8px; border: 1px solid transparent;
+  font: inherit; font-size: 13.5px; font-weight: 600; line-height: 1; cursor: pointer; white-space: nowrap;
+  transition: background-color .15s, border-color .15s, box-shadow .15s, color .15s;
+}
+.u-btn:disabled, .u-btn[aria-disabled="true"] { background: #E2E8F0 !important; border-color: #E2E8F0 !important; color: #94A3B8 !important; cursor: not-allowed; box-shadow: none; }
+.u-btn--primario { background: var(--u-acao); border-color: var(--u-acao); color: #fff; }
+.u-btn--primario:hover:not(:disabled) { background: var(--u-acao-hover); border-color: var(--u-acao-hover); }
+.u-btn--primario:active:not(:disabled) { background: var(--u-marca); border-color: var(--u-marca); }
+.u-btn--secundario { background: var(--u-card); border-color: var(--u-borda-forte); color: var(--u-marca); }
+.u-btn--secundario:hover:not(:disabled) { background: var(--u-marca-suave); border-color: var(--u-marca-borda); }
+.u-btn--secundario:active:not(:disabled) { background: var(--u-marca-suave2); }
+.u-btn--terciario { background: transparent; border-color: transparent; color: var(--u-acao); padding: 0 10px; }
+.u-btn--terciario:hover:not(:disabled) { background: var(--u-marca-suave); color: var(--u-acao-hover); }
+.u-btn--terciario:disabled { background: transparent !important; border-color: transparent !important; }
+.u-btn--perigo { background: var(--u-erro); border-color: var(--u-erro); color: #fff; }
+.u-btn--perigo-suave { background: var(--u-erro-suave); border-color: var(--u-erro-borda); color: var(--u-erro-texto); }
+.u-btn--perigo:hover:not(:disabled) { background: var(--u-erro-texto); border-color: var(--u-erro-texto); }
+.u-btn--perigo-suave:hover:not(:disabled) { background: #FEE2E2; border-color: #FCA5A5; }
+/* ─── Navegação lateral (menu do CRM, sub-barra do CRM, menu do Chatbot) ───
+   <nav className="u-nav">  … <button className="u-nav-item" aria-current="page"><IconeNav nome="crm" /> CRM</button>
+   - inativo: transparente, sem borda, texto e ícone neutros
+   - hover: cinza muito claro
+   - ativo (aria-current="page" ou .ativo): preenchimento azul-claro inteiro, texto e ícone azuis
+   - .grupo-ativo: grupo aberto com um subitem ativo — só o texto fica azul, sem preenchimento
+   - ícones: componente IconeNav (traço monocromático, currentColor) */
+.u-nav-item {
+  display: flex; align-items: center; gap: 10px; width: 100%; min-height: 38px; padding: 8px 12px;
+  border: 0; border-radius: 8px; background: transparent; color: #334155;
+  font: inherit; font-size: 13px; font-weight: 500; line-height: 1.2; text-align: left; cursor: pointer;
+  transition: background-color .12s, color .12s;
+}
+.u-nav-item svg { color: var(--u-texto2); transition: color .12s; }
+.u-nav-item:hover { background: #F1F5F9; color: var(--u-texto); }
+.u-nav-item:hover svg { color: #334155; }
+.u-nav-item.ativo, .u-nav-item[aria-current="page"] { background: var(--u-marca-suave); color: var(--u-marca); font-weight: 600; }
+.u-nav-item.ativo svg, .u-nav-item[aria-current="page"] svg { color: var(--u-acao); }
+.u-nav-item.grupo-ativo { color: var(--u-marca); font-weight: 600; }
+.u-nav-item.grupo-ativo svg { color: var(--u-acao); }
+.u-nav-item--sub { min-height: 34px; padding: 7px 12px 7px 40px; font-size: 12.5px; }
+.u-nav-item--sair { color: var(--u-erro-texto); }
+.u-nav-item--sair svg { color: var(--u-erro-texto); }
+.u-nav-item--sair:hover { background: var(--u-erro-suave); color: var(--u-erro-texto); }
+.u-nav-item--sair:hover svg { color: var(--u-erro-texto); }
+.u-nav-item .u-nav-seta { margin-left: auto; transition: transform .15s; }
+.u-nav-item[aria-expanded="true"] .u-nav-seta { transform: rotate(180deg); }
+.u-nav-sep { border: 0; border-top: 1px solid var(--u-borda-padrao); margin: 10px 0; }
+.u-nav-icone { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border: 0; border-radius: 8px; background: transparent; color: var(--u-texto2); font-size: 16px; cursor: pointer; flex-shrink: 0; }
+.u-nav-icone:hover { background: #F1F5F9; color: var(--u-texto); }
+.u-card { background: var(--u-card); border: 1px solid var(--u-borda-padrao); border-radius: 12px; box-shadow: 0 1px 2px rgba(15, 23, 42, .05); }
+.u-link { color: var(--u-acao); font-weight: 600; text-decoration: none; cursor: pointer; }
+.u-link:hover { color: var(--u-acao-hover); text-decoration: underline; }
 /* ─── Seletor padrão do Grupo Unita (classe .u-select) ─────────────────────
    09/12/2026 (v3.4/v3.5): o <select> nativo (appearance: auto) tem a seta e a área
    dela desenhadas pelo navegador/Windows, que ignoram o estilo da página (fundo
@@ -71,8 +205,8 @@ html select.u-select:not(.u-select--cor):not(.u-select--sem-borda) {
 html select.u-select:not(.u-select--cor):not(.u-select--sem-borda):hover:not(:disabled) { border-color: var(--u-borda-hover, #94a3b8) !important; }
 html select.u-select--sem-borda { background-color: transparent !important; border: 1px solid transparent !important; padding-right: 22px !important; background-position: right 2px center !important; }
 html select.u-select--sm { min-height: 30px; padding-right: 28px !important; background-position: right 8px center !important; background-size: 12px 12px !important; border-radius: var(--u-raio-sm, 8px) !important; }
-html select.u-select:focus, html select.u-select:not(.u-select--cor):not(.u-select--sem-borda):focus { outline: none !important; border-color: var(--u-foco, #2563eb) !important; }  /* também o estado aberto */
-html select.u-select:focus-visible { outline: none !important; box-shadow: 0 0 0 3px var(--u-foco-anel, rgba(37, 99, 235, 0.28)) !important; }
+html select.u-select:focus, html select.u-select:not(.u-select--cor):not(.u-select--sem-borda):focus { outline: none !important; border-color: var(--u-foco, var(--u-foco-padrao)) !important; }  /* também o estado aberto */
+html select.u-select:focus-visible { outline: none !important; box-shadow: 0 0 0 3px var(--u-foco-anel, var(--u-foco-anel-padrao)) !important; }
 html select.u-select:disabled, html select.u-select:not(.u-select--cor):not(.u-select--sem-borda):disabled {
   cursor: not-allowed !important; color: #94a3b8 !important; background-color: #f1f5f9 !important; border-color: #e2e8f0 !important;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23cbd5e1' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E") !important;

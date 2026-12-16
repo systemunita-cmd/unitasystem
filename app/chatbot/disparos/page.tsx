@@ -398,7 +398,7 @@ export default function DisparosPage() {
   const varsTemplate = extrairVariaveisTemplate();
 
   const statusColor: Record<string, string> = {
-    pendente: "#f59e0b", rodando: "#2563eb", pausado: "#f59e0b",
+    pendente: "#f59e0b", rodando: "#005ca9", pausado: "#f59e0b",
     concluida: "#16a34a", concluido: "#16a34a", cancelado: "#6b7280", erro: "#dc2626",
     // 🗓️ Novo status visual pra disparo aguardando o horário marcado
     agendado: "#8b5cf6"
@@ -445,7 +445,7 @@ export default function DisparosPage() {
           </div>
           <h1 style={{ color: "#1f2937", fontSize: 20, fontWeight: 700, margin: "0 0 8px" }}>Acesso Restrito</h1>
           <p style={{ color: "#6b7280", fontSize: 13, margin: "0 0 8px" }}>Seu usuário não tem permissão para disparos em massa.</p>
-          <p style={{ color: "#9ca3af", fontSize: 12, margin: 0, lineHeight: 1.5 }}>Peça ao administrador do workspace pra marcar "Enviar disparos em massa" no seu grupo de permissão.</p>
+          <p style={{ color: "#5b6b80", fontSize: 12, margin: 0, lineHeight: 1.5 }}>Peça ao administrador do workspace pra marcar "Enviar disparos em massa" no seu grupo de permissão.</p>
         </div>
       </div>
     );
@@ -485,15 +485,15 @@ export default function DisparosPage() {
             disabled={!modulos.disparos_web}
             title={!modulos.disparos_web ? "Disparos WebJS não estão no seu plano" : ""}
             style={{
-              background: tipoDisparo === "webjs" ? "#eff6ff" : "#f9fafb",
-              border: `2px solid ${tipoDisparo === "webjs" ? "#2563eb" : "#e5e7eb"}`,
+              background: tipoDisparo === "webjs" ? "#eaf2fa" : "#f9fafb",
+              border: `2px solid ${tipoDisparo === "webjs" ? "#005ca9" : "#e5e7eb"}`,
               borderRadius: 12, padding: "16px 18px",
               cursor: modulos.disparos_web ? "pointer" : "not-allowed",
               textAlign: "left", opacity: modulos.disparos_web ? 1 : 0.5,
               transition: "all 0.15s",
-              boxShadow: tipoDisparo === "webjs" ? "0 4px 12px rgba(37,99,235,0.15)" : "none"}}>
+              boxShadow: tipoDisparo === "webjs" ? "0 4px 12px rgba(0, 92, 169,0.15)" : "none"}}>
             <p style={{ fontSize: 24, margin: "0 0 6px" }}>📱 {!modulos.disparos_web && "🔒"}</p>
-            <p style={{ color: tipoDisparo === "webjs" ? "#2563eb" : "#1f2937", fontSize: 14, fontWeight: 700, margin: "0 0 4px" }}>WhatsApp Web</p>
+            <p style={{ color: tipoDisparo === "webjs" ? "#005ca9" : "#1f2937", fontSize: 14, fontWeight: 700, margin: "0 0 4px" }}>WhatsApp Web</p>
             <p style={{ color: "#6b7280", fontSize: 11, margin: 0, lineHeight: 1.4 }}>Texto livre. Delays longos obrigatórios. Alto risco de banimento.</p>
           </button>
           <button onClick={() => setTipoDisparo("waba")}
@@ -508,7 +508,7 @@ export default function DisparosPage() {
               transition: "all 0.15s",
               boxShadow: tipoDisparo === "waba" ? "0 4px 12px rgba(22,163,74,0.15)" : "none"}}>
             <p style={{ fontSize: 24, margin: "0 0 6px" }}>🔗 {!modulos.disparos_api && "🔒"}</p>
-            <p style={{ color: tipoDisparo === "waba" ? "#16a34a" : "#1f2937", fontSize: 14, fontWeight: 700, margin: "0 0 4px" }}>API Oficial (WABA)</p>
+            <p style={{ color: tipoDisparo === "waba" ? "#15803d" : "#1f2937", fontSize: 14, fontWeight: 700, margin: "0 0 4px" }}>API Oficial (WABA)</p>
             <p style={{ color: "#6b7280", fontSize: 11, margin: 0, lineHeight: 1.4 }}>Usa template aprovado pela Meta. Sem banimento. Até 5000/disparo.</p>
           </button>
         </div>
@@ -561,7 +561,7 @@ export default function DisparosPage() {
               <div style={{ background: "#fef2f2", border: "1px solid #fecaca", borderRadius: 12, padding: 16, textAlign: "center" }}>
                 <p style={{ color: "#991b1b", fontSize: 13, margin: "0 0 10px", fontWeight: 600 }}>⚠️ Nenhum template aprovado pra esse canal.</p>
                 <button onClick={() => router.push("/chatbot/templates")}
-                  style={{ background: "linear-gradient(135deg, #dc2626 0%, #ef4444 100%)", color: "white", border: "none", borderRadius: 10, padding: "9px 18px", fontSize: 12, cursor: "pointer", fontWeight: 700, boxShadow: "0 4px 12px rgba(220,38,38,0.25)" }}>
+                  style={{ background: "#005ca9", color: "white", border: "none", borderRadius: 10, padding: "9px 18px", fontSize: 12, cursor: "pointer", fontWeight: 700, boxShadow: "0 4px 12px rgba(220,38,38,0.25)" }}>
                   📨 Criar Template Agora
                 </button>
               </div>
@@ -582,13 +582,13 @@ export default function DisparosPage() {
           <div style={{ background: "#f9fafb", border: "1px solid #e5e7eb", borderRadius: 12, padding: 16, marginBottom: 16 }}>
             <p style={{ color: "#6b7280", fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.5, margin: "0 0 10px" }}>📋 Preview do Template</p>
             {(templateEscolhido.componentes || []).map((c: any, i: number) => {
-              if (c.type === "HEADER" && c.format === "TEXT") return <p key={i} style={{ color: "#16a34a", fontSize: 12, margin: "0 0 6px", fontWeight: 700 }}>📌 {c.text}</p>;
+              if (c.type === "HEADER" && c.format === "TEXT") return <p key={i} style={{ color: "#15803d", fontSize: 12, margin: "0 0 6px", fontWeight: 700 }}>📌 {c.text}</p>;
               if (c.type === "HEADER") return <p key={i} style={{ color: "#6b7280", fontSize: 11, margin: "0 0 6px" }}>📎 {c.format} (mídia anexada)</p>;
               if (c.type === "BODY") return <p key={i} style={{ color: "#1f2937", fontSize: 13, margin: "0 0 6px", whiteSpace: "pre-wrap", lineHeight: 1.5 }}>{c.text}</p>;
               if (c.type === "FOOTER") return <p key={i} style={{ color: "#6b7280", fontSize: 11, margin: "0 0 6px", fontStyle: "italic" }}>{c.text}</p>;
               if (c.type === "BUTTONS") return <div key={i} style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 8 }}>
                 {(c.buttons || []).map((b: any, j: number) => (
-                  <span key={j} style={{ background: "#eff6ff", color: "#2563eb", border: "1px solid #bfdbfe", fontSize: 11, padding: "4px 10px", borderRadius: 8, fontWeight: 600 }}>{b.text}</span>
+                  <span key={j} style={{ background: "#eaf2fa", color: "#005ca9", border: "1px solid #c5d8ec", fontSize: 11, padding: "4px 10px", borderRadius: 8, fontWeight: 600 }}>{b.text}</span>
                 ))}
               </div>;
               return null;
@@ -599,7 +599,7 @@ export default function DisparosPage() {
         {tipoDisparo === "waba" && templateEscolhido && varsTemplate.length > 0 && (
           <div style={{ background: "#f9fafb", border: "1px solid #e5e7eb", borderRadius: 12, padding: 16, marginBottom: 16 }}>
             <p style={{ color: "#6b7280", fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.5, margin: "0 0 4px" }}>🔧 Variáveis Fixas (valor pra TODOS)</p>
-            <p style={{ color: "#9ca3af", fontSize: 11, margin: "0 0 12px" }}>Deixe vazio se quer definir por contato no CSV (última coluna por variável).</p>
+            <p style={{ color: "#5b6b80", fontSize: 11, margin: "0 0 12px" }}>Deixe vazio se quer definir por contato no CSV (última coluna por variável).</p>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(240px, 1fr))", gap: 10 }}>
               {varsTemplate.map(v => (
                 <div key={v}>
@@ -620,7 +620,7 @@ export default function DisparosPage() {
           <div style={{ marginBottom: 16 }}>
             <label style={{ color: "#6b7280", fontSize: 11, fontWeight: 700, display: "block", marginBottom: 6, textTransform: "uppercase", letterSpacing: 0.5 }}>💬 Mensagem</label>
             <textarea value={mensagem} onChange={e => setMensagem(e.target.value)} placeholder="Digite a mensagem..." rows={5} style={{ ...IS, resize: "vertical", minHeight: 100, fontFamily: "inherit" }} />
-            <p style={{ color: "#9ca3af", fontSize: 10, margin: "4px 0 0" }}>{mensagem.length} caracteres</p>
+            <p style={{ color: "#5b6b80", fontSize: 10, margin: "4px 0 0" }}>{mensagem.length} caracteres</p>
           </div>
         )}
 
@@ -628,33 +628,33 @@ export default function DisparosPage() {
           <div>
             <label style={{ color: "#6b7280", fontSize: 11, fontWeight: 700, display: "block", marginBottom: 6, textTransform: "uppercase", letterSpacing: 0.5 }}>⏱️ Delay Mínimo (seg)</label>
             <input type="number" min={tipoDisparo === "webjs" ? 45 : 0} max={300} value={delayMin} onChange={e => setDelayMin(parseInt(e.target.value) || 0)} style={IS} />
-            <p style={{ color: "#9ca3af", fontSize: 10, margin: "4px 0 0" }}>
+            <p style={{ color: "#5b6b80", fontSize: 10, margin: "4px 0 0" }}>
               {tipoDisparo === "webjs" ? "Mínimo 30s, recomendado 60s+" : "WABA: pode ser 0-5s"}
             </p>
           </div>
           <div>
             <label style={{ color: "#6b7280", fontSize: 11, fontWeight: 700, display: "block", marginBottom: 6, textTransform: "uppercase", letterSpacing: 0.5 }}>⏱️ Delay Máximo (seg)</label>
             <input type="number" min={tipoDisparo === "webjs" ? 45 : 0} max={300} value={delayMax} onChange={e => setDelayMax(parseInt(e.target.value) || 0)} style={IS} />
-            <p style={{ color: "#9ca3af", fontSize: 10, margin: "4px 0 0" }}>Máx: 300s</p>
+            <p style={{ color: "#5b6b80", fontSize: 10, margin: "4px 0 0" }}>Máx: 300s</p>
           </div>
         </div>
 
         <div style={{ marginBottom: 16 }}>
           <label style={{ color: "#6b7280", fontSize: 11, fontWeight: 700, display: "block", marginBottom: 6, textTransform: "uppercase", letterSpacing: 0.5 }}>
             📱 {tipoDisparo === "webjs" ? "Números (um por linha)" : "Contatos"}
-            {tipoDisparo === "waba" && varsTemplate.length > 0 && <span style={{ color: "#f59e0b", marginLeft: 8 }}>• CSV: numero,var1,var2...</span>}
+            {tipoDisparo === "waba" && varsTemplate.length > 0 && <span style={{ color: "#b45309", marginLeft: 8 }}>• CSV: numero,var1,var2...</span>}
           </label>
 
           {tipoDisparo === "waba" && contatosWaba.length > 0 ? (
             <div style={{ background: "#f9fafb", border: "1px solid #e5e7eb", borderRadius: 12, padding: 14, maxHeight: 240, overflowY: "auto" }}>
-              <p style={{ color: "#16a34a", fontSize: 12, margin: "0 0 8px", fontWeight: 700 }}>✅ {contatosWaba.length} contato(s) importado(s) via CSV</p>
+              <p style={{ color: "#15803d", fontSize: 12, margin: "0 0 8px", fontWeight: 700 }}>✅ {contatosWaba.length} contato(s) importado(s) via CSV</p>
               <div style={{ fontSize: 11, color: "#1f2937", fontFamily: "monospace" }}>
                 {contatosWaba.slice(0, 5).map((c, i) => (
                   <div key={i} style={{ padding: "4px 0", borderBottom: "1px solid #e5e7eb" }}>
                     {c.numero} {Object.entries(c.vars).map(([k, v]) => <span key={k} style={{ color: "#8b5cf6" }}>| {"{{"}{k}{"}}"}: {v}</span>)}
                   </div>
                 ))}
-                {contatosWaba.length > 5 && <div style={{ color: "#9ca3af", padding: "6px 0" }}>... e +{contatosWaba.length - 5} contato(s)</div>}
+                {contatosWaba.length > 5 && <div style={{ color: "#5b6b80", padding: "6px 0" }}>... e +{contatosWaba.length - 5} contato(s)</div>}
               </div>
               <button onClick={() => setContatosWaba([])}
                 style={{ background: "#fef2f2", color: "#dc2626", border: "1px solid #fecaca", borderRadius: 8, padding: "7px 14px", fontSize: 11, cursor: "pointer", marginTop: 12, fontWeight: 600 }}>
@@ -667,19 +667,19 @@ export default function DisparosPage() {
               rows={8} style={{ ...IS, fontFamily: "monospace", resize: "vertical", minHeight: 160 }} />
           )}
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 6 }}>
-            <p style={{ color: numerosValidos.length > (tipoDisparo === "webjs" ? 1000 : 5000) ? "#dc2626" : "#16a34a", fontSize: 12, margin: 0, fontWeight: 700 }}>
+            <p style={{ color: numerosValidos.length > (tipoDisparo === "webjs" ? 1000 : 5000) ? "#dc2626" : "#15803d", fontSize: 12, margin: 0, fontWeight: 700 }}>
               {numerosValidos.length} número(s) válido(s)
             </p>
             <div style={{ display: "flex", gap: 6 }}>
               <input ref={fileInputRef} type="file" accept=".csv,.txt" onChange={handleCSV} style={{ display: "none" }} />
               <button onClick={() => fileInputRef.current?.click()}
-                style={{ background: "#eff6ff", color: "#2563eb", border: "1px solid #bfdbfe", borderRadius: 10, padding: "7px 16px", fontSize: 12, cursor: "pointer", fontWeight: 700 }}>
+                style={{ background: "#eaf2fa", color: "#005ca9", border: "1px solid #c5d8ec", borderRadius: 10, padding: "7px 16px", fontSize: 12, cursor: "pointer", fontWeight: 700 }}>
                 📂 Importar CSV {tipoDisparo === "waba" && varsTemplate.length > 0 && "(com vars)"}
               </button>
             </div>
           </div>
           {tipoDisparo === "waba" && varsTemplate.length > 0 && (
-            <p style={{ color: "#9ca3af", fontSize: 10, margin: "8px 0 0" }}>
+            <p style={{ color: "#5b6b80", fontSize: 10, margin: "8px 0 0" }}>
               💡 <b>Formato CSV:</b> <code style={{ background: "#f3f4f6", color: "#1f2937", padding: "1px 5px", borderRadius: 4 }}>numero,valor_var1,valor_var2,...</code> — ex: <code style={{ background: "#f3f4f6", color: "#1f2937", padding: "1px 5px", borderRadius: 4 }}>5562981519991,João,Pedido#1234</code>
             </p>
           )}
@@ -715,15 +715,15 @@ export default function DisparosPage() {
               </div>
               <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
                 <button onClick={() => setAgendarPara(proxAmanhaMidnight())}
-                  style={{ background: "#faf5ff", color: "#a855f7", border: "1px solid #a855f730", borderRadius: 8, padding: "8px 12px", fontSize: 11, cursor: "pointer", fontWeight: 700 }}>
+                  style={{ background: "#ffffff", color: "#003366", border: "1px solid #a855f730", borderRadius: 8, padding: "8px 12px", fontSize: 11, cursor: "pointer", fontWeight: 700 }}>
                   Amanhã 00:00
                 </button>
                 <button onClick={() => { const d = new Date(); d.setHours(d.getHours()+1, 0, 0, 0); setAgendarPara(formatarDatetimeLocal(d)); }}
-                  style={{ background: "#faf5ff", color: "#a855f7", border: "1px solid #a855f730", borderRadius: 8, padding: "8px 12px", fontSize: 11, cursor: "pointer", fontWeight: 700 }}>
+                  style={{ background: "#ffffff", color: "#003366", border: "1px solid #a855f730", borderRadius: 8, padding: "8px 12px", fontSize: 11, cursor: "pointer", fontWeight: 700 }}>
                   Próxima hora cheia
                 </button>
                 <button onClick={() => { const d = new Date(); d.setDate(d.getDate()+1); d.setHours(9, 0, 0, 0); setAgendarPara(formatarDatetimeLocal(d)); }}
-                  style={{ background: "#faf5ff", color: "#a855f7", border: "1px solid #a855f730", borderRadius: 8, padding: "8px 12px", fontSize: 11, cursor: "pointer", fontWeight: 700 }}>
+                  style={{ background: "#ffffff", color: "#003366", border: "1px solid #a855f730", borderRadius: 8, padding: "8px 12px", fontSize: 11, cursor: "pointer", fontWeight: 700 }}>
                   Amanhã 09:00
                 </button>
               </div>
@@ -755,15 +755,11 @@ export default function DisparosPage() {
             style={{
               background: enviando || !canalConectado
                 ? "#9ca3af"
-                : (agendarAtivo
-                  ? "linear-gradient(135deg, #a855f7 0%, #8b5cf6 100%)"
-                  : (tipoDisparo === "waba"
-                    ? "linear-gradient(135deg, #16a34a 0%, #22c55e 100%)"
-                    : "linear-gradient(135deg, #2563eb 0%, #6366f1 100%)")),
+                : "#005ca9",
               color: "white", border: "none", borderRadius: 10,
               padding: "10px 28px", fontSize: 13,
               cursor: (enviando || !canalConectado) ? "not-allowed" : "pointer", fontWeight: 700,
-              boxShadow: (enviando || !canalConectado) ? "none" : (agendarAtivo ? "0 4px 12px rgba(168,85,247,0.3)" : (tipoDisparo === "waba" ? "0 4px 12px rgba(22,163,74,0.3)" : "0 4px 12px rgba(37,99,235,0.3)"))}}>
+              boxShadow: (enviando || !canalConectado) ? "none" : "0 4px 12px rgba(0, 92, 169,0.3)"}}>
             {enviando
               ? "⏳ Criando..."
               : agendarAtivo
@@ -780,7 +776,7 @@ export default function DisparosPage() {
         {disparos.length === 0 ? (
           <div style={{ textAlign: "center", padding: 32 }}>
             <p style={{ fontSize: 36, margin: "0 0 8px" }}>📭</p>
-            <p style={{ color: "#9ca3af", fontSize: 13 }}>Nenhum disparo criado ainda.</p>
+            <p style={{ color: "#5b6b80", fontSize: 13 }}>Nenhum disparo criado ainda.</p>
           </div>
         ) : (
           <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
@@ -828,18 +824,18 @@ export default function DisparosPage() {
                     <div style={{ background: `linear-gradient(90deg, ${cor}, ${cor}cc)`, height: "100%", width: `${progresso}%`, transition: "width 0.3s", borderRadius: 20 }} />
                   </div>
                   <p style={{ color: "#6b7280", fontSize: 11, margin: "0 0 12px" }}>
-                    <b style={{ color: "#1f2937" }}>{d.total_enviados + d.total_falhas}</b> / {d.total_contatos} processados ({progresso}%) · <span style={{ color: "#16a34a", fontWeight: 700 }}>✅ {d.total_enviados}</span> · <span style={{ color: "#dc2626", fontWeight: 700 }}>❌ {d.total_falhas}</span>
+                    <b style={{ color: "#1f2937" }}>{d.total_enviados + d.total_falhas}</b> / {d.total_contatos} processados ({progresso}%) · <span style={{ color: "#15803d", fontWeight: 700 }}>✅ {d.total_enviados}</span> · <span style={{ color: "#dc2626", fontWeight: 700 }}>❌ {d.total_falhas}</span>
                   </p>
                   {d.pausado_motivo && <p style={{ color: "#92400e", fontSize: 11, margin: "0 0 8px", background: "#fffbeb", padding: "6px 10px", borderRadius: 6, border: "1px solid #fde68a" }}>⚠️ {d.pausado_motivo}</p>}
                   {d.erro_msg && <p style={{ color: "#991b1b", fontSize: 11, margin: "0 0 8px", background: "#fef2f2", padding: "6px 10px", borderRadius: 6, border: "1px solid #fecaca" }}>❌ {d.erro_msg}</p>}
 
                   <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
                     <button onClick={() => setDisparoDetalhe(d)}
-                      style={{ background: "#eff6ff", color: "#2563eb", border: "1px solid #bfdbfe", borderRadius: 8, padding: "5px 14px", fontSize: 11, cursor: "pointer", fontWeight: 600 }}>👁️ Detalhes</button>
+                      style={{ background: "#eaf2fa", color: "#005ca9", border: "1px solid #c5d8ec", borderRadius: 8, padding: "5px 14px", fontSize: 11, cursor: "pointer", fontWeight: 600 }}>👁️ Detalhes</button>
                     {d.status === "rodando" && <button onClick={() => pausarDisparo(d.id)}
-                      style={{ background: "#fffbeb", color: "#f59e0b", border: "1px solid #fde68a", borderRadius: 8, padding: "5px 14px", fontSize: 11, cursor: "pointer", fontWeight: 600 }}>⏸️ Pausar</button>}
+                      style={{ background: "#fffbeb", color: "#b45309", border: "1px solid #fde68a", borderRadius: 8, padding: "5px 14px", fontSize: 11, cursor: "pointer", fontWeight: 600 }}>⏸️ Pausar</button>}
                     {d.status === "pausado" && <button onClick={() => retomarDisparo(d.id)}
-                      style={{ background: "#f0fdf4", color: "#16a34a", border: "1px solid #bbf7d0", borderRadius: 8, padding: "5px 14px", fontSize: 11, cursor: "pointer", fontWeight: 600 }}>▶️ Retomar</button>}
+                      style={{ background: "#f0fdf4", color: "#15803d", border: "1px solid #bbf7d0", borderRadius: 8, padding: "5px 14px", fontSize: 11, cursor: "pointer", fontWeight: 600 }}>▶️ Retomar</button>}
                     {["rodando", "pausado", "pendente"].includes(d.status) && <button onClick={() => cancelarDisparo(d.id)}
                       style={{ background: "#fef2f2", color: "#dc2626", border: "1px solid #fecaca", borderRadius: 8, padding: "5px 14px", fontSize: 11, cursor: "pointer", fontWeight: 600 }}>🛑 {estaAgendado ? "Cancelar agendamento" : "Cancelar"}</button>}
                   </div>
@@ -896,7 +892,7 @@ export default function DisparosPage() {
                         {c.variaveis && Object.keys(c.variaveis).length > 0 && <span style={{ color: "#8b5cf6", marginLeft: 6, fontSize: 11 }}>({Object.entries(c.variaveis).map(([k,v]) => `{{${k}}}: ${v}`).join(", ")})</span>}
                       </span>
                       <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
-                        {c.enviado_em && <span style={{ color: "#9ca3af", fontSize: 10 }}>{new Date(c.enviado_em).toLocaleTimeString("pt-BR")}</span>}
+                        {c.enviado_em && <span style={{ color: "#5b6b80", fontSize: 10 }}>{new Date(c.enviado_em).toLocaleTimeString("pt-BR")}</span>}
                         {c.erro && <span style={{ color: "#dc2626", fontSize: 10, fontWeight: 600 }} title={c.erro}>erro</span>}
                         <span style={{ color: statusCor, fontWeight: 700, fontSize: 10, textTransform: "uppercase", letterSpacing: 0.3 }}>{c.status}</span>
                       </div>

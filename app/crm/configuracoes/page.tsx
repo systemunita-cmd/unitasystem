@@ -93,7 +93,7 @@ const CATEGORIAS_PERMISSAO = [
     { key: "contatos_editar", label: "Editar cadastro de contatos" },
     { key: "etiquetas", label: "Gerenciar etiquetas" },
   ]},
-  { nome: "💬 Chatbot", cor: "#3b82f6", permissoes: [
+  { nome: "💬 Chatbot", cor: "#3a7fc2", permissoes: [
     { key: "chatbot_acessar", label: "Acessar o Chatbot" },
     { key: "chat_proprio", label: "Ver próprios atendimentos" },
     { key: "chat_todos", label: "Ver todos atendimentos" },
@@ -205,7 +205,7 @@ const PERMISSOES_PADRAO: Record<string, boolean> = TODAS_PERMISSOES.reduce((acc,
 PERMISSOES_PADRAO.config_proprio = true;
 const LABELS_MAP: Record<string, string> = TODAS_PERMISSOES.reduce((acc, p) => { acc[p.key] = p.label; return acc; }, {} as Record<string, string>);
 
-const CORES_DISPONIVEIS = ["#2563eb", "#3b82f6", "#8b5cf6", "#a855f7", "#ec4899", "#dc2626", "#f59e0b", "#16a34a", "#06b6d4", "#6366f1", "#0ea5e9", "#14b8a6"];
+const CORES_DISPONIVEIS = ["#005ca9", "#3a7fc2", "#8b5cf6", "#a855f7", "#ec4899", "#dc2626", "#f59e0b", "#16a34a", "#06b6d4", "#6366f1", "#0ea5e9", "#14b8a6"];
 const ICONES_EQUIPE = ["👥", "🚀", "⚡", "🎯", "💼", "🏢", "🌐", "📞", "💰", "🛠️", "🎨", "📊"];
 const ICONES_FILA = ["🎯", "📞", "💬", "🛠️", "💰", "🌐", "📋", "🔔", "🚀", "⚡", "📨", "🎫"];
 
@@ -213,7 +213,7 @@ const initialsFromName = (nome: string) =>
   nome.split(" ").filter(Boolean).slice(0, 2).map(p => p[0]?.toUpperCase() || "").join("") || "?";
 
 const corHashFromString = (s: string) => {
-  const cores = ["#2563eb", "#3b82f6", "#8b5cf6", "#ec4899", "#f59e0b", "#16a34a", "#06b6d4", "#6366f1"];
+  const cores = ["#005ca9", "#3a7fc2", "#8b5cf6", "#ec4899", "#f59e0b", "#16a34a", "#06b6d4", "#6366f1"];
   let h = 0;
   for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0;
   return cores[Math.abs(h) % cores.length];
@@ -407,7 +407,7 @@ export default function Configuracoes() {
 
   // ═══ ABAS DEFINIDAS ═══
   const abas: { id: Aba; nome: string; icone: string; cor: string; count: number; podeVer: boolean }[] = [
-    { id: "usuarios",   nome: "Usuários",   icone: "👥", cor: "#2563eb", count: usuariosVisiveis.length,        podeVer: podeGerenciarUsuarios },
+    { id: "usuarios",   nome: "Usuários",   icone: "👥", cor: "#005ca9", count: usuariosVisiveis.length,        podeVer: podeGerenciarUsuarios },
     { id: "equipes",    nome: "Empresas/PDVs",    icone: "🏢", cor: "#a855f7", count: equipesVisiveis.length,         podeVer: podeGerenciarUsuarios },
     { id: "filas",      nome: "Equipes",      icone: "📋", cor: "#06b6d4", count: filasVisiveis.length,           podeVer: podeGerenciarFilas },
     { id: "filas_operacionais", nome: "Filas", icone: "📥", cor: "#0ea5e9", count: filasOperacionais.length, podeVer: podeGerenciarFilas },
@@ -441,10 +441,10 @@ export default function Configuracoes() {
           </p>
           <button onClick={() => router.back()}
             style={{
-              background: "linear-gradient(135deg, #2563eb 0%, #3b82f6 100%)",
+              background: "#005ca9",
               color: "white", border: "none", borderRadius: 12,
               padding: "11px 24px", fontSize: 13, fontWeight: 700, cursor: "pointer",
-              boxShadow: "0 4px 12px rgba(37,99,235,0.3)",
+              boxShadow: "0 4px 12px rgba(0, 92, 169,0.3)",
             }}>← Voltar</button>
         </div>
       </div>
@@ -458,9 +458,9 @@ export default function Configuracoes() {
       <div style={{ display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap" }}>
         <div style={{
           width: 52, height: 52, borderRadius: 14,
-          background: "linear-gradient(135deg, #2563eb 0%, #3b82f6 50%, #4f46e5 100%)",
+          background: "linear-gradient(135deg, #00254d 0%, #003366 50%, #005ca9 100%)",
           display: "flex", alignItems: "center", justifyContent: "center",
-          fontSize: 26, boxShadow: "0 8px 20px rgba(37,99,235,0.30)",
+          fontSize: 26, boxShadow: "0 8px 20px rgba(0, 92, 169,0.30)",
           flexShrink: 0,
         }}>
           <span style={{ filter: "saturate(0) brightness(2)" }}>⚙️</span>
@@ -468,7 +468,7 @@ export default function Configuracoes() {
         <div style={{ flex: 1, minWidth: 200 }}>
           <h1 style={{ color: "#1f2937", fontSize: isMobile ? 20 : 24, fontWeight: 700, margin: 0, letterSpacing: -0.3 }}>Configurações do Sistema</h1>
           <p style={{ color: "#6b7280", fontSize: 12, margin: "3px 0 0" }}>
-            UnitaSystem · <b style={{ color: "#2563eb" }}>Grupo Unita</b> · Gerenciamento completo
+            UnitaSystem · <b style={{ color: "#005ca9" }}>Grupo Unita</b> · Gerenciamento completo
           </p>
         </div>
       </div>
@@ -504,9 +504,9 @@ export default function Configuracoes() {
             return (
               <button key={aba.id} onClick={() => trocarAba(aba.id)}
                 style={{
-                  background: ativo ? `linear-gradient(135deg, ${aba.cor}15, ${aba.cor}08)` : "transparent",
-                  color: ativo ? aba.cor : "#6b7280",
-                  border: ativo ? `1px solid ${aba.cor}40` : "1px solid transparent",
+                  background: ativo ? "#eaf2fa" : "transparent",
+                  color: ativo ? "#003366" : "#5b6b80",
+                  border: ativo ? "1px solid #c5d8ec" : "1px solid transparent",
                   borderRadius: 10,
                   padding: isMobile ? "9px 12px" : "10px 18px",
                   fontSize: isMobile ? 12 : 13,
@@ -517,13 +517,13 @@ export default function Configuracoes() {
                   gap: 8,
                   whiteSpace: "nowrap",
                   transition: "all 0.15s",
-                  boxShadow: ativo ? `0 2px 8px ${aba.cor}15` : "none",
+                  boxShadow: "none",
                 }}>
                 <span style={{ fontSize: 16 }}>{aba.icone}</span>
                 <span>{aba.nome}</span>
                 {aba.count > 0 && (
                   <span style={{
-                    background: ativo ? aba.cor : "#e5e7eb",
+                    background: ativo ? "#005ca9" : "#e5e7eb",
                     color: ativo ? "white" : "#6b7280",
                     fontSize: 10,
                     padding: "1px 7px",
@@ -886,18 +886,18 @@ function AbaUsuarios({ usuarios, equipes, filas, filasOperacionais, canais, grup
         <div style={{ flex: 1 }} />
         <button onClick={abrirNovo}
           style={{
-            background: "linear-gradient(135deg, #2563eb 0%, #3b82f6 100%)",
+            background: "#005ca9",
             color: "white", border: "none", borderRadius: 10,
             padding: "10px 18px", fontSize: 13, fontWeight: 700, cursor: "pointer",
-            boxShadow: "0 4px 12px rgba(37,99,235,0.3)",
+            boxShadow: "0 4px 12px rgba(0, 92, 169,0.3)",
             whiteSpace: "nowrap",
           }}>+ Novo Usuário</button>
       </div>
 
       {/* Form */}
       {showForm && (
-        <div style={{ ...cardStyle, padding: 22, borderTop: "3px solid #2563eb" }}>
-          <p style={{ color: "#2563eb", fontSize: 12, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.5, margin: "0 0 14px" }}>
+        <div style={{ ...cardStyle, padding: 22, borderTop: "3px solid #005ca9" }}>
+          <p style={{ color: "#005ca9", fontSize: 12, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.5, margin: "0 0 14px" }}>
             {editandoUsuario ? "✏️ Editar Usuário" : "➕ Novo Usuário"}
           </p>
           <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr" : "repeat(4,1fr)", gap: 12, marginBottom: 14 }}>
@@ -967,9 +967,9 @@ function AbaUsuarios({ usuarios, equipes, filas, filasOperacionais, canais, grup
                     </button>
                   );
                 })}
-                {equipes.length === 0 && <span style={{ color: "#9ca3af", fontSize: 12 }}>Nenhum Empresa/PDV cadastrado</span>}
+                {equipes.length === 0 && <span style={{ color: "#5b6b80", fontSize: 12 }}>Nenhum Empresa/PDV cadastrado</span>}
               </div>
-              <p style={{ color: "#9ca3af", fontSize: 11, margin: "6px 0 0", lineHeight: 1.4 }}>
+              <p style={{ color: "#5b6b80", fontSize: 11, margin: "6px 0 0", lineHeight: 1.4 }}>
                 Marque as equipes deste usuário. As vendas dessas equipes ficam visíveis pra ele (útil pra BKO e gerentes).
               </p>
             </div>
@@ -979,14 +979,14 @@ function AbaUsuarios({ usuarios, equipes, filas, filasOperacionais, canais, grup
               <label style={labelStyle}>
                 📋 Equipes comerciais (pode marcar várias)
                 {formUsuario.equipes_acesso.length > 0 && filasDisponiveis.length > 0 && (
-                  <span style={{ color: "#9ca3af", fontWeight: 500, marginLeft: 6, textTransform: "none", letterSpacing: 0, fontSize: 10 }}>
+                  <span style={{ color: "#5b6b80", fontWeight: 500, marginLeft: 6, textTransform: "none", letterSpacing: 0, fontSize: 10 }}>
                     · {filasDisponiveis.length} disponível{filasDisponiveis.length > 1 ? "is" : ""}
                   </span>
                 )}
               </label>
 
               {formUsuario.equipes_acesso.length === 0 ? (
-                <div style={{ background: "#f9fafb", border: "1px dashed #e5e7eb", borderRadius: 10, padding: "12px 14px", color: "#9ca3af", fontSize: 12.5, fontWeight: 600 }}>
+                <div style={{ background: "#f9fafb", border: "1px dashed #e5e7eb", borderRadius: 10, padding: "12px 14px", color: "#5b6b80", fontSize: 12.5, fontWeight: 600 }}>
                   ⚠️ Selecione uma equipe acima pra liberar as filas
                 </div>
               ) : filasDisponiveis.length === 0 ? (
@@ -1038,7 +1038,7 @@ function AbaUsuarios({ usuarios, equipes, filas, filasOperacionais, canais, grup
                 </div>
               )}
 
-              <p style={{ color: "#9ca3af", fontSize: 10, margin: "6px 0 0", lineHeight: 1.4 }}>
+              <p style={{ color: "#5b6b80", fontSize: 10, margin: "6px 0 0", lineHeight: 1.4 }}>
                 {formUsuario.equipes_acesso.length === 0
                   ? "💡 Marque uma equipe acima pra liberar as filas"
                   : formUsuario.filas_acesso.length
@@ -1053,7 +1053,7 @@ function AbaUsuarios({ usuarios, equipes, filas, filasOperacionais, canais, grup
                 <option value="">— Sem fila operacional específica —</option>
                 {filasOperacionaisDisponiveis.map((f: FilaOperacional) => <option key={f.id} value={f.id}>{f.nome}</option>)}
               </select>
-              <p style={{ color: "#9ca3af", fontSize: 10, margin: "5px 0 0" }}>Selecione primeiro a Equipe comercial acima. Esta é a nova Fila usada nas vendas.</p>
+              <p style={{ color: "#5b6b80", fontSize: 10, margin: "5px 0 0" }}>Selecione primeiro a Equipe comercial acima. Esta é a nova Fila usada nas vendas.</p>
             </div>
 
             <div>
@@ -1069,7 +1069,7 @@ function AbaUsuarios({ usuarios, equipes, filas, filasOperacionais, canais, grup
             <div style={{ gridColumn: isMobile ? "1" : "span 2" }}>
               <label style={labelStyle}>📡 Canais que pode atender</label>
               {(!canais || canais.length === 0) ? (
-                <div style={{ background: "#f9fafb", border: "1px dashed #e5e7eb", borderRadius: 10, padding: "10px 12px", color: "#9ca3af", fontSize: 12 }}>
+                <div style={{ background: "#f9fafb", border: "1px dashed #e5e7eb", borderRadius: 10, padding: "10px 12px", color: "#5b6b80", fontSize: 12 }}>
                   Nenhum canal criado ainda — crie em Chatbot → Conexões.
                 </div>
               ) : (
@@ -1085,10 +1085,10 @@ function AbaUsuarios({ usuarios, equipes, filas, filasOperacionais, canais, grup
                           })}
                           style={{
                             padding: "8px 14px", borderRadius: 999, fontSize: 12.5, fontWeight: 700, cursor: "pointer",
-                            border: "1px solid " + (on ? "#2563eb" : "#e5e7eb"),
-                            background: on ? "#eff6ff" : "#ffffff",
-                            color: on ? "#1d4ed8" : "#6b7280",
-                            boxShadow: on ? "0 2px 8px rgba(37,99,235,0.20)" : "none",
+                            border: "1px solid " + (on ? "#005ca9" : "#e5e7eb"),
+                            background: on ? "#eaf2fa" : "#ffffff",
+                            color: on ? "#004a8c" : "#6b7280",
+                            boxShadow: on ? "0 2px 8px rgba(0, 92, 169,0.20)" : "none",
                             transition: "all 0.12s",
                             display: "inline-flex", alignItems: "center", gap: 6,
                           }}>
@@ -1097,7 +1097,7 @@ function AbaUsuarios({ usuarios, equipes, filas, filasOperacionais, canais, grup
                       );
                     })}
                   </div>
-                  <p style={{ color: "#9ca3af", fontSize: 11, margin: "6px 0 0" }}>
+                  <p style={{ color: "#5b6b80", fontSize: 11, margin: "6px 0 0" }}>
                     Marque os canais que este usuário pode ver no chat. Soma com os canais do grupo dele.
                   </p>
                 </>
@@ -1125,16 +1125,16 @@ function AbaUsuarios({ usuarios, equipes, filas, filasOperacionais, canais, grup
               <label style={labelStyle}>🤳 Selfie ao bater ponto</label>
               <div
                 onClick={() => setFormUsuario({ ...formUsuario, exige_selfie: !formUsuario.exige_selfie })}
-                style={{ display: "flex", alignItems: "center", gap: 10, cursor: "pointer", border: "1px solid #e5e7eb", borderRadius: 10, padding: "9px 12px", background: formUsuario.exige_selfie ? "#eff6ff" : "#f9fafb" }}
+                style={{ display: "flex", alignItems: "center", gap: 10, cursor: "pointer", border: "1px solid #e5e7eb", borderRadius: 10, padding: "9px 12px", background: formUsuario.exige_selfie ? "#eaf2fa" : "#f9fafb" }}
               >
-                <div style={{ width: 40, height: 22, borderRadius: 999, background: formUsuario.exige_selfie ? "#2563eb" : "#cbd5e1", position: "relative", flexShrink: 0, transition: "background 0.15s" }}>
+                <div style={{ width: 40, height: 22, borderRadius: 999, background: formUsuario.exige_selfie ? "#005ca9" : "#cbd5e1", position: "relative", flexShrink: 0, transition: "background 0.15s" }}>
                   <div style={{ width: 18, height: 18, borderRadius: "50%", background: "#fff", position: "absolute", top: 2, left: formUsuario.exige_selfie ? 20 : 2, transition: "left 0.15s", boxShadow: "0 1px 3px rgba(0,0,0,0.2)" }} />
                 </div>
-                <span style={{ fontSize: 12.5, fontWeight: 700, color: formUsuario.exige_selfie ? "#1d4ed8" : "#6b7280" }}>
+                <span style={{ fontSize: 12.5, fontWeight: 700, color: formUsuario.exige_selfie ? "#004a8c" : "#6b7280" }}>
                   {formUsuario.exige_selfie ? "Sim — exige selfie + GPS" : "Não — só localização (GPS)"}
                 </span>
               </div>
-              <p style={{ color: "#9ca3af", fontSize: 11, margin: "5px 0 0" }}>Funcionários internos podem bater só com localização.</p>
+              <p style={{ color: "#5b6b80", fontSize: 11, margin: "5px 0 0" }}>Funcionários internos podem bater só com localização.</p>
             </div>
             {/* 🕐 Exige bater ponto pra acessar: sim (trava até bater) ou não (acessa direto) */}
             <div>
@@ -1150,7 +1150,7 @@ function AbaUsuarios({ usuarios, equipes, filas, filasOperacionais, canais, grup
                   {formUsuario.exige_ponto ? "Sim — precisa bater ponto pra entrar" : "Não — acessa direto (sem bater ponto)"}
                 </span>
               </div>
-              <p style={{ color: "#9ca3af", fontSize: 11, margin: "5px 0 0" }}>Logins administrativos podem acessar sem bater ponto.</p>
+              <p style={{ color: "#5b6b80", fontSize: 11, margin: "5px 0 0" }}>Logins administrativos podem acessar sem bater ponto.</p>
             </div>
             {!editandoUsuario && (
               <div style={{ position: "relative", gridColumn: isMobile ? "1" : "span 2" }}>
@@ -1162,7 +1162,7 @@ function AbaUsuarios({ usuarios, equipes, filas, filasOperacionais, canais, grup
                   style={{ position: "absolute", right: 8, top: 32, background: "#f3f4f6", border: "none", cursor: "pointer", color: "#6b7280", fontSize: 12, width: 28, height: 28, borderRadius: 6 }}>
                   {showSenha ? "🙈" : "👁️"}
                 </button>
-                <p style={{ color: "#9ca3af", fontSize: 11, margin: "5px 0 0", lineHeight: 1.4 }}>
+                <p style={{ color: "#5b6b80", fontSize: 11, margin: "5px 0 0", lineHeight: 1.4 }}>
                   Será trocada no primeiro acesso (campo <code style={{ background: "#f3f4f6", padding: "1px 5px", borderRadius: 4, fontFamily: "monospace", fontSize: 10.5 }}>primeiro_acesso</code> em <code style={{ background: "#f3f4f6", padding: "1px 5px", borderRadius: 4, fontFamily: "monospace", fontSize: 10.5 }}>usuarios</code>).
                 </p>
               </div>
@@ -1176,10 +1176,10 @@ function AbaUsuarios({ usuarios, equipes, filas, filasOperacionais, canais, grup
             </button>
             <button onClick={salvarUsuario} disabled={salvando}
               style={{
-                background: salvando ? "#1e40af" : "linear-gradient(135deg, #2563eb 0%, #3b82f6 100%)",
+                background: salvando ? "#003366" : "#005ca9",
                 color: "white", border: "none", borderRadius: 10,
                 padding: "9px 22px", fontSize: 12, cursor: salvando ? "not-allowed" : "pointer", fontWeight: 700,
-                boxShadow: "0 4px 12px rgba(37,99,235,0.3)",
+                boxShadow: "0 4px 12px rgba(0, 92, 169,0.3)",
               }}>{salvando ? "Salvando..." : "💾 Salvar"}</button>
           </div>
         </div>
@@ -1189,7 +1189,7 @@ function AbaUsuarios({ usuarios, equipes, filas, filasOperacionais, canais, grup
       {usuariosFiltrados.length === 0 ? (
         <div style={{ ...cardStyle, padding: 48, textAlign: "center" }}>
           <p style={{ fontSize: 40, margin: "0 0 8px" }}>{busca || filtroRole !== "todos" || filtroEquipe !== "todas" ? "🔍" : "👥"}</p>
-          <p style={{ color: "#9ca3af", fontSize: 13 }}>
+          <p style={{ color: "#5b6b80", fontSize: 13 }}>
             {busca || filtroRole !== "todos" || filtroEquipe !== "todas" ? "Nenhum usuário com esses filtros" : "Nenhum usuário cadastrado ainda"}
           </p>
         </div>
@@ -1229,7 +1229,7 @@ function AbaUsuarios({ usuarios, equipes, filas, filasOperacionais, canais, grup
                           </div>
                           <div style={{ minWidth: 0 }}>
                             <p style={{ color: "#1f2937", fontSize: 13, fontWeight: 700, margin: 0, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{u.nome}</p>
-                            <p style={{ color: "#9ca3af", fontSize: 11, margin: "2px 0 0", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{u.email}</p>
+                            <p style={{ color: "#5b6b80", fontSize: 11, margin: "2px 0 0", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{u.email}</p>
                           </div>
                         </div>
                       </td>
@@ -1283,7 +1283,7 @@ function AbaUsuarios({ usuarios, equipes, filas, filasOperacionais, canais, grup
                         })() : (
                           <span style={{
                             background: "#ecfdf5",
-                            color: "#10b981",
+                            color: "#15803d",
                             border: "1px solid #a7f3d0",
                             padding: "3px 10px",
                             borderRadius: 10,
@@ -1309,11 +1309,11 @@ function AbaUsuarios({ usuarios, equipes, filas, filasOperacionais, canais, grup
                         <div style={{ display: "flex", gap: 6 }}>
                           {/* 🛡️ Super Admin não pode ser editado nem inativado */}
                           {ehSuperAdminMaster(u.email) ? (
-                            <span title="Super Admin protegido" style={{ color: "#9ca3af", fontSize: 11, fontStyle: "italic", padding: "5px 11px" }}>🔒 Protegido</span>
+                            <span title="Super Admin protegido" style={{ color: "#5b6b80", fontSize: 11, fontStyle: "italic", padding: "5px 11px" }}>🔒 Protegido</span>
                           ) : (
                             <>
                               <button onClick={() => abrirEditar(u)}
-                                style={{ background: "#eff6ff", color: "#2563eb", border: "1px solid #bfdbfe", borderRadius: 8, padding: "5px 11px", fontSize: 11, cursor: "pointer", fontWeight: 600 }}>✏️</button>
+                                style={{ background: "#eaf2fa", color: "#005ca9", border: "1px solid #c5d8ec", borderRadius: 8, padding: "5px 11px", fontSize: 11, cursor: "pointer", fontWeight: 600 }}>✏️</button>
                               <button onClick={() => alternarStatusUsuario(u)} title={u.ativo !== false ? "Inativar login" : "Reativar login"}
                                 style={{ background: u.ativo !== false ? "#fef2f2" : "#ecfdf5", color: u.ativo !== false ? "#dc2626" : "#047857", border: `1px solid ${u.ativo !== false ? "#fecaca" : "#a7f3d0"}`, borderRadius: 8, padding: "5px 11px", fontSize: 11, cursor: "pointer", fontWeight: 700 }}>{u.ativo !== false ? "⛔ Inativar" : "✅ Reativar"}</button>
                             </>
@@ -1339,7 +1339,7 @@ function AbaEquipes({ equipes, usuariosPorEquipe, filasPorEquipe, isMobile, IS, 
   const [busca, setBusca] = useState("");
   const [showForm, setShowForm] = useState(false);
   const [editando, setEditando] = useState<Equipe | null>(null);
-  const [formEquipe, setFormEquipe] = useState({ nome: "", descricao: "", cor: "#2563eb", icone: "👥" });
+  const [formEquipe, setFormEquipe] = useState({ nome: "", descricao: "", cor: "#005ca9", icone: "👥" });
   const [salvando, setSalvando] = useState(false);
 
   const equipesFiltradas = useMemo(() => {
@@ -1351,7 +1351,7 @@ function AbaEquipes({ equipes, usuariosPorEquipe, filasPorEquipe, isMobile, IS, 
   const abrirNova = () => {
     if (!podeGerenciar) return alert("Sem permissão.");
     setEditando(null);
-    setFormEquipe({ nome: "", descricao: "", cor: "#2563eb", icone: "👥" });
+    setFormEquipe({ nome: "", descricao: "", cor: "#005ca9", icone: "👥" });
     setShowForm(true);
   };
   const abrirEditar = (e: Equipe) => {
@@ -1401,10 +1401,10 @@ function AbaEquipes({ equipes, usuariosPorEquipe, filasPorEquipe, isMobile, IS, 
         <div style={{ flex: 1 }} />
         <button onClick={abrirNova}
           style={{
-            background: "linear-gradient(135deg, #a855f7 0%, #8b5cf6 100%)",
+            background: "#005ca9",
             color: "white", border: "none", borderRadius: 10,
             padding: "10px 18px", fontSize: 13, fontWeight: 700, cursor: "pointer",
-            boxShadow: "0 4px 12px rgba(168,85,247,0.3)",
+            boxShadow: "0 4px 12px rgba(0, 92, 169,0.3)",
           }}>+ Novo Empresa/PDV</button>
       </div>
 
@@ -1455,7 +1455,7 @@ function AbaEquipes({ equipes, usuariosPorEquipe, filasPorEquipe, isMobile, IS, 
           </div>
           {/* Preview */}
           <div style={{ marginBottom: 14, padding: 14, background: "#f9fafb", borderRadius: 10, border: "1px dashed #e5e7eb" }}>
-            <p style={{ color: "#9ca3af", fontSize: 10, margin: "0 0 8px", fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.5 }}>PREVIEW</p>
+            <p style={{ color: "#5b6b80", fontSize: 10, margin: "0 0 8px", fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.5 }}>PREVIEW</p>
             <span style={{ background: `${formEquipe.cor}15`, color: formEquipe.cor, border: `1px solid ${formEquipe.cor}40`, padding: "5px 14px", borderRadius: 10, fontSize: 13, fontWeight: 700, display: "inline-flex", alignItems: "center", gap: 6 }}>
               <span style={{ fontSize: 16 }}>{formEquipe.icone}</span>
               <span>{formEquipe.nome || "Nome do Empresa/PDV"}</span>
@@ -1468,10 +1468,10 @@ function AbaEquipes({ equipes, usuariosPorEquipe, filasPorEquipe, isMobile, IS, 
             </button>
             <button onClick={salvar} disabled={salvando}
               style={{
-                background: salvando ? "#7e22ce" : "linear-gradient(135deg, #a855f7 0%, #8b5cf6 100%)",
+                background: salvando ? "#94a3b8" : "#005ca9",
                 color: "white", border: "none", borderRadius: 10,
                 padding: "9px 22px", fontSize: 12, cursor: salvando ? "not-allowed" : "pointer", fontWeight: 700,
-                boxShadow: "0 4px 12px rgba(168,85,247,0.3)",
+                boxShadow: "0 4px 12px rgba(0, 92, 169,0.3)",
               }}>{salvando ? "Salvando..." : "💾 Salvar"}</button>
           </div>
         </div>
@@ -1481,7 +1481,7 @@ function AbaEquipes({ equipes, usuariosPorEquipe, filasPorEquipe, isMobile, IS, 
       {equipesFiltradas.length === 0 ? (
         <div style={{ ...cardStyle, padding: 48, textAlign: "center" }}>
           <p style={{ fontSize: 40, margin: "0 0 8px" }}>{busca ? "🔍" : "🏢"}</p>
-          <p style={{ color: "#9ca3af", fontSize: 13 }}>
+          <p style={{ color: "#5b6b80", fontSize: 13 }}>
             {busca ? "Nenhum Empresa/PDV encontrado" : "Nenhum Empresa/PDV cadastrado"}
           </p>
         </div>
@@ -1523,12 +1523,12 @@ function AbaEquipes({ equipes, usuariosPorEquipe, filasPorEquipe, isMobile, IS, 
                     </div>
                     <div style={{ flex: 1, background: "#f0fdf4", border: "1px solid #bbf7d0", borderRadius: 8, padding: "8px 10px", textAlign: "center" }}>
                       <p style={{ color: "#15803d", fontSize: 9, margin: 0, textTransform: "uppercase", letterSpacing: 0.5, fontWeight: 700 }}>Equipes</p>
-                      <p style={{ color: "#16a34a", fontSize: 18, fontWeight: 800, margin: "2px 0 0", letterSpacing: -0.3 }}>{qtdF}</p>
+                      <p style={{ color: "#15803d", fontSize: 18, fontWeight: 800, margin: "2px 0 0", letterSpacing: -0.3 }}>{qtdF}</p>
                     </div>
                   </div>
                   <div style={{ display: "flex", gap: 6, marginTop: 12, justifyContent: "flex-end" }}>
                     <button onClick={() => abrirEditar(eq)}
-                      style={{ background: "#eff6ff", color: "#2563eb", border: "1px solid #bfdbfe", borderRadius: 8, padding: "6px 12px", fontSize: 11, cursor: "pointer", fontWeight: 600 }}>✏️ Editar</button>
+                      style={{ background: "#eaf2fa", color: "#005ca9", border: "1px solid #c5d8ec", borderRadius: 8, padding: "6px 12px", fontSize: 11, cursor: "pointer", fontWeight: 600 }}>✏️ Editar</button>
                     <button onClick={() => excluir(eq)}
                       style={{ background: "#fef2f2", color: "#dc2626", border: "1px solid #fecaca", borderRadius: 8, padding: "6px 12px", fontSize: 11, cursor: "pointer", fontWeight: 600 }}>🗑️</button>
                   </div>
@@ -1605,10 +1605,10 @@ function AbaFilas({ filas, equipes, equipeById, usuarios, isMobile, IS, cardStyl
         <div style={{ flex: 1 }} />
         <button onClick={abrirNova}
           style={{
-            background: "linear-gradient(135deg, #06b6d4 0%, #0891b2 100%)",
+            background: "#005ca9",
             color: "white", border: "none", borderRadius: 10,
             padding: "10px 18px", fontSize: 13, fontWeight: 700, cursor: "pointer",
-            boxShadow: "0 4px 12px rgba(6,182,212,0.3)",
+            boxShadow: "0 4px 12px rgba(0, 92, 169,0.3)",
           }}>+ Nova Equipe</button>
       </div>
 
@@ -1670,7 +1670,7 @@ function AbaFilas({ filas, equipes, equipeById, usuarios, isMobile, IS, cardStyl
             </div>
           </div>
           <div style={{ marginBottom: 14, padding: 14, background: "#f9fafb", borderRadius: 10, border: "1px dashed #e5e7eb" }}>
-            <p style={{ color: "#9ca3af", fontSize: 10, margin: "0 0 8px", fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.5 }}>PREVIEW</p>
+            <p style={{ color: "#5b6b80", fontSize: 10, margin: "0 0 8px", fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.5 }}>PREVIEW</p>
             <span style={{ background: `${formFila.cor}15`, color: formFila.cor, border: `1px solid ${formFila.cor}40`, padding: "5px 14px", borderRadius: 10, fontSize: 13, fontWeight: 700, display: "inline-flex", alignItems: "center", gap: 6 }}>
               <span style={{ fontSize: 16 }}>{formFila.icone}</span>
               <span>{formFila.nome || "Nome da equipe"}</span>
@@ -1683,10 +1683,10 @@ function AbaFilas({ filas, equipes, equipeById, usuarios, isMobile, IS, cardStyl
             </button>
             <button onClick={salvar} disabled={salvando}
               style={{
-                background: salvando ? "#0e7490" : "linear-gradient(135deg, #06b6d4 0%, #0891b2 100%)",
+                background: salvando ? "#94a3b8" : "#005ca9",
                 color: "white", border: "none", borderRadius: 10,
                 padding: "9px 22px", fontSize: 12, cursor: salvando ? "not-allowed" : "pointer", fontWeight: 700,
-                boxShadow: "0 4px 12px rgba(6,182,212,0.3)",
+                boxShadow: "0 4px 12px rgba(0, 92, 169,0.3)",
               }}>{salvando ? "Salvando..." : "💾 Salvar"}</button>
           </div>
         </div>
@@ -1695,7 +1695,7 @@ function AbaFilas({ filas, equipes, equipeById, usuarios, isMobile, IS, cardStyl
       {filasFiltradas.length === 0 ? (
         <div style={{ ...cardStyle, padding: 48, textAlign: "center" }}>
           <p style={{ fontSize: 40, margin: "0 0 8px" }}>{busca ? "🔍" : "📋"}</p>
-          <p style={{ color: "#9ca3af", fontSize: 13 }}>
+          <p style={{ color: "#5b6b80", fontSize: 13 }}>
             {busca ? "Nenhuma equipe encontrada" : "Nenhuma equipe cadastrada"}
           </p>
         </div>
@@ -1736,7 +1736,7 @@ function AbaFilas({ filas, equipes, equipeById, usuarios, isMobile, IS, cardStyl
                           }}><span style={{ filter: "saturate(0) brightness(2)" }}>{f.icone}</span></div>
                           <div>
                             <p style={{ color: "#1f2937", fontSize: 13, fontWeight: 700, margin: 0 }}>{f.nome}</p>
-                            {f.descricao && <p style={{ color: "#9ca3af", fontSize: 11, margin: "2px 0 0" }}>{f.descricao}</p>}
+                            {f.descricao && <p style={{ color: "#5b6b80", fontSize: 11, margin: "2px 0 0" }}>{f.descricao}</p>}
                           </div>
                         </div>
                       </td>
@@ -1748,7 +1748,7 @@ function AbaFilas({ filas, equipes, equipeById, usuarios, isMobile, IS, cardStyl
                         ) : <span style={{ color: "#d1d5db", fontSize: 12 }}>—</span>}
                       </td>
                       <td style={{ padding: "14px 16px" }}>
-                        {(() => { const responsavel = usuarios.find((u: Usuario) => String(u.id) === String(f.responsavel_usuario_id || "")); return responsavel ? <span style={{ color: "#334155", fontSize: 11, fontWeight: 700 }}>{responsavel.nome}<small style={{ display: "block", color: "#94a3b8", fontWeight: 500 }}>{responsavel.email}</small></span> : <span style={{ color: "#cbd5e1", fontSize: 11 }}>Sem responsável</span>; })()}
+                        {(() => { const responsavel = usuarios.find((u: Usuario) => String(u.id) === String(f.responsavel_usuario_id || "")); return responsavel ? <span style={{ color: "#334155", fontSize: 11, fontWeight: 700 }}>{responsavel.nome}<small style={{ display: "block", color: "#5b6b80", fontWeight: 500 }}>{responsavel.email}</small></span> : <span style={{ color: "#cbd5e1", fontSize: 11 }}>Sem responsável</span>; })()}
                       </td>
                       <td style={{ padding: "14px 16px" }}>
                         <span style={{ background: "#f3e8ff", color: "#8b5cf6", border: "1px solid #ddd6fe", padding: "3px 10px", borderRadius: 10, fontSize: 12, fontWeight: 700 }}>{usuariosDaFila}</span>
@@ -1756,7 +1756,7 @@ function AbaFilas({ filas, equipes, equipeById, usuarios, isMobile, IS, cardStyl
                       <td style={{ padding: "14px 16px" }}>
                         <div style={{ display: "flex", gap: 6 }}>
                           <button onClick={() => abrirEditar(f)}
-                            style={{ background: "#eff6ff", color: "#2563eb", border: "1px solid #bfdbfe", borderRadius: 8, padding: "5px 11px", fontSize: 11, cursor: "pointer", fontWeight: 600 }}>✏️</button>
+                            style={{ background: "#eaf2fa", color: "#005ca9", border: "1px solid #c5d8ec", borderRadius: 8, padding: "5px 11px", fontSize: 11, cursor: "pointer", fontWeight: 600 }}>✏️</button>
                           <button onClick={() => excluir(f)}
                             style={{ background: "#fef2f2", color: "#dc2626", border: "1px solid #fecaca", borderRadius: 8, padding: "5px 11px", fontSize: 11, cursor: "pointer", fontWeight: 600 }}>🗑️</button>
                         </div>
@@ -1789,22 +1789,22 @@ function AbaGeral({ isMobile, IS, cardStyle, labelStyle, podeGerenciar }: any) {
         </div>
 
         <div style={{
-          background: "linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%)",
-          border: "1px solid #bfdbfe",
-          borderLeft: "4px solid #2563eb",
+          background: "linear-gradient(135deg, #eaf2fa 0%, #dce8f5 100%)",
+          border: "1px solid #c5d8ec",
+          borderLeft: "4px solid #005ca9",
           borderRadius: 12,
           padding: "14px 18px",
           marginBottom: 18,
         }}>
-          <p style={{ color: "#1e40af", fontSize: 13, margin: 0, fontWeight: 700 }}>🏢 UnitaSystem · Grupo Unita</p>
-          <p style={{ color: "#3b82f6", fontSize: 12, margin: "4px 0 0", lineHeight: 1.5 }}>
+          <p style={{ color: "#003366", fontSize: 13, margin: 0, fontWeight: 700 }}>🏢 UnitaSystem · Grupo Unita</p>
+          <p style={{ color: "#3a7fc2", fontSize: 12, margin: "4px 0 0", lineHeight: 1.5 }}>
             Sistema interno do Grupo Unita, sem multi-tenant. Todas as configurações acima valem pra todos os usuários. Pra mudanças de identidade visual, env vars ou integrações externas, edite o código-fonte.
           </p>
         </div>
 
         <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr" : "1fr 1fr", gap: 12 }}>
           <InfoCard titulo="Banco de dados" valor="Supabase" detalhe="PostgreSQL gerenciado · Realtime ativo" cor="#16a34a" icone="🗄️" />
-          <InfoCard titulo="Storage de anexos" valor="20 MB/arquivo" detalhe="Bucket: propostas-anexos" cor="#2563eb" icone="📎" />
+          <InfoCard titulo="Storage de anexos" valor="20 MB/arquivo" detalhe="Bucket: propostas-anexos" cor="#005ca9" icone="📎" />
           <InfoCard titulo="Auth" valor="Email + Senha" detalhe="Trigger auto-cria entry em usuarios" cor="#8b5cf6" icone="🔐" />
           <InfoCard titulo="Versão" valor="1.0.0" detalhe="UnitaSystem CRM" cor="#f59e0b" icone="🏷️" />
         </div>
@@ -1814,8 +1814,8 @@ function AbaGeral({ isMobile, IS, cardStyle, labelStyle, podeGerenciar }: any) {
       <BloqueioPosFinalizacao podeGerenciar={podeGerenciar} IS={IS} cardStyle={cardStyle} labelStyle={labelStyle} />
 
       {/* Dica final */}
-      <div style={{ background: "#eff6ff", border: "1px solid #bfdbfe", borderLeft: "4px solid #2563eb", borderRadius: 12, padding: "14px 18px" }}>
-        <p style={{ color: "#1e40af", fontSize: 13, margin: 0, lineHeight: 1.5 }}>
+      <div style={{ background: "#eaf2fa", border: "1px solid #c5d8ec", borderLeft: "4px solid #005ca9", borderRadius: 12, padding: "14px 18px" }}>
+        <p style={{ color: "#003366", fontSize: 13, margin: 0, lineHeight: 1.5 }}>
           💡 <b>Roleta de Distribuição</b> fica em <b>Chatbot → Configurações → Roleta</b> (mais relacionado ao fluxo de atendimento).
         </p>
       </div>
@@ -1844,7 +1844,7 @@ function InfoCard({ titulo, valor, detalhe, cor, icone }: any) {
       <div style={{ minWidth: 0 }}>
         <p style={{ color: "#6b7280", fontSize: 10, margin: 0, textTransform: "uppercase", letterSpacing: 0.5, fontWeight: 700 }}>{titulo}</p>
         <p style={{ color: "#1f2937", fontSize: 15, margin: "2px 0 0", fontWeight: 800, letterSpacing: -0.3 }}>{valor}</p>
-        <p style={{ color: "#9ca3af", fontSize: 11, margin: "2px 0 0" }}>{detalhe}</p>
+        <p style={{ color: "#5b6b80", fontSize: 11, margin: "2px 0 0" }}>{detalhe}</p>
       </div>
     </div>
   );
@@ -1911,10 +1911,10 @@ function BloqueioPosFinalizacao({ podeGerenciar, IS, cardStyle, labelStyle }: an
           {editado && podeGerenciar && (
             <button onClick={salvar} disabled={salvando}
               style={{
-                background: salvando ? "#1e40af" : "linear-gradient(135deg, #2563eb 0%, #3b82f6 100%)",
+                background: salvando ? "#003366" : "#005ca9",
                 color: "white", border: "none", borderRadius: 10,
                 padding: "10px 18px", fontSize: 13, fontWeight: 700, cursor: salvando ? "wait" : "pointer",
-                boxShadow: "0 4px 12px rgba(37,99,235,0.3)",
+                boxShadow: "0 4px 12px rgba(0, 92, 169,0.3)",
               }}>{salvando ? "Salvando..." : "💾 Salvar"}</button>
           )}
         </div>
@@ -1924,11 +1924,11 @@ function BloqueioPosFinalizacao({ podeGerenciar, IS, cardStyle, labelStyle }: an
             return (
               <button key={h} disabled={!podeGerenciar} onClick={() => { setHorasBloqueio(h); setEditado(true); }}
                 style={{
-                  background: ativo ? "#2563eb" : "#ffffff",
+                  background: ativo ? "#005ca9" : "#ffffff",
                   color: ativo ? "white" : "#6b7280",
-                  border: `1px solid ${ativo ? "#2563eb" : "#e5e7eb"}`,
+                  border: `1px solid ${ativo ? "#005ca9" : "#e5e7eb"}`,
                   borderRadius: 8, padding: "5px 12px", fontSize: 11, cursor: podeGerenciar ? "pointer" : "not-allowed", fontWeight: 700,
-                  boxShadow: ativo ? "0 2px 6px rgba(37,99,235,0.25)" : "none",
+                  boxShadow: ativo ? "0 2px 6px rgba(0, 92, 169,0.25)" : "none",
                   opacity: podeGerenciar ? 1 : 0.5,
                 }}>
                 {h === 0 ? "Off" : h < 24 ? `${h}h` : h === 24 ? "1d" : h === 48 ? "2d" : h === 72 ? "3d" : "1sem"}
@@ -1964,9 +1964,9 @@ function AbaFilasOperacionais({ filas, equipes, isMobile, IS, cardStyle, labelSt
   const desativar = async (item: FilaOperacional) => { if (!confirm(`Desativar a fila "${item.nome}"?`)) return; const {error}=await supabase.from("filas_operacionais").update({ativo:false,updated_at:new Date().toISOString()}).eq("id",item.id); if(error) return alert(error.message); await onRefetch(); };
   const nomeEquipe = (id:number) => equipes.find((e:Fila)=>String(e.id)===String(id))?.nome || "Equipe não encontrada";
   return <div style={{display:"grid",gap:16}}>
-    <div style={{...cardStyle,padding:14,display:"flex",justifyContent:"space-between",alignItems:"center",gap:12}}><div><b style={{color:"#0f172a"}}>Filas operacionais</b><p style={{margin:"3px 0 0",fontSize:11,color:"#64748b"}}>Terceiro nível: Empresa/PDV → Equipe → Fila.</p></div><button onClick={abrirNovo} style={{background:"#0ea5e9",color:"#fff",border:0,borderRadius:10,padding:"10px 16px",fontWeight:800,cursor:"pointer"}}>+ Nova Fila</button></div>
+    <div style={{...cardStyle,padding:14,display:"flex",justifyContent:"space-between",alignItems:"center",gap:12}}><div><b style={{color:"#0f172a"}}>Filas operacionais</b><p style={{margin:"3px 0 0",fontSize:11,color:"#5b6b80"}}>Terceiro nível: Empresa/PDV → Equipe → Fila.</p></div><button onClick={abrirNovo} style={{background:"#0ea5e9",color:"#fff",border:0,borderRadius:10,padding:"10px 16px",fontWeight:800,cursor:"pointer"}}>+ Nova Fila</button></div>
     {aberto && <div style={{...cardStyle,padding:20,borderTop:"3px solid #0ea5e9"}}><div style={{display:"grid",gridTemplateColumns:isMobile?"1fr":"1fr 1fr 1fr",gap:12}}><label style={labelStyle}>Nome *<input value={form.nome} onChange={e=>setForm({...form,nome:e.target.value})} style={IS}/></label><label style={labelStyle}>Equipe *<select className="u-select" value={form.equipe_id} onChange={e=>setForm({...form,equipe_id:e.target.value})} style={IS}><option value="">Selecione...</option>{equipes.map((e:Fila)=><option key={e.id} value={e.id}>{e.nome}</option>)}</select></label><label style={labelStyle}>Descrição<input value={form.descricao} onChange={e=>setForm({...form,descricao:e.target.value})} style={IS}/></label></div><div style={{display:"flex",justifyContent:"flex-end",gap:8,marginTop:14}}><button onClick={()=>setAberto(false)} style={{padding:"9px 16px",border:"1px solid #cbd5e1",borderRadius:9,background:"#fff"}}>Cancelar</button><button onClick={salvar} disabled={salvando} style={{padding:"9px 18px",border:0,borderRadius:9,background:"#0ea5e9",color:"#fff",fontWeight:800}}>{salvando?"Salvando...":"Salvar fila"}</button></div></div>}
-    <div style={{...cardStyle,overflow:"hidden"}}><table style={{width:"100%",borderCollapse:"collapse"}}><thead><tr style={{background:"#f8fafc"}}>{["Fila","Equipe","Descrição","Ações"].map(h=><th key={h} style={{padding:12,textAlign:"left",fontSize:10,color:"#64748b"}}>{h}</th>)}</tr></thead><tbody>{filas.map((item:FilaOperacional)=><tr key={item.id} style={{borderTop:"1px solid #e2e8f0"}}><td style={{padding:12,fontWeight:800}}>{item.nome}</td><td style={{padding:12}}>{nomeEquipe(item.equipe_id)}</td><td style={{padding:12,color:"#64748b"}}>{item.descricao||"—"}</td><td style={{padding:12}}><button onClick={()=>abrirEditar(item)} style={{marginRight:6}}>Editar</button><button onClick={()=>desativar(item)} style={{color:"#dc2626"}}>Desativar</button></td></tr>)}</tbody></table>{!filas.length&&<p style={{padding:30,textAlign:"center",color:"#94a3b8"}}>Nenhuma fila cadastrada.</p>}</div>
+    <div style={{...cardStyle,overflow:"hidden"}}><table style={{width:"100%",borderCollapse:"collapse"}}><thead><tr style={{background:"#f8fafc"}}>{["Fila","Equipe","Descrição","Ações"].map(h=><th key={h} style={{padding:12,textAlign:"left",fontSize:10,color:"#5b6b80"}}>{h}</th>)}</tr></thead><tbody>{filas.map((item:FilaOperacional)=><tr key={item.id} style={{borderTop:"1px solid #e2e8f0"}}><td style={{padding:12,fontWeight:800}}>{item.nome}</td><td style={{padding:12}}>{nomeEquipe(item.equipe_id)}</td><td style={{padding:12,color:"#5b6b80"}}>{item.descricao||"—"}</td><td style={{padding:12}}><button onClick={()=>abrirEditar(item)} style={{marginRight:6}}>Editar</button><button onClick={()=>desativar(item)} style={{color:"#dc2626"}}>Desativar</button></td></tr>)}</tbody></table>{!filas.length&&<p style={{padding:30,textAlign:"center",color:"#5b6b80"}}>Nenhuma fila cadastrada.</p>}</div>
   </div>;
 }
 
@@ -2042,7 +2042,7 @@ function AbaPermissoes({ gruposPermissao, canais, podeEditar, onRefetch, isMobil
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 12, flexWrap: "wrap", gap: 8 }}>
           <span style={{ fontSize: 12, fontWeight: 800, color: "#6b7280", textTransform: "uppercase", letterSpacing: 0.6 }}>Selecione um grupo pra editar</span>
           {podeEditar && (
-            <button onClick={novo} style={{ background: "linear-gradient(135deg,#7c3aed,#a855f7)", color: "#fff", border: "none", borderRadius: 10, padding: "8px 16px", fontSize: 12, fontWeight: 700, cursor: "pointer" }}>+ Novo Grupo</button>
+            <button onClick={novo} style={{ background: "#005ca9", color: "#fff", border: "none", borderRadius: 10, padding: "8px 16px", fontSize: 12, fontWeight: 700, cursor: "pointer" }}>+ Novo Grupo</button>
           )}
         </div>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
@@ -2077,13 +2077,13 @@ function AbaPermissoes({ gruposPermissao, canais, podeEditar, onRefetch, isMobil
           </div>
 
           {/* 📡 Canais que o GRUPO pode atender (soma com os canais do usuário) */}
-          <div style={{ border: "1px solid #bfdbfe", borderRadius: 12, overflow: "hidden", marginTop: 4 }}>
-            <div style={{ padding: "10px 14px", background: "#eff6ff" }}>
-              <span style={{ fontSize: 13, fontWeight: 800, color: "#1d4ed8" }}>📡 Canais que este grupo pode atender</span>
+          <div style={{ border: "1px solid #c5d8ec", borderRadius: 12, overflow: "hidden", marginTop: 4 }}>
+            <div style={{ padding: "10px 14px", background: "#eaf2fa" }}>
+              <span style={{ fontSize: 13, fontWeight: 800, color: "#004a8c" }}>📡 Canais que este grupo pode atender</span>
             </div>
             <div style={{ padding: 14 }}>
               {(!canais || canais.length === 0) ? (
-                <p style={{ color: "#9ca3af", fontSize: 12, margin: 0 }}>Nenhum canal criado ainda — crie em Chatbot → Conexões.</p>
+                <p style={{ color: "#5b6b80", fontSize: 12, margin: 0 }}>Nenhum canal criado ainda — crie em Chatbot → Conexões.</p>
               ) : (
                 <>
                   <div style={{ display: "flex", flexWrap: "wrap" as const, gap: 8 }}>
@@ -2094,9 +2094,9 @@ function AbaPermissoes({ gruposPermissao, canais, podeEditar, onRefetch, isMobil
                           onClick={() => { if (!podeEditar) return; setCanaisGrupo(prev => prev.includes(c.id) ? prev.filter(x => x !== c.id) : [...prev, c.id]); }}
                           style={{
                             padding: "8px 14px", borderRadius: 999, fontSize: 12.5, fontWeight: 700, cursor: podeEditar ? "pointer" : "default",
-                            border: "1px solid " + (on ? "#2563eb" : "#e5e7eb"),
-                            background: on ? "#eff6ff" : "#ffffff",
-                            color: on ? "#1d4ed8" : "#6b7280",
+                            border: "1px solid " + (on ? "#005ca9" : "#e5e7eb"),
+                            background: on ? "#eaf2fa" : "#ffffff",
+                            color: on ? "#004a8c" : "#6b7280",
                             display: "inline-flex", alignItems: "center", gap: 6,
                           }}>
                           {on ? "\u2713 " : ""}{c.tipo === "waba" ? "🟢" : "💬"} {c.nome}
@@ -2104,7 +2104,7 @@ function AbaPermissoes({ gruposPermissao, canais, podeEditar, onRefetch, isMobil
                       );
                     })}
                   </div>
-                  <p style={{ color: "#9ca3af", fontSize: 11, margin: "8px 0 0" }}>
+                  <p style={{ color: "#5b6b80", fontSize: 11, margin: "8px 0 0" }}>
                     Todos os usuários deste grupo poderão ver estes canais. Soma com os canais marcados em cada usuário.
                   </p>
                 </>
@@ -2117,11 +2117,11 @@ function AbaPermissoes({ gruposPermissao, canais, podeEditar, onRefetch, isMobil
             return (
               <div key={cat.nome} style={{ border: "1px solid " + cat.cor + "33", borderRadius: 12, overflow: "hidden" }}>
                 <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "10px 14px", background: cat.cor + "0d" }}>
-                  <span style={{ fontSize: 13, fontWeight: 800, color: cat.cor }}>{cat.nome} <span style={{ fontSize: 11, color: "#9ca3af" }}>{marcadas}/{cat.permissoes.length}</span></span>
+                  <span style={{ fontSize: 13, fontWeight: 800, color: cat.cor }}>{cat.nome} <span style={{ fontSize: 11, color: "#5b6b80" }}>{marcadas}/{cat.permissoes.length}</span></span>
                   {podeEditar && (
                     <div style={{ display: "flex", gap: 6 }}>
                       <button onClick={() => marcarCat(cat, true)} style={{ fontSize: 11, fontWeight: 700, color: cat.cor, background: "#fff", border: "1px solid " + cat.cor + "55", borderRadius: 8, padding: "4px 10px", cursor: "pointer" }}>+ Todos</button>
-                      <button onClick={() => marcarCat(cat, false)} style={{ fontSize: 11, fontWeight: 700, color: "#9ca3af", background: "#fff", border: "1px solid #e5e7eb", borderRadius: 8, padding: "4px 10px", cursor: "pointer" }}>Limpar</button>
+                      <button onClick={() => marcarCat(cat, false)} style={{ fontSize: 11, fontWeight: 700, color: "#5b6b80", background: "#fff", border: "1px solid #e5e7eb", borderRadius: 8, padding: "4px 10px", cursor: "pointer" }}>Limpar</button>
                     </div>
                   )}
                 </div>
@@ -2130,9 +2130,9 @@ function AbaPermissoes({ gruposPermissao, canais, podeEditar, onRefetch, isMobil
                     const on = !!perms[x.key];
                     return (
                       <button key={x.key} onClick={() => toggle(x.key)} disabled={!podeEditar}
-                        style={{ display: "flex", alignItems: "center", gap: 10, padding: "11px 14px", border: "none", borderTop: "1px solid #f3f4f6", background: on ? "#f0fdf4" : "#fff", cursor: podeEditar ? "pointer" : "default", textAlign: "left", width: "100%" }}>
-                        <span style={{ width: 18, height: 18, borderRadius: 5, border: "2px solid " + (on ? "#16a34a" : "#d1d5db"), background: on ? "#16a34a" : "#fff", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 11, flexShrink: 0, fontWeight: 700 }}>{on ? "✓" : ""}</span>
-                        <span style={{ fontSize: 12.5, fontWeight: 600, color: on ? "#15803d" : "#374151" }}>{x.label}</span>
+                        style={{ display: "flex", alignItems: "center", gap: 10, padding: "11px 14px", border: "none", borderTop: "1px solid #f3f4f6", background: on ? "#eaf2fa" : "#fff", cursor: podeEditar ? "pointer" : "default", textAlign: "left", width: "100%" }}>
+                        <span style={{ width: 18, height: 18, borderRadius: 5, border: "2px solid " + (on ? "#005ca9" : "#d1d5db"), background: on ? "#005ca9" : "#fff", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 11, flexShrink: 0, fontWeight: 700 }}>{on ? "✓" : ""}</span>
+                        <span style={{ fontSize: 12.5, fontWeight: 600, color: on ? "#003366" : "#374151" }}>{x.label}</span>
                       </button>
                     );
                   })}
@@ -2143,16 +2143,16 @@ function AbaPermissoes({ gruposPermissao, canais, podeEditar, onRefetch, isMobil
 
           {podeEditar && (
             <div style={{ display: "flex", alignItems: "center", justifyContent: "flex-end", gap: 10, borderTop: "1px solid #e5e7eb", paddingTop: 14 }}>
-              {msg && <span style={{ marginRight: "auto", fontSize: 12, fontWeight: 700, color: msg.ok ? "#16a34a" : "#dc2626" }}>{msg.txt}</span>}
+              {msg && <span style={{ marginRight: "auto", fontSize: 12, fontWeight: 700, color: msg.ok ? "#15803d" : "#dc2626" }}>{msg.txt}</span>}
               <button onClick={salvar} disabled={!dirty || salvando || !nome.trim()}
-                style={{ background: (!dirty || salvando || !nome.trim()) ? "#c4b5fd" : "linear-gradient(135deg,#7c3aed,#a855f7)", color: "#fff", border: "none", borderRadius: 10, padding: "10px 22px", fontSize: 13, fontWeight: 700, cursor: (!dirty || salvando || !nome.trim()) ? "not-allowed" : "pointer" }}>
+                style={{ background: (!dirty || salvando || !nome.trim()) ? "#cbd5e1" : "#005ca9", color: "#fff", border: "none", borderRadius: 10, padding: "10px 22px", fontSize: 13, fontWeight: 700, cursor: (!dirty || salvando || !nome.trim()) ? "not-allowed" : "pointer" }}>
                 {salvando ? "Salvando..." : criando ? "Criar Grupo" : "Salvar Alterações"}
               </button>
             </div>
           )}
         </div>
       ) : (
-        <div style={{ ...cardStyle, padding: 40, textAlign: "center", color: "#9ca3af", fontSize: 13 }}>Selecione um grupo acima pra editar as permissões.</div>
+        <div style={{ ...cardStyle, padding: 40, textAlign: "center", color: "#5b6b80", fontSize: 13 }}>Selecione um grupo acima pra editar as permissões.</div>
       )}
     </div>
   );

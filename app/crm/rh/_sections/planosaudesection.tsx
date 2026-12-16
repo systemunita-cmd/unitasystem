@@ -2,8 +2,8 @@
 import { useState, useMemo, useEffect } from "react";
 import { supabase } from "../../../lib/supabase";
 // 🧑‍💼 RH · Plano de Saúde (CONECTADO — 'plano_saude'; custoMensal↔custo_mensal)
-const COR = "#4f46e5";
-const COR_TEXTO = "#4338ca";
+const COR = "#005ca9";
+const COR_TEXTO = "#003366";
 const card = {
   background: "#ffffff",
   borderRadius: 14,
@@ -141,7 +141,7 @@ export function PlanoSaudeSection() {
               width: 48,
               height: 48,
               borderRadius: 14,
-              background: `linear-gradient(135deg, ${COR} 0%, #6366f1 100%)`,
+              background: `linear-gradient(135deg, ${COR} 0%, #3a7fc2 100%)`,
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
@@ -166,7 +166,7 @@ export function PlanoSaudeSection() {
             setModal(true);
           }}
           style={{
-            background: `linear-gradient(135deg, ${COR} 0%, #6366f1 100%)`,
+            background: COR,
             color: "white",
             border: "none",
             borderRadius: 12,
@@ -183,7 +183,7 @@ export function PlanoSaudeSection() {
       </div>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))", gap: 14 }}>
         {[
-          { label: "Titulares", value: String(lista.length), cor: "#6366f1", icon: "👤" },
+          { label: "Titulares", value: String(lista.length), cor: "#3a7fc2", icon: "👤" },
           { label: "Vidas totais", value: String(totalVidas), cor: "#16a34a", icon: "👨‍👩‍👧" },
           { label: "Custo mensal", value: real(custoTotal), cor: "#f59e0b", icon: "💰" },
         ].map((s) => (
@@ -269,7 +269,7 @@ export function PlanoSaudeSection() {
                   >
                     <td style={{ padding: "12px 16px" }}>
                       <p style={{ color: "#1f2937", fontSize: 13, fontWeight: 700, margin: 0 }}>{p.nome}</p>
-                      <p style={{ color: "#9ca3af", fontSize: 11, margin: "2px 0 0" }}>{p.cargo}</p>
+                      <p style={{ color: "#5b6b80", fontSize: 11, margin: "2px 0 0" }}>{p.cargo}</p>
                     </td>
                     <td style={{ padding: "12px 16px", color: "#4b5563", fontSize: 12 }}>{p.operadora}</td>
                     <td style={{ padding: "12px 16px", color: "#4b5563", fontSize: 12 }}>{p.plano}</td>
@@ -281,7 +281,7 @@ export function PlanoSaudeSection() {
                       <span
                         style={{
                           background: p.coparticipacao ? "#fffbeb" : "#f0fdf4",
-                          color: p.coparticipacao ? "#f59e0b" : "#16a34a",
+                          color: p.coparticipacao ? "#b45309" : "#15803d",
                           fontSize: 11,
                           padding: "3px 10px",
                           borderRadius: 10,
@@ -464,7 +464,7 @@ export function PlanoSaudeSection() {
                 onClick={salvar}
                 disabled={salvando}
                 style={{
-                  background: `linear-gradient(135deg, ${COR} 0%, #6366f1 100%)`,
+                  background: COR,
                   color: "white",
                   border: "none",
                   borderRadius: 10,

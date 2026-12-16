@@ -51,8 +51,8 @@ export function CentralRecuperacao({ fs, hoje, compacta, aoVerData }: { fs: Fatu
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
       {/* próximo vencimento */}
-      <div style={{ display: "flex", alignItems: "center", gap: compacta ? 10 : 18, flexWrap: "wrap", background: "#f8fbff", border: "1px solid #dbeafe", borderLeft: "3px solid var(--cb-marca)", borderRadius: 12, padding: compacta ? "10px 12px" : "10px 14px" }}>
-        <span aria-hidden="true" style={{ width: 40, height: 40, borderRadius: 10, background: "var(--cb-card)", color: "var(--cb-marca)", display: "inline-flex", alignItems: "center", justifyContent: "center", flexShrink: 0, border: "1px solid #dbeafe" }}><Icone nome="calendario" tamanho={21} /></span>
+      <div style={{ display: "flex", alignItems: "center", gap: compacta ? 10 : 18, flexWrap: "wrap", background: "#f8fbff", border: "1px solid #dce8f5", borderLeft: "3px solid var(--cb-marca)", borderRadius: 12, padding: compacta ? "10px 12px" : "10px 14px" }}>
+        <span aria-hidden="true" style={{ width: 40, height: 40, borderRadius: 10, background: "var(--cb-card)", color: "var(--cb-marca)", display: "inline-flex", alignItems: "center", justifyContent: "center", flexShrink: 0, border: "1px solid #dce8f5" }}><Icone nome="calendario" tamanho={21} /></span>
         {prox ? (<>
           <div style={{ minWidth: 0 }}>
             <p style={{ margin: 0, fontSize: 12, fontWeight: 650, color: "var(--cb-texto2)", display: "flex", alignItems: "center", gap: 6 }}>Próximo vencimento <Dica texto="Primeira data, de hoje em diante, com fatura em aberto (pendente ou com promessa) nos filtros. Clientes, faturas e valor são só dessa data." /></p>

@@ -152,7 +152,7 @@ export default function CobrancaDashboard() {
       {/* ═══ 1. CABEÇALHO ═══ */}
       <header style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 12, minWidth: 0 }}>
-          <span aria-hidden="true" style={{ width: cel ? 40 : 44, height: cel ? 40 : 44, borderRadius: 12, background: "var(--cb-marca-suave)", color: "var(--cb-marca)", display: "inline-flex", alignItems: "center", justifyContent: "center", flexShrink: 0, border: "1px solid #dbeafe" }}>
+          <span aria-hidden="true" style={{ width: cel ? 40 : 44, height: cel ? 40 : 44, borderRadius: 12, background: "var(--cb-marca-suave)", color: "var(--cb-marca)", display: "inline-flex", alignItems: "center", justifyContent: "center", flexShrink: 0, border: "1px solid #dce8f5" }}>
             <Icone nome="cobranca" tamanho={cel ? 21 : 23} />
           </span>
           <div style={{ minWidth: 0 }}>

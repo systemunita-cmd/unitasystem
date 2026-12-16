@@ -85,12 +85,12 @@ export function CartaoMeta(p: PropsMeta) {
           <div style={{ minWidth: 0, display: "flex", flexDirection: "column" }}>
             <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
               <p className="num" style={{ margin: 0, lineHeight: 1, color: "var(--texto)", whiteSpace: "nowrap" }}>
-                <span style={{ fontSize: 52, fontWeight: 800, letterSpacing: "-0.04em", color: "var(--verde-esc)" }}>{fmtInt(calc.realizado)}</span>
+                <span style={{ fontSize: 52, fontWeight: 800, letterSpacing: "-0.04em", color: "var(--marca)" }}>{fmtInt(calc.realizado)}</span>
                 {meta && <span style={{ fontSize: 24, fontWeight: 550, color: "var(--texto3)", letterSpacing: "-0.01em" }}> / {fmtInt(meta.valor)}</span>}
               </p>
               {meta && pct !== null && (
                 <p className="num" style={{ margin: 0, textAlign: "right", lineHeight: 1 }}>
-                  <span className="meta-pct" style={{ color: pct >= 100 ? "var(--verde)" : "var(--verde-esc)" }}>{fmtPct(pct)}</span>
+                  <span className="meta-pct" style={{ color: pct >= 100 ? "var(--verde)" : "var(--marca)" }}>{fmtPct(pct)}</span>
                   <span style={{ fontSize: 12.5, color: "var(--texto3)" }}>da meta</span>
                 </p>
               )}
@@ -105,7 +105,7 @@ export function CartaoMeta(p: PropsMeta) {
             {meta ? (
               <>
                 <div className="meta-barra" style={{ position: "relative", marginTop: 18 }}>
-                  <Barra pct={pct ?? 0} altura={14} cor="linear-gradient(90deg, var(--verde-m), var(--verde))" fundo="#E3EAE7" rotulo={`${fmtPct(pct)} da meta atingida`} />
+                  <Barra pct={pct ?? 0} altura={14} cor={(pct ?? 0) >= 100 ? "linear-gradient(90deg, var(--verde-m), var(--verde))" : "linear-gradient(90deg, var(--marca-m), var(--acao))"} fundo="#E3EAF2" rotulo={`${fmtPct(pct)} da meta atingida`} />
                   {esperadoPct !== null && esperadoPct > 0 && esperadoPct < 100 && (
                     <span aria-hidden="true" style={{ position: "absolute", top: -5, left: `calc(${esperadoPct}% - 1.5px)`, width: 3, height: 24, background: "var(--texto)", borderRadius: 2, boxShadow: "0 0 0 2px #fff" }} />
                   )}
@@ -336,8 +336,8 @@ function Variacao({ v }: { v: NonNullable<Kpi["variacao"]> }) {
 }
 /** Cor semântica por indicador: [cor, fundo do selo]. O cartão continua branco. */
 const COR_KPI: Record<string, [string, string]> = {
-  p: ["var(--indigo)", "var(--indigo-s)"], b: ["var(--violeta)", "var(--violeta-s)"], i: ["var(--verde)", "var(--verde-s)"],
-  a: ["var(--azul)", "var(--azul-s)"], c: ["var(--vermelho)", "var(--vermelho-s)"], v: ["var(--verde-esc)", "#E8F0ED"],
+  p: ["var(--acao)", "var(--marca-s)"], b: ["var(--violeta)", "var(--violeta-s)"], i: ["var(--verde)", "var(--verde-s)"],
+  a: ["var(--azul)", "var(--azul-s)"], c: ["var(--vermelho)", "var(--vermelho-s)"], v: ["var(--marca)", "var(--marca-s)"],
 };
 export function FaixaKpis({ kpis, carregando, rotuloPeriodo, className, foco }: { kpis: Kpi[]; carregando: boolean; rotuloPeriodo: string; className?: string; foco?: string | null }) {
   return (
@@ -423,7 +423,7 @@ type ColEquipe = "nome" | "vendedoresAtivos" | "propostas" | "biometria_ok" | "i
 const temMovimento = (l: LinhaEquipe) => l.propostas + l.biometria_ok + l.instalacoes + l.aguardandoInstalacao + l.canceladas > 0;
 /* Paleta categórica: tons bem distintos (não variações do mesmo verde). Evita vermelho e âmbar,
    que no painel significam perda e atenção. Acima de 6 equipes, o restante vira "Demais equipes". */
-const CORES_PART = ["#047857", "#2563EB", "#7C3AED", "#0891B2", "#C026D3", "#65A30D"];
+const CORES_PART = ["#003366", "#3A7FC2", "#7C3AED", "#0891B2", "#C026D3", "#65A30D"];
 const COR_DEMAIS = "#64748B", COR_PARCEIROS = "#94A3B8", COR_INDICACOES = "#CBD5E1";
 
 export function DesempenhoEquipes({ linhas, canais, carregando, rotulo, mesRef, provisoria, bioDisponivel, pdvDaEquipe, className }: {
@@ -462,7 +462,7 @@ export function DesempenhoEquipes({ linhas, canais, carregando, rotulo, mesRef, 
   );
   const z = (v: number | null) => <span className={v === 0 ? "zero" : undefined}>{n(v)}</span>;
   return (
-    <Secao id="sec-equipes" titulo="Desempenho por equipe" icone="pessoas" tom="verde" className={className}
+    <Secao id="sec-equipes" titulo="Desempenho por equipe" icone="pessoas" tom="marca" className={className}
       sub={<>{rotulo} · vendas atribuídas à equipe registrada na venda · metas de {nomeMes(mesRef)}</>} corpoEstilo={{ padding: "16px 0 16px" }}>
       {carregando ? <div style={{ padding: "0 20px", display: "grid", gap: 10 }}>{[0, 1, 2, 3].map(i => <Esqueleto key={i} h={40} />)}</div>
         : linhas.length === 0 ? <div style={{ padding: "0 20px" }}><Vazio titulo="Nenhuma equipe comercial no filtro" texto="Não há equipes comerciais ativas ou com vendas para a Empresa/PDV selecionada." /></div> : (
@@ -519,7 +519,7 @@ export function DesempenhoEquipes({ linhas, canais, carregando, rotulo, mesRef, 
                           {l.meta && l.percentualMeta !== null ? (
                             <div style={{ display: "grid", gap: 4, justifyItems: "end" }}>
                               <span className="num"><b style={{ color: l.percentualMeta >= 100 ? "var(--verde)" : "var(--texto)" }}>{fmtPct(l.percentualMeta, 0)}</b><span style={{ fontSize: 12, color: "var(--texto3)" }}> de {fmtInt(l.meta.valor)}</span></span>
-                              <div style={{ width: "100%", maxWidth: 110 }}><Barra pct={l.percentualMeta} altura={5} cor={l.percentualMeta >= 100 ? "var(--verde)" : "var(--verde-g)"} fundo="#E8EEF4" /></div>
+                              <div style={{ width: "100%", maxWidth: 110 }}><Barra pct={l.percentualMeta} altura={5} cor={l.percentualMeta >= 100 ? "var(--verde)" : "var(--acao)"} fundo="#E8EEF4" /></div>
                             </div>
                           ) : <span style={{ fontSize: 12.5, color: "var(--texto4)" }}>sem meta</span>}
                         </td>
@@ -564,12 +564,12 @@ export function DesempenhoEquipes({ linhas, canais, carregando, rotulo, mesRef, 
                   {(() => {
                     const todos = [...linhas, ...canais];
                     const soma = (k: "propostas" | "biometria_ok" | "instalacoes" | "aguardandoInstalacao") => todos.reduce((a, x) => a + x[k], 0);
-                    const st = { borderTop: "2px solid #BFD8CC", fontWeight: 700, background: "var(--th)", paddingTop: 12, paddingBottom: 12, color: "var(--texto)" } as const;
+                    const st = { borderTop: "2px solid var(--marca-b)", fontWeight: 700, background: "var(--th)", paddingTop: 12, paddingBottom: 12, color: "var(--texto)" } as const;
                     return (
                       <tr>
                         <td style={{ ...st, textAlign: "left" }}>Total da operação<span style={{ display: "block", fontSize: 12, fontWeight: 400, color: "var(--texto3)" }}>equipes + outros canais = indicadores gerais</span></td>
                         <td style={{ ...st, fontWeight: 400, color: "var(--texto4)" }}>—</td>
-                        <td style={{ ...st, color: "var(--verde-esc)", fontSize: 15.5, background: "#E3F1EA" }}>{fmtInt(soma("instalacoes"))}</td>
+                        <td style={{ ...st, color: "var(--marca)", fontSize: 15.5, background: "#E6EFF9" }}>{fmtInt(soma("instalacoes"))}</td>
                         <td style={st}>{bioDisponivel ? fmtInt(soma("biometria_ok")) : "—"}</td>
                         <td style={{ ...st, fontWeight: 400, color: "var(--texto4)" }}>—</td>
                         <td style={{ ...st, fontWeight: 400, color: "var(--texto4)" }}>—</td>
@@ -600,7 +600,7 @@ export function Ranking({ linhas, metrica, onMetrica, nomeEquipe, carregando, ro
 }) {
   const max = Math.max(1, ...linhas.map(l => l[metrica]));
   return (
-    <Secao id="sec-ranking" titulo="Ranking de vendedores" icone="ranking" tom="verde" className={className}
+    <Secao id="sec-ranking" titulo="Ranking de vendedores" icone="ranking" tom="marca" className={className}
       sub={<>{rotulo} · só vendedores de equipes (sem parceiros e indicações)</>}
       acao={<div className="seg" role="group" aria-label="Classificar por">
         {(["instalacoes", "biometria_ok"] as TipoMeta[]).map(m => <button key={m} type="button" aria-pressed={metrica === m} onClick={() => onMetrica(m)}>{m === "biometria_ok" ? "Aprovadas" : "Instalações"}</button>)}
@@ -612,13 +612,13 @@ export function Ranking({ linhas, metrica, onMetrica, nomeEquipe, carregando, ro
           <ol className="rk-lista" style={{ listStyle: "none", margin: 0, padding: 0, ["--rk-linhas" as any]: Math.ceil(linhas.length / 2) }}>
             {linhas.map((l, i) => (
               <li key={l.chave} style={{ display: "grid", gridTemplateColumns: "28px minmax(0, 1fr) auto", gap: "4px 12px", alignItems: "center", padding: "10px 0", borderBottom: "1px solid var(--linha)" }}>
-                <span className="num" aria-label={`${i + 1}º lugar`} style={{ gridColumn: 1, gridRow: "1 / span 2", width: 26, height: 26, borderRadius: 999, display: "inline-flex", alignItems: "center", justifyContent: "center", fontSize: 12.5, fontWeight: 700, background: i === 0 ? "var(--verde-esc)" : i < 3 ? "var(--verde-s)" : "var(--suave2)", color: i === 0 ? "#fff" : i < 3 ? "var(--verde-esc)" : "var(--texto3)", border: `1px solid ${i === 0 ? "var(--verde-esc)" : i < 3 ? "#A7D7C0" : "var(--linha)"}` }}>{i + 1}</span>
+                <span className="num" aria-label={`${i + 1}º lugar`} style={{ gridColumn: 1, gridRow: "1 / span 2", width: 26, height: 26, borderRadius: 999, display: "inline-flex", alignItems: "center", justifyContent: "center", fontSize: 12.5, fontWeight: 700, background: i === 0 ? "var(--marca)" : i < 3 ? "var(--marca-s)" : "var(--suave2)", color: i === 0 ? "#fff" : i < 3 ? "var(--marca)" : "var(--texto3)", border: `1px solid ${i === 0 ? "var(--marca)" : i < 3 ? "var(--marca-b)" : "var(--linha)"}` }}>{i + 1}</span>
                 <div style={{ gridColumn: 2, gridRow: 1, minWidth: 0, lineHeight: 1.3, display: "flex", alignItems: "baseline", gap: "2px 8px", flexWrap: "wrap" }}>
                   <span style={{ fontSize: 14.5, fontWeight: i < 3 ? 700 : 600, color: "var(--texto)", overflowWrap: "anywhere" }}>{l.nome}</span>
                   <span style={{ fontSize: 12.5, color: "var(--texto3)" }}>{nomeEquipe(l.equipeId)}{metrica === "instalacoes" && l.aguardandoInstalacao > 0 && <span className="num" style={{ color: "var(--azul)" }}> · {fmtInt(l.aguardandoInstalacao)} aguardando</span>}</span>
                 </div>
-                <span className="num" style={{ gridColumn: 3, gridRow: "1 / span 2", fontSize: 20, fontWeight: 750, textAlign: "right", color: i < 3 ? "var(--verde-esc)" : "var(--texto)", minWidth: 28 }}>{fmtInt(l[metrica])}</span>
-                <div style={{ gridColumn: 2, gridRow: 2 }}><Barra pct={(l[metrica] / max) * 100} altura={9} cor={i < 3 ? "var(--verde)" : "#3FA984"} fundo="#E6ECEF" /></div>
+                <span className="num" style={{ gridColumn: 3, gridRow: "1 / span 2", fontSize: 20, fontWeight: 750, textAlign: "right", color: i < 3 ? "var(--marca)" : "var(--texto)", minWidth: 28 }}>{fmtInt(l[metrica])}</span>
+                <div style={{ gridColumn: 2, gridRow: 2 }}><Barra pct={(l[metrica] / max) * 100} altura={9} cor={i < 3 ? "var(--acao)" : "var(--marca-m)"} fundo="#E6ECF3" /></div>
               </li>
             ))}
           </ol>
@@ -648,7 +648,7 @@ export function TabelaVendedores({ linhas, metrica, nomeEquipe, bioDisponivel, i
         <thead>
           <tr className="grupo-th">
             <th scope="colgroup" colSpan={3} style={{ textAlign: "left" }}>Vendedor</th>
-            <th scope="colgroup" colSpan={2} style={{ textAlign: "center", ...sep, color: "var(--verde)" }}>Produção no período</th>
+            <th scope="colgroup" colSpan={2} style={{ textAlign: "center", ...sep, color: "var(--marca)" }}>Produção no período</th>
             <th scope="colgroup" colSpan={1 + cols.length} style={{ textAlign: "center", ...sep }}>Propostas do período · situação atual</th>
             <th scope="colgroup" colSpan={det ? 2 : 1} style={{ textAlign: "center", ...sep }}>{det ? "Conversão da coorte" : "Coorte"}</th>
           </tr>

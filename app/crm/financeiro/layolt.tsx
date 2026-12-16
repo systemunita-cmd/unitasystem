@@ -1,5 +1,6 @@
 "use client";
 import { useState, useEffect, useMemo } from "react";
+import { IconeNav, type NomeIcone } from "../../components/IconeNav";
 import { supabase } from "../../lib/supabase";
 import { FinanceiroAnexos } from "./_components/FinanceiroAnexos";
 import { GestaoFinanceiraRH } from "./_components/GestaoFinanceiraRH";
@@ -33,8 +34,8 @@ function useClassificacoesFinanceiras(tipo: "pagar" | "receber") {
 // entra das operadoras × sai (despesas, incluindo folha) = resultado.
 // ═══════════════════════════════════════════════════════════════════════
 
-const R_COR = "#5b8f74";
-const R_COR_TEXTO = "#365f4b";
+const R_COR = "#005ca9";
+const R_COR_TEXTO = "#003366";
 const R_card = {
   background: "#ffffff",
   borderRadius: 16,
@@ -153,7 +154,7 @@ export function ResumoSection() {
             width: 48,
             height: 48,
             borderRadius: 14,
-            background: `linear-gradient(135deg, ${R_COR} 0%, #7fb095 100%)`,
+            background: `linear-gradient(135deg, ${R_COR} 0%, #3a7fc2 100%)`,
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
@@ -201,7 +202,7 @@ export function ResumoSection() {
             </p>
             <p
               style={{
-                color: m.resultado >= 0 ? "#16a34a" : "#dc2626",
+                color: m.resultado >= 0 ? "#15803d" : "#dc2626",
                 fontSize: 34,
                 fontWeight: 800,
                 margin: "6px 0 0",
@@ -210,9 +211,9 @@ export function ResumoSection() {
             >
               {R_real(m.resultado)}
             </p>
-            <p style={{ color: "#9ca3af", fontSize: 12, margin: "6px 0 0" }}>
+            <p style={{ color: "#5b6b80", fontSize: 12, margin: "6px 0 0" }}>
               Saldo previsto (com o que está em aberto):{" "}
-              <b style={{ color: m.previsto >= 0 ? "#16a34a" : "#dc2626" }}>{R_real(m.previsto)}</b>
+              <b style={{ color: m.previsto >= 0 ? "#15803d" : "#dc2626" }}>{R_real(m.previsto)}</b>
             </p>
           </div>
 
@@ -318,7 +319,7 @@ export function ResumoSection() {
                 <span
                   style={{
                     background: "#f0fdf4",
-                    color: "#16a34a",
+                    color: "#15803d",
                     border: "1px solid #bbf7d0",
                     padding: "5px 12px",
                     borderRadius: 10,
@@ -332,9 +333,9 @@ export function ResumoSection() {
               ) : (
                 <span
                   style={{
-                    background: "#f3f8f5",
+                    background: "#f3f7fc",
                     color: R_COR_TEXTO,
-                    border: "1px solid #bfd9ca",
+                    border: "1px solid #c5d8ec",
                     padding: "5px 12px",
                     borderRadius: 10,
                     fontSize: 11,
@@ -354,7 +355,7 @@ export function ResumoSection() {
               Saídas por tipo
             </h3>
             {m.despesasCat.length === 0 ? (
-              <p style={{ color: "#9ca3af", fontSize: 13, textAlign: "center", padding: "12px 0" }}>
+              <p style={{ color: "#5b6b80", fontSize: 13, textAlign: "center", padding: "12px 0" }}>
                 Nenhuma despesa lançada ainda.
               </p>
             ) : (
@@ -369,7 +370,7 @@ export function ResumoSection() {
                         <span style={{ color: "#4b5563", fontSize: 13, fontWeight: 600 }}>{d.cat}</span>
                         <span style={{ color: "#1f2937", fontSize: 13, fontWeight: 700 }}>
                           {R_real(d.valor)}{" "}
-                          <span style={{ color: "#9ca3af", fontWeight: 400 }}>({pct}%)</span>
+                          <span style={{ color: "#5b6b80", fontWeight: 400 }}>({pct}%)</span>
                         </span>
                       </div>
                       <div style={{ height: 8, background: "#f1f5f9", borderRadius: 6, overflow: "hidden" }}>
@@ -426,7 +427,7 @@ export function ResumoSection() {
             style={{
               background: "transparent",
               border: "none",
-              color: "#9ca3af",
+              color: "#5b6b80",
               fontSize: 16,
               cursor: "pointer",
               flexShrink: 0,
@@ -445,8 +446,8 @@ export function ResumoSection() {
 // Erros em toast amigável (sem alert cru). Detalhe técnico só no console.
 // ═══════════════════════════════════════════════════════════════════════
 
-const O_COR = "#5b8f74";
-const O_COR_TEXTO = "#365f4b";
+const O_COR = "#005ca9";
+const O_COR_TEXTO = "#003366";
 const O_card = {
   background: "#ffffff",
   borderRadius: 16,
@@ -696,7 +697,7 @@ export function OperadorasSection() {
               width: 48,
               height: 48,
               borderRadius: 14,
-              background: `linear-gradient(135deg, ${O_COR} 0%, #7fb095 100%)`,
+              background: `linear-gradient(135deg, ${O_COR} 0%, #3a7fc2 100%)`,
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
@@ -718,7 +719,7 @@ export function OperadorasSection() {
         <button
           onClick={abrirNovo}
           style={{
-            background: `linear-gradient(135deg, ${O_COR} 0%, #7fb095 100%)`,
+            background: O_COR,
             color: "white",
             border: "none",
             borderRadius: 12,
@@ -853,7 +854,7 @@ export function OperadorasSection() {
                           {t.descricao}
                         </p>
                         {t.categoria && (
-                          <p style={{ color: "#9ca3af", fontSize: 11, margin: "2px 0 0" }}>{t.categoria}</p>
+                          <p style={{ color: "#5b6b80", fontSize: 11, margin: "2px 0 0" }}>{t.categoria}</p>
                         )}
                         {t.competencia && (
                           <p style={{ color: "#6366f1", fontSize: 11, margin: "2px 0 0", fontWeight: 700 }}>
@@ -929,7 +930,7 @@ export function OperadorasSection() {
                               title="Marcar como recebido"
                               style={{
                                 background: "#f0fdf4",
-                                color: "#16a34a",
+                                color: "#15803d",
                                 border: "1px solid #bbf7d0",
                                 borderRadius: 8,
                                 padding: "5px 10px",
@@ -945,9 +946,9 @@ export function OperadorasSection() {
                           <button
                             onClick={() => abrirEditar(t)}
                             style={{
-                              background: "#f3f8f5",
+                              background: "#f3f7fc",
                               color: O_COR_TEXTO,
-                              border: "1px solid #bfd9ca",
+                              border: "1px solid #c5d8ec",
                               borderRadius: 8,
                               padding: "5px 10px",
                               fontSize: 11,
@@ -1133,7 +1134,7 @@ export function OperadorasSection() {
                 onClick={salvar}
                 disabled={salvando}
                 style={{
-                  background: `linear-gradient(135deg, ${O_COR} 0%, #7fb095 100%)`,
+                  background: O_COR,
                   color: "white",
                   border: "none",
                   borderRadius: 10,
@@ -1194,7 +1195,7 @@ export function OperadorasSection() {
             style={{
               background: "transparent",
               border: "none",
-              color: "#9ca3af",
+              color: "#5b6b80",
               fontSize: 16,
               cursor: "pointer",
               flexShrink: 0,
@@ -1235,8 +1236,8 @@ function O_Campo({ label, children }: { label: string; children: React.ReactNode
 // de salários+comissão do mês (folha_itens) como uma despesa automática.
 // ═══════════════════════════════════════════════════════════════════════
 
-const D_COR = "#5b8f74";
-const D_COR_TEXTO = "#365f4b";
+const D_COR = "#005ca9";
+const D_COR_TEXTO = "#003366";
 const D_card = {
   background: "#ffffff",
   borderRadius: 16,
@@ -1579,7 +1580,7 @@ export function DespesasSection() {
               width: 48,
               height: 48,
               borderRadius: 14,
-              background: `linear-gradient(135deg, ${D_COR} 0%, #7fb095 100%)`,
+              background: `linear-gradient(135deg, ${D_COR} 0%, #3a7fc2 100%)`,
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
@@ -1601,7 +1602,7 @@ export function DespesasSection() {
         <button
           onClick={abrirNovo}
           style={{
-            background: `linear-gradient(135deg, ${D_COR} 0%, #7fb095 100%)`,
+            background: D_COR,
             color: "white",
             border: "none",
             borderRadius: 12,
@@ -1668,8 +1669,8 @@ export function DespesasSection() {
             alignItems: "center",
             gap: 10,
             flexWrap: "wrap",
-            background: "#f3f8f5",
-            borderColor: "#bfd9ca",
+            background: "#f3f7fc",
+            borderColor: "#c5d8ec",
           }}
         >
           <span style={{ fontSize: 18 }}>👥</span>
@@ -1680,7 +1681,7 @@ export function DespesasSection() {
             value={compFolha}
             onChange={(e) => setCompFolha(e.target.value)}
             style={{
-              border: "1px solid #bfd9ca",
+              border: "1px solid #c5d8ec",
               borderRadius: 8,
               padding: "6px 10px",
               fontSize: 13,
@@ -1879,7 +1880,7 @@ export function DespesasSection() {
                               title="Marcar como pago"
                               style={{
                                 background: "#f0fdf4",
-                                color: "#16a34a",
+                                color: "#15803d",
                                 border: "1px solid #bbf7d0",
                                 borderRadius: 8,
                                 padding: "5px 10px",
@@ -1895,9 +1896,9 @@ export function DespesasSection() {
                           <button
                             onClick={() => abrirEditar(d)}
                             style={{
-                              background: "#f3f8f5",
+                              background: "#f3f7fc",
                               color: D_COR_TEXTO,
-                              border: "1px solid #bfd9ca",
+                              border: "1px solid #c5d8ec",
                               borderRadius: 8,
                               padding: "5px 10px",
                               fontSize: 11,
@@ -2079,7 +2080,7 @@ export function DespesasSection() {
                 onClick={salvar}
                 disabled={salvando}
                 style={{
-                  background: `linear-gradient(135deg, ${D_COR} 0%, #7fb095 100%)`,
+                  background: D_COR,
                   color: "white",
                   border: "none",
                   borderRadius: 10,
@@ -2139,7 +2140,7 @@ export function DespesasSection() {
             style={{
               background: "transparent",
               border: "none",
-              color: "#9ca3af",
+              color: "#5b6b80",
               fontSize: 16,
               cursor: "pointer",
               flexShrink: 0,
@@ -2181,8 +2182,8 @@ function D_Campo({ label, children }: { label: string; children: React.ReactNode
 // Cruza folha_itens (nome, base, comissao) com funcionarios (departamento).
 // ═══════════════════════════════════════════════════════════════════════
 
-const F_COR = "#5b8f74";
-const F_COR_TEXTO = "#365f4b";
+const F_COR = "#005ca9";
+const F_COR_TEXTO = "#003366";
 const F_card = {
   background: "#ffffff",
   borderRadius: 16,
@@ -2332,7 +2333,7 @@ export function FolhaSection() {
               width: 48,
               height: 48,
               borderRadius: 14,
-              background: `linear-gradient(135deg, ${F_COR} 0%, #7fb095 100%)`,
+              background: `linear-gradient(135deg, ${F_COR} 0%, #3a7fc2 100%)`,
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
@@ -2383,7 +2384,7 @@ export function FolhaSection() {
         <div style={{ ...F_card, padding: 40, textAlign: "center" }}>
           <p style={{ fontSize: 36, margin: "0 0 8px" }}>📭</p>
           <p style={{ color: "#6b7280", fontSize: 13, margin: "0 0 4px" }}>Nenhuma folha gerada ainda.</p>
-          <p style={{ color: "#9ca3af", fontSize: 12, margin: 0 }}>
+          <p style={{ color: "#5b6b80", fontSize: 12, margin: 0 }}>
             Gere a folha no RH → Folha de Pagamento. Ela aparece aqui automaticamente.
           </p>
         </div>
@@ -2467,8 +2468,8 @@ export function FolhaSection() {
                   <div
                     style={{
                       padding: "14px 18px",
-                      background: "#f3f8f5",
-                      borderBottom: "1px solid #bfd9ca",
+                      background: "#f3f7fc",
+                      borderBottom: "1px solid #c5d8ec",
                       display: "flex",
                       justifyContent: "space-between",
                       alignItems: "center",
@@ -2532,7 +2533,7 @@ export function FolhaSection() {
                                 {it.nome}
                               </p>
                               {it.cargo && (
-                                <p style={{ color: "#9ca3af", fontSize: 11, margin: "1px 0 0" }}>
+                                <p style={{ color: "#5b6b80", fontSize: 11, margin: "1px 0 0" }}>
                                   {it.cargo}
                                 </p>
                               )}
@@ -2621,7 +2622,7 @@ export function FolhaSection() {
                             {it.nome}
                           </p>
                           {it.cargo && (
-                            <p style={{ color: "#9ca3af", fontSize: 11, margin: "1px 0 0" }}>{it.cargo}</p>
+                            <p style={{ color: "#5b6b80", fontSize: 11, margin: "1px 0 0" }}>{it.cargo}</p>
                           )}
                         </td>
                         <td style={{ padding: "12px 16px", color: "#4b5563", fontSize: 12 }}>
@@ -2666,7 +2667,7 @@ export function FolhaSection() {
                     ))}
                   </tbody>
                   <tfoot>
-                    <tr style={{ background: "#f3f8f5", borderTop: "2px solid #bfd9ca" }}>
+                    <tr style={{ background: "#f3f7fc", borderTop: "2px solid #c5d8ec" }}>
                       <td
                         style={{ padding: "12px 16px", color: "#1f2937", fontSize: 13, fontWeight: 800 }}
                         colSpan={2}
@@ -2760,7 +2761,7 @@ export function FolhaSection() {
             style={{
               background: "transparent",
               border: "none",
-              color: "#9ca3af",
+              color: "#5b6b80",
               fontSize: 16,
               cursor: "pointer",
               flexShrink: 0,
@@ -2783,21 +2784,21 @@ export function FolhaSection() {
 // Só o Dashboard está implementado; as demais mostram um placeholder
 // estilizado "em construção" pronto pra receber cada section depois.
 //
-// Cor do módulo: ÂMBAR/DOURADO (#7fb095 / #365f4b) — alinhado ao atalho.
+// Cor do módulo: azul institucional (#005ca9 / #003366) — identidade Grupo Unita (15/12/2026).
 // ═══════════════════════════════════════════════════════════════════════
 
-const COR = "#5b8f74"; // âmbar principal
-const COR_TEXTO = "#365f4b"; // âmbar escuro (texto)
-const COR_BG = "#f3f8f5"; // âmbar bem claro (fundos)
-const COR_BORDA = "#bfd9ca"; // âmbar borda
+const COR = "#005ca9"; // azul de ação (identidade)
+const COR_TEXTO = "#003366"; // azul institucional (texto)
+const COR_BG = "#f3f7fc"; // âmbar bem claro (fundos)
+const COR_BORDA = "#c5d8ec"; // âmbar borda
 
 type SubItem = { key: string; label: string };
-type Grupo = { key: string; icon: string; label: string; itens: SubItem[]; abaDireta?: string };
+type Grupo = { key: string; icon: NomeIcone; label: string; itens: SubItem[]; abaDireta?: string };
 
 const GRUPOS: Grupo[] = [
   {
     key: "geral",
-    icon: "📊",
+    icon: "visao",
     label: "Visão",
     itens: [
       { key: "resumo", label: "Resumo" },
@@ -2806,14 +2807,14 @@ const GRUPOS: Grupo[] = [
   },
   {
     key: "gestao-modulo",
-    icon: "🧩",
+    icon: "dashboard",
     label: "Gestão Financeira + RH",
     itens: [],
     abaDireta: "gestao",
   },
   {
     key: "mov",
-    icon: "💸",
+    icon: "financeiro",
     label: "Movimento do Mês",
     itens: [
       { key: "receber", label: "Receber (Operadoras)" },
@@ -2859,32 +2860,32 @@ export default function FinanceiroLayolt() {
       }}
     >
       <style>{`
-        .financeiro-shell { --fin-primary:#5b8f74; --fin-primary-dark:#294c3b; --fin-soft:#f3f8f5; --fin-line:#e2e8f0; color:#0f172a; }
+        .financeiro-shell { --fin-primary:#005ca9; --fin-primary-dark:#00254d; --fin-soft:#f3f7fc; --fin-line:#e2e8f0; color:#0f172a; }
         .financeiro-shell * { box-sizing:border-box; }
         .financeiro-sidebar { background:rgba(255,255,255,.96)!important; border-right:1px solid #e2e8f0!important; box-shadow:8px 0 28px rgba(15,23,42,.035)!important; }
-        .financeiro-content { background:radial-gradient(circle at 85% 0%,rgba(127,176,149,.08),transparent 28%),#f8fafc; }
+        .financeiro-content { background:radial-gradient(circle at 85% 0%,rgba(58, 127, 194,.08),transparent 28%),#f8fafc; }
         .financeiro-content button { min-height:38px; border-radius:10px!important; font-weight:750!important; letter-spacing:-.01em; transition:transform .16s ease,box-shadow .16s ease,filter .16s ease!important; box-shadow:0 2px 0 rgba(15,23,42,.10),0 5px 12px rgba(15,23,42,.07)!important; }
         .financeiro-content button:hover:not(:disabled) { transform:translateY(-1px); filter:saturate(1.05); box-shadow:0 3px 0 rgba(15,23,42,.09),0 9px 18px rgba(15,23,42,.10)!important; }
         .financeiro-content button:active:not(:disabled) { transform:translateY(1px); box-shadow:0 1px 0 rgba(15,23,42,.10),0 3px 8px rgba(15,23,42,.08)!important; }
         .financeiro-content button:disabled { opacity:.52; cursor:not-allowed!important; box-shadow:none!important; }
-        .financeiro-content button:not([style]) { background:linear-gradient(180deg,#7fb095 0%,#5b8f74 100%); color:#fff; border:1px solid #365f4b; padding:9px 14px; }
-        .financeiro-content { --u-foco:#5b8f74; --u-foco-anel:rgba(91,143,116,.30); }  /* 10/12/2026: seletores .u-select seguem o foco verde do Financeiro */
+        .financeiro-content button:not([style]) { background:#005ca9; color:#fff; border:1px solid #005ca9; padding:9px 14px; }
+        .financeiro-content { --u-foco:#005ca9; --u-foco-anel:rgba(0, 92, 169,.30); }  /* seletores .u-select seguem o foco do módulo (azul institucional desde 15/12/2026) */
         .financeiro-content input:not([type=checkbox]):not([type=radio]),.financeiro-content select,.financeiro-content textarea { min-height:42px; border:1px solid #cbd5e1!important; border-radius:10px!important; background:#fff!important; color:#0f172a!important; box-shadow:0 1px 2px rgba(15,23,42,.04),inset 0 1px 1px rgba(15,23,42,.025); transition:border-color .15s ease,box-shadow .15s ease!important; }
-        .financeiro-content input:focus,.financeiro-content select:focus,.financeiro-content textarea:focus { outline:none!important; border-color:#7fb095!important; box-shadow:0 0 0 3px rgba(127,176,149,.16)!important; }
-        .financeiro-content input[type=file] { padding:4px!important; color:#64748b!important; }
-        .financeiro-content input[type=file]::file-selector-button { height:32px; margin-right:10px; border:0; border-radius:8px; padding:0 12px; background:linear-gradient(180deg,#a8ccb8,#5b8f74); color:#fff; font-weight:800; cursor:pointer; }
+        .financeiro-content input:focus,.financeiro-content select:focus,.financeiro-content textarea:focus { outline:none!important; border-color:#3a7fc2!important; box-shadow:0 0 0 3px rgba(58, 127, 194,.16)!important; }
+        .financeiro-content input[type=file] { padding:4px!important; color:#5b6b80!important; }
+        .financeiro-content input[type=file]::file-selector-button { height:32px; margin-right:10px; border:0; border-radius:8px; padding:0 12px; background:#005ca9; color:#fff; font-weight:800; cursor:pointer; }
         .financeiro-content table { border-collapse:separate!important; border-spacing:0; }
         .financeiro-content thead tr { background:#f8fafc!important; }
-        .financeiro-content th { color:#64748b!important; font-size:10px!important; font-weight:850!important; letter-spacing:.055em!important; text-transform:uppercase; }
+        .financeiro-content th { color:#5b6b80!important; font-size:10px!important; font-weight:850!important; letter-spacing:.055em!important; text-transform:uppercase; }
         .financeiro-content tbody tr { transition:background .14s ease; }
-        .financeiro-content tbody tr:hover { background:#f3f8f5!important; }
+        .financeiro-content tbody tr:hover { background:#f3f7fc!important; }
         .financeiro-content h1,.financeiro-content h2,.financeiro-content h3 { color:#0f172a; letter-spacing:-.025em; }
-        .fin-gestao-nav { display:flex; align-items:center; justify-content:space-between; gap:14px; padding:11px 13px; background:#fff; border:1px solid #dbe5df; border-radius:11px; box-shadow:0 4px 14px rgba(15,23,42,.035); }
+        .fin-gestao-nav { display:flex; align-items:center; justify-content:space-between; gap:14px; padding:11px 13px; background:#fff; border:1px solid #dbe4ee; border-radius:11px; box-shadow:0 4px 14px rgba(15,23,42,.035); }
         .fin-gestao-nav-identidade { display:grid; gap:2px; }
         .fin-gestao-nav-identidade small,.fin-gestao-nav label span { color:#718096; font-size:9px; font-weight:900; letter-spacing:.08em; }
         .fin-gestao-nav-identidade b { color:#23372d; font-size:14px; }
         .fin-gestao-nav label { display:grid; gap:4px; width:min(360px,100%); }
-        .fin-gestao-nav select { min-height:39px; width:100%; border:1px solid #cbd8d1; border-radius:8px; background:#f8faf9; color:#24372e; padding:0 10px; font-weight:800; font-size:11px; }
+        .fin-gestao-nav select { min-height:39px; width:100%; border:1px solid #cbd5e1; border-radius:8px; background:#f8fafc; color:#24372e; padding:0 10px; font-weight:800; font-size:11px; }
         @media(max-width:640px){.fin-gestao-nav{align-items:stretch;flex-direction:column}.fin-gestao-nav label{width:100%}}
         .fin-gestao-toolbar { background:#fff; border:1px solid #e2e8f0; border-radius:14px; padding:12px 14px; box-shadow:0 8px 24px rgba(15,23,42,.045); }
         @media (max-width:767px) { .financeiro-content { padding-left:12px!important; padding-right:12px!important; } .financeiro-content button { min-height:42px; } }
@@ -2900,8 +2901,8 @@ export default function FinanceiroLayolt() {
             right: 8,
             zIndex: 1095,
             background: "#ffffff",
-            border: "1px solid #bfd9ca",
-            color: "#365f4b",
+            border: "1px solid #c5d8ec",
+            color: "#003366",
             borderRadius: 10,
             padding: "6px 12px",
             fontSize: 14,
@@ -2928,7 +2929,7 @@ export default function FinanceiroLayolt() {
       )}
 
       {/* SUB-SIDEBAR DO MÓDULO */}
-      <div className="financeiro-sidebar"
+      <div className="financeiro-sidebar u-nav"
         style={{
           width: isMobile ? 276 : 232,
           background: "#ffffff",
@@ -2963,16 +2964,15 @@ export default function FinanceiroLayolt() {
               width: 36,
               height: 36,
               borderRadius: 10,
-              background: `linear-gradient(135deg, ${COR} 0%, #7fb095 100%)`,
+              background: `linear-gradient(135deg, ${COR} 0%, #3a7fc2 100%)`,
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
               fontSize: 18,
-              boxShadow: `0 4px 10px ${COR}40`,
               flexShrink: 0,
             }}
           >
-            <span style={{ filter: "saturate(0) brightness(2)" }}>💵</span>
+            <span style={{ color: "#ffffff", display: "flex" }}><IconeNav nome={"financeiro"} tamanho={20} /></span>
           </div>
           <div style={{ minWidth: 0 }}>
             <span
@@ -3010,65 +3010,16 @@ export default function FinanceiroLayolt() {
               <div key={g.key} style={{ marginBottom: 4 }}>
                 <button
                   onClick={() => g.abaDireta ? selecionar(g.abaDireta) : setGrupoAberto(aberto ? null : g.key)}
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                    width: "100%",
-                    padding: "10px 12px",
-                    background: aberto || temAtivo ? COR_BG : "transparent",
-                    border: "none",
-                    borderRadius: 10,
-                    cursor: "pointer",
-                    color: aberto || temAtivo ? COR_TEXTO : "#374151",
-                    fontSize: 13,
-                    fontWeight: aberto || temAtivo ? 700 : 600,
-                    textAlign: "left",
-                    transition: "background .15s",
-                  }}
-                  onMouseEnter={(e) => {
-                    if (!aberto && !temAtivo) e.currentTarget.style.background = "#f3f4f6";
-                  }}
-                  onMouseLeave={(e) => {
-                    if (!aberto && !temAtivo) e.currentTarget.style.background = "transparent";
-                  }}
+                  aria-expanded={direto ? undefined : aberto}
+                  aria-current={direto && temAtivo ? "page" : undefined}
+                  className={`u-nav-item${!direto && temAtivo ? " grupo-ativo" : ""}`}
                 >
-                  <span style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                    <span
-                      style={{
-                        display: "inline-flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        width: 26,
-                        height: 26,
-                        background: aberto || temAtivo ? COR : COR_BG,
-                        borderRadius: 7,
-                        fontSize: 13,
-                        filter: aberto || temAtivo ? "saturate(0) brightness(2)" : "none",
-                        boxShadow: aberto || temAtivo ? `0 2px 6px ${COR}40` : "none",
-                      }}
-                    >
-                      {g.icon}
-                    </span>
-                    {g.label}
-                  </span>
-                  {!direto && (
-                    <span
-                      style={{
-                        fontSize: 9,
-                        color: aberto || temAtivo ? COR : "#9ca3af",
-                        transform: aberto ? "rotate(0)" : "rotate(-90deg)",
-                        transition: "transform .2s",
-                      }}
-                    >
-                      ▼
-                    </span>
-                  )}
+                  <IconeNav nome={g.icon} /> {g.label}
+                  {!direto && <span aria-hidden="true" className="u-nav-seta"><IconeNav nome="seta" tamanho={14} /></span>}
                 </button>
                 {!direto && aberto && (
                   <div
                     style={{
-                      paddingLeft: 8,
                       marginTop: 2,
                       marginBottom: 4,
                       display: "flex",
@@ -3082,48 +3033,9 @@ export default function FinanceiroLayolt() {
                         <button
                           key={sub.key}
                           onClick={() => selecionar(sub.key)}
-                          style={{
-                            display: "block",
-                            width: "100%",
-                            padding: "8px 12px 8px 34px",
-                            background: sel ? `${COR}18` : "transparent",
-                            border: "none",
-                            borderRadius: 8,
-                            cursor: "pointer",
-                            color: sel ? COR_TEXTO : "#6b7280",
-                            fontSize: 12,
-                            textAlign: "left",
-                            fontWeight: sel ? 700 : 500,
-                            position: "relative",
-                            transition: "all .12s",
-                          }}
-                          onMouseEnter={(e) => {
-                            if (!sel) {
-                              e.currentTarget.style.background = "#f3f4f6";
-                              e.currentTarget.style.color = "#1f2937";
-                            }
-                          }}
-                          onMouseLeave={(e) => {
-                            if (!sel) {
-                              e.currentTarget.style.background = "transparent";
-                              e.currentTarget.style.color = "#6b7280";
-                            }
-                          }}
+                          aria-current={sel ? "page" : undefined}
+                          className="u-nav-item u-nav-item--sub"
                         >
-                          {sel && (
-                            <span
-                              style={{
-                                position: "absolute",
-                                left: 16,
-                                top: "50%",
-                                transform: "translateY(-50%)",
-                                width: 4,
-                                height: 4,
-                                borderRadius: "50%",
-                                background: COR,
-                              }}
-                            />
-                          )}
                           {sub.label}
                         </button>
                       );
@@ -3177,7 +3089,7 @@ function EmConstrucao({ titulo }: { titulo: string }) {
           width: 84,
           height: 84,
           borderRadius: 22,
-          background: `linear-gradient(135deg, ${COR} 0%, #7fb095 100%)`,
+          background: `linear-gradient(135deg, ${COR} 0%, #3a7fc2 100%)`,
           display: "flex",
           alignItems: "center",
           justifyContent: "center",

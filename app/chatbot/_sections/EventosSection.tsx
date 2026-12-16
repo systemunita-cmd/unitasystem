@@ -26,7 +26,7 @@ type Canal = { id: number; nome: string; tipo: string; status: string };
 
 const MODULOS = ["CRM", "COBRANÇA", "SUPORTE", "ACOMPANHAMENTO"];
 const CORES: Record<string, string> = {
-  CRM: "#2563eb", COBRANÇA: "#16a34a", SUPORTE: "#8b5cf6", ACOMPANHAMENTO: "#ea580c",
+  CRM: "#005ca9", COBRANÇA: "#16a34a", SUPORTE: "#8b5cf6", ACOMPANHAMENTO: "#ea580c",
 };
 const modulo = (evento: string) => evento.startsWith("crm.") ? "CRM"
   : evento.startsWith("cobranca.") ? "COBRANÇA"
@@ -113,7 +113,7 @@ export function EventosSection() {
   return (
     <main style={{ flex: 1, overflowY: "auto", padding: 28, background: "#f8fafc" }}>
       <div style={{ maxWidth: 1280, margin: "0 auto", display: "grid", gap: 20 }}>
-        <header style={{ borderRadius: 20, padding: "24px 26px", color: "white", background: "linear-gradient(135deg,#312e81,#7c3aed)", boxShadow: "0 16px 35px rgba(76,29,149,.22)" }}>
+        <header style={{ borderRadius: 20, padding: "24px 26px", color: "white", background: "linear-gradient(135deg,#00254d,#003366)", boxShadow: "0 16px 35px rgba(0,37,77,.18)" }}>
           <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: 1.5, opacity: .8 }}>AUTOMAÇÃO POR EVENTOS</div>
           <h1 style={{ margin: "7px 0 5px", fontSize: 26 }}>Mensagens automáticas dos módulos</h1>
           <p style={{ margin: 0, fontSize: 13, opacity: .86 }}>CRM, Cobrança e Suporte disparam mensagens quando o status muda, mesmo sem o cliente iniciar a conversa.</p>
@@ -125,12 +125,12 @@ export function EventosSection() {
           {grupos.map(grupo => <div key={grupo.nome} style={{ background: "white", border: "1px solid #e2e8f0", borderRadius: 18, overflow: "hidden", boxShadow: "0 4px 16px rgba(15,23,42,.05)" }}>
             <div style={{ padding: "15px 18px", borderBottom: "1px solid #e2e8f0" }}>
               <b style={{ color: CORES[grupo.nome], fontSize: 14 }}>{grupo.nome}</b>
-              <span style={{ marginLeft: 9, color: "#94a3b8", fontSize: 11 }}>{grupo.regras.filter(r => r.ativo).length}/{grupo.regras.length} ativas</span>
+              <span style={{ marginLeft: 9, color: "#5b6b80", fontSize: 11 }}>{grupo.regras.filter(r => r.ativo).length}/{grupo.regras.length} ativas</span>
             </div>
             {grupo.regras.map(regra => {
               const canal = canais.find(item => item.id === regra.canal_id);
               return <div key={regra.id} style={{ padding: "14px 18px", display: "grid", gridTemplateColumns: "minmax(220px,1fr) minmax(180px,.7fr) auto auto", gap: 14, alignItems: "center", borderBottom: "1px solid #f1f5f9" }}>
-                <div><div style={{ fontWeight: 800, color: "#0f172a", fontSize: 13 }}>{regra.nome}</div><div style={{ color: "#64748b", fontSize: 11, marginTop: 4 }}>{regra.valor_gatilho || regra.evento}</div></div>
+                <div><div style={{ fontWeight: 800, color: "#0f172a", fontSize: 13 }}>{regra.nome}</div><div style={{ color: "#5b6b80", fontSize: 11, marginTop: 4 }}>{regra.valor_gatilho || regra.evento}</div></div>
                 <div style={{ fontSize: 11, color: canal?.status === "conectado" ? "#166534" : "#b45309" }}>{canal ? `${canal.nome} · ${canal.status}` : "Canal não configurado"}</div>
                 <button onClick={() => abrir(regra)} style={{ border: "1px solid #cbd5e1", background: "white", color: "#334155", borderRadius: 10, padding: "8px 12px", fontWeight: 700, cursor: "pointer" }}>Editar</button>
                 <button onClick={() => alternar(regra)} style={{ minWidth: 82, border: 0, borderRadius: 999, padding: "8px 12px", color: regra.ativo ? "#166534" : "#475569", background: regra.ativo ? "#dcfce7" : "#e2e8f0", fontWeight: 800, cursor: "pointer" }}>{regra.ativo ? "ATIVA" : "PAUSADA"}</button>
@@ -142,7 +142,7 @@ export function EventosSection() {
         <section style={{ background: "white", border: "1px solid #e2e8f0", borderRadius: 18, padding: 18, boxShadow: "0 4px 16px rgba(15,23,42,.05)" }}>
           <div style={{ marginBottom: 15 }}>
             <h2 style={{ margin: 0, fontSize: 17, color: "#0f172a" }}>Mensagens das automatizações</h2>
-            <p style={{ margin: "5px 0 0", color: "#64748b", fontSize: 12 }}>Altere os textos por aqui. Não é necessário editar código nem reiniciar o Unitazap.</p>
+            <p style={{ margin: "5px 0 0", color: "#5b6b80", fontSize: 12 }}>Altere os textos por aqui. Não é necessário editar código nem reiniciar o Unitazap.</p>
           </div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(320px,1fr))", gap: 12 }}>
             {regras.map(regra => <article key={"mensagem-" + regra.id} style={{ border: "1px solid #e2e8f0", borderRadius: 14, padding: 14, display: "grid", gap: 10, background: "#f8fafc" }}>
@@ -151,7 +151,7 @@ export function EventosSection() {
                   <span style={{ display: "inline-block", color: CORES[modulo(regra.evento)], fontSize: 10, fontWeight: 900, letterSpacing: .5 }}>{modulo(regra.evento)}</span>
                   <h3 style={{ margin: "4px 0 0", color: "#0f172a", fontSize: 13 }}>{regra.nome}</h3>
                 </div>
-                <span style={{ color: regra.ativo ? "#166534" : "#64748b", background: regra.ativo ? "#dcfce7" : "#e2e8f0", borderRadius: 999, padding: "4px 7px", fontSize: 9, fontWeight: 900 }}>{regra.ativo ? "ATIVA" : "PAUSADA"}</span>
+                <span style={{ color: regra.ativo ? "#166534" : "#5b6b80", background: regra.ativo ? "#dcfce7" : "#e2e8f0", borderRadius: 999, padding: "4px 7px", fontSize: 9, fontWeight: 900 }}>{regra.ativo ? "ATIVA" : "PAUSADA"}</span>
               </div>
               <p style={{ margin: 0, minHeight: 50, color: "#475569", fontSize: 11, lineHeight: 1.5, whiteSpace: "pre-wrap" }}>{regra.mensagem || "Nenhuma mensagem configurada."}</p>
               <button onClick={() => abrir(regra)} style={{ justifySelf: "start", border: 0, borderRadius: 9, padding: "8px 11px", color: "white", background: CORES[modulo(regra.evento)], fontSize: 11, fontWeight: 800, cursor: "pointer" }}>Alterar mensagem</button>
@@ -165,8 +165,8 @@ export function EventosSection() {
             const visual = statusVisual(evento.status);
             return <div key={evento.id} style={{ display: "grid", gridTemplateColumns: "90px minmax(220px,1fr) 160px", gap: 12, alignItems: "center", padding: "10px 12px", background: "#f8fafc", borderRadius: 11, fontSize: 11 }}>
               <span style={{ ...visual, borderRadius: 999, padding: "5px 8px", textAlign: "center", fontWeight: 800 }}>{evento.status}</span>
-              <span><b style={{ color: "#0f172a" }}>{evento.payload?.nome || evento.evento}</b><br/><span style={{ color: "#64748b" }}>{evento.valor_gatilho || evento.evento}{evento.erro ? ` · ${evento.erro}` : ""}</span></span>
-              <span style={{ color: "#64748b", textAlign: "right" }}>{new Date(evento.created_at).toLocaleString("pt-BR")}</span>
+              <span><b style={{ color: "#0f172a" }}>{evento.payload?.nome || evento.evento}</b><br/><span style={{ color: "#5b6b80" }}>{evento.valor_gatilho || evento.evento}{evento.erro ? ` · ${evento.erro}` : ""}</span></span>
+              <span style={{ color: "#5b6b80", textAlign: "right" }}>{new Date(evento.created_at).toLocaleString("pt-BR")}</span>
             </div>;
           })}</div>
         </section>
@@ -175,7 +175,7 @@ export function EventosSection() {
       {editando && <div onClick={() => setEditando(null)} style={{ position: "fixed", inset: 0, zIndex: 1000, background: "rgba(15,23,42,.55)", display: "grid", placeItems: "center", padding: 20 }}>
         <div onClick={e => e.stopPropagation()} style={{ width: "min(620px,100%)", borderRadius: 20, background: "white", padding: 22, boxShadow: "0 24px 70px rgba(15,23,42,.35)" }}>
           <h2 style={{ margin: 0, fontSize: 18, color: "#0f172a" }}>{editando.nome}</h2>
-          <p style={{ color: "#64748b", fontSize: 12 }}>Variáveis usam o formato {"{{nome}}"}, {"{{valor}}"} e {"{{vencimento}}"}.</p>
+          <p style={{ color: "#5b6b80", fontSize: 12 }}>Variáveis usam o formato {"{{nome}}"}, {"{{valor}}"} e {"{{vencimento}}"}.</p>
           <label style={{ display: "grid", gap: 6, fontSize: 12, fontWeight: 800, color: "#334155" }}>Canal
             <select className="u-select" value={canalId} onChange={e => setCanalId(e.target.value)} style={{ border: "1px solid #cbd5e1", borderRadius: 11, padding: 11, background: "white" }}>
               <option value="">Selecione</option>{canais.map(c => <option key={c.id} value={c.id}>{c.nome} · {c.tipo} · {c.status}</option>)}
@@ -186,7 +186,7 @@ export function EventosSection() {
           </label>
           <div style={{ display: "flex", justifyContent: "flex-end", gap: 9, marginTop: 16 }}>
             <button onClick={() => setEditando(null)} style={{ border: "1px solid #cbd5e1", background: "white", borderRadius: 10, padding: "10px 15px", cursor: "pointer" }}>Cancelar</button>
-            <button onClick={salvar} disabled={salvando} style={{ border: 0, color: "white", background: "#7c3aed", borderRadius: 10, padding: "10px 17px", fontWeight: 800, cursor: "pointer" }}>{salvando ? "Salvando..." : "Salvar"}</button>
+            <button onClick={salvar} disabled={salvando} style={{ border: 0, color: "white", background: "#005ca9", borderRadius: 10, padding: "10px 17px", fontWeight: 800, cursor: "pointer" }}>{salvando ? "Salvando..." : "Salvar"}</button>
           </div>
         </div>
       </div>}

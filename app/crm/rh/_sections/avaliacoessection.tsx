@@ -2,8 +2,8 @@
 import { useState, useMemo, useEffect } from "react";
 import { supabase } from "../../../lib/supabase";
 // 🧑‍💼 RH · Avaliações de Desempenho (CONECTADO — 'avaliacoes')
-const COR = "#4f46e5";
-const COR_TEXTO = "#4338ca";
+const COR = "#005ca9";
+const COR_TEXTO = "#003366";
 const card = {
   background: "#ffffff",
   borderRadius: 14,
@@ -133,7 +133,7 @@ export function AvaliacoesSection() {
               width: 48,
               height: 48,
               borderRadius: 14,
-              background: `linear-gradient(135deg, ${COR} 0%, #6366f1 100%)`,
+              background: `linear-gradient(135deg, ${COR} 0%, #3a7fc2 100%)`,
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
@@ -158,7 +158,7 @@ export function AvaliacoesSection() {
             setModal(true);
           }}
           style={{
-            background: `linear-gradient(135deg, ${COR} 0%, #6366f1 100%)`,
+            background: COR,
             color: "white",
             border: "none",
             borderRadius: 12,
@@ -177,7 +177,7 @@ export function AvaliacoesSection() {
         {[
           { label: "Pendentes", value: String(stats.pendentes), cor: "#f59e0b", icon: "⏳" },
           { label: "Concluídas", value: String(stats.concluidas), cor: "#16a34a", icon: "✅" },
-          { label: "Nota média", value: String(stats.media), cor: "#6366f1", icon: "🎯" },
+          { label: "Nota média", value: String(stats.media), cor: "#3a7fc2", icon: "🎯" },
         ].map((s) => (
           <div key={s.label} style={{ ...card, padding: 16, borderTop: `3px solid ${s.cor}` }}>
             <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6 }}>
@@ -259,12 +259,12 @@ export function AvaliacoesSection() {
                   >
                     <td style={{ padding: "12px 16px" }}>
                       <p style={{ color: "#1f2937", fontSize: 13, fontWeight: 700, margin: 0 }}>{a.nome}</p>
-                      <p style={{ color: "#9ca3af", fontSize: 11, margin: "2px 0 0" }}>{a.cargo}</p>
+                      <p style={{ color: "#5b6b80", fontSize: 11, margin: "2px 0 0" }}>{a.cargo}</p>
                     </td>
                     <td style={{ padding: "12px 16px" }}>
                       <span
                         style={{
-                          background: "#eef2ff",
+                          background: "#eaf2fa",
                           color: COR_TEXTO,
                           fontSize: 11,
                           padding: "3px 10px",
@@ -278,7 +278,7 @@ export function AvaliacoesSection() {
                     <td style={{ padding: "12px 16px", color: "#6b7280", fontSize: 12 }}>{a.ciclo}</td>
                     <td style={{ padding: "12px 16px", width: 200 }}>
                       {a.status === "pendente" ? (
-                        <span style={{ color: "#9ca3af", fontSize: 12 }}>—</span>
+                        <span style={{ color: "#5b6b80", fontSize: 12 }}>—</span>
                       ) : (
                         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                           <div
@@ -310,7 +310,7 @@ export function AvaliacoesSection() {
                       <span
                         style={{
                           background: a.status === "concluida" ? "#f0fdf4" : "#fffbeb",
-                          color: a.status === "concluida" ? "#16a34a" : "#f59e0b",
+                          color: a.status === "concluida" ? "#15803d" : "#b45309",
                           border: `1px solid ${a.status === "concluida" ? "#bbf7d0" : "#fde68a"}`,
                           fontSize: 11,
                           padding: "3px 10px",
@@ -473,7 +473,7 @@ export function AvaliacoesSection() {
                 onClick={salvar}
                 disabled={salvando}
                 style={{
-                  background: `linear-gradient(135deg, ${COR} 0%, #6366f1 100%)`,
+                  background: COR,
                   color: "white",
                   border: "none",
                   borderRadius: 10,

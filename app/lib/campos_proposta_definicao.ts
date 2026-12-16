@@ -80,11 +80,11 @@ export const CAMPOS_FIXOS_MAP: Record<string, CampoFixoDef> = Object.fromEntries
 
 // Labels das seções — CORES UNITA (azul protagonista) 🔵
 export const SECOES_LABEL: Record<string, { titulo: string; cor: string }> = {
-  proposta:    { titulo: "📋 Dados da Proposta",     cor: "#2563eb" }, // 🔵 azul principal
-  pessoais:    { titulo: "👤 Dados Pessoais",        cor: "#3b82f6" }, // 🔵 azul claro
+  proposta:    { titulo: "📋 Dados da Proposta",     cor: "#005ca9" }, // 🔵 azul principal
+  pessoais:    { titulo: "👤 Dados Pessoais",        cor: "#3a7fc2" }, // 🔵 azul claro
   endereco:    { titulo: "📍 Endereço",              cor: "#f59e0b" }, // âmbar
   contato:     { titulo: "📱 Contato",               cor: "#8b5cf6" }, // roxo
-  plano:       { titulo: "💳 Plano e Pagamento",     cor: "#1e40af" }, // 🔵 azul escuro
+  plano:       { titulo: "💳 Plano e Pagamento",     cor: "#003366" }, // 🔵 azul escuro
   agendamento: { titulo: "📅 Agendamento e Status",  cor: "#dc2626" }, // vermelho
 };
 

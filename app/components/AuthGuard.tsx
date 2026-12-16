@@ -84,7 +84,7 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
     return (
       <div style={{
         minHeight: "100vh",
-        background: "linear-gradient(135deg, #f0f7ff 0%, #ffffff 50%, #eff6ff 100%)",
+        background: "linear-gradient(135deg, #f4f8fc 0%, #ffffff 50%, #eaf2fa 100%)",
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
@@ -93,14 +93,14 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
         <style>{`
           @keyframes spin { to { transform: rotate(360deg); } }
           @keyframes glow {
-            0%, 100% { box-shadow: 0 12px 30px rgba(37, 99, 235, 0.4), 0 0 60px rgba(37, 99, 235, 0.25); }
-            50% { box-shadow: 0 12px 30px rgba(37, 99, 235, 0.5), 0 0 80px rgba(37, 99, 235, 0.35); }
+            0%, 100% { box-shadow: 0 12px 30px rgba(0, 92, 169, 0.4), 0 0 60px rgba(0, 92, 169, 0.25); }
+            50% { box-shadow: 0 12px 30px rgba(0, 92, 169, 0.5), 0 0 80px rgba(0, 92, 169, 0.35); }
           }
         `}</style>
         <div style={{ textAlign: "center" }}>
           <div style={{
             width: 56, height: 56, borderRadius: 14,
-            background: "linear-gradient(135deg, #1e40af 0%, #2563eb 50%, #3b82f6 100%)",
+            background: "linear-gradient(135deg, #003366 0%, #005ca9 50%, #3a7fc2 100%)",
             display: "flex", alignItems: "center", justifyContent: "center",
             color: "#ffffff", fontWeight: 800, fontSize: 24,
             margin: "0 auto 22px",
@@ -108,8 +108,8 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
           }}>U</div>
           <div style={{
             width: 24, height: 24,
-            border: "2.5px solid rgba(37, 99, 235, 0.15)",
-            borderTopColor: "#2563eb",
+            border: "2.5px solid rgba(0, 92, 169, 0.15)",
+            borderTopColor: "#005ca9",
             borderRadius: "50%",
             margin: "0 auto",
             animation: "spin 0.7s linear infinite",

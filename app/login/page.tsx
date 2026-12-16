@@ -179,7 +179,7 @@ export default function Login() {
     <div style={{
       minHeight: "100vh",
       width: "100%",
-      background: "linear-gradient(135deg, #f0f7ff 0%, #ffffff 50%, #eff6ff 100%)",
+      background: "linear-gradient(135deg, #f4f8fc 0%, #ffffff 50%, #eaf2fa 100%)",
       position: "relative",
       overflow: "hidden",
       display: "flex",
@@ -212,8 +212,8 @@ export default function Login() {
           to { transform: rotate(360deg); }
         }
         @keyframes glow {
-          0%, 100% { box-shadow: 0 12px 30px rgba(37, 99, 235, 0.4), 0 0 60px rgba(37, 99, 235, 0.25), inset 0 1px 0 rgba(255,255,255,0.25); }
-          50% { box-shadow: 0 12px 30px rgba(37, 99, 235, 0.5), 0 0 80px rgba(37, 99, 235, 0.35), inset 0 1px 0 rgba(255,255,255,0.25); }
+          0%, 100% { box-shadow: 0 12px 30px rgba(0, 92, 169, 0.4), 0 0 60px rgba(0, 92, 169, 0.25), inset 0 1px 0 rgba(255,255,255,0.25); }
+          50% { box-shadow: 0 12px 30px rgba(0, 92, 169, 0.5), 0 0 80px rgba(0, 92, 169, 0.35), inset 0 1px 0 rgba(255,255,255,0.25); }
         }
         .fade-up { animation: fadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
         .fade-up-d1 { animation: fadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.1s backwards; }
@@ -238,8 +238,8 @@ export default function Login() {
         .blue-input::placeholder { color: #94a3b8; font-weight: 400; }
         .blue-input:hover { border-color: #cbd5e1; }
         .blue-input:focus {
-          border-color: #2563eb !important;
-          box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12), 0 4px 12px rgba(37, 99, 235, 0.08) !important;
+          border-color: #005ca9 !important;
+          box-shadow: 0 0 0 4px rgba(0, 92, 169, 0.12), 0 4px 12px rgba(0, 92, 169, 0.08) !important;
         }
 
         .otp-cell {
@@ -258,20 +258,20 @@ export default function Login() {
         }
         .otp-cell:hover { border-color: #cbd5e1; }
         .otp-cell:focus {
-          border-color: #2563eb !important;
-          box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.15), 0 10px 25px rgba(37, 99, 235, 0.18) !important;
+          border-color: #005ca9 !important;
+          box-shadow: 0 0 0 4px rgba(0, 92, 169, 0.15), 0 10px 25px rgba(0, 92, 169, 0.18) !important;
           transform: translateY(-3px);
         }
         .otp-cell.filled {
-          border-color: #2563eb;
-          background: #eff6ff;
-          color: #1e40af;
+          border-color: #005ca9;
+          background: #eaf2fa;
+          color: #003366;
         }
 
         .blue-btn {
           position: relative;
           width: 100%;
-          background: linear-gradient(135deg, #1e40af 0%, #2563eb 50%, #3b82f6 100%);
+          background: linear-gradient(135deg, #003366 0%, #005ca9 50%, #3a7fc2 100%);
           background-size: 200% 100%;
           color: #ffffff;
           border: none;
@@ -283,9 +283,9 @@ export default function Login() {
           cursor: pointer;
           transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
           box-shadow:
-            0 1px 2px rgba(37, 99, 235, 0.1),
-            0 8px 20px rgba(37, 99, 235, 0.3),
-            0 0 0 1px rgba(37, 99, 235, 0.2),
+            0 1px 2px rgba(0, 92, 169, 0.1),
+            0 8px 20px rgba(0, 92, 169, 0.3),
+            0 0 0 1px rgba(0, 92, 169, 0.2),
             inset 0 1px 0 rgba(255, 255, 255, 0.25);
           display: flex;
           align-items: center;
@@ -306,9 +306,9 @@ export default function Login() {
           transform: translateY(-2px);
           background-position: 100% 0;
           box-shadow:
-            0 4px 8px rgba(37, 99, 235, 0.15),
-            0 16px 36px rgba(37, 99, 235, 0.4),
-            0 0 0 1px rgba(37, 99, 235, 0.3),
+            0 4px 8px rgba(0, 92, 169, 0.15),
+            0 16px 36px rgba(0, 92, 169, 0.4),
+            0 0 0 1px rgba(0, 92, 169, 0.3),
             inset 0 1px 0 rgba(255, 255, 255, 0.3);
         }
         .blue-btn:hover:not(:disabled)::after { left: 100%; }
@@ -318,7 +318,7 @@ export default function Login() {
         .ghost-link {
           background: none;
           border: none;
-          color: #2563eb;
+          color: #005ca9;
           font-size: 13px;
           font-weight: 600;
           cursor: pointer;
@@ -326,7 +326,7 @@ export default function Login() {
           transition: color 0.15s;
           font-family: inherit;
         }
-        .ghost-link:hover { color: #1d4ed8; }
+        .ghost-link:hover { color: #004a8c; }
         .ghost-link:disabled { color: #cbd5e1; cursor: not-allowed; }
 
         .pass-toggle {
@@ -339,7 +339,7 @@ export default function Login() {
           transition: color 0.15s;
           display: flex; align-items: center; justify-content: center;
         }
-        .pass-toggle:hover { color: #2563eb; }
+        .pass-toggle:hover { color: #005ca9; }
 
         @media (max-width: 640px) {
           .editorial-headline { font-size: 38px !important; }
@@ -353,7 +353,7 @@ export default function Login() {
         position: "absolute",
         top: "-15%", right: "-10%",
         width: 750, height: 750,
-        background: "radial-gradient(circle at center, rgba(59, 130, 246, 0.55) 0%, transparent 60%)",
+        background: "radial-gradient(circle at center, rgba(58, 127, 194, 0.55) 0%, transparent 60%)",
         borderRadius: "50%",
         filter: "blur(70px)",
         animation: "blob1 20s ease-in-out infinite",
@@ -363,7 +363,7 @@ export default function Login() {
         position: "absolute",
         bottom: "-20%", left: "-10%",
         width: 750, height: 750,
-        background: "radial-gradient(circle at center, rgba(37, 99, 235, 0.5) 0%, transparent 60%)",
+        background: "radial-gradient(circle at center, rgba(0, 92, 169, 0.5) 0%, transparent 60%)",
         borderRadius: "50%",
         filter: "blur(80px)",
         animation: "blob2 24s ease-in-out infinite",
@@ -385,8 +385,8 @@ export default function Login() {
         position: "absolute",
         inset: 0,
         backgroundImage: `
-          linear-gradient(rgba(37, 99, 235, 0.04) 1px, transparent 1px),
-          linear-gradient(90deg, rgba(37, 99, 235, 0.04) 1px, transparent 1px)
+          linear-gradient(rgba(0, 92, 169, 0.04) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(0, 92, 169, 0.04) 1px, transparent 1px)
         `,
         backgroundSize: "60px 60px",
         pointerEvents: "none",
@@ -406,7 +406,7 @@ export default function Login() {
             width: 42,
             height: 42,
             borderRadius: 12,
-            background: "linear-gradient(135deg, #1e40af 0%, #2563eb 50%, #3b82f6 100%)",
+            background: "linear-gradient(135deg, #003366 0%, #005ca9 50%, #3a7fc2 100%)",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
@@ -414,7 +414,7 @@ export default function Login() {
             fontWeight: 800,
             fontSize: 19,
             letterSpacing: -0.5,
-            boxShadow: "0 6px 16px rgba(37, 99, 235, 0.4), 0 0 0 1px rgba(37, 99, 235, 0.2), inset 0 1px 0 rgba(255,255,255,0.25)",
+            boxShadow: "0 6px 16px rgba(0, 92, 169, 0.4), 0 0 0 1px rgba(0, 92, 169, 0.2), inset 0 1px 0 rgba(255,255,255,0.25)",
             animation: "glow 3s ease-in-out infinite",
           }}>
             U
@@ -435,10 +435,10 @@ export default function Login() {
           display: "flex", alignItems: "center", gap: 8,
           background: "rgba(255, 255, 255, 0.85)",
           backdropFilter: "blur(10px)",
-          border: "1px solid rgba(37, 99, 235, 0.15)",
+          border: "1px solid rgba(0, 92, 169, 0.15)",
           borderRadius: 100,
           padding: "7px 14px 7px 12px",
-          boxShadow: "0 4px 12px rgba(37, 99, 235, 0.08)",
+          boxShadow: "0 4px 12px rgba(0, 92, 169, 0.08)",
         }}>
           <span style={{
             width: 7, height: 7, borderRadius: "50%",
@@ -446,13 +446,13 @@ export default function Login() {
             boxShadow: "0 0 8px rgba(16, 185, 129, 0.7)",
             animation: "pulseDot 2s ease-in-out infinite",
           }} />
-          <span style={{ fontSize: 12, fontWeight: 600, color: "#1e40af", letterSpacing: 0.3 }}>
+          <span style={{ fontSize: 12, fontWeight: 600, color: "#003366", letterSpacing: 0.3 }}>
             Sistema online
           </span>
           {hora && (
             <>
               <span style={{ color: "#cbd5e1", fontSize: 10 }}>•</span>
-              <span style={{ fontSize: 12, fontWeight: 500, color: "#64748b", fontFamily: "'SF Mono', monospace" }}>
+              <span style={{ fontSize: 12, fontWeight: 500, color: "#5b6b80", fontFamily: "'SF Mono', monospace" }}>
                 {hora}
               </span>
             </>
@@ -482,9 +482,9 @@ export default function Login() {
           borderRadius: 24,
           padding: "44px 40px 38px",
           boxShadow: `
-            0 30px 80px -10px rgba(37, 99, 235, 0.2),
-            0 0 60px rgba(37, 99, 235, 0.08),
-            0 0 0 1px rgba(37, 99, 235, 0.06),
+            0 30px 80px -10px rgba(0, 92, 169, 0.2),
+            0 0 60px rgba(0, 92, 169, 0.08),
+            0 0 0 1px rgba(0, 92, 169, 0.06),
             inset 0 1px 0 rgba(255, 255, 255, 0.95)
           `,
           position: "relative",
@@ -494,7 +494,7 @@ export default function Login() {
             position: "absolute",
             top: 0, left: "15%", right: "15%",
             height: 1.5,
-            background: "linear-gradient(90deg, transparent, #3b82f6, transparent)",
+            background: "linear-gradient(90deg, transparent, #3a7fc2, transparent)",
           }} />
 
           {/* HEADLINE editorial */}
@@ -502,7 +502,7 @@ export default function Login() {
             <p className="fade-up-d2" style={{
               fontSize: 11,
               fontWeight: 700,
-              color: "#2563eb",
+              color: "#005ca9",
               margin: "0 0 14px",
               letterSpacing: 2.5,
               textTransform: "uppercase",
@@ -515,7 +515,7 @@ export default function Login() {
               margin: "0 0 14px",
               letterSpacing: -1.5,
               lineHeight: 1.05,
-              background: "linear-gradient(135deg, #1e40af 0%, #2563eb 50%, #3b82f6 100%)",
+              background: "linear-gradient(135deg, #003366 0%, #005ca9 50%, #3a7fc2 100%)",
               WebkitBackgroundClip: "text",
               WebkitTextFillColor: "transparent",
               backgroundClip: "text",
@@ -528,14 +528,14 @@ export default function Login() {
             </h1>
             <p className="fade-up-d3" style={{
               fontSize: 15,
-              color: "#64748b",
+              color: "#5b6b80",
               margin: 0,
               lineHeight: 1.5,
               fontWeight: 400,
             }}>
               {step === "credenciais"
                 ? "Entre para acessar o sistema de atendimento do Grupo Unita."
-                : <>Enviamos um código para <span style={{ color: "#1e40af", fontWeight: 600 }}>{email}</span>.</>
+                : <>Enviamos um código para <span style={{ color: "#003366", fontWeight: 600 }}>{email}</span>.</>
               }
             </p>
           </div>
@@ -556,13 +556,13 @@ export default function Login() {
           )}
           {info && !erro && (
             <div className="fade-up" style={{
-              background: "#eff6ff",
-              border: "1px solid #bfdbfe",
+              background: "#eaf2fa",
+              border: "1px solid #c5d8ec",
               borderRadius: 12,
               padding: "12px 14px",
               marginBottom: 20,
             }}>
-              <p style={{ color: "#1e40af", fontSize: 13.5, margin: 0, fontWeight: 500 }}>{info}</p>
+              <p style={{ color: "#003366", fontSize: 13.5, margin: 0, fontWeight: 500 }}>{info}</p>
             </div>
           )}
 
@@ -674,7 +674,7 @@ export default function Login() {
                 gap: 12,
               }}>
                 <div style={{ flex: 1, height: 1, background: "linear-gradient(90deg, transparent, #e2e8f0)" }} />
-                <span style={{ fontSize: 11, color: "#94a3b8", fontWeight: 500, letterSpacing: 0.3 }}>
+                <span style={{ fontSize: 11, color: "#5b6b80", fontWeight: 500, letterSpacing: 0.3 }}>
                   Acesso restrito
                 </span>
                 <div style={{ flex: 1, height: 1, background: "linear-gradient(90deg, #e2e8f0, transparent)" }} />
@@ -682,7 +682,7 @@ export default function Login() {
               <p className="fade-up-d4" style={{
                 textAlign: "center",
                 fontSize: 12.5,
-                color: "#64748b",
+                color: "#5b6b80",
                 marginTop: 14,
                 lineHeight: 1.6,
               }}>
@@ -755,7 +755,7 @@ export default function Login() {
                   onClick={handleVoltar}
                   style={{
                     background: "none", border: "none",
-                    color: "#94a3b8",
+                    color: "#5b6b80",
                     fontSize: 12.5, fontWeight: 500,
                     cursor: "pointer", padding: 4,
                   }}
@@ -775,9 +775,9 @@ export default function Login() {
         position: "relative", zIndex: 2,
         padding: "24px 40px",
         display: "flex", justifyContent: "space-between", alignItems: "center",
-        fontSize: 11.5, color: "#64748b", letterSpacing: 0.3,
+        fontSize: 11.5, color: "#5b6b80", letterSpacing: 0.3,
       }}>
-        <span>© {new Date().getFullYear()} <span style={{ color: "#1e40af", fontWeight: 600 }}>Grupo Unita</span></span>
+        <span>© {new Date().getFullYear()} <span style={{ color: "#003366", fontWeight: 600 }}>Grupo Unita</span></span>
         <span style={{ fontFamily: "'SF Mono', monospace", fontWeight: 500 }}>
           Sistema Interno · v2.0
         </span>

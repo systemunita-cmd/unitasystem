@@ -11,7 +11,7 @@ import { supabase } from "../../../lib/supabase";
 // só no console (F12) pra quem administra.
 // ═══════════════════════════════════════════════════════════════════════
 
-const COR = "#4f46e5";
+const COR = "#005ca9";
 const card = {
   background: "#ffffff",
   borderRadius: 14,
@@ -21,7 +21,7 @@ const card = {
 const COLUNAS = ["Triagem", "Entrevista", "Teste", "Proposta", "Contratado"];
 const COL_COR: Record<string, string> = {
   Triagem: "#0ea5e9",
-  Entrevista: "#6366f1",
+  Entrevista: "#3a7fc2",
   Teste: "#8b5cf6",
   Proposta: "#f59e0b",
   Contratado: "#16a34a",
@@ -157,7 +157,7 @@ export function SelecaoSection() {
             width: 48,
             height: 48,
             borderRadius: 14,
-            background: `linear-gradient(135deg, ${COR} 0%, #6366f1 100%)`,
+            background: `linear-gradient(135deg, ${COR} 0%, #3a7fc2 100%)`,
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
@@ -253,7 +253,7 @@ export function SelecaoSection() {
                               <p style={{ color: "#1f2937", fontSize: 13, fontWeight: 700, margin: 0 }}>
                                 {c.nome}
                               </p>
-                              <p style={{ color: "#9ca3af", fontSize: 11, margin: "2px 0 8px" }}>
+                              <p style={{ color: "#5b6b80", fontSize: 11, margin: "2px 0 8px" }}>
                                 {c.vaga || "—"}
                               </p>
                             </div>
@@ -280,8 +280,8 @@ export function SelecaoSection() {
                               onClick={() => mover(c, -1)}
                               disabled={idx === 0}
                               style={{
-                                background: idx === 0 ? "#f3f4f6" : "#eef2ff",
-                                color: idx === 0 ? "#cbd5e1" : "#4338ca",
+                                background: idx === 0 ? "#f3f4f6" : "#eaf2fa",
+                                color: idx === 0 ? "#cbd5e1" : "#003366",
                                 border: "none",
                                 borderRadius: 7,
                                 padding: "3px 10px",
@@ -296,8 +296,8 @@ export function SelecaoSection() {
                               onClick={() => mover(c, 1)}
                               disabled={idx === COLUNAS.length - 1}
                               style={{
-                                background: idx === COLUNAS.length - 1 ? "#f3f4f6" : "#eef2ff",
-                                color: idx === COLUNAS.length - 1 ? "#cbd5e1" : "#4338ca",
+                                background: idx === COLUNAS.length - 1 ? "#f3f4f6" : "#eaf2fa",
+                                color: idx === COLUNAS.length - 1 ? "#cbd5e1" : "#003366",
                                 border: "none",
                                 borderRadius: 7,
                                 padding: "3px 10px",
@@ -373,7 +373,7 @@ export function SelecaoSection() {
                   >
                     <div style={{ minWidth: 0 }}>
                       <p style={{ color: "#1f2937", fontSize: 13, fontWeight: 700, margin: 0 }}>{c.nome}</p>
-                      <p style={{ color: "#9ca3af", fontSize: 11, margin: "2px 0 0" }}>{c.vaga || "—"}</p>
+                      <p style={{ color: "#5b6b80", fontSize: 11, margin: "2px 0 0" }}>{c.vaga || "—"}</p>
                       <p style={{ color: "#dc2626", fontSize: 11, margin: "4px 0 0", fontWeight: 700 }}>
                         Parou em: {c.etapa}
                       </p>
@@ -382,9 +382,9 @@ export function SelecaoSection() {
                       onClick={() => reativar(c)}
                       title="Voltar ao funil"
                       style={{
-                        background: "#eef2ff",
-                        color: "#4338ca",
-                        border: "1px solid #c7d2fe",
+                        background: "#eaf2fa",
+                        color: "#003366",
+                        border: "1px solid #c5d8ec",
                         borderRadius: 8,
                         padding: "5px 10px",
                         fontSize: 11,
@@ -447,7 +447,7 @@ export function SelecaoSection() {
             style={{
               background: "transparent",
               border: "none",
-              color: "#9ca3af",
+              color: "#5b6b80",
               fontSize: 16,
               cursor: "pointer",
               flexShrink: 0,

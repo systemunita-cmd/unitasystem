@@ -235,18 +235,18 @@ export default function Suporte() {
     <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-          <div style={{ width: 46, height: 46, borderRadius: 13, background: "linear-gradient(135deg, #0d9488 0%, #14b8a6 100%)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 22, boxShadow: "0 8px 20px rgba(13,148,136,0.25)" }}>
+          <div style={{ width: 46, height: 46, borderRadius: 13, background: "linear-gradient(135deg, #003366 0%, #005ca9 100%)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 22, boxShadow: "0 8px 20px rgba(0,92,169,0.25)" }}>
             <span style={{ filter: "saturate(0) brightness(2)" }}>🛠️</span>
           </div>
           <div>
             <h1 style={{ margin: 0, color: "#1f2937", fontSize: 22, fontWeight: 800 }}>Suporte</h1>
             <p style={{ margin: "2px 0 0", color: "#6b7280", fontSize: 12 }}>
-              <b style={{ color: "#0d9488" }}>{filtradasPeriodo.length}</b> de <b style={{ color: "#0d9488" }}>{propostas.length}</b> venda(s) do CRM · atualiza automaticamente quando entra proposta nova
+              <b style={{ color: "#005ca9" }}>{filtradasPeriodo.length}</b> de <b style={{ color: "#005ca9" }}>{propostas.length}</b> venda(s) do CRM · atualiza automaticamente quando entra proposta nova
             </p>
           </div>
         </div>
         <button onClick={() => router.push("/crm/suporte/dashboard")}
-          style={{ background: "#ecfeff", color: "#0891b2", border: "1px solid #a5f3fc", borderRadius: 10, padding: "10px 16px", fontSize: 13, cursor: "pointer", fontWeight: 800 }}>
+          style={{ background: "#ffffff", color: "#003366", border: "1px solid #cbd5e1", borderRadius: 10, padding: "10px 16px", fontSize: 13, cursor: "pointer", fontWeight: 800 }}>
           Dashboard
         </button>
       </div>
@@ -282,7 +282,7 @@ export default function Suporte() {
             {STATUS_OPCOES.map(s => <option key={s} value={s}>{s}</option>)}
           </select>
           {([["todos", "Todos"], ["hoje", "Hoje"], ["7d", "7 dias"], ["30d", "30 dias"], ["custom", "Personalizado"]] as [typeof range, string][]).map(([k, l]) => (
-            <button key={k} onClick={() => aplicarRange(k)} style={{ background: range === k ? "#0d9488" : "#fff", color: range === k ? "#fff" : "#6b7280", border: `1px solid ${range === k ? "#0d9488" : "#e5e7eb"}`, borderRadius: 20, padding: "7px 14px", fontSize: 12, fontWeight: 700, cursor: "pointer", whiteSpace: "nowrap" }}>{l}</button>
+            <button key={k} onClick={() => aplicarRange(k)} style={{ background: range === k ? "#005ca9" : "#fff", color: range === k ? "#fff" : "#6b7280", border: `1px solid ${range === k ? "#005ca9" : "#e5e7eb"}`, borderRadius: 20, padding: "7px 14px", fontSize: 12, fontWeight: 700, cursor: "pointer", whiteSpace: "nowrap" }}>{l}</button>
           ))}
           {range === "custom" && (
             <>
@@ -303,9 +303,9 @@ export default function Suporte() {
             const meta = statusMeta[ultimo?.status || ""] || { label: "Sem chamado", cor: "#64748b", bg: "#f8fafc", border: "#e2e8f0" };
             return (
               <div key={p.id}
-                onMouseEnter={e => { (e.currentTarget as HTMLDivElement).style.boxShadow = "0 4px 14px rgba(13,148,136,0.12)"; }}
+                onMouseEnter={e => { (e.currentTarget as HTMLDivElement).style.boxShadow = "0 4px 14px rgba(0,92,169,0.12)"; }}
                 onMouseLeave={e => { (e.currentTarget as HTMLDivElement).style.boxShadow = "none"; }}
-                style={{ ...card, borderLeft: `4px solid ${ultimo ? corStatus(ultimo.status) : "#99f6e4"}`, transition: "box-shadow 0.15s" }}>
+                style={{ ...card, borderLeft: `4px solid ${ultimo ? corStatus(ultimo.status) : "#c5d8ec"}`, transition: "box-shadow 0.15s" }}>
                 <div onClick={() => { setAberto(ab ? null : p.id); if (!ab) setForm({ observacoes: "", solucao: "", pendencia: "", status: "ABERTO" }); }}
                   style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px 16px", cursor: "pointer", flexWrap: "wrap" }}>
                   <div style={{ flex: "1 1 260px", minWidth: 0 }}>
@@ -314,13 +314,13 @@ export default function Suporte() {
                       {p.cpf || ""} {p.dados_customizados?.os ? `· OS ${p.dados_customizados.os}` : ""} · {p.plano || ""} · {p.status_venda || "SEM STATUS"}
                     </p>
                   </div>
-                  <span style={{ color: "#0d9488", fontSize: 11, fontWeight: 700, whiteSpace: "nowrap" }}>
+                  <span style={{ color: "#005ca9", fontSize: 11, fontWeight: 700, whiteSpace: "nowrap" }}>
                     {p.data_instalacao ? new Date(p.data_instalacao + "T00:00:00").toLocaleDateString("pt-BR") : new Date(p.created_at).toLocaleDateString("pt-BR")}
                   </span>
                   <span style={{ background: meta.bg, color: meta.cor, border: `1px solid ${meta.border}`, padding: "3px 10px", borderRadius: 10, fontSize: 10.5, fontWeight: 800 }}>
                     {ultimo ? `${ultimo.status} · ${meus.length} chamado(s)` : "SEM CHAMADO"}
                   </span>
-                  <span style={{ color: "#9ca3af", fontWeight: 700 }}>{ab ? "▾" : "▸"}</span>
+                  <span style={{ color: "#5b6b80", fontWeight: 700 }}>{ab ? "▾" : "▸"}</span>
                 </div>
 
                 {ab && (
@@ -344,7 +344,7 @@ export default function Suporte() {
                       </div>
                     </div>
                     <div style={{ display: "flex", justifyContent: "flex-end" }}>
-                      <button onClick={() => salvar(p)} disabled={salvando} style={{ background: "linear-gradient(135deg, #0d9488 0%, #14b8a6 100%)", color: "#fff", border: "none", borderRadius: 10, padding: "10px 24px", fontSize: 13, fontWeight: 800, cursor: salvando ? "not-allowed" : "pointer", boxShadow: "0 4px 12px rgba(13,148,136,0.3)" }}>{salvando ? "Salvando..." : "Registrar chamado"}</button>
+                      <button onClick={() => salvar(p)} disabled={salvando} style={{ background: "#005ca9", color: "#fff", border: "none", borderRadius: 10, padding: "10px 24px", fontSize: 13, fontWeight: 800, cursor: salvando ? "not-allowed" : "pointer", boxShadow: "0 4px 12px rgba(0,92,169,0.3)" }}>{salvando ? "Salvando..." : "Registrar chamado"}</button>
                     </div>
 
                     {meus.length > 0 && (
@@ -354,7 +354,7 @@ export default function Suporte() {
                           <div key={c.id} style={{ background: "#fff", border: "1px solid #e5e7eb", borderRadius: 10, padding: "10px 12px" }}>
                             <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", marginBottom: 4 }}>
                               <select className="u-select u-select--cor u-select--sm" value={c.status} onChange={e => mudarStatus(c, e.target.value)} style={{ border: `1px solid ${corStatus(c.status)}`, color: corStatus(c.status), borderRadius: 8, padding: "3px 8px", fontSize: 11, fontWeight: 800, background: "#fff" }}>{STATUS_OPCOES.map(s => <option key={s}>{s}</option>)}</select>
-                              <span style={{ color: "#9ca3af", fontSize: 10.5 }}>{new Date(c.created_at).toLocaleString("pt-BR")} · {String(c.criado_por || "").split("@")[0]}</span>
+                              <span style={{ color: "#5b6b80", fontSize: 10.5 }}>{new Date(c.created_at).toLocaleString("pt-BR")} · {String(c.criado_por || "").split("@")[0]}</span>
                             </div>
                             <p style={{ margin: 0, fontSize: 12, color: "#1f2937" }}><b>Obs:</b> {c.observacoes || "-"}</p>
                             {c.solucao && <p style={{ margin: "2px 0 0", fontSize: 12, color: "#15803d" }}><b>Solucao:</b> {c.solucao}</p>}
@@ -373,9 +373,9 @@ export default function Suporte() {
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, flexWrap: "wrap" }}>
               <span style={{ color: "#6b7280", fontSize: 12 }}>Mostrando {(pagAtual - 1) * POR_PAG + 1}-{Math.min(pagAtual * POR_PAG, filtradasPeriodo.length)} de {filtradasPeriodo.length.toLocaleString("pt-BR")}</span>
               <div style={{ display: "flex", gap: 6 }}>
-                <button onClick={() => setPagina(x => Math.max(1, x - 1))} disabled={pagAtual === 1} style={{ background: "#fff", color: pagAtual === 1 ? "#9ca3af" : "#0d9488", border: "1px solid #e5e7eb", borderRadius: 8, padding: "6px 14px", fontSize: 12, fontWeight: 700, cursor: pagAtual === 1 ? "default" : "pointer" }}>Anterior</button>
+                <button onClick={() => setPagina(x => Math.max(1, x - 1))} disabled={pagAtual === 1} style={{ background: "#fff", color: pagAtual === 1 ? "#9ca3af" : "#005ca9", border: "1px solid #e5e7eb", borderRadius: 8, padding: "6px 14px", fontSize: 12, fontWeight: 700, cursor: pagAtual === 1 ? "default" : "pointer" }}>Anterior</button>
                 <span style={{ color: "#1f2937", fontSize: 12, fontWeight: 700, padding: "6px 8px" }}>{pagAtual}/{totPag}</span>
-                <button onClick={() => setPagina(x => Math.min(totPag, x + 1))} disabled={pagAtual === totPag} style={{ background: "#fff", color: pagAtual === totPag ? "#9ca3af" : "#0d9488", border: "1px solid #e5e7eb", borderRadius: 8, padding: "6px 14px", fontSize: 12, fontWeight: 700, cursor: pagAtual === totPag ? "default" : "pointer" }}>Proxima</button>
+                <button onClick={() => setPagina(x => Math.min(totPag, x + 1))} disabled={pagAtual === totPag} style={{ background: "#fff", color: pagAtual === totPag ? "#9ca3af" : "#005ca9", border: "1px solid #e5e7eb", borderRadius: 8, padding: "6px 14px", fontSize: 12, fontWeight: 700, cursor: pagAtual === totPag ? "default" : "pointer" }}>Proxima</button>
               </div>
             </div>
           )}

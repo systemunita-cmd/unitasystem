@@ -17,7 +17,7 @@ import {
 const card = { background: "#fff", borderRadius: 14, border: "1px solid #e5e7eb", boxShadow: "0 1px 3px rgba(0,0,0,0.06)" };
 const input = { background: "#fff", border: "1px solid #e5e7eb", borderRadius: 10, padding: "9px 12px", color: "#1f2937", fontSize: 13, outline: "none", boxSizing: "border-box" as const };
 const label = { color: "#6b7280", fontSize: 11, fontWeight: 700, textTransform: "uppercase" as const, letterSpacing: 0.5, display: "block", marginBottom: 6 };
-const btnPri = { background: "linear-gradient(135deg,#2563eb,#1d4ed8)", color: "#fff", border: "none", borderRadius: 10, padding: "10px 18px", fontSize: 13, cursor: "pointer", fontWeight: 700, boxShadow: "0 4px 12px rgba(37,99,235,0.3)" };
+const btnPri = { background: "#005ca9", color: "#fff", border: "none", borderRadius: 10, padding: "10px 18px", fontSize: 13, cursor: "pointer", fontWeight: 700, boxShadow: "0 4px 12px rgba(0, 92, 169,0.3)" };
 const btnSec = { background: "#fff", color: "#374151", border: "1px solid #e5e7eb", borderRadius: 10, padding: "10px 16px", fontSize: 13, cursor: "pointer", fontWeight: 600 };
 
 // Converte uma data local para YYYY-MM-DD sem passar por UTC.
@@ -375,7 +375,7 @@ export default function CobrancaAtualizacao() {
       {/* header */}
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-          <div style={{ width: 48, height: 48, borderRadius: 14, background: "linear-gradient(135deg,#2563eb,#1d4ed8)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 24 }}><span style={{ filter: "saturate(0) brightness(2)" }}>📤</span></div>
+          <div style={{ width: 48, height: 48, borderRadius: 14, background: "linear-gradient(135deg,#005ca9,#004a8c)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 24 }}><span style={{ filter: "saturate(0) brightness(2)" }}>📤</span></div>
           <div>
             <h1 style={{ color: "#1f2937", fontSize: isMobile ? 20 : 24, fontWeight: 700, margin: 0 }}>Atualização de Faturas</h1>
             <p style={{ color: "#6b7280", fontSize: 12, margin: "2px 0 0" }}>Suba a planilha de status — atualiza pago/pendente/inadimplente e puxa o custcode pela ordem</p>
@@ -392,9 +392,9 @@ export default function CobrancaAtualizacao() {
         <div style={{ background: feedback.tipo === "ok" ? "#f0fdf4" : feedback.tipo === "erro" ? "#fef2f2" : "#fffbeb", border: `1px solid ${feedback.tipo === "ok" ? "#bbf7d0" : feedback.tipo === "erro" ? "#fecaca" : "#fde68a"}`, borderLeft: `4px solid ${feedback.tipo === "ok" ? "#16a34a" : feedback.tipo === "erro" ? "#dc2626" : "#d97706"}`, borderRadius: 12, padding: "12px 18px", display: "flex", justifyContent: "space-between", gap: 12 }}>
           <div>
             <p style={{ color: feedback.tipo === "ok" ? "#15803d" : feedback.tipo === "erro" ? "#991b1b" : "#92400e", fontSize: 13.5, margin: 0, fontWeight: 700 }}>{feedback.titulo}</p>
-            <p style={{ color: feedback.tipo === "ok" ? "#16a34a" : feedback.tipo === "erro" ? "#dc2626" : "#b45309", fontSize: 12, margin: "2px 0 0" }}>{feedback.msg}</p>
+            <p style={{ color: feedback.tipo === "ok" ? "#15803d" : feedback.tipo === "erro" ? "#dc2626" : "#b45309", fontSize: 12, margin: "2px 0 0" }}>{feedback.msg}</p>
           </div>
-          <button onClick={() => setFeedback(null)} style={{ background: "transparent", border: "none", cursor: "pointer", fontSize: 16, color: "#9ca3af" }}>✕</button>
+          <button onClick={() => setFeedback(null)} style={{ background: "transparent", border: "none", cursor: "pointer", fontSize: 16, color: "#5b6b80" }}>✕</button>
         </div>
       )}
 
@@ -403,14 +403,14 @@ export default function CobrancaAtualizacao() {
         <h3 style={{ color: "#1f2937", fontSize: 15, fontWeight: 700, margin: "0 0 4px" }}>1. Suba a planilha de status das faturas</h3>
         <p style={{ color: "#6b7280", fontSize: 12.5, margin: "0 0 14px" }}>Acha o cliente pela <b>ordem de serviço</b> e puxa o <b>custcode</b> sozinho. Aceita .xlsx, .xls, .csv.</p>
         <input ref={fileRef} type="file" accept=".xlsx,.xls,.csv" onChange={onArquivo} style={{ display: "none" }} />
-        <div style={{ border: "2px dashed #93c5fd", borderRadius: 12, padding: 24, textAlign: "center", background: "#eff6ff", cursor: "pointer" }} onClick={() => fileRef.current?.click()}>
+        <div style={{ border: "2px dashed #8fb6de", borderRadius: 12, padding: 24, textAlign: "center", background: "#eaf2fa", cursor: "pointer" }} onClick={() => fileRef.current?.click()}>
           <div style={{ fontSize: 36, marginBottom: 6 }}>📤</div>
-          <p style={{ color: "#2563eb", fontSize: 14, fontWeight: 700, margin: "0 0 4px" }}>{nomeArquivo || "Clique pra escolher um arquivo"}</p>
-          <p style={{ color: "#3b82f6", fontSize: 12, margin: 0 }}>{temPlanilha ? `${formatNum(dados.length)} linha(s) carregada(s)` : "Aceita .xlsx, .xls, .csv"}</p>
+          <p style={{ color: "#005ca9", fontSize: 14, fontWeight: 700, margin: "0 0 4px" }}>{nomeArquivo || "Clique pra escolher um arquivo"}</p>
+          <p style={{ color: "#3a7fc2", fontSize: 12, margin: 0 }}>{temPlanilha ? `${formatNum(dados.length)} linha(s) carregada(s)` : "Aceita .xlsx, .xls, .csv"}</p>
         </div>
         {temPlanilha && (
           <label style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 12, color: "#374151", fontSize: 12, cursor: "pointer" }}>
-            <input type="checkbox" checked={temCabecalho} onChange={e => setTemCabecalho(e.target.checked)} style={{ accentColor: "#2563eb" }} /> Primeira linha é o cabeçalho
+            <input type="checkbox" checked={temCabecalho} onChange={e => setTemCabecalho(e.target.checked)} style={{ accentColor: "#005ca9" }} /> Primeira linha é o cabeçalho
           </label>
         )}
       </div>
@@ -419,7 +419,7 @@ export default function CobrancaAtualizacao() {
       {temPlanilha && (
         <div style={{ ...card, padding: isMobile ? 16 : 22 }}>
           <h3 style={{ color: "#1f2937", fontSize: 15, fontWeight: 700, margin: "0 0 4px" }}>2. Confira as colunas</h3>
-          <p style={{ color: "#9ca3af", fontSize: 11, margin: "0 0 16px" }}>Auto-detectei pelo nome. Ajuste se precisar.</p>
+          <p style={{ color: "#5b6b80", fontSize: 11, margin: "0 0 16px" }}>Auto-detectei pelo nome. Ajuste se precisar.</p>
           <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr" : "1fr 1fr", gap: 10 }}>
             {DETECTAR.map(d => {
               const idx = mapCols[d.key]; const ok = idx >= 0;
@@ -460,7 +460,7 @@ export default function CobrancaAtualizacao() {
                     <p style={{ color: "#6b7280", fontSize: 11, fontWeight: 700, margin: 0, textTransform: "uppercase" }}>{meta.label}</p>
                   </div>
                   <p style={{ color: meta.cor, fontSize: isMobile ? 24 : 30, fontWeight: 800, margin: 0 }}>{formatNum(c.qtd)}</p>
-                  <p style={{ color: "#9ca3af", fontSize: 11, margin: "2px 0 0" }}>{pctOf(c.qtd, res.totFat)}% das faturas</p>
+                  <p style={{ color: "#5b6b80", fontSize: 11, margin: "2px 0 0" }}>{pctOf(c.qtd, res.totFat)}% das faturas</p>
                 </div>
               );
             })}
@@ -470,16 +470,16 @@ export default function CobrancaAtualizacao() {
                 <p style={{ color: "#6b7280", fontSize: 11, fontWeight: 700, margin: 0, textTransform: "uppercase" }}>Dias p/ pagar</p>
               </div>
               <p style={{ color: "#6366f1", fontSize: isMobile ? 24 : 30, fontWeight: 800, margin: 0 }}>{formatNum(res.mediaDiasPagamento)}</p>
-              <p style={{ color: "#9ca3af", fontSize: 11, margin: "2px 0 0" }}>média · soma {formatNum(res.somaDiasPagamento)}d</p>
+              <p style={{ color: "#5b6b80", fontSize: 11, margin: "2px 0 0" }}>média · soma {formatNum(res.somaDiasPagamento)}d</p>
             </div>
           </div>
 
           {/* matching + gravar */}
           <div style={{ ...card, padding: isMobile ? 16 : 20, display: "flex", flexDirection: isMobile ? "column" : "row", gap: 14, alignItems: isMobile ? "stretch" : "center", justifyContent: "space-between" }}>
             <div style={{ display: "flex", gap: 20, flexWrap: "wrap" }}>
-              <div><p style={{ color: "#9ca3af", fontSize: 11, margin: 0, fontWeight: 600, textTransform: "uppercase" }}>Casaram c/ CRM</p><p style={{ color: "#16a34a", fontSize: 20, fontWeight: 800, margin: "2px 0 0" }}>{formatNum(res.clientesMatched)}<span style={{ color: "#9ca3af", fontSize: 13 }}> / {formatNum(res.totalClientes)}</span></p></div>
-              <div><p style={{ color: "#9ca3af", fontSize: 11, margin: 0, fontWeight: 600, textTransform: "uppercase" }}>Custcodes a preencher</p><p style={{ color: "#2563eb", fontSize: 20, fontWeight: 800, margin: "2px 0 0" }}>{formatNum(res.custPreencher)}</p></div>
-              {res.semVenda.length > 0 && <div><p style={{ color: "#9ca3af", fontSize: 11, margin: 0, fontWeight: 600, textTransform: "uppercase" }}>Ordens sem venda</p><p style={{ color: "#dc2626", fontSize: 20, fontWeight: 800, margin: "2px 0 0" }}>{formatNum(res.semVenda.length)}</p></div>}
+              <div><p style={{ color: "#5b6b80", fontSize: 11, margin: 0, fontWeight: 600, textTransform: "uppercase" }}>Casaram c/ CRM</p><p style={{ color: "#15803d", fontSize: 20, fontWeight: 800, margin: "2px 0 0" }}>{formatNum(res.clientesMatched)}<span style={{ color: "#5b6b80", fontSize: 13 }}> / {formatNum(res.totalClientes)}</span></p></div>
+              <div><p style={{ color: "#5b6b80", fontSize: 11, margin: 0, fontWeight: 600, textTransform: "uppercase" }}>Custcodes a preencher</p><p style={{ color: "#005ca9", fontSize: 20, fontWeight: 800, margin: "2px 0 0" }}>{formatNum(res.custPreencher)}</p></div>
+              {res.semVenda.length > 0 && <div><p style={{ color: "#5b6b80", fontSize: 11, margin: 0, fontWeight: 600, textTransform: "uppercase" }}>Ordens sem venda</p><p style={{ color: "#dc2626", fontSize: 20, fontWeight: 800, margin: "2px 0 0" }}>{formatNum(res.semVenda.length)}</p></div>}
             </div>
             <button onClick={gravar} disabled={gravando} style={{ ...btnPri, opacity: gravando ? 0.6 : 1, cursor: gravando ? "not-allowed" : "pointer", whiteSpace: "nowrap" }}>{gravando ? "⏳ Gravando..." : "💾 Atualizar faturas no sistema"}</button>
           </div>
@@ -492,7 +492,7 @@ export default function CobrancaAtualizacao() {
             </div>
             <div style={{ padding: "10px 18px", borderBottom: "1px solid #f3f4f6", display: "flex", gap: 6, flexWrap: "wrap" }}>
               {([{ k: "todos", l: "Todos" }, { k: "inadimplente", l: "🔴 Inadimplentes" }, { k: "pendente", l: "⏳ Pendentes" }, { k: "paga", l: "✅ Pagas" }, { k: "sem_venda", l: "❓ Sem venda" }] as { k: typeof filtro; l: string }[]).map(f => (
-                <button key={f.k} onClick={() => setFiltro(f.k)} style={{ borderRadius: 20, padding: "6px 12px", fontSize: 12, cursor: "pointer", fontWeight: 600, border: `1px solid ${filtro === f.k ? "#2563eb" : "#e5e7eb"}`, background: filtro === f.k ? "#eff6ff" : "#fff", color: filtro === f.k ? "#2563eb" : "#6b7280" }}>{f.l}</button>
+                <button key={f.k} onClick={() => setFiltro(f.k)} style={{ borderRadius: 20, padding: "6px 12px", fontSize: 12, cursor: "pointer", fontWeight: 600, border: `1px solid ${filtro === f.k ? "#005ca9" : "#e5e7eb"}`, background: filtro === f.k ? "#eaf2fa" : "#fff", color: filtro === f.k ? "#005ca9" : "#6b7280" }}>{f.l}</button>
               ))}
             </div>
             <div style={{ overflowX: "auto", WebkitOverflowScrolling: "touch" }}>
@@ -514,16 +514,16 @@ export default function CobrancaAtualizacao() {
                           {!c.matched && <span style={{ color: "#dc2626", fontSize: 10.5, fontWeight: 600 }}>❓ sem venda no CRM</span>}
                         </td>
                         <td style={{ padding: "11px 14px" }}>
-                          <span style={{ fontFamily: "monospace", fontSize: 12.5, color: c.custcode ? "#1f2937" : "#9ca3af", fontWeight: 700, background: c.custcodeNovo ? "#eff6ff" : "transparent", border: c.custcodeNovo ? "1px solid #bfdbfe" : "1px solid transparent", borderRadius: 6, padding: "2px 7px" }}>{c.custcode || "—"}</span>
-                          {c.custcodeNovo && <span style={{ color: "#2563eb", fontSize: 10, fontWeight: 700, marginLeft: 4 }}>novo</span>}
+                          <span style={{ fontFamily: "monospace", fontSize: 12.5, color: c.custcode ? "#1f2937" : "#9ca3af", fontWeight: 700, background: c.custcodeNovo ? "#eaf2fa" : "transparent", border: c.custcodeNovo ? "1px solid #c5d8ec" : "1px solid transparent", borderRadius: 6, padding: "2px 7px" }}>{c.custcode || "—"}</span>
+                          {c.custcodeNovo && <span style={{ color: "#005ca9", fontSize: 10, fontWeight: 700, marginLeft: 4 }}>novo</span>}
                         </td>
                         <td style={{ padding: "11px 14px" }}>
                           <span style={{ background: rp.bg, color: rp.cor, border: `1px solid ${rp.border}`, fontSize: 12, padding: "3px 10px", borderRadius: 10, fontWeight: 700, whiteSpace: "nowrap" }}>{rp.texto}</span>
                         </td>
                         <td style={{ padding: "11px 14px", fontFamily: "monospace", fontSize: 12, color: "#6b7280", whiteSpace: "nowrap" }}>{c.ordem}</td>
                         <td style={{ padding: "11px 14px", color: "#374151", fontSize: 13, fontWeight: 600 }}>{c.faturas.length}</td>
-                        <td style={{ padding: "11px 14px", color: c.pagas > 0 ? "#16a34a" : "#d1d5db", fontSize: 13, fontWeight: 700 }}>{c.pagas || "—"}</td>
-                        <td style={{ padding: "11px 14px", color: c.pendentes > 0 ? "#d97706" : "#d1d5db", fontSize: 13, fontWeight: 700 }}>{c.pendentes || "—"}</td>
+                        <td style={{ padding: "11px 14px", color: c.pagas > 0 ? "#15803d" : "#d1d5db", fontSize: 13, fontWeight: 700 }}>{c.pagas || "—"}</td>
+                        <td style={{ padding: "11px 14px", color: c.pendentes > 0 ? "#b45309" : "#d1d5db", fontSize: 13, fontWeight: 700 }}>{c.pendentes || "—"}</td>
                         <td style={{ padding: "11px 14px", color: c.inadimplentes > 0 ? "#dc2626" : "#d1d5db", fontSize: 13, fontWeight: 700 }}>{c.inadimplentes || "—"}</td>
                       </tr>
                     );

@@ -490,7 +490,7 @@ export function ConexoesSection() {
   const iaLabel: Record<string, string> = { gpt: "ChatGPT", claude: "Claude AI", gemini: "Gemini", deepseek: "DeepSeek" };
 
   const Toggle = ({ value, onChange }: { value: boolean; onChange: () => void }) => (
-    <button onClick={onChange} style={{ width: 44, height: 24, background: value ? "#16a34a" : "#d1d5db", borderRadius: 12, cursor: "pointer", border: "none", position: "relative", flexShrink: 0, transition: "background 0.2s", boxShadow: "inset 0 1px 3px rgba(0,0,0,0.1)" }}>
+    <button onClick={onChange} style={{ width: 44, height: 24, background: value ? "#005ca9" : "#d1d5db", borderRadius: 12, cursor: "pointer", border: "none", position: "relative", flexShrink: 0, transition: "background 0.2s", boxShadow: "inset 0 1px 3px rgba(0,0,0,0.1)" }}>
       <div style={{ width: 18, height: 18, background: "white", borderRadius: "50%", position: "absolute", top: 3, left: value ? 23 : 3, transition: "left 0.2s", boxShadow: "0 1px 3px rgba(0,0,0,0.2)" }} />
     </button>
   );
@@ -526,7 +526,7 @@ export function ConexoesSection() {
       <div style={{ padding: 32, textAlign: "center" }}>
         <div style={{ fontSize: 36, marginBottom: 8 }}>🔒</div>
         <p style={{ color: "#1f2937", fontWeight: 700, margin: "0 0 4px" }}>Sem acesso</p>
-        <p style={{ color: "#9ca3af", fontSize: 12 }}>Grupo: <b>{perm.grupoNome || "(sem grupo)"}</b></p>
+        <p style={{ color: "#5b6b80", fontSize: 12 }}>Grupo: <b>{perm.grupoNome || "(sem grupo)"}</b></p>
       </div>
     );
   }
@@ -543,14 +543,14 @@ export function ConexoesSection() {
             <h2 style={{ color: "#1f2937", fontSize: 18, fontWeight: 700, margin: "0 0 6px" }}>Conectar WhatsApp</h2>
             <p style={{ color: "#6b7280", fontSize: 13, margin: "0 0 20px" }}>Escaneie o QR Code com seu WhatsApp</p>
             <div style={{ background: "#f9fafb", borderRadius: 14, padding: 16, minHeight: 260, display: "flex", alignItems: "center", justifyContent: "center", marginBottom: 16, border: "1px solid #e5e7eb" }}>
-              {resetando ? <p style={{ color: "#f59e0b", fontSize: 14, fontWeight: 600 }}>⏳ Iniciando sessão...</p>
-                : qrConectado ? <div><p style={{ fontSize: 48, margin: "0 0 8px" }}>✅</p><p style={{ color: "#16a34a", fontSize: 16, fontWeight: 700, margin: 0 }}>WhatsApp Conectado!</p>{qrNumero && <p style={{ color: "#6b7280", fontSize: 13, margin: "8px 0 0" }}>{qrNumero}</p>}</div>
+              {resetando ? <p style={{ color: "#b45309", fontSize: 14, fontWeight: 600 }}>⏳ Iniciando sessão...</p>
+                : qrConectado ? <div><p style={{ fontSize: 48, margin: "0 0 8px" }}>✅</p><p style={{ color: "#15803d", fontSize: 16, fontWeight: 700, margin: 0 }}>WhatsApp Conectado!</p>{qrNumero && <p style={{ color: "#6b7280", fontSize: 13, margin: "8px 0 0" }}>{qrNumero}</p>}</div>
                 : qrImageUrl ? <img src={qrImageUrl} alt="QR Code" style={{ width: 220, height: 220, borderRadius: 8 }} />
-                : <div><p style={{ color: "#6b7280", fontSize: 14, margin: "0 0 8px" }}>⏳ Gerando QR Code...</p><p style={{ color: "#9ca3af", fontSize: 11, margin: 0 }}>Aguarde alguns segundos</p></div>}
+                : <div><p style={{ color: "#6b7280", fontSize: 14, margin: "0 0 8px" }}>⏳ Gerando QR Code...</p><p style={{ color: "#5b6b80", fontSize: 11, margin: 0 }}>Aguarde alguns segundos</p></div>}
             </div>
 
             {qrPolling && !qrConectado && qrTentativas > 0 && (
-              <p style={{ color: "#9ca3af", fontSize: 11, margin: "0 0 10px" }}>🔄 Verificando conexão... ({qrTentativas}x)</p>
+              <p style={{ color: "#5b6b80", fontSize: 11, margin: "0 0 10px" }}>🔄 Verificando conexão... ({qrTentativas}x)</p>
             )}
 
             {qrPolling && !qrConectado && qrTentativas >= 20 && (
@@ -575,7 +575,7 @@ export function ConexoesSection() {
 
             <div style={{ display: "flex", gap: 10, justifyContent: "center" }}>
               <button onClick={() => { setShowModalQR(false); setQrPolling(false); setQrImageUrl(""); setQrTentativas(0); }} style={{ background: "#ffffff", color: "#6b7280", border: "1px solid #e5e7eb", borderRadius: 10, padding: "10px 20px", fontSize: 13, cursor: "pointer", fontWeight: 600 }}>Fechar</button>
-              {!qrConectado && <button onClick={async () => { if (qrCanalId) { await supabase.from("conexoes").update({ status: "conectado", numero: qrNumero || "Conectado" }).eq("id", qrCanalId); await fetchConexoes(); } setShowModalQR(false); setQrPolling(false); setQrTentativas(0); }} style={{ background: "linear-gradient(135deg, #16a34a 0%, #22c55e 100%)", color: "white", border: "none", borderRadius: 10, padding: "10px 24px", fontSize: 13, cursor: "pointer", fontWeight: 700, boxShadow: "0 4px 12px rgba(22,163,74,0.3)" }}>✅ Já Conectei!</button>}
+              {!qrConectado && <button onClick={async () => { if (qrCanalId) { await supabase.from("conexoes").update({ status: "conectado", numero: qrNumero || "Conectado" }).eq("id", qrCanalId); await fetchConexoes(); } setShowModalQR(false); setQrPolling(false); setQrTentativas(0); }} style={{ background: "#005ca9", color: "white", border: "none", borderRadius: 10, padding: "10px 24px", fontSize: 13, cursor: "pointer", fontWeight: 700, boxShadow: "0 4px 12px rgba(0, 92, 169,0.3)" }}>✅ Já Conectei!</button>}
             </div>
           </div>
         </div>
@@ -599,7 +599,7 @@ export function ConexoesSection() {
                   <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 12 }}>
                     {[
                       { key: "webjs", icon: "📱", label: "WhatsApp Web", desc: "Conexão via QR Code", cor: "#16a34a" },
-                      { key: "waba", icon: "🔗", label: "API Meta (WABA)", desc: "API oficial do WhatsApp", cor: "#2563eb" },
+                      { key: "waba", icon: "🔗", label: "API Meta (WABA)", desc: "API oficial do WhatsApp", cor: "#005ca9" },
                       { key: "meta_oauth", icon: "📲", label: "Facebook / Instagram", desc: "Login com Facebook", cor: "#e1306c" }
                     ].map(t => (
                       <button key={t.key} onClick={() => setForm(p => ({ ...p, tipo: t.key }))}
@@ -610,7 +610,7 @@ export function ConexoesSection() {
                         }}>
                         <p style={{ fontSize: 20, margin: "0 0 4px" }}>{t.icon}</p>
                         <p style={{ color: form.tipo === t.key ? t.cor : "#1f2937", fontSize: 13, fontWeight: 700, margin: "0 0 2px" }}>{t.label}</p>
-                        <p style={{ color: "#9ca3af", fontSize: 11, margin: 0 }}>{t.desc}</p>
+                        <p style={{ color: "#5b6b80", fontSize: 11, margin: 0 }}>{t.desc}</p>
                       </button>
                     ))}
                   </div>
@@ -642,7 +642,7 @@ export function ConexoesSection() {
                       );
                     })}
                   </div>
-                  <p style={{ color: "#9ca3af", fontSize: 11, margin: "6px 0 0" }}>
+                  <p style={{ color: "#5b6b80", fontSize: 11, margin: "6px 0 0" }}>
                     Marque onde as conversas deste canal devem aparecer. Sem nenhum marcado, o canal não aparece em nenhum módulo.
                   </p>
                 </div>
@@ -668,7 +668,7 @@ export function ConexoesSection() {
                       Você logará no Facebook (popup oficial), autorizará as permissões necessárias e o sistema criará os canais sozinho.
                     </p>
                     <button onClick={conectarMeta} disabled={conectandoMeta}
-                      style={{ background: conectandoMeta ? "#1d4ed8" : "#1877f2", color: "white", border: "none", borderRadius: 10, padding: "12px 16px", fontSize: 14, fontWeight: 700, cursor: conectandoMeta ? "not-allowed" : "pointer", boxShadow: "0 4px 12px rgba(24,119,242,0.3)" }}>
+                      style={{ background: conectandoMeta ? "#004a8c" : "#1877f2", color: "white", border: "none", borderRadius: 10, padding: "12px 16px", fontSize: 14, fontWeight: 700, cursor: conectandoMeta ? "not-allowed" : "pointer", boxShadow: "0 4px 12px rgba(24,119,242,0.3)" }}>
                       {conectandoMeta ? "⏳ Conectando..." : "📲 Conectar com Facebook"}
                     </button>
                     {resultadoMeta && (
@@ -699,11 +699,11 @@ export function ConexoesSection() {
                     <div><label style={{ color: "#6b7280", fontSize: 11, display: "block", marginBottom: 4, fontWeight: 600 }}>Phone Number ID *</label><input placeholder="123456789012345" value={form.phoneNumberId} onChange={e => setForm(p => ({ ...p, phoneNumberId: e.target.value }))} style={IS} /></div>
                     <div><label style={{ color: "#6b7280", fontSize: 11, display: "block", marginBottom: 4, fontWeight: 600 }}>WABA ID</label><input placeholder="123456789012345" value={form.wabaId} onChange={e => setForm(p => ({ ...p, wabaId: e.target.value }))} style={IS} /></div>
                     <div><label style={{ color: "#6b7280", fontSize: 11, display: "block", marginBottom: 4, fontWeight: 600 }}>Token Permanente {editandoId ? "" : "*"}</label><input type="password" placeholder={editandoId ? "Deixe em branco pra manter o token atual" : "EAAxxxxx..."} value={form.token} onChange={e => { setForm(p => ({ ...p, token: e.target.value })); setTokenTocado(true); }} style={IS} /></div>
-                    <button onClick={testarWABA} disabled={testandoWABA} style={{ background: testandoWABA ? "#1e40af" : "#2563eb15", color: "#2563eb", border: "1px solid #2563eb30", borderRadius: 10, padding: 10, fontSize: 13, cursor: "pointer", fontWeight: 700 }}>{testandoWABA ? "⏳ Testando..." : "🔍 Testar Conexão"}</button>
+                    <button onClick={testarWABA} disabled={testandoWABA} style={{ background: testandoWABA ? "#003366" : "#2563eb15", color: "#005ca9", border: "1px solid #2563eb30", borderRadius: 10, padding: 10, fontSize: 13, cursor: "pointer", fontWeight: 700 }}>{testandoWABA ? "⏳ Testando..." : "🔍 Testar Conexão"}</button>
                     {wabaTeste && <div style={{ background: wabaTeste.success ? "#f0fdf4" : "#fef2f2", border: `1px solid ${wabaTeste.success ? "#bbf7d0" : "#fecaca"}`, borderRadius: 10, padding: 12 }}><p style={{ color: wabaTeste.success ? "#15803d" : "#dc2626", fontSize: 13, margin: 0, fontWeight: 700 }}>{wabaTeste.success ? `✅ ${wabaTeste.nome}` : `❌ ${wabaTeste.error}`}</p></div>}
                     <div style={{ background: "#ffffff", borderRadius: 10, padding: 12, border: "1px solid #e5e7eb" }}>
                       <p style={{ color: "#6b7280", fontSize: 11, margin: "0 0 4px", textTransform: "uppercase", fontWeight: 600 }}>URL do Webhook</p>
-                      <p style={{ color: "#16a34a", fontSize: 12, fontWeight: 700, margin: 0, wordBreak: "break-all" }}>{typeof window !== "undefined" ? `${window.location.origin}/api/webhook/meta` : "/api/webhook/meta"}</p>
+                      <p style={{ color: "#15803d", fontSize: 12, fontWeight: 700, margin: 0, wordBreak: "break-all" }}>{typeof window !== "undefined" ? `${window.location.origin}/api/webhook/meta` : "/api/webhook/meta"}</p>
                     </div>
                     <div><label style={{ color: "#6b7280", fontSize: 11, display: "block", marginBottom: 4, fontWeight: 600 }}>Token de Verificação</label><input placeholder="meu_token_secreto" value={form.webhookToken} onChange={e => setForm(p => ({ ...p, webhookToken: e.target.value }))} style={IS} /></div>
                     {!editandoId && (
@@ -738,28 +738,28 @@ export function ConexoesSection() {
                     }}>
                       <p style={{ fontSize: 22, margin: "0 0 4px" }}>{m.icon}</p>
                       <p style={{ color: form.modo === m.key ? m.cor : "#1f2937", fontSize: 12, fontWeight: 700, margin: "0 0 2px" }}>{m.label}</p>
-                      <p style={{ color: "#9ca3af", fontSize: 10, margin: 0 }}>{m.desc}</p>
+                      <p style={{ color: "#5b6b80", fontSize: 10, margin: 0 }}>{m.desc}</p>
                     </button>
                   ))}
                 </div>
                 {form.modo === "ia" && (
                   <div style={{ background: "#f9fafb", borderRadius: 12, padding: 18, display: "flex", flexDirection: "column", gap: 12, border: "1px solid #e5e7eb" }}>
-                    <p style={{ color: "#10b981", fontSize: 11, fontWeight: 700, textTransform: "uppercase", margin: 0 }}>🤖 Configurar IA</p>
+                    <p style={{ color: "#15803d", fontSize: 11, fontWeight: 700, textTransform: "uppercase", margin: 0 }}>🤖 Configurar IA</p>
                     <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
-                      {[{ key: "gpt", label: "💬 ChatGPT", sub: "OpenAI", cor: "#10b981" }, { key: "claude", label: "🧠 Claude AI", sub: "Anthropic", cor: "#8b5cf6" }, { key: "gemini", label: "✨ Gemini", sub: "Google", cor: "#f59e0b" }, { key: "deepseek", label: "🔍 DeepSeek", sub: "DeepSeek AI", cor: "#2563eb" }].map(ia => (
+                      {[{ key: "gpt", label: "💬 ChatGPT", sub: "OpenAI", cor: "#10b981" }, { key: "claude", label: "🧠 Claude AI", sub: "Anthropic", cor: "#8b5cf6" }, { key: "gemini", label: "✨ Gemini", sub: "Google", cor: "#f59e0b" }, { key: "deepseek", label: "🔍 DeepSeek", sub: "DeepSeek AI", cor: "#005ca9" }].map(ia => (
                         <button key={ia.key} onClick={() => { setForm(p => ({ ...p, ia: ia.key, apiKey: "" })); setApiKeyTocada(true); }} style={{
                           background: form.ia === ia.key ? `${ia.cor}10` : "#ffffff",
                           border: `2px solid ${form.ia === ia.key ? ia.cor : "#e5e7eb"}`,
                           borderRadius: 10, padding: "10px 12px", cursor: "pointer", textAlign: "left", transition: "all 0.15s",
                         }}>
                           <p style={{ color: form.ia === ia.key ? ia.cor : "#1f2937", fontSize: 13, fontWeight: 700, margin: "0 0 2px" }}>{ia.label}</p>
-                          <p style={{ color: "#9ca3af", fontSize: 10, margin: 0 }}>{ia.sub}</p>
+                          <p style={{ color: "#5b6b80", fontSize: 10, margin: 0 }}>{ia.sub}</p>
                         </button>
                       ))}
                     </div>
                     <div>
                       <label style={{ color: "#6b7280", fontSize: 11, display: "block", marginBottom: 4, fontWeight: 600 }}>
-                        API Key {editandoId && !apiKeyTocada && <span style={{ color: "#10b981", fontSize: 10 }}>(já salva)</span>}
+                        API Key {editandoId && !apiKeyTocada && <span style={{ color: "#15803d", fontSize: 10 }}>(já salva)</span>}
                       </label>
                       <input type="password" placeholder={editandoId ? "Deixe vazio pra manter" : "Cole sua API Key"} value={form.apiKey} onChange={e => { setForm(p => ({ ...p, apiKey: e.target.value })); setApiKeyTocada(true); }} style={IS} />
                     </div>
@@ -772,7 +772,7 @@ export function ConexoesSection() {
                     {fluxos.length === 0 ? (
                       <div style={{ background: "#ffffff", borderRadius: 10, padding: 16, textAlign: "center", border: "1px solid #e5e7eb" }}>
                         <p style={{ color: "#6b7280", fontSize: 13, margin: "0 0 10px" }}>Nenhum fluxo criado ainda</p>
-                        <button onClick={() => { router.push("/chatbot/fluxos"); setShowModalNovoCanal(false); }} style={{ background: "linear-gradient(135deg, #8b5cf6 0%, #6366f1 100%)", color: "white", border: "none", borderRadius: 10, padding: "8px 16px", fontSize: 12, cursor: "pointer", fontWeight: 700, boxShadow: "0 4px 12px rgba(139,92,246,0.3)" }}>🔀 Criar Fluxo</button>
+                        <button onClick={() => { router.push("/chatbot/fluxos"); setShowModalNovoCanal(false); }} style={{ background: "#005ca9", color: "white", border: "none", borderRadius: 10, padding: "8px 16px", fontSize: 12, cursor: "pointer", fontWeight: 700, boxShadow: "0 4px 12px rgba(0, 51, 102,0.3)" }}>🔀 Criar Fluxo</button>
                       </div>
                     ) : fluxos.map(f => (
                       <button key={f.id} onClick={() => setForm(p => ({ ...p, fluxoId: f.id.toString() }))} style={{
@@ -800,7 +800,7 @@ export function ConexoesSection() {
                     <div>
                       <label style={{ color: "#6b7280", fontSize: 11, display: "block", marginBottom: 4, fontWeight: 600 }}>URL do Typebot *</label>
                       <input type="text" placeholder="https://typebot.io/meu-bot ou https://seu-typebot.com.br/atendimento" value={form.typebot_url || ""} onChange={e => setForm(p => ({ ...p, typebot_url: e.target.value }))} style={IS} />
-                      <p style={{ color: "#9ca3af", fontSize: 10, margin: "4px 0 0", lineHeight: 1.4 }}>Cole a URL completa de publicação. Aceita typebot.io e self-hosted.</p>
+                      <p style={{ color: "#5b6b80", fontSize: 10, margin: "4px 0 0", lineHeight: 1.4 }}>Cole a URL completa de publicação. Aceita typebot.io e self-hosted.</p>
                     </div>
                     <div>
                       <label style={{ color: "#6b7280", fontSize: 11, display: "block", marginBottom: 4, fontWeight: 600 }}>Mensagem de boas-vindas (opcional)</label>
@@ -809,7 +809,7 @@ export function ConexoesSection() {
                     <div>
                       <label style={{ color: "#6b7280", fontSize: 11, display: "block", marginBottom: 4, fontWeight: 600 }}>Mensagem quando resposta é inválida</label>
                       <input type="text" placeholder="Desculpe, não entendi sua resposta. Pode tentar de novo?" value={form.typebot_msg_invalida || ""} onChange={e => setForm(p => ({ ...p, typebot_msg_invalida: e.target.value }))} style={IS} />
-                      <p style={{ color: "#9ca3af", fontSize: 10, margin: "4px 0 0", lineHeight: 1.4 }}>Mostrada quando o cliente manda algo que o bloco do Typebot não aceita.</p>
+                      <p style={{ color: "#5b6b80", fontSize: 10, margin: "4px 0 0", lineHeight: 1.4 }}>Mostrada quando o cliente manda algo que o bloco do Typebot não aceita.</p>
                     </div>
                   </div>
                 )}
@@ -820,7 +820,7 @@ export function ConexoesSection() {
                 {/* Admin: escolhe a equipe (afunila filas). Restrito: equipe fixa. */}
                 {equipes.length > 0 && !travadoEquipe && (
                   <div style={{ marginBottom: 12 }}>
-                    <label style={{ color: "#6b7280", fontSize: 11, display: "block", marginBottom: 4, fontWeight: 600 }}>👥 Equipe <span style={{ color: "#9ca3af", fontWeight: 400 }}>(afunila as filas)</span></label>
+                    <label style={{ color: "#6b7280", fontSize: 11, display: "block", marginBottom: 4, fontWeight: 600 }}>👥 Equipe <span style={{ color: "#5b6b80", fontWeight: 400 }}>(afunila as filas)</span></label>
                     <select className="u-select" value={form.equipeId}
                       onChange={e => {
                         const novaEquipe = e.target.value;
@@ -833,7 +833,7 @@ export function ConexoesSection() {
                       <option value="">👥 Todas as equipes</option>
                       {equipes.map(eq => (<option key={eq.id} value={String(eq.id)}>👥 {eq.nome}</option>))}
                     </select>
-                    <p style={{ color: "#9ca3af", fontSize: 10, margin: "4px 0 0", lineHeight: 1.4 }}>Escolha a equipe e selecione abaixo qual fila (segmento) deste canal.</p>
+                    <p style={{ color: "#5b6b80", fontSize: 10, margin: "4px 0 0", lineHeight: 1.4 }}>Escolha a equipe e selecione abaixo qual fila (segmento) deste canal.</p>
                   </div>
                 )}
                 {equipes.length > 0 && travadoEquipe && (
@@ -842,7 +842,7 @@ export function ConexoesSection() {
                     <div style={{ ...IS, background: "#faf5ff", border: "1px solid #e9d5ff", color: "#7c3aed", fontWeight: 700, display: "flex", alignItems: "center", gap: 6 }}>
                       👥 {nomeEquipeForcada}
                     </div>
-                    <p style={{ color: "#9ca3af", fontSize: 10, margin: "4px 0 0", lineHeight: 1.4 }}>O canal será da sua equipe. Selecione abaixo a fila (segmento).</p>
+                    <p style={{ color: "#5b6b80", fontSize: 10, margin: "4px 0 0", lineHeight: 1.4 }}>O canal será da sua equipe. Selecione abaixo a fila (segmento).</p>
                   </div>
                 )}
 
@@ -867,7 +867,7 @@ export function ConexoesSection() {
                     )}
                   </>
                 )}
-                <p style={{ color: "#9ca3af", fontSize: 11, margin: "6px 0 0" }}>Filas e equipes são gerenciadas em <b>Configurações → Filas</b> do CRM.</p>
+                <p style={{ color: "#5b6b80", fontSize: 11, margin: "6px 0 0" }}>Filas e equipes são gerenciadas em <b>Configurações → Filas</b> do CRM.</p>
               </div>
               <div>
                 <p style={{ color: "#6b7280", fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.5, margin: "0 0 12px" }}>{editandoId ? "4" : form.tipo === "waba" ? "6" : "5"}. Comportamento</p>
@@ -883,9 +883,9 @@ export function ConexoesSection() {
             <div style={{ padding: "16px 28px", borderTop: "1px solid #e5e7eb", display: "flex", gap: 12, justifyContent: "flex-end" }}>
               <button onClick={fecharModalNovoCanal} style={{ background: "#ffffff", color: "#6b7280", border: "1px solid #e5e7eb", borderRadius: 10, padding: "10px 20px", fontSize: 13, cursor: "pointer", fontWeight: 600 }}>Cancelar</button>
               {!editandoId && form.tipo === "meta_oauth" ? (
-                <button onClick={fecharModalNovoCanal} style={{ background: "linear-gradient(135deg, #16a34a 0%, #22c55e 100%)", color: "white", border: "none", borderRadius: 10, padding: "10px 28px", fontSize: 13, cursor: "pointer", fontWeight: 700, boxShadow: "0 4px 12px rgba(22,163,74,0.3)" }}>✅ Concluir</button>
+                <button onClick={fecharModalNovoCanal} style={{ background: "#005ca9", color: "white", border: "none", borderRadius: 10, padding: "10px 28px", fontSize: 13, cursor: "pointer", fontWeight: 700, boxShadow: "0 4px 12px rgba(0, 92, 169,0.3)" }}>✅ Concluir</button>
               ) : (
-                <button onClick={salvarCanal} disabled={salvandoCanal} style={{ background: salvandoCanal ? "#15803d" : "linear-gradient(135deg, #16a34a 0%, #22c55e 100%)", color: "white", border: "none", borderRadius: 10, padding: "10px 28px", fontSize: 13, cursor: "pointer", fontWeight: 700, boxShadow: "0 4px 12px rgba(22,163,74,0.3)" }}>{salvandoCanal ? "⏳ Salvando..." : editandoId ? "💾 Salvar" : "✅ Criar Canal"}</button>
+                <button onClick={salvarCanal} disabled={salvandoCanal} style={{ background: salvandoCanal ? "#004a8c" : "#005ca9", color: "white", border: "none", borderRadius: 10, padding: "10px 28px", fontSize: 13, cursor: "pointer", fontWeight: 700, boxShadow: "0 4px 12px rgba(0, 92, 169,0.3)" }}>{salvandoCanal ? "⏳ Salvando..." : editandoId ? "💾 Salvar" : "✅ Criar Canal"}</button>
               )}
             </div>
           </div>
@@ -908,9 +908,9 @@ export function ConexoesSection() {
         </div>
         <button onClick={abrirNovoCanal}
           style={{
-            background: "linear-gradient(135deg, #16a34a 0%, #22c55e 100%)",
+            background: "#005ca9",
             color: "white", border: "none", borderRadius: 12, padding: "12px 22px", fontSize: 13,
-            cursor: "pointer", fontWeight: 700, boxShadow: "0 4px 12px rgba(22,163,74,0.3)",
+            cursor: "pointer", fontWeight: 700, boxShadow: "0 4px 12px rgba(0, 92, 169,0.3)",
           }}>
           + Novo Canal
         </button>
@@ -924,13 +924,13 @@ export function ConexoesSection() {
           </div>
           <h3 style={{ color: "#1f2937", fontSize: 16, fontWeight: 700, margin: "0 0 8px" }}>Nenhum canal conectado</h3>
           <p style={{ color: "#6b7280", fontSize: 13, margin: "0 0 20px" }}>Crie seu primeiro canal pra começar</p>
-          <button onClick={abrirNovoCanal} style={{ background: "linear-gradient(135deg, #16a34a 0%, #22c55e 100%)", color: "white", border: "none", borderRadius: 12, padding: "12px 24px", fontSize: 13, cursor: "pointer", fontWeight: 700, boxShadow: "0 4px 12px rgba(22,163,74,0.3)" }}>+ Novo Canal</button>
+          <button onClick={abrirNovoCanal} style={{ background: "#005ca9", color: "white", border: "none", borderRadius: 12, padding: "12px 24px", fontSize: 13, cursor: "pointer", fontWeight: 700, boxShadow: "0 4px 12px rgba(0, 92, 169,0.3)" }}>+ Novo Canal</button>
         </div>
       ) : (
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(340px, 1fr))", gap: 16 }}>
           {conexoesVisiveis.map(c => (
             <div key={c.id} style={{ ...cardStyle, padding: 24, borderTop: `3px solid ${c.status === "conectado" ? "#16a34a" : "#ef4444"}` }}
-              onMouseEnter={(e) => { e.currentTarget.style.boxShadow = `0 8px 20px ${c.status === "conectado" ? "rgba(22,163,74,0.12)" : "rgba(239,68,68,0.08)"}`; e.currentTarget.style.transform = "translateY(-2px)"; }}
+              onMouseEnter={(e) => { e.currentTarget.style.boxShadow = `0 8px 20px ${c.status === "conectado" ? "rgba(0, 92, 169,0.12)" : "rgba(239,68,68,0.08)"}`; e.currentTarget.style.transform = "translateY(-2px)"; }}
               onMouseLeave={(e) => { e.currentTarget.style.boxShadow = "0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04)"; e.currentTarget.style.transform = "translateY(0)"; }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 16 }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
@@ -939,21 +939,21 @@ export function ConexoesSection() {
                   </div>
                   <div>
                     <p style={{ color: "#1f2937", fontSize: 14, fontWeight: 700, margin: 0 }}>{c.nome}</p>
-                    <p style={{ color: "#9ca3af", fontSize: 11, margin: 0 }}>
+                    <p style={{ color: "#5b6b80", fontSize: 11, margin: 0 }}>
                       {c.tipo === "webjs" ? "WhatsApp Web" : c.tipo === "waba" ? "API Meta (WABA)" : c.tipo === "meta" ? "Facebook · Instagram" : c.tipo} · ID {c.id}
                     </p>
                   </div>
                 </div>
                 <span style={{
                   background: c.status === "conectado" ? "#f0fdf4" : "#fef2f2",
-                  color: c.status === "conectado" ? "#16a34a" : "#dc2626",
+                  color: c.status === "conectado" ? "#15803d" : "#dc2626",
                   border: `1px solid ${c.status === "conectado" ? "#bbf7d0" : "#fecaca"}`,
                   fontSize: 11, padding: "4px 10px", borderRadius: 20, fontWeight: 700
                 }}>{c.status === "conectado" ? "🟢 Conectado" : "🔴 Desconectado"}</span>
               </div>
               <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 16 }}>
                 <div style={{ display: "flex", justifyContent: "space-between" }}><span style={{ color: "#6b7280", fontSize: 12 }}>Automação:</span><span style={{ color: modoColor[c.modo] || "#6b7280", fontSize: 12, fontWeight: 700 }}>{c.modo === "ia" ? `🤖 IA (${iaLabel[c.ia] || c.ia})` : c.modo === "fluxo" ? `🔀 ${c.fluxo_nome}` : c.modo === "typebot" ? `🎯 Typebot` : "🚫 Sem automação"}</span></div>
-                <div style={{ display: "flex", justifyContent: "space-between" }}><span style={{ color: "#6b7280", fontSize: 12 }}>Fila:</span><span style={{ color: "#2563eb", fontSize: 12, fontWeight: 600 }}>{c.fila || "—"}</span></div>
+                <div style={{ display: "flex", justifyContent: "space-between" }}><span style={{ color: "#6b7280", fontSize: 12 }}>Fila:</span><span style={{ color: "#005ca9", fontSize: 12, fontWeight: 600 }}>{c.fila || "—"}</span></div>
                 {(() => {
                   const eqId = filasBanco.find(f => f.nome === c.fila)?.equipe_id;
                   const eqNome = eqId ? equipes.find(e => e.id === eqId)?.nome : null;
@@ -965,14 +965,14 @@ export function ConexoesSection() {
               <div style={{ display: "flex", gap: 8 }}>
                 {c.tipo === "webjs" && (c.status === "desconectado"
                   ? <>
-                      <button onClick={() => reconectarCanal(c)} title="Tenta reconectar SEM apagar o login" style={{ flex: 1, background: "linear-gradient(135deg, #16a34a 0%, #22c55e 100%)", color: "white", border: "none", borderRadius: 10, padding: 9, fontSize: 12, cursor: "pointer", fontWeight: 700, boxShadow: "0 2px 8px rgba(22,163,74,0.25)" }}>🔄 Reconectar</button>
+                      <button onClick={() => reconectarCanal(c)} title="Tenta reconectar SEM apagar o login" style={{ flex: 1, background: "#005ca9", color: "white", border: "none", borderRadius: 10, padding: 9, fontSize: 12, cursor: "pointer", fontWeight: 700, boxShadow: "0 2px 8px rgba(0, 92, 169,0.25)" }}>🔄 Reconectar</button>
                       <button onClick={() => abrirQR(c.id)} title="Apaga sessão salva e gera QR novo" style={{ background: "#ffffff", color: "#6b7280", border: "1px solid #e5e7eb", borderRadius: 10, padding: "9px 12px", fontSize: 12, cursor: "pointer", fontWeight: 600 }}>📷 QR</button>
                     </>
-                  : <><button onClick={() => reconectarCanal(c)} title="Reconectar caso esteja com erro" style={{ flex: 1, background: "#f0fdf4", color: "#16a34a", border: "1px solid #bbf7d0", borderRadius: 10, padding: 9, fontSize: 12, fontWeight: 700, cursor: "pointer" }}>✅ Conectado · 🔄</button><button onClick={() => desconectarCanal(c)} style={{ background: "#fef2f2", color: "#dc2626", border: "1px solid #fecaca", borderRadius: 10, padding: "9px 14px", fontSize: 12, cursor: "pointer", fontWeight: 600 }}>Desconectar</button></>
+                  : <><button onClick={() => reconectarCanal(c)} title="Reconectar caso esteja com erro" style={{ flex: 1, background: "#f0fdf4", color: "#15803d", border: "1px solid #bbf7d0", borderRadius: 10, padding: 9, fontSize: 12, fontWeight: 700, cursor: "pointer" }}>✅ Conectado · 🔄</button><button onClick={() => desconectarCanal(c)} style={{ background: "#fef2f2", color: "#dc2626", border: "1px solid #fecaca", borderRadius: 10, padding: "9px 14px", fontSize: 12, cursor: "pointer", fontWeight: 600 }}>Desconectar</button></>
                 )}
                 {c.tipo === "waba" && (c.status === "conectado"
-                  ? <button disabled style={{ flex: 1, background: "#f0fdf4", color: "#16a34a", border: "1px solid #bbf7d0", borderRadius: 10, padding: 9, fontSize: 12, fontWeight: 700 }}>🔗 API Conectada</button>
-                  : <button onClick={() => registrarNumeroWaba(c)} style={{ flex: 1, background: "linear-gradient(135deg, #16a34a 0%, #22c55e 100%)", color: "white", border: "none", borderRadius: 10, padding: 9, fontSize: 12, cursor: "pointer", fontWeight: 700, boxShadow: "0 2px 8px rgba(22,163,74,0.25)" }}>🟢 Ativar Número na Meta</button>
+                  ? <button disabled style={{ flex: 1, background: "#f0fdf4", color: "#15803d", border: "1px solid #bbf7d0", borderRadius: 10, padding: 9, fontSize: 12, fontWeight: 700 }}>🔗 API Conectada</button>
+                  : <button onClick={() => registrarNumeroWaba(c)} style={{ flex: 1, background: "#005ca9", color: "white", border: "none", borderRadius: 10, padding: 9, fontSize: 12, cursor: "pointer", fontWeight: 700, boxShadow: "0 2px 8px rgba(0, 92, 169,0.25)" }}>🟢 Ativar Número na Meta</button>
                 )}
                 {c.tipo === "meta" && (
                   <div style={{ flex: 1, display: "flex", gap: 6 }}>
@@ -986,7 +986,7 @@ export function ConexoesSection() {
                         📷 Instagram
                       </button>
                     ) : (
-                      <div style={{ flex: 1, background: "#f9fafb", color: "#9ca3af", border: "1px solid #e5e7eb", borderRadius: 10, padding: "9px 4px", fontSize: 11, fontStyle: "italic", textAlign: "center" }}>📷 sem IG</div>
+                      <div style={{ flex: 1, background: "#f9fafb", color: "#5b6b80", border: "1px solid #e5e7eb", borderRadius: 10, padding: "9px 4px", fontSize: 11, fontStyle: "italic", textAlign: "center" }}>📷 sem IG</div>
                     )}
                   </div>
                 )}
@@ -998,11 +998,11 @@ export function ConexoesSection() {
                   {showMenuEngrenagem === c.id && (
                     <div style={{ position: "absolute", bottom: 44, right: 0, ...cardStyle, overflow: "hidden", zIndex: 100, minWidth: 240, padding: 4 }}>
                       <button onClick={() => abrirEditar(c)} style={{ display: "block", width: "100%", background: "none", border: "none", padding: "10px 16px", color: "#1f2937", fontSize: 13, cursor: "pointer", textAlign: "left", borderRadius: 8 }} onMouseEnter={e => e.currentTarget.style.background = "#f3f4f6"} onMouseLeave={e => e.currentTarget.style.background = "none"}>✏️ Editar Canal</button>
-                      {c.tipo === "webjs" && <button onClick={() => reconectarCanal(c)} style={{ display: "block", width: "100%", background: "none", border: "none", padding: "10px 16px", color: "#16a34a", fontSize: 13, cursor: "pointer", textAlign: "left", fontWeight: 700, borderRadius: 8 }} onMouseEnter={e => e.currentTarget.style.background = "#f0fdf4"} onMouseLeave={e => e.currentTarget.style.background = "none"}>🔄 Reconectar (preserva login)</button>}
+                      {c.tipo === "webjs" && <button onClick={() => reconectarCanal(c)} style={{ display: "block", width: "100%", background: "none", border: "none", padding: "10px 16px", color: "#15803d", fontSize: 13, cursor: "pointer", textAlign: "left", fontWeight: 700, borderRadius: 8 }} onMouseEnter={e => e.currentTarget.style.background = "#f0fdf4"} onMouseLeave={e => e.currentTarget.style.background = "none"}>🔄 Reconectar (preserva login)</button>}
                       {c.tipo === "webjs" && <button onClick={() => { setShowMenuEngrenagem(null); abrirQR(c.id); }} style={{ display: "block", width: "100%", background: "none", border: "none", padding: "10px 16px", color: "#1f2937", fontSize: 13, cursor: "pointer", textAlign: "left", borderRadius: 8 }} onMouseEnter={e => e.currentTarget.style.background = "#f3f4f6"} onMouseLeave={e => e.currentTarget.style.background = "none"}>📷 Resetar e Escanear QR</button>}
-                      {c.tipo === "waba" && <button onClick={() => registrarNumeroWaba(c)} style={{ display: "block", width: "100%", background: "none", border: "none", padding: "10px 16px", color: "#16a34a", fontSize: 13, cursor: "pointer", textAlign: "left", fontWeight: 700, borderRadius: 8 }} onMouseEnter={e => e.currentTarget.style.background = "#f0fdf4"} onMouseLeave={e => e.currentTarget.style.background = "none"}>🟢 Ativar Número na Meta</button>}
-                      <button onClick={() => encerrarAtendimentosEmMassa("aguardando", c)} style={{ display: "block", width: "100%", background: "none", border: "none", padding: "10px 16px", color: "#f59e0b", fontSize: 13, cursor: "pointer", textAlign: "left", borderRadius: 8 }} onMouseEnter={e => e.currentTarget.style.background = "#fffbeb"} onMouseLeave={e => e.currentTarget.style.background = "none"}>⏳ Encerrar Aguardando</button>
-                      <button onClick={() => encerrarAtendimentosEmMassa("abertos", c)} style={{ display: "block", width: "100%", background: "none", border: "none", padding: "10px 16px", color: "#2563eb", fontSize: 13, cursor: "pointer", textAlign: "left", borderRadius: 8 }} onMouseEnter={e => e.currentTarget.style.background = "#eff6ff"} onMouseLeave={e => e.currentTarget.style.background = "none"}>💬 Encerrar Abertos</button>
+                      {c.tipo === "waba" && <button onClick={() => registrarNumeroWaba(c)} style={{ display: "block", width: "100%", background: "none", border: "none", padding: "10px 16px", color: "#15803d", fontSize: 13, cursor: "pointer", textAlign: "left", fontWeight: 700, borderRadius: 8 }} onMouseEnter={e => e.currentTarget.style.background = "#f0fdf4"} onMouseLeave={e => e.currentTarget.style.background = "none"}>🟢 Ativar Número na Meta</button>}
+                      <button onClick={() => encerrarAtendimentosEmMassa("aguardando", c)} style={{ display: "block", width: "100%", background: "none", border: "none", padding: "10px 16px", color: "#b45309", fontSize: 13, cursor: "pointer", textAlign: "left", borderRadius: 8 }} onMouseEnter={e => e.currentTarget.style.background = "#fffbeb"} onMouseLeave={e => e.currentTarget.style.background = "none"}>⏳ Encerrar Aguardando</button>
+                      <button onClick={() => encerrarAtendimentosEmMassa("abertos", c)} style={{ display: "block", width: "100%", background: "none", border: "none", padding: "10px 16px", color: "#005ca9", fontSize: 13, cursor: "pointer", textAlign: "left", borderRadius: 8 }} onMouseEnter={e => e.currentTarget.style.background = "#eaf2fa"} onMouseLeave={e => e.currentTarget.style.background = "none"}>💬 Encerrar Abertos</button>
                       <div style={{ height: 1, background: "#e5e7eb", margin: "4px 0" }} />
                       <button onClick={() => excluirCanal(c.id)} style={{ display: "block", width: "100%", background: "none", border: "none", padding: "10px 16px", color: "#dc2626", fontSize: 13, cursor: "pointer", textAlign: "left", borderRadius: 8 }} onMouseEnter={e => e.currentTarget.style.background = "#fef2f2"} onMouseLeave={e => e.currentTarget.style.background = "none"}>🗑️ Excluir Canal</button>
                     </div>
@@ -1024,7 +1024,7 @@ export function ConexoesSection() {
             </div>
             <div style={{ overflowY: "auto", padding: "16px 28px", flex: 1 }}>
               {pagesDisponiveis.length === 0 ? (
-                <p style={{ color: "#9ca3af", fontSize: 13, textAlign: "center", padding: 20 }}>Nenhuma page encontrada</p>
+                <p style={{ color: "#5b6b80", fontSize: 13, textAlign: "center", padding: 20 }}>Nenhuma page encontrada</p>
               ) : pagesDisponiveis.map((p: any) => {
                 const selecionada = pagesSelecionadas.has(p.id);
                 return (
@@ -1036,7 +1036,7 @@ export function ConexoesSection() {
                       borderRadius: 12, padding: "12px 14px", marginBottom: 10,
                       cursor: "pointer", textAlign: "left",
                     }}>
-                    <div style={{ width: 22, height: 22, borderRadius: 6, background: selecionada ? "#16a34a" : "transparent", border: `2px solid ${selecionada ? "#16a34a" : "#d1d5db"}`, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+                    <div style={{ width: 22, height: 22, borderRadius: 6, background: selecionada ? "#005ca9" : "transparent", border: `2px solid ${selecionada ? "#005ca9" : "#d1d5db"}`, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
                       {selecionada && <span style={{ color: "white", fontSize: 14, fontWeight: 700 }}>✓</span>}
                     </div>
                     <div style={{ flex: 1, minWidth: 0 }}>
@@ -1044,7 +1044,7 @@ export function ConexoesSection() {
                       <p style={{ color: "#6b7280", fontSize: 11, margin: "2px 0 0" }}>
                         💬 Messenger
                         {p.instagram_username && <span> · 📷 @{p.instagram_username}</span>}
-                        {!p.instagram_username && <span style={{ color: "#9ca3af" }}> · sem Instagram</span>}
+                        {!p.instagram_username && <span style={{ color: "#5b6b80" }}> · sem Instagram</span>}
                       </p>
                     </div>
                   </button>
@@ -1055,7 +1055,7 @@ export function ConexoesSection() {
               <p style={{ color: "#6b7280", fontSize: 12, margin: 0 }}>{pagesSelecionadas.size} de {pagesDisponiveis.length} selecionada(s)</p>
               <div style={{ display: "flex", gap: 10 }}>
                 <button onClick={() => { setShowSelecaoPages(false); setPagesSelecionadas(new Set()); }} disabled={conectandoMeta} style={{ background: "#ffffff", color: "#6b7280", border: "1px solid #e5e7eb", borderRadius: 10, padding: "10px 16px", fontSize: 13, cursor: conectandoMeta ? "not-allowed" : "pointer", fontWeight: 600 }}>Cancelar</button>
-                <button onClick={confirmarSelecaoPages} disabled={conectandoMeta || pagesSelecionadas.size === 0} style={{ background: conectandoMeta ? "#1d4ed8" : "#1877f2", color: "white", border: "none", borderRadius: 10, padding: "10px 16px", fontSize: 13, fontWeight: 700, cursor: (conectandoMeta || pagesSelecionadas.size === 0) ? "not-allowed" : "pointer", boxShadow: "0 4px 12px rgba(24,119,242,0.3)" }}>{conectandoMeta ? "⏳ Conectando..." : `📲 Conectar (${pagesSelecionadas.size})`}</button>
+                <button onClick={confirmarSelecaoPages} disabled={conectandoMeta || pagesSelecionadas.size === 0} style={{ background: conectandoMeta ? "#004a8c" : "#1877f2", color: "white", border: "none", borderRadius: 10, padding: "10px 16px", fontSize: 13, fontWeight: 700, cursor: (conectandoMeta || pagesSelecionadas.size === 0) ? "not-allowed" : "pointer", boxShadow: "0 4px 12px rgba(24,119,242,0.3)" }}>{conectandoMeta ? "⏳ Conectando..." : `📲 Conectar (${pagesSelecionadas.size})`}</button>
               </div>
             </div>
           </div>

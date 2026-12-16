@@ -65,7 +65,7 @@ export default function NovaSenha() {
     <div style={{
       minHeight: "100vh",
       width: "100%",
-      background: "linear-gradient(135deg, #f0f7ff 0%, #ffffff 50%, #eff6ff 100%)",
+      background: "linear-gradient(135deg, #f4f8fc 0%, #ffffff 50%, #eaf2fa 100%)",
       position: "relative",
       overflow: "hidden",
       display: "flex",
@@ -98,8 +98,8 @@ export default function NovaSenha() {
           to { transform: rotate(360deg); }
         }
         @keyframes glow {
-          0%, 100% { box-shadow: 0 12px 30px rgba(37, 99, 235, 0.4), 0 0 60px rgba(37, 99, 235, 0.25), inset 0 1px 0 rgba(255,255,255,0.25); }
-          50% { box-shadow: 0 12px 30px rgba(37, 99, 235, 0.5), 0 0 80px rgba(37, 99, 235, 0.35), inset 0 1px 0 rgba(255,255,255,0.25); }
+          0%, 100% { box-shadow: 0 12px 30px rgba(0, 92, 169, 0.4), 0 0 60px rgba(0, 92, 169, 0.25), inset 0 1px 0 rgba(255,255,255,0.25); }
+          50% { box-shadow: 0 12px 30px rgba(0, 92, 169, 0.5), 0 0 80px rgba(0, 92, 169, 0.35), inset 0 1px 0 rgba(255,255,255,0.25); }
         }
         @keyframes successPop {
           0% { transform: scale(0); opacity: 0; }
@@ -132,14 +132,14 @@ export default function NovaSenha() {
         .blue-input::placeholder { color: #94a3b8; font-weight: 400; }
         .blue-input:hover { border-color: #cbd5e1; }
         .blue-input:focus {
-          border-color: #2563eb !important;
-          box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12), 0 4px 12px rgba(37, 99, 235, 0.08) !important;
+          border-color: #005ca9 !important;
+          box-shadow: 0 0 0 4px rgba(0, 92, 169, 0.12), 0 4px 12px rgba(0, 92, 169, 0.08) !important;
         }
 
         .blue-btn {
           position: relative;
           width: 100%;
-          background: linear-gradient(135deg, #1e40af 0%, #2563eb 50%, #3b82f6 100%);
+          background: linear-gradient(135deg, #003366 0%, #005ca9 50%, #3a7fc2 100%);
           background-size: 200% 100%;
           color: #ffffff;
           border: none;
@@ -151,9 +151,9 @@ export default function NovaSenha() {
           cursor: pointer;
           transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
           box-shadow:
-            0 1px 2px rgba(37, 99, 235, 0.1),
-            0 8px 20px rgba(37, 99, 235, 0.3),
-            0 0 0 1px rgba(37, 99, 235, 0.2),
+            0 1px 2px rgba(0, 92, 169, 0.1),
+            0 8px 20px rgba(0, 92, 169, 0.3),
+            0 0 0 1px rgba(0, 92, 169, 0.2),
             inset 0 1px 0 rgba(255, 255, 255, 0.25);
           display: flex;
           align-items: center;
@@ -174,9 +174,9 @@ export default function NovaSenha() {
           transform: translateY(-2px);
           background-position: 100% 0;
           box-shadow:
-            0 4px 8px rgba(37, 99, 235, 0.15),
-            0 16px 36px rgba(37, 99, 235, 0.4),
-            0 0 0 1px rgba(37, 99, 235, 0.3),
+            0 4px 8px rgba(0, 92, 169, 0.15),
+            0 16px 36px rgba(0, 92, 169, 0.4),
+            0 0 0 1px rgba(0, 92, 169, 0.3),
             inset 0 1px 0 rgba(255, 255, 255, 0.3);
         }
         .blue-btn:hover:not(:disabled)::after { left: 100%; }
@@ -192,7 +192,7 @@ export default function NovaSenha() {
           transition: color 0.15s;
           display: flex; align-items: center; justify-content: center;
         }
-        .pass-toggle:hover { color: #2563eb; }
+        .pass-toggle:hover { color: #005ca9; }
 
         @media (max-width: 640px) {
           .editorial-headline { font-size: 38px !important; }
@@ -203,7 +203,7 @@ export default function NovaSenha() {
       <div style={{
         position: "absolute", top: "-15%", right: "-10%",
         width: 750, height: 750,
-        background: "radial-gradient(circle at center, rgba(59, 130, 246, 0.55) 0%, transparent 60%)",
+        background: "radial-gradient(circle at center, rgba(58, 127, 194, 0.55) 0%, transparent 60%)",
         borderRadius: "50%", filter: "blur(70px)",
         animation: "blob1 20s ease-in-out infinite",
         pointerEvents: "none",
@@ -211,7 +211,7 @@ export default function NovaSenha() {
       <div style={{
         position: "absolute", bottom: "-20%", left: "-10%",
         width: 750, height: 750,
-        background: "radial-gradient(circle at center, rgba(37, 99, 235, 0.5) 0%, transparent 60%)",
+        background: "radial-gradient(circle at center, rgba(0, 92, 169, 0.5) 0%, transparent 60%)",
         borderRadius: "50%", filter: "blur(80px)",
         animation: "blob2 24s ease-in-out infinite",
         pointerEvents: "none",
@@ -229,8 +229,8 @@ export default function NovaSenha() {
       <div style={{
         position: "absolute", inset: 0,
         backgroundImage: `
-          linear-gradient(rgba(37, 99, 235, 0.04) 1px, transparent 1px),
-          linear-gradient(90deg, rgba(37, 99, 235, 0.04) 1px, transparent 1px)
+          linear-gradient(rgba(0, 92, 169, 0.04) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(0, 92, 169, 0.04) 1px, transparent 1px)
         `,
         backgroundSize: "60px 60px",
         pointerEvents: "none",
@@ -245,10 +245,10 @@ export default function NovaSenha() {
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
           <div style={{
             width: 42, height: 42, borderRadius: 12,
-            background: "linear-gradient(135deg, #1e40af 0%, #2563eb 50%, #3b82f6 100%)",
+            background: "linear-gradient(135deg, #003366 0%, #005ca9 50%, #3a7fc2 100%)",
             display: "flex", alignItems: "center", justifyContent: "center",
             color: "#ffffff", fontWeight: 800, fontSize: 19, letterSpacing: -0.5,
-            boxShadow: "0 6px 16px rgba(37, 99, 235, 0.4), 0 0 0 1px rgba(37, 99, 235, 0.2), inset 0 1px 0 rgba(255,255,255,0.25)",
+            boxShadow: "0 6px 16px rgba(0, 92, 169, 0.4), 0 0 0 1px rgba(0, 92, 169, 0.2), inset 0 1px 0 rgba(255,255,255,0.25)",
             animation: "glow 3s ease-in-out infinite",
           }}>U</div>
           <span style={{
@@ -261,9 +261,9 @@ export default function NovaSenha() {
           display: "flex", alignItems: "center", gap: 8,
           background: "rgba(255, 255, 255, 0.85)",
           backdropFilter: "blur(10px)",
-          border: "1px solid rgba(37, 99, 235, 0.15)",
+          border: "1px solid rgba(0, 92, 169, 0.15)",
           borderRadius: 100, padding: "7px 14px 7px 12px",
-          boxShadow: "0 4px 12px rgba(37, 99, 235, 0.08)",
+          boxShadow: "0 4px 12px rgba(0, 92, 169, 0.08)",
         }}>
           <span style={{
             width: 7, height: 7, borderRadius: "50%",
@@ -271,13 +271,13 @@ export default function NovaSenha() {
             boxShadow: "0 0 8px rgba(16, 185, 129, 0.7)",
             animation: "pulseDot 2s ease-in-out infinite",
           }} />
-          <span style={{ fontSize: 12, fontWeight: 600, color: "#1e40af", letterSpacing: 0.3 }}>
+          <span style={{ fontSize: 12, fontWeight: 600, color: "#003366", letterSpacing: 0.3 }}>
             Sistema online
           </span>
           {hora && (
             <>
               <span style={{ color: "#cbd5e1", fontSize: 10 }}>•</span>
-              <span style={{ fontSize: 12, fontWeight: 500, color: "#64748b", fontFamily: "'SF Mono', monospace" }}>
+              <span style={{ fontSize: 12, fontWeight: 500, color: "#5b6b80", fontFamily: "'SF Mono', monospace" }}>
                 {hora}
               </span>
             </>
@@ -300,9 +300,9 @@ export default function NovaSenha() {
           borderRadius: 24,
           padding: "44px 40px 38px",
           boxShadow: `
-            0 30px 80px -10px rgba(37, 99, 235, 0.2),
-            0 0 60px rgba(37, 99, 235, 0.08),
-            0 0 0 1px rgba(37, 99, 235, 0.06),
+            0 30px 80px -10px rgba(0, 92, 169, 0.2),
+            0 0 60px rgba(0, 92, 169, 0.08),
+            0 0 0 1px rgba(0, 92, 169, 0.06),
             inset 0 1px 0 rgba(255, 255, 255, 0.95)
           `,
           position: "relative",
@@ -311,7 +311,7 @@ export default function NovaSenha() {
           <div style={{
             position: "absolute", top: 0, left: "15%", right: "15%",
             height: 1.5,
-            background: "linear-gradient(90deg, transparent, #3b82f6, transparent)",
+            background: "linear-gradient(90deg, transparent, #3a7fc2, transparent)",
           }} />
 
           {sucesso ? (
@@ -342,7 +342,7 @@ export default function NovaSenha() {
                 color: "#0f172a", margin: "0 0 10px",
                 letterSpacing: -0.8,
               }}>Senha atualizada!</h1>
-              <p style={{ fontSize: 14.5, color: "#64748b", margin: 0, lineHeight: 1.5 }}>
+              <p style={{ fontSize: 14.5, color: "#5b6b80", margin: 0, lineHeight: 1.5 }}>
                 Redirecionando para o login...
               </p>
             </div>
@@ -352,20 +352,20 @@ export default function NovaSenha() {
               <div style={{ marginBottom: 32 }}>
                 <p className="fade-up-d2" style={{
                   fontSize: 11, fontWeight: 700,
-                  color: "#2563eb", margin: "0 0 14px",
+                  color: "#005ca9", margin: "0 0 14px",
                   letterSpacing: 2.5, textTransform: "uppercase",
                 }}>● Redefinir senha</p>
                 <h1 className="fade-up-d2 editorial-headline" style={{
                   fontSize: 44, fontWeight: 800,
                   margin: "0 0 14px",
                   letterSpacing: -1.5, lineHeight: 1.05,
-                  background: "linear-gradient(135deg, #1e40af 0%, #2563eb 50%, #3b82f6 100%)",
+                  background: "linear-gradient(135deg, #003366 0%, #005ca9 50%, #3a7fc2 100%)",
                   WebkitBackgroundClip: "text",
                   WebkitTextFillColor: "transparent",
                   backgroundClip: "text",
                 }}>Nova senha.</h1>
                 <p className="fade-up-d3" style={{
-                  fontSize: 15, color: "#64748b",
+                  fontSize: 15, color: "#5b6b80",
                   margin: 0, lineHeight: 1.5, fontWeight: 400,
                 }}>
                   Escolha uma senha forte. Você usará ela pra entrar de agora em diante.
@@ -502,7 +502,7 @@ export default function NovaSenha() {
 
               <p className="fade-up-d4" style={{
                 textAlign: "center", fontSize: 12.5,
-                color: "#64748b", marginTop: 20, lineHeight: 1.5,
+                color: "#5b6b80", marginTop: 20, lineHeight: 1.5,
               }}>
                 Depois de salvar, você será redirecionado pro login.
               </p>
@@ -516,9 +516,9 @@ export default function NovaSenha() {
         position: "relative", zIndex: 2,
         padding: "24px 40px",
         display: "flex", justifyContent: "space-between", alignItems: "center",
-        fontSize: 11.5, color: "#64748b", letterSpacing: 0.3,
+        fontSize: 11.5, color: "#5b6b80", letterSpacing: 0.3,
       }}>
-        <span>© {new Date().getFullYear()} <span style={{ color: "#1e40af", fontWeight: 600 }}>Grupo Unita</span></span>
+        <span>© {new Date().getFullYear()} <span style={{ color: "#003366", fontWeight: 600 }}>Grupo Unita</span></span>
         <span style={{ fontFamily: "'SF Mono', monospace", fontWeight: 500 }}>
           Sistema Interno · v2.0
         </span>
@@ -552,7 +552,7 @@ function ValidationItem({ ok, text }: { ok: boolean; text: string }) {
       </span>
       <span style={{
         fontSize: 13,
-        color: ok ? "#065f46" : "#64748b",
+        color: ok ? "#065f46" : "#5b6b80",
         fontWeight: ok ? 600 : 500,
         transition: "color 0.2s",
       }}>{text}</span>

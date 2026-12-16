@@ -90,14 +90,14 @@ export function ClassificacaoComercial({ filas, usuarios, cardStyle, isMobile, c
   const titulo = (
     <div style={{ marginBottom: 12 }}>
       <p style={{ margin: 0, fontSize: 15, fontWeight: 700, color: "#0f172a" }}>Classificação comercial</p>
-      <p style={{ margin: "3px 0 0", fontSize: 13, color: "#64748b", lineHeight: 1.5 }}>
+      <p style={{ margin: "3px 0 0", fontSize: 13, color: "#5b6b80", lineHeight: 1.5 }}>
         Define quem entra no ranking e no Top 10 do Painel Executivo Comercial. <b style={{ color: "#334155" }}>Não altera</b> perfil de acesso, grupo de permissão, PDV ou equipe do usuário.
       </p>
     </div>
   );
   const sel: React.CSSProperties = { height: 34, border: "1px solid #e2e8f0", borderRadius: 8, padding: "0 10px", fontSize: 13, background: "#fff", color: "#0f172a", maxWidth: "100%" };
 
-  if (estado === "carregando") return <div style={{ ...cardStyle, padding: 20 }}>{titulo}<p style={{ margin: 0, fontSize: 13, color: "#64748b" }}>Carregando…</p></div>;
+  if (estado === "carregando") return <div style={{ ...cardStyle, padding: 20 }}>{titulo}<p style={{ margin: 0, fontSize: 13, color: "#5b6b80" }}>Carregando…</p></div>;
   if (estado === "sem_migration") {
     return (
       <div style={{ ...cardStyle, padding: 20 }}>
@@ -106,7 +106,7 @@ export function ClassificacaoComercial({ filas, usuarios, cardStyle, isMobile, c
           Disponível depois que a migration 20261210_painel_executivo_comercial.sql for aplicada. Até lá o painel usa a classificação provisória pelo nome da equipe, mostrada abaixo.
         </p>
         <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: 4, fontSize: 13, color: "#334155" }}>
-          {filas.map(f => <li key={f.id}>{f.nome} — <span style={{ color: "#64748b" }}>{ROTULO[categoriaDaEquipe({ nome: f.nome, categoria_comercial: null }).categoria]}</span></li>)}
+          {filas.map(f => <li key={f.id}>{f.nome} — <span style={{ color: "#5b6b80" }}>{ROTULO[categoriaDaEquipe({ nome: f.nome, categoria_comercial: null }).categoria]}</span></li>)}
         </ul>
       </div>
     );
@@ -114,7 +114,7 @@ export function ClassificacaoComercial({ filas, usuarios, cardStyle, isMobile, c
   return (
     <div style={{ ...cardStyle, padding: 20 }}>
       {titulo}
-      {!admin && <p style={{ margin: "0 0 12px", fontSize: 13, color: "#64748b" }}>Somente administradores alteram esta classificação. Você está vendo em modo leitura.</p>}
+      {!admin && <p style={{ margin: "0 0 12px", fontSize: 13, color: "#5b6b80" }}>Somente administradores alteram esta classificação. Você está vendo em modo leitura.</p>}
       {msg && <p role={msg.tipo === "erro" ? "alert" : "status"} style={{ margin: "0 0 12px", padding: "8px 12px", borderRadius: 8, fontSize: 13, background: msg.tipo === "ok" ? "#ecfdf5" : "#fef2f2", border: `1px solid ${msg.tipo === "ok" ? "#a7f3d0" : "#fecaca"}`, color: msg.tipo === "ok" ? "#047857" : "#b91c1c" }}>{msg.texto}</p>}
 
       <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr" : "minmax(0,1.2fr) minmax(0,1fr)", gap: 20 }}>
@@ -139,14 +139,14 @@ export function ClassificacaoComercial({ filas, usuarios, cardStyle, isMobile, c
         <section aria-labelledby="cc-parceiros">
           <p id="cc-parceiros" style={{ margin: "0 0 8px", fontSize: 13, fontWeight: 700, color: "#334155" }}>Parceiros comerciais</p>
           <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: 6 }}>
-            {ativos.length === 0 && <li style={{ fontSize: 13, color: "#64748b" }}>Nenhum parceiro cadastrado.</li>}
+            {ativos.length === 0 && <li style={{ fontSize: 13, color: "#5b6b80" }}>Nenhum parceiro cadastrado.</li>}
             {ativos.map(p => {
               const u = p.usuario_id ? usuarioPorId.get(Number(p.usuario_id)) : null;
               return (
                 <li key={p.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, padding: "6px 0", borderBottom: "1px solid #f1f5f9" }}>
                   <span style={{ fontSize: 13.5, color: "#0f172a", minWidth: 0 }}>
                     <b style={{ fontWeight: 600 }}>{u?.nome ?? (p.usuario_id ? `Usuário ${p.usuario_id}` : (p.apelidos ?? []).join(", "))}</b>
-                    {u?.email && <span style={{ display: "block", fontSize: 12, color: "#64748b" }}>{u.email}</span>}
+                    {u?.email && <span style={{ display: "block", fontSize: 12, color: "#5b6b80" }}>{u.email}</span>}
                   </span>
                   {admin && <button type="button" disabled={salvando} onClick={() => desmarcarParceiro(p)} style={{ height: 30, padding: "0 10px", borderRadius: 8, border: "1px solid #e2e8f0", background: "#fff", color: "#b91c1c", fontSize: 12.5, fontWeight: 600, cursor: "pointer" }}>Remover</button>}
                 </li>
@@ -160,7 +160,7 @@ export function ClassificacaoComercial({ filas, usuarios, cardStyle, isMobile, c
                 {candidatos.map(u => <option key={u.id} value={u.id}>{u.nome} — {u.email}</option>)}
               </select>
               <button type="button" disabled={!novoParceiro || salvando} onClick={async () => { await marcarParceiro(Number(novoParceiro)); setNovoParceiro(""); }}
-                style={{ height: 34, padding: "0 14px", borderRadius: 8, border: "1px solid #047857", background: "#047857", color: "#fff", fontSize: 13, fontWeight: 600, cursor: "pointer", opacity: !novoParceiro || salvando ? 0.55 : 1 }}>Marcar como parceiro</button>
+                style={{ height: 34, padding: "0 14px", borderRadius: 8, border: "1px solid #005ca9", background: "#005ca9", color: "#fff", fontSize: 13, fontWeight: 600, cursor: "pointer", opacity: !novoParceiro || salvando ? 0.55 : 1 }}>Marcar como parceiro</button>
             </div>
           )}
         </section>
@@ -168,13 +168,13 @@ export function ClassificacaoComercial({ filas, usuarios, cardStyle, isMobile, c
 
       {admin && historico && (
         <section aria-labelledby="cc-hist" style={{ marginTop: 18, paddingTop: 14, borderTop: "1px solid #f1f5f9" }}>
-          <p id="cc-hist" style={{ margin: "0 0 8px", fontSize: 13, fontWeight: 700, color: "#334155" }}>Últimas alterações <span style={{ fontWeight: 500, color: "#64748b" }}>· registradas pelo banco (autor e data)</span></p>
-          {historico.length === 0 ? <p style={{ margin: 0, fontSize: 13, color: "#64748b" }}>Nenhuma alteração registrada ainda.</p> : (
+          <p id="cc-hist" style={{ margin: "0 0 8px", fontSize: 13, fontWeight: 700, color: "#334155" }}>Últimas alterações <span style={{ fontWeight: 500, color: "#5b6b80" }}>· registradas pelo banco (autor e data)</span></p>
+          {historico.length === 0 ? <p style={{ margin: 0, fontSize: 13, color: "#5b6b80" }}>Nenhuma alteração registrada ainda.</p> : (
             <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: 4 }}>
               {historico.map(h => <li key={h.id} style={{ fontSize: 12.5, color: "#334155", display: "flex", gap: 8, flexWrap: "wrap" }}>
-                <span style={{ color: "#64748b", fontVariantNumeric: "tabular-nums" }}>{new Date(h.created_at).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}</span>
+                <span style={{ color: "#5b6b80", fontVariantNumeric: "tabular-nums" }}>{new Date(h.created_at).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}</span>
                 <span>{descreverHistorico(h, filas, usuarioPorId)}</span>
-                <span style={{ color: "#64748b" }}>· {h.usuario ?? "autor não identificado"}</span>
+                <span style={{ color: "#5b6b80" }}>· {h.usuario ?? "autor não identificado"}</span>
               </li>)}
             </ul>
           )}

@@ -269,9 +269,9 @@ export function rotuloProx(p: ProxVenc): { texto: string; cor: string; bg: strin
   const urgente = p.dias <= 5;
   return {
     texto: `Faltam ${p.dias}d${p.data ? ` (${p.data.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" })})` : ""}`,
-    cor: urgente ? "#d97706" : "#2563eb",
-    bg: urgente ? "#fffbeb" : "#eff6ff",
-    border: urgente ? "#fde68a" : "#bfdbfe",
+    cor: urgente ? "#d97706" : "#005ca9",
+    bg: urgente ? "#fffbeb" : "#eaf2fa",
+    border: urgente ? "#fde68a" : "#c5d8ec",
   };
 }
 

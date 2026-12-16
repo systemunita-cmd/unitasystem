@@ -8,9 +8,9 @@ import { supabase } from "../../../lib/supabase";
 // idade) foram trocados por equivalentes reais (novas admissões, vagas).
 // ═══════════════════════════════════════════════════════════════════════
 
-const COR = "#4f46e5";
-const COR_TEXTO = "#4338ca";
-const PALETA = ["#6366f1", "#0ea5e9", "#f59e0b", "#10b981", "#ec4899", "#8b5cf6", "#ef4444", "#14b8a6"];
+const COR = "#005ca9";
+const COR_TEXTO = "#003366";
+const PALETA = ["#3a7fc2", "#0ea5e9", "#f59e0b", "#10b981", "#ec4899", "#8b5cf6", "#ef4444", "#14b8a6"];
 
 const card = {
   background: "#ffffff",
@@ -145,7 +145,7 @@ export function DashboardSection() {
       label: "Funcionários",
       valor: String(headcount),
       sub: `${desligados} desligado(s)`,
-      cor: "#6366f1",
+      cor: "#3a7fc2",
       icon: "👥",
     },
     { label: `Admissões`, valor: String(admissoesPeriodo), sub: labelPeriodo, cor: "#16a34a", icon: "✅" },
@@ -190,7 +190,7 @@ export function DashboardSection() {
               width: 48,
               height: 48,
               borderRadius: 14,
-              background: `linear-gradient(135deg, ${COR} 0%, #6366f1 100%)`,
+              background: `linear-gradient(135deg, ${COR} 0%, #3a7fc2 100%)`,
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
@@ -223,7 +223,7 @@ export function DashboardSection() {
                 fontWeight: 700,
                 textTransform: "capitalize",
                 background: periodo === p ? "#ffffff" : "transparent",
-                color: periodo === p ? COR_TEXTO : "#64748b",
+                color: periodo === p ? COR_TEXTO : "#5b6b80",
                 boxShadow: periodo === p ? "0 1px 3px rgba(0,0,0,0.1)" : "none",
               }}
             >
@@ -288,7 +288,7 @@ export function DashboardSection() {
                 >
                   {k.valor}
                 </p>
-                <p style={{ color: "#9ca3af", fontSize: 11, margin: "4px 0 0", fontWeight: 600 }}>{k.sub}</p>
+                <p style={{ color: "#5b6b80", fontSize: 11, margin: "4px 0 0", fontWeight: 600 }}>{k.sub}</p>
               </div>
             ))}
           </div>
@@ -300,12 +300,12 @@ export function DashboardSection() {
                 <h3 style={{ color: "#1f2937", fontSize: 15, fontWeight: 700, margin: 0 }}>
                   Headcount por Departamento
                 </h3>
-                <p style={{ color: "#9ca3af", fontSize: 12, margin: "2px 0 0" }}>
+                <p style={{ color: "#5b6b80", fontSize: 12, margin: "2px 0 0" }}>
                   {headcount} funcionários ativos
                 </p>
               </div>
               {porDepto.length === 0 ? (
-                <p style={{ color: "#9ca3af", fontSize: 13, textAlign: "center", padding: 30 }}>
+                <p style={{ color: "#5b6b80", fontSize: 13, textAlign: "center", padding: 30 }}>
                   Sem departamentos.
                 </p>
               ) : (
@@ -343,7 +343,7 @@ export function DashboardSection() {
                           minHeight: 6,
                         }}
                       />
-                      <span style={{ color: "#9ca3af", fontSize: 11, fontWeight: 600, textAlign: "center" }}>
+                      <span style={{ color: "#5b6b80", fontSize: 11, fontWeight: 600, textAlign: "center" }}>
                         {d.nome}
                       </span>
                     </div>
@@ -356,9 +356,9 @@ export function DashboardSection() {
               <h3 style={{ color: "#1f2937", fontSize: 15, fontWeight: 700, margin: "0 0 4px" }}>
                 ✅ Novas Admissões
               </h3>
-              <p style={{ color: "#9ca3af", fontSize: 12, margin: "0 0 16px" }}>Contratações mais recentes</p>
+              <p style={{ color: "#5b6b80", fontSize: 12, margin: "0 0 16px" }}>Contratações mais recentes</p>
               {novasAdmissoes.length === 0 ? (
-                <p style={{ color: "#9ca3af", fontSize: 13 }}>Nenhuma admissão registrada.</p>
+                <p style={{ color: "#5b6b80", fontSize: 13 }}>Nenhuma admissão registrada.</p>
               ) : (
                 <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
                   {novasAdmissoes.map((a, i) => (
@@ -368,7 +368,7 @@ export function DashboardSection() {
                           width: 38,
                           height: 38,
                           borderRadius: "50%",
-                          background: `linear-gradient(135deg, ${COR} 0%, #6366f1 100%)`,
+                          background: `linear-gradient(135deg, ${COR} 0%, #3a7fc2 100%)`,
                           display: "flex",
                           alignItems: "center",
                           justifyContent: "center",
@@ -396,7 +396,7 @@ export function DashboardSection() {
                         </p>
                         <p
                           style={{
-                            color: "#9ca3af",
+                            color: "#5b6b80",
                             fontSize: 11,
                             margin: "1px 0 0",
                             overflow: "hidden",
@@ -436,7 +436,7 @@ export function DashboardSection() {
             {pendencias.length === 0 ? (
               <div style={{ textAlign: "center", padding: "10px 0" }}>
                 <p style={{ fontSize: 28, margin: "0 0 4px" }}>🎉</p>
-                <p style={{ color: "#16a34a", fontSize: 13, fontWeight: 700, margin: 0 }}>
+                <p style={{ color: "#15803d", fontSize: 13, fontWeight: 700, margin: 0 }}>
                   Tudo em dia, nenhuma pendência!
                 </p>
               </div>

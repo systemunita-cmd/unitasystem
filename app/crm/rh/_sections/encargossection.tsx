@@ -2,7 +2,7 @@
 import { useState, useMemo, useEffect } from "react";
 import { supabase } from "../../../lib/supabase";
 // 🧑‍💼 RH · Encargos (CONECTADO — lê 'folha_itens' p/ base bruta real; calcula com % fixos; sem tabela própria)
-const COR = "#4f46e5";
+const COR = "#005ca9";
 const card = {
   background: "#ffffff",
   borderRadius: 14,
@@ -11,7 +11,7 @@ const card = {
 };
 const real = (v: number) => (v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 const ENCARGOS = [
-  { nome: "INSS Patronal", pct: 20, cor: "#6366f1" },
+  { nome: "INSS Patronal", pct: 20, cor: "#3a7fc2" },
   { nome: "FGTS", pct: 8, cor: "#0ea5e9" },
   { nome: "RAT (risco)", pct: 2, cor: "#f59e0b" },
   { nome: "Terceiros (Sistema S)", pct: 5.8, cor: "#8b5cf6" },
@@ -79,7 +79,7 @@ export function EncargosSection() {
               width: 48,
               height: 48,
               borderRadius: 14,
-              background: `linear-gradient(135deg, ${COR} 0%, #6366f1 100%)`,
+              background: `linear-gradient(135deg, ${COR} 0%, #3a7fc2 100%)`,
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
@@ -138,7 +138,7 @@ export function EncargosSection() {
             style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 14 }}
           >
             {[
-              { label: "Folha bruta", value: real(baseBruta), cor: "#6366f1", icon: "💼" },
+              { label: "Folha bruta", value: real(baseBruta), cor: "#3a7fc2", icon: "💼" },
               { label: "Total de encargos", value: real(totalEncargos), cor: "#dc2626", icon: "📑" },
               { label: "Custo total", value: real(custoTotal), cor: "#16a34a", icon: "💰" },
               { label: "% sobre a folha", value: pctSobreFolha.toFixed(1) + "%", cor: "#f59e0b", icon: "📈" },
@@ -188,7 +188,7 @@ export function EncargosSection() {
                   <div key={l.nome}>
                     <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 5 }}>
                       <span style={{ color: "#4b5563", fontSize: 13, fontWeight: 600 }}>
-                        {l.nome} <span style={{ color: "#9ca3af", fontWeight: 400 }}>({l.pct}%)</span>
+                        {l.nome} <span style={{ color: "#5b6b80", fontWeight: 400 }}>({l.pct}%)</span>
                       </span>
                       <span style={{ color: "#1f2937", fontSize: 13, fontWeight: 700 }}>{real(l.valor)}</span>
                     </div>

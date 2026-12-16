@@ -6,7 +6,7 @@ export default function Home() {
     <div style={{
       position: "fixed",           // 🔧 trava na viewport inteira, fora do fluxo — nada empurra, sem scroll
       inset: 0,                    // top/right/bottom/left = 0 → cobre a tela completa
-      background: "linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%)",
+      background: "linear-gradient(135deg, #0f172a 0%, #00254d 100%)",
       display: "flex",
       flexDirection: "column",
       alignItems: "center",
@@ -22,7 +22,7 @@ export default function Home() {
         right: "-10%",
         width: 600,
         height: 600,
-        background: "radial-gradient(circle, rgba(37,99,235,0.25) 0%, transparent 70%)",
+        background: "radial-gradient(circle, rgba(0, 92, 169,0.25) 0%, transparent 70%)",
         pointerEvents: "none",
       }} />
       <div style={{
@@ -31,7 +31,7 @@ export default function Home() {
         left: "-10%",
         width: 500,
         height: 500,
-        background: "radial-gradient(circle, rgba(59,130,246,0.18) 0%, transparent 70%)",
+        background: "radial-gradient(circle, rgba(58, 127, 194,0.18) 0%, transparent 70%)",
         pointerEvents: "none",
       }} />
 
@@ -47,13 +47,13 @@ export default function Home() {
             height: "auto",
             marginBottom: 28,
             objectFit: "contain",
-            filter: "drop-shadow(0 8px 30px rgba(59,130,246,0.35))",
+            filter: "drop-shadow(0 8px 30px rgba(58, 127, 194,0.35))",
           }}
         />
 
         {/* Subtítulo */}
         <p style={{
-          color: "#94a3b8",
+          color: "#5b6b80",
           fontSize: 17,
           margin: "0 0 56px",
           fontWeight: 400,
@@ -66,14 +66,14 @@ export default function Home() {
         <Link
           href="/login"
           style={{
-            background: "#2563eb",
+            background: "#005ca9",
             color: "white",
             padding: "16px 56px",
             borderRadius: 12,
             fontSize: 16,
             fontWeight: 700,
             textDecoration: "none",
-            boxShadow: "0 10px 30px rgba(37,99,235,0.45), 0 0 0 1px rgba(59,130,246,0.3)",
+            boxShadow: "0 10px 30px rgba(0, 92, 169,0.45), 0 0 0 1px rgba(58, 127, 194,0.3)",
             display: "inline-block",
             transition: "transform 0.15s, box-shadow 0.15s",
           }}

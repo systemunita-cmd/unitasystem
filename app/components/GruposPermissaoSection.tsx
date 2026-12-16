@@ -29,7 +29,7 @@ type Grupo = {
 
 const CORES_DISPONIVEIS = [
   "#dc2626", "#ea580c", "#f59e0b", "#16a34a",
-  "#0891b2", "#2563eb", "#7c3aed", "#ec4899",
+  "#0891b2", "#005ca9", "#7c3aed", "#ec4899",
   "#64748b", "#0f766e",
 ];
 
@@ -69,10 +69,10 @@ export default function GruposPermissaoSection() {
 
   const [grupoSelId, setGrupoSelId] = useState<number | null>(null);
   const [editGrupo, setEditGrupo] = useState<{ nome: string; descricao: string; cor: string; icone: string }>({
-    nome: "", descricao: "", cor: "#3b82f6", icone: "👥",
+    nome: "", descricao: "", cor: "#3a7fc2", icone: "👥",
   });
   const [editGrupoOriginal, setEditGrupoOriginal] = useState<{ nome: string; descricao: string; cor: string; icone: string }>({
-    nome: "", descricao: "", cor: "#3b82f6", icone: "👥",
+    nome: "", descricao: "", cor: "#3a7fc2", icone: "👥",
   });
 
   // Maps de valores: original (banco) vs editado (UI)
@@ -83,7 +83,7 @@ export default function GruposPermissaoSection() {
   const [areasFechadas, setAreasFechadas] = useState<Set<string>>(new Set());
 
   const [showCriar, setShowCriar] = useState(false);
-  const [formCriar, setFormCriar] = useState({ nome: "", descricao: "", cor: "#3b82f6", icone: "👥" });
+  const [formCriar, setFormCriar] = useState({ nome: "", descricao: "", cor: "#3a7fc2", icone: "👥" });
 
   const [salvando, setSalvando] = useState(false);
   const [feedback, setFeedback] = useState<{ tipo: "ok" | "erro" | "aviso"; msg: string } | null>(null);
@@ -148,13 +148,13 @@ export default function GruposPermissaoSection() {
     setEditGrupo({
       nome: g.nome,
       descricao: g.descricao || "",
-      cor: g.cor || "#3b82f6",
+      cor: g.cor || "#3a7fc2",
       icone: g.icone || "👥",
     });
     setEditGrupoOriginal({
       nome: g.nome,
       descricao: g.descricao || "",
-      cor: g.cor || "#3b82f6",
+      cor: g.cor || "#3a7fc2",
       icone: g.icone || "👥",
     });
     await carregarPermissoesDoGrupo(g.id);
@@ -320,7 +320,7 @@ export default function GruposPermissaoSection() {
       await supabase.from("grupo_permissoes").upsert(novos, { onConflict: "grupo_id,permissao_slug" });
     }
     setShowCriar(false);
-    setFormCriar({ nome: "", descricao: "", cor: "#3b82f6", icone: "👥" });
+    setFormCriar({ nome: "", descricao: "", cor: "#3a7fc2", icone: "👥" });
     await carregarTudo();
     if (data) selecionarGrupo(data as Grupo);
     setFeedback({ tipo: "ok", msg: `✅ Grupo "${data?.nome}" criado!` });
@@ -368,7 +368,7 @@ export default function GruposPermissaoSection() {
         </div>
         {podeEditar && (
           <button onClick={() => setShowCriar(true)}
-            style={{ background: "linear-gradient(135deg, #2563eb 0%, #3b82f6 100%)", color: "white", border: "none", borderRadius: 10, padding: "9px 18px", fontSize: 12, fontWeight: 700, cursor: "pointer", boxShadow: "0 4px 12px rgba(37,99,235,0.3)" }}>
+            style={{ background: "#005ca9", color: "white", border: "none", borderRadius: 10, padding: "9px 18px", fontSize: 12, fontWeight: 700, cursor: "pointer", boxShadow: "0 4px 12px rgba(0, 92, 169,0.3)" }}>
             + Novo Grupo
           </button>
         )}
@@ -390,7 +390,7 @@ export default function GruposPermissaoSection() {
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
           {grupos.map(g => {
             const ativo = grupoSelId === g.id;
-            const cor = g.cor || "#3b82f6";
+            const cor = g.cor || "#3a7fc2";
             return (
               <button key={g.id} onClick={() => selecionarGrupo(g)}
                 style={{
@@ -419,7 +419,7 @@ export default function GruposPermissaoSection() {
           <div style={{ borderBottom: "1px solid #e5e7eb", paddingBottom: 18, marginBottom: 18 }}>
             <p style={{ color: editGrupo.cor, fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.5, margin: "0 0 12px" }}>
               📝 Editando: <span style={{ fontSize: 14 }}>{editGrupo.icone}</span> {grupoAtual.nome}
-              {grupoAtual.protegido && <span style={{ marginLeft: 8, color: "#f59e0b", fontSize: 10 }}>🛡️ PROTEGIDO</span>}
+              {grupoAtual.protegido && <span style={{ marginLeft: 8, color: "#b45309", fontSize: 10 }}>🛡️ PROTEGIDO</span>}
             </p>
             <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr" : "1fr 1fr", gap: 10, marginBottom: 12 }}>
               <div>
@@ -474,7 +474,7 @@ export default function GruposPermissaoSection() {
             {podeEditar && (
               <>
                 <button onClick={marcarTudoFiltrado}
-                  style={{ background: "#f0fdf4", color: "#16a34a", border: "1px solid #bbf7d0", borderRadius: 8, padding: "8px 14px", fontSize: 12, fontWeight: 700, cursor: "pointer" }}>
+                  style={{ background: "#ffffff", color: "#003366", border: "1px solid #cbd5e1", borderRadius: 8, padding: "8px 14px", fontSize: 12, fontWeight: 700, cursor: "pointer" }}>
                   ✓ Marcar tudo
                 </button>
                 <button onClick={limparTudoFiltrado}
@@ -500,7 +500,7 @@ export default function GruposPermissaoSection() {
                         {info.lista.length}
                       </span>
                     </span>
-                    <span style={{ color: "#9ca3af", fontSize: 12 }}>{fechada ? "▶" : "▼"}</span>
+                    <span style={{ color: "#5b6b80", fontSize: 12 }}>{fechada ? "▶" : "▼"}</span>
                   </button>
                   {!fechada && (
                     <div style={{ background: "#ffffff", borderTop: "1px solid #e5e7eb" }}>
@@ -519,7 +519,7 @@ export default function GruposPermissaoSection() {
                             <div style={{ minWidth: 0, flex: 1 }}>
                               <p style={{ color: "#1f2937", fontSize: 12.5, fontWeight: 600, margin: 0 }}>
                                 {p.nome}
-                                {mudou && <span style={{ marginLeft: 6, color: "#f59e0b", fontSize: 10, fontWeight: 700 }}>● alterado</span>}
+                                {mudou && <span style={{ marginLeft: 6, color: "#b45309", fontSize: 10, fontWeight: 700 }}>● alterado</span>}
                               </p>
                             </div>
                             {p.tipo === "toggle" ? (
@@ -536,7 +536,7 @@ export default function GruposPermissaoSection() {
               );
             })}
             {porArea.length === 0 && (
-              <p style={{ textAlign: "center", color: "#9ca3af", fontSize: 12, padding: 24, fontStyle: "italic" }}>
+              <p style={{ textAlign: "center", color: "#5b6b80", fontSize: 12, padding: 24, fontStyle: "italic" }}>
                 Nenhuma permissão encontrada com "{busca}"
               </p>
             )}
@@ -562,10 +562,10 @@ export default function GruposPermissaoSection() {
                   }}>↩️ Descartar</button>
                 <button onClick={salvar} disabled={!dirty || salvando}
                   style={{
-                    background: (!dirty || salvando) ? "#a5b4fc" : "linear-gradient(135deg, #2563eb 0%, #3b82f6 100%)",
+                    background: (!dirty || salvando) ? "#a5b4fc" : "#005ca9",
                     color: "white", border: "none", borderRadius: 10, padding: "9px 22px",
                     fontSize: 12, fontWeight: 700, cursor: (!dirty || salvando) ? "not-allowed" : "pointer",
-                    boxShadow: (!dirty || salvando) ? "none" : "0 4px 12px rgba(37,99,235,0.3)",
+                    boxShadow: (!dirty || salvando) ? "none" : "0 4px 12px rgba(0, 92, 169,0.3)",
                   }}>{salvando ? "⏳ Salvando..." : "💾 Salvar Alterações"}</button>
               </div>
             </div>
@@ -575,7 +575,7 @@ export default function GruposPermissaoSection() {
         <div style={{ ...cardStyle, padding: 48, textAlign: "center" }}>
           <div style={{ fontSize: 48, marginBottom: 10 }}>🛡️</div>
           <p style={{ color: "#1f2937", fontSize: 14, fontWeight: 700, margin: "0 0 6px" }}>Selecione um grupo acima</p>
-          <p style={{ color: "#9ca3af", fontSize: 12, margin: 0 }}>Você verá todas as 64 permissões pra marcar/desmarcar conforme o cargo.</p>
+          <p style={{ color: "#5b6b80", fontSize: 12, margin: 0 }}>Você verá todas as 64 permissões pra marcar/desmarcar conforme o cargo.</p>
         </div>
       )}
 
@@ -617,7 +617,7 @@ export default function GruposPermissaoSection() {
               <button onClick={() => setShowCriar(false)}
                 style={{ background: "#ffffff", color: "#6b7280", border: "1px solid #e5e7eb", borderRadius: 10, padding: "9px 18px", fontSize: 12, fontWeight: 600, cursor: "pointer" }}>Cancelar</button>
               <button onClick={criarGrupo}
-                style={{ background: "linear-gradient(135deg, #2563eb 0%, #3b82f6 100%)", color: "white", border: "none", borderRadius: 10, padding: "9px 22px", fontSize: 12, fontWeight: 700, cursor: "pointer", boxShadow: "0 4px 12px rgba(37,99,235,0.3)" }}>
+                style={{ background: "#005ca9", color: "white", border: "none", borderRadius: 10, padding: "9px 22px", fontSize: 12, fontWeight: 700, cursor: "pointer", boxShadow: "0 4px 12px rgba(0, 92, 169,0.3)" }}>
                 ➕ Criar
               </button>
             </div>
@@ -646,7 +646,7 @@ function ToggleBotoes({ valor, onChange, disabled }: { valor: "on" | "off"; onCh
         style={{
           padding: "5px 11px", borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: disabled ? "not-allowed" : "pointer",
           background: valor === "on" ? "#f0fdf4" : "#ffffff",
-          color: valor === "on" ? "#16a34a" : "#9ca3af",
+          color: valor === "on" ? "#15803d" : "#9ca3af",
           border: `2px solid ${valor === "on" ? "#16a34a" : "#e5e7eb"}`,
           opacity: disabled ? 0.5 : 1,
         }}>✅</button>
@@ -658,7 +658,7 @@ function ToggleBotoes({ valor, onChange, disabled }: { valor: "on" | "off"; onCh
 function EscopoBotoes({ valor, onChange, disabled }: { valor: "none" | "own" | "team" | "all"; onChange: (v: "none" | "own" | "team" | "all") => void; disabled?: boolean }) {
   const opts: { v: "none" | "own" | "team" | "all"; icone: string; label: string; cor: string; bg: string }[] = [
     { v: "none", icone: "❌", label: "Sem acesso",  cor: "#dc2626", bg: "#fef2f2" },
-    { v: "own",  icone: "👤", label: "Próprios",    cor: "#2563eb", bg: "#eff6ff" },
+    { v: "own",  icone: "👤", label: "Próprios",    cor: "#005ca9", bg: "#eaf2fa" },
     { v: "team", icone: "👥", label: "Da equipe",   cor: "#7c3aed", bg: "#f5f3ff" },
     { v: "all",  icone: "🌐", label: "Sistema todo", cor: "#16a34a", bg: "#f0fdf4" },
   ];

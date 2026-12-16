@@ -7,8 +7,8 @@ import { supabase } from "../../../lib/supabase";
 // Erros em toast amigável (sem alert cru). Detalhe técnico só no console.
 // ═══════════════════════════════════════════════════════════════════════
 
-const COR = "#5b8f74";
-const COR_TEXTO = "#365f4b";
+const COR = "#005ca9";
+const COR_TEXTO = "#003366";
 const card = {
   background: "#ffffff",
   borderRadius: 14,
@@ -246,7 +246,7 @@ export function OperadorasSection() {
               width: 48,
               height: 48,
               borderRadius: 14,
-              background: `linear-gradient(135deg, ${COR} 0%, #7fb095 100%)`,
+              background: `linear-gradient(135deg, ${COR} 0%, #3a7fc2 100%)`,
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
@@ -268,7 +268,7 @@ export function OperadorasSection() {
         <button
           onClick={abrirNovo}
           style={{
-            background: `linear-gradient(135deg, ${COR} 0%, #7fb095 100%)`,
+            background: COR,
             color: "white",
             border: "none",
             borderRadius: 12,
@@ -403,7 +403,7 @@ export function OperadorasSection() {
                           {t.descricao}
                         </p>
                         {t.categoria && (
-                          <p style={{ color: "#9ca3af", fontSize: 11, margin: "2px 0 0" }}>{t.categoria}</p>
+                          <p style={{ color: "#5b6b80", fontSize: 11, margin: "2px 0 0" }}>{t.categoria}</p>
                         )}
                       </td>
                       <td style={{ padding: "12px 16px", color: "#4b5563", fontSize: 12 }}>
@@ -474,7 +474,7 @@ export function OperadorasSection() {
                               title="Marcar como recebido"
                               style={{
                                 background: "#f0fdf4",
-                                color: "#16a34a",
+                                color: "#15803d",
                                 border: "1px solid #bbf7d0",
                                 borderRadius: 8,
                                 padding: "5px 10px",
@@ -490,9 +490,9 @@ export function OperadorasSection() {
                           <button
                             onClick={() => abrirEditar(t)}
                             style={{
-                              background: "#f3f8f5",
+                              background: "#f3f7fc",
                               color: COR_TEXTO,
-                              border: "1px solid #bfd9ca",
+                              border: "1px solid #c5d8ec",
                               borderRadius: 8,
                               padding: "5px 10px",
                               fontSize: 11,
@@ -670,7 +670,7 @@ export function OperadorasSection() {
                 onClick={salvar}
                 disabled={salvando}
                 style={{
-                  background: `linear-gradient(135deg, ${COR} 0%, #7fb095 100%)`,
+                  background: COR,
                   color: "white",
                   border: "none",
                   borderRadius: 10,
@@ -731,7 +731,7 @@ export function OperadorasSection() {
             style={{
               background: "transparent",
               border: "none",
-              color: "#9ca3af",
+              color: "#5b6b80",
               fontSize: 16,
               cursor: "pointer",
               flexShrink: 0,

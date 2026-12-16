@@ -11,7 +11,7 @@ import { avisarEntradaRegistrada } from "../../lib/ponto_eventos";
 // Cada um bate e vê só o próprio ponto. Grava hora + GPS em ponto_registros.
 // ═══════════════════════════════════════════════════════════════════════
 
-const COR = "#2563eb";
+const COR = "#005ca9";
 const card = {
   background: "#ffffff",
   borderRadius: 14,
@@ -312,7 +312,7 @@ export default function BaterPontoPage() {
             width: 48,
             height: 48,
             borderRadius: 14,
-            background: `linear-gradient(135deg, ${COR} 0%, #3b82f6 100%)`,
+            background: `linear-gradient(135deg, ${COR} 0%, #3a7fc2 100%)`,
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
@@ -326,7 +326,7 @@ export default function BaterPontoPage() {
           <h1 style={{ color: "#0f172a", fontSize: 24, fontWeight: 800, margin: 0, letterSpacing: -0.3 }}>
             Bater Ponto
           </h1>
-          <p style={{ color: "#64748b", fontSize: 12, margin: "2px 0 0" }}>
+          <p style={{ color: "#5b6b80", fontSize: 12, margin: "2px 0 0" }}>
             Registre sua entrada e saída — a localização é capturada automaticamente
           </p>
         </div>
@@ -334,7 +334,7 @@ export default function BaterPontoPage() {
 
       {carregando ? (
         <div style={{ ...card, padding: 40, textAlign: "center" }}>
-          <p style={{ color: "#64748b", fontSize: 13 }}>Carregando...</p>
+          <p style={{ color: "#5b6b80", fontSize: 13 }}>Carregando...</p>
         </div>
       ) : semVinculo ? (
         // login não vinculado a um funcionário
@@ -343,7 +343,7 @@ export default function BaterPontoPage() {
           <p style={{ color: "#0f172a", fontSize: 16, fontWeight: 700, margin: "0 0 6px" }}>
             Seu login ainda não está vinculado a um funcionário
           </p>
-          <p style={{ color: "#64748b", fontSize: 13, margin: 0, lineHeight: 1.5 }}>
+          <p style={{ color: "#5b6b80", fontSize: 13, margin: 0, lineHeight: 1.5 }}>
             Peça ao RH para abrir o seu cadastro de funcionário e selecionar o seu usuário no campo
             <b> "Usuário do sistema"</b>. Depois disso, o ponto fica liberado aqui.
           </p>
@@ -357,7 +357,7 @@ export default function BaterPontoPage() {
               display: "inline-block",
             }}
           >
-            <p style={{ color: "#94a3b8", fontSize: 11, margin: 0, letterSpacing: 0.3 }}>
+            <p style={{ color: "#5b6b80", fontSize: 11, margin: 0, letterSpacing: 0.3 }}>
               Login detectado: <b style={{ color: "#475569" }}>{emailLogado || "(não identificado)"}</b>
             </p>
           </div>
@@ -370,13 +370,13 @@ export default function BaterPontoPage() {
               ...card,
               padding: 32,
               textAlign: "center",
-              background: "linear-gradient(180deg, #ffffff 0%, #eff6ff 100%)",
+              background: "linear-gradient(180deg, #ffffff 0%, #eaf2fa 100%)",
             }}
           >
             <p style={{ color: "#0f172a", fontSize: 15, fontWeight: 700, margin: "0 0 2px" }}>
               Olá, {func?.nome?.split(" ")[0]} 👋
             </p>
-            <p style={{ color: "#64748b", fontSize: 12, margin: "0 0 4px", textTransform: "capitalize" }}>
+            <p style={{ color: "#5b6b80", fontSize: 12, margin: "0 0 4px", textTransform: "capitalize" }}>
               {relogio.toLocaleDateString("pt-BR", {
                 weekday: "long",
                 day: "2-digit",
@@ -398,7 +398,7 @@ export default function BaterPontoPage() {
             </p>
 
             <div style={{ maxWidth: 380, margin: "0 auto" }}>
-              <p style={{ color: "#64748b", fontSize: 13, margin: "0 0 14px" }}>
+              <p style={{ color: "#5b6b80", fontSize: 13, margin: "0 0 14px" }}>
                 Próxima batida: <b style={{ color: TIPO_COR[proximoTipo] || COR }}>{proximoTipo}</b>
               </p>
               <button
@@ -406,7 +406,7 @@ export default function BaterPontoPage() {
                 disabled={batendoGps}
                 style={{
                   width: "100%",
-                  background: batendoGps ? "#93c5fd" : `linear-gradient(135deg, ${COR} 0%, #3b82f6 100%)`,
+                  background: batendoGps ? "#94a3b8" : COR,
                   color: "white",
                   border: "none",
                   borderRadius: 16,
@@ -420,7 +420,7 @@ export default function BaterPontoPage() {
                 {exigeSelfie ? "📸 Bater Ponto com selfie" : (batendoGps ? "🛰️ Registrando..." : "🛰️ Bater Ponto (localização)")}
               </button>
               {!exigeSelfie && (
-                <p style={{ color: "#9ca3af", fontSize: 11, margin: "10px 0 0" }}>
+                <p style={{ color: "#5b6b80", fontSize: 11, margin: "10px 0 0" }}>
                   Sua batida usa apenas a localização (GPS).
                 </p>
               )}
@@ -441,10 +441,10 @@ export default function BaterPontoPage() {
               >
                 <span style={{ fontSize: 22 }}>✅</span>
                 <div style={{ textAlign: "left" }}>
-                  <p style={{ color: "#16a34a", fontSize: 14, fontWeight: 800, margin: 0 }}>
+                  <p style={{ color: "#15803d", fontSize: 14, fontWeight: 800, margin: 0 }}>
                     {ultima.tipo} registrada às {ultima.hora}
                   </p>
-                  <p style={{ color: "#64748b", fontSize: 11, margin: "2px 0 0" }}>
+                  <p style={{ color: "#5b6b80", fontSize: 11, margin: "2px 0 0" }}>
                     {ultima.comGps ? "📍 Localização capturada" : "⚠️ Registrado sem localização"}
                   </p>
                 </div>
@@ -458,7 +458,7 @@ export default function BaterPontoPage() {
               Suas batidas de hoje
             </h3>
             {batidasHoje.length === 0 ? (
-              <p style={{ color: "#94a3b8", fontSize: 13, textAlign: "center", padding: "12px 0" }}>
+              <p style={{ color: "#5b6b80", fontSize: 13, textAlign: "center", padding: "12px 0" }}>
                 Nenhuma batida registrada hoje ainda.
               </p>
             ) : (
@@ -494,7 +494,7 @@ export default function BaterPontoPage() {
                           <p style={{ color: "#0f172a", fontSize: 14, fontWeight: 700, margin: 0 }}>
                             {b.tipo}
                           </p>
-                          <p style={{ color: "#94a3b8", fontSize: 11, margin: "1px 0 0" }}>
+                          <p style={{ color: "#5b6b80", fontSize: 11, margin: "1px 0 0" }}>
                             {temGps ? "📍 com localização" : "sem localização"}
                           </p>
                         </div>
@@ -563,7 +563,7 @@ export default function BaterPontoPage() {
               </button>
             </div>
             <div style={{ padding: 20 }}>
-              <p style={{ color: "#64748b", fontSize: 13, margin: "0 0 14px", textAlign: "center" }}>
+              <p style={{ color: "#5b6b80", fontSize: 13, margin: "0 0 14px", textAlign: "center" }}>
                 {func?.nome}, centralize o seu rosto e tire a selfie para registrar o ponto.
               </p>
               <div
@@ -620,7 +620,7 @@ export default function BaterPontoPage() {
                   disabled={!!erroCam}
                   style={{
                     width: "100%",
-                    background: erroCam ? "#cbd5e1" : `linear-gradient(135deg, ${COR} 0%, #3b82f6 100%)`,
+                    background: erroCam ? "#cbd5e1" : COR,
                     color: "#fff",
                     border: "none",
                     borderRadius: 14,
@@ -656,7 +656,7 @@ export default function BaterPontoPage() {
                     disabled={enviando}
                     style={{
                       flex: 2,
-                      background: enviando ? "#86efac" : "linear-gradient(135deg, #16a34a 0%, #22c55e 100%)",
+                      background: enviando ? "#94a3b8" : "#005ca9",
                       color: "#fff",
                       border: "none",
                       borderRadius: 14,

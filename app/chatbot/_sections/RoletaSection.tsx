@@ -211,7 +211,7 @@ export function RoletaSection() {
       <div style={{ padding: 32, textAlign: "center" }}>
         <div style={{ fontSize: 36, marginBottom: 8 }}>🔒</div>
         <p style={{ color: "#1f2937", fontWeight: 700, margin: "0 0 4px" }}>Sem acesso</p>
-        <p style={{ color: "#9ca3af", fontSize: 12 }}>Grupo: <b>{perm.grupoNome || "(sem grupo)"}</b></p>
+        <p style={{ color: "#5b6b80", fontSize: 12 }}>Grupo: <b>{perm.grupoNome || "(sem grupo)"}</b></p>
       </div>
     );
   }
@@ -266,7 +266,7 @@ export function RoletaSection() {
           </div>
         </div>
         <button onClick={() => setConfig(c => ({ ...c, ativa: !c.ativa }))}
-          style={{ width: 56, height: 30, background: config.ativa ? "#16a34a" : "#d1d5db", borderRadius: 15, cursor: "pointer", border: "none", position: "relative", flexShrink: 0, transition: "background 0.2s", boxShadow: "inset 0 1px 3px rgba(0,0,0,0.1)" }}>
+          style={{ width: 56, height: 30, background: config.ativa ? "#005ca9" : "#d1d5db", borderRadius: 15, cursor: "pointer", border: "none", position: "relative", flexShrink: 0, transition: "background 0.2s", boxShadow: "inset 0 1px 3px rgba(0,0,0,0.1)" }}>
           <div style={{ width: 24, height: 24, background: "white", borderRadius: "50%", position: "absolute", top: 3, left: config.ativa ? 29 : 3, transition: "left 0.2s", boxShadow: "0 1px 3px rgba(0,0,0,0.2)" }} />
         </button>
       </div>
@@ -279,7 +279,7 @@ export function RoletaSection() {
         </h3>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 10 }}>
           {[
-            { key: "balanceada", titulo: "⚖️ Balanceada", desc: "Vai na ordem da lista, um por um (round-robin). Ex: Ana, João, Maria, Ana, João, Maria...", cor: "#2563eb" },
+            { key: "balanceada", titulo: "⚖️ Balanceada", desc: "Vai na ordem da lista, um por um (round-robin). Ex: Ana, João, Maria, Ana, João, Maria...", cor: "#005ca9" },
             { key: "ranqueada", titulo: "📊 Ranqueada", desc: "Manda pro atendente com MENOS conversas ativas. Quem tá mais livre recebe.", cor: "#16a34a" },
             { key: "aleatoria", titulo: "🎲 Aleatória", desc: "Sorteia um atendente aleatório a cada novo lead.", cor: "#f59e0b" },
           ].map(opt => {
@@ -314,7 +314,7 @@ export function RoletaSection() {
         {usuarios.length === 0 ? (
           <div style={{ padding: 20, textAlign: "center", background: "#f9fafb", borderRadius: 10, border: "1px dashed #d1d5db" }}>
             <p style={{ color: "#6b7280", fontSize: 13, margin: 0, fontWeight: 600 }}>Nenhum atendente cadastrado ainda.</p>
-            <p style={{ color: "#9ca3af", fontSize: 11, margin: "4px 0 0" }}>Vá em CRM → Configurações → Usuários e adicione os atendentes primeiro.</p>
+            <p style={{ color: "#5b6b80", fontSize: 11, margin: "4px 0 0" }}>Vá em CRM → Configurações → Usuários e adicione os atendentes primeiro.</p>
           </div>
         ) : (
           <div style={{ position: "relative" }}>
@@ -323,7 +323,7 @@ export function RoletaSection() {
               <span style={{ color: config.usuarios.length > 0 ? "#1f2937" : "#9ca3af", fontWeight: config.usuarios.length > 0 ? 600 : 400 }}>
                 {config.usuarios.length > 0 ? `✓ ${config.usuarios.length} atendente(s) na roleta` : "Clique pra selecionar atendentes..."}
               </span>
-              <span style={{ color: "#9ca3af" }}>{showDropdown ? "▲" : "▼"}</span>
+              <span style={{ color: "#5b6b80" }}>{showDropdown ? "▲" : "▼"}</span>
             </button>
             {showDropdown && (
               <div style={{ position: "absolute", top: "100%", left: 0, right: 0, background: "#ffffff", border: "1px solid #e5e7eb", borderRadius: 12, zIndex: 100, marginTop: 6, overflow: "hidden", maxHeight: 380, overflowY: "auto", boxShadow: "0 10px 25px rgba(0,0,0,0.10), 0 4px 10px rgba(0,0,0,0.04)" }}>
@@ -346,7 +346,7 @@ export function RoletaSection() {
                 )}
                 {usuariosVisiveis.length === 0 ? (
                   <div style={{ padding: 16, textAlign: "center" }}>
-                    <p style={{ color: "#9ca3af", fontSize: 12, margin: 0 }}>Nenhum atendente nessa equipe.</p>
+                    <p style={{ color: "#5b6b80", fontSize: 12, margin: 0 }}>Nenhum atendente nessa equipe.</p>
                   </div>
                 ) : usuariosVisiveis.map(u => (
                   <label key={u.email}
@@ -365,7 +365,7 @@ export function RoletaSection() {
                         {u.nome}
                         {equipeNomeDe(u.equipe_id) && <span style={{ marginLeft: 8, background: "#a855f715", color: "#a855f7", fontSize: 10, padding: "1px 7px", borderRadius: 10, fontWeight: 700 }}>👥 {equipeNomeDe(u.equipe_id)}</span>}
                       </p>
-                      <p style={{ color: "#9ca3af", fontSize: 11, margin: "2px 0 0" }}>
+                      <p style={{ color: "#5b6b80", fontSize: 11, margin: "2px 0 0" }}>
                         {u.email} · {u.role}{u.fila ? ` · Fila${u.fila.includes(",") ? "s" : ""}: ${u.fila.split(",").map(s => s.trim()).filter(Boolean).join(", ")}` : ""}
                       </p>
                     </div>
@@ -373,11 +373,11 @@ export function RoletaSection() {
                 ))}
                 <div style={{ padding: 10, display: "flex", gap: 6, background: "#f9fafb", borderTop: "1px solid #e5e7eb" }}>
                   <button onClick={() => setConfig(c => ({ ...c, usuarios: [...new Set([...c.usuarios, ...usuariosVisiveis.map(u => u.email)])] }))}
-                    style={{ flex: 1, background: "#f0fdf4", color: "#16a34a", border: "1px solid #bbf7d0", borderRadius: 8, padding: "7px 12px", fontSize: 11, cursor: "pointer", fontWeight: 700 }}>
+                    style={{ flex: 1, background: "#ffffff", color: "#003366", border: "1px solid #cbd5e1", borderRadius: 8, padding: "7px 12px", fontSize: 11, cursor: "pointer", fontWeight: 700 }}>
                     {(!travadoEquipe && filtroEquipeUsuarios === "todas") ? "Selecionar todos" : "Selecionar a equipe"}
                   </button>
                   <button onClick={() => { const vis = new Set(usuariosVisiveis.map(u => u.email)); setConfig(c => ({ ...c, usuarios: c.usuarios.filter(e => !vis.has(e)) })); }}
-                    style={{ flex: 1, background: "#fef2f2", color: "#dc2626", border: "1px solid #fecaca", borderRadius: 8, padding: "7px 12px", fontSize: 11, cursor: "pointer", fontWeight: 700 }}>
+                    style={{ flex: 1, background: "#ffffff", color: "#003366", border: "1px solid #cbd5e1", borderRadius: 8, padding: "7px 12px", fontSize: 11, cursor: "pointer", fontWeight: 700 }}>
                     {(!travadoEquipe && filtroEquipeUsuarios === "todas") ? "Desmarcar todos" : "Desmarcar a equipe"}
                   </button>
                   <button onClick={() => setShowDropdown(false)}
@@ -392,14 +392,14 @@ export function RoletaSection() {
                 {usuariosSelecionados.map(u => (
                   <span key={u.email}
                     style={{
-                      background: "#f0fdf4", color: "#16a34a",
+                      background: "#f0fdf4", color: "#15803d",
                       fontSize: 11, padding: "5px 12px", borderRadius: 20,
                       border: "1px solid #bbf7d0",
                       display: "flex", alignItems: "center", gap: 6, fontWeight: 600,
                     }}>
                     ✓ {u.nome}
                     <button onClick={() => toggleUsuario(u.email)}
-                      style={{ background: "none", border: "none", color: "#16a34a", cursor: "pointer", padding: 0, fontSize: 14, fontWeight: 700, lineHeight: 1 }}>×</button>
+                      style={{ background: "none", border: "none", color: "#15803d", cursor: "pointer", padding: 0, fontSize: 14, fontWeight: 700, lineHeight: 1 }}>×</button>
                   </span>
                 ))}
               </div>
@@ -463,9 +463,9 @@ export function RoletaSection() {
       {/* STATUS E CONTADOR */}
       {config.tipo === "balanceada" && config.usuarios.length > 0 && (
         <div style={{
-          background: "#eff6ff",
-          border: "1px solid #bfdbfe",
-          borderLeft: "4px solid #2563eb",
+          background: "#eaf2fa",
+          border: "1px solid #c5d8ec",
+          borderLeft: "4px solid #005ca9",
           borderRadius: 12,
           padding: 16,
           display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap",
@@ -473,22 +473,22 @@ export function RoletaSection() {
           <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
             <div style={{ width: 40, height: 40, borderRadius: 10, background: "#2563eb15", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 18 }}>📍</div>
             <div>
-              <p style={{ color: "#1e40af", fontSize: 13, margin: 0, fontWeight: 700 }}>
+              <p style={{ color: "#003366", fontSize: 13, margin: 0, fontWeight: 700 }}>
                 Próximo atendente: {usuarios.find(u => u.email === config.usuarios[config.proximo_index % config.usuarios.length])?.nome || "—"}
               </p>
-              <p style={{ color: "#2563eb", fontSize: 11, margin: "3px 0 0" }}>
+              <p style={{ color: "#005ca9", fontSize: 11, margin: "3px 0 0" }}>
                 Índice atual: {config.proximo_index} (posição {config.proximo_index % config.usuarios.length + 1} de {config.usuarios.length})
               </p>
             </div>
           </div>
           <button onClick={resetarContador}
             style={{
-              background: "#fffbeb", color: "#f59e0b",
-              border: "1px solid #fde68a", borderRadius: 10,
+              background: "#fef2f2", color: "#b91c1c",
+              border: "1px solid #fecaca", borderRadius: 10,
               padding: "7px 14px", fontSize: 12, cursor: "pointer", fontWeight: 700,
             }}
-            onMouseEnter={(e) => e.currentTarget.style.background = "#fef3c7"}
-            onMouseLeave={(e) => e.currentTarget.style.background = "#fffbeb"}>
+            onMouseEnter={(e) => e.currentTarget.style.background = "#fee2e2"}
+            onMouseLeave={(e) => e.currentTarget.style.background = "#fef2f2"}>
             🔄 Resetar
           </button>
         </div>
@@ -497,12 +497,12 @@ export function RoletaSection() {
       {/* BOTÃO SALVAR */}
       <button onClick={salvar} disabled={salvando}
         style={{
-          background: salvando ? "#15803d" : "linear-gradient(135deg, #16a34a 0%, #22c55e 100%)",
+          background: salvando ? "#004a8c" : "#005ca9",
           color: "white", border: "none", borderRadius: 12,
           padding: "14px", fontSize: 14,
           cursor: salvando ? "not-allowed" : "pointer", fontWeight: 700,
           alignSelf: "flex-end", minWidth: 240,
-          boxShadow: "0 4px 12px rgba(22,163,74,0.3)",
+          boxShadow: "0 4px 12px rgba(0, 92, 169,0.3)",
         }}>
         {salvando ? "⏳ Salvando..." : "💾 Salvar configurações"}
       </button>

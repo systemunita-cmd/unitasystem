@@ -8,8 +8,8 @@ import { supabase } from "../../../lib/supabase";
 // de salários+comissão do mês (folha_itens) como uma despesa automática.
 // ═══════════════════════════════════════════════════════════════════════
 
-const COR = "#5b8f74";
-const COR_TEXTO = "#365f4b";
+const COR = "#005ca9";
+const COR_TEXTO = "#003366";
 const card = {
   background: "#ffffff",
   borderRadius: 14,
@@ -334,7 +334,7 @@ export function DespesasSection() {
               width: 48,
               height: 48,
               borderRadius: 14,
-              background: `linear-gradient(135deg, ${COR} 0%, #7fb095 100%)`,
+              background: `linear-gradient(135deg, ${COR} 0%, #3a7fc2 100%)`,
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
@@ -356,7 +356,7 @@ export function DespesasSection() {
         <button
           onClick={abrirNovo}
           style={{
-            background: `linear-gradient(135deg, ${COR} 0%, #7fb095 100%)`,
+            background: COR,
             color: "white",
             border: "none",
             borderRadius: 12,
@@ -423,8 +423,8 @@ export function DespesasSection() {
             alignItems: "center",
             gap: 10,
             flexWrap: "wrap",
-            background: "#f3f8f5",
-            borderColor: "#bfd9ca",
+            background: "#f3f7fc",
+            borderColor: "#c5d8ec",
           }}
         >
           <span style={{ fontSize: 18 }}>👥</span>
@@ -435,7 +435,7 @@ export function DespesasSection() {
             value={compFolha}
             onChange={(e) => setCompFolha(e.target.value)}
             style={{
-              border: "1px solid #bfd9ca",
+              border: "1px solid #c5d8ec",
               borderRadius: 8,
               padding: "6px 10px",
               fontSize: 13,
@@ -629,7 +629,7 @@ export function DespesasSection() {
                               title="Marcar como pago"
                               style={{
                                 background: "#f0fdf4",
-                                color: "#16a34a",
+                                color: "#15803d",
                                 border: "1px solid #bbf7d0",
                                 borderRadius: 8,
                                 padding: "5px 10px",
@@ -645,9 +645,9 @@ export function DespesasSection() {
                           <button
                             onClick={() => abrirEditar(d)}
                             style={{
-                              background: "#f3f8f5",
+                              background: "#f3f7fc",
                               color: COR_TEXTO,
-                              border: "1px solid #bfd9ca",
+                              border: "1px solid #c5d8ec",
                               borderRadius: 8,
                               padding: "5px 10px",
                               fontSize: 11,
@@ -822,7 +822,7 @@ export function DespesasSection() {
                 onClick={salvar}
                 disabled={salvando}
                 style={{
-                  background: `linear-gradient(135deg, ${COR} 0%, #7fb095 100%)`,
+                  background: COR,
                   color: "white",
                   border: "none",
                   borderRadius: 10,
@@ -882,7 +882,7 @@ export function DespesasSection() {
             style={{
               background: "transparent",
               border: "none",
-              color: "#9ca3af",
+              color: "#5b6b80",
               fontSize: 16,
               cursor: "pointer",
               flexShrink: 0,

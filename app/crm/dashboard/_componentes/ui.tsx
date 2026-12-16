@@ -1,25 +1,29 @@
 "use client";
 // ═══════════════════════════════════════════════════════════════════════════
 // Painel Executivo Comercial — tokens, ícones e peças base
-// Tema claro (único do Grupo Unita). Cores com significado:
-//   verde = desempenho/convertido · azul = em andamento · vermelho = perdas/crítico · âmbar = atenção/desvio
+// Tema claro (único do Grupo Unita). Identidade institucional azul-escuro (15/12/2026):
+//   azul-marinho = identidade (cabeçalho, ações, destaques institucionais) — tokens --marca/--acao
+// Cores com significado (não trocar por azul):
+//   verde = convertido/instalado/meta atingida · azul-céu = em andamento · vermelho = perdas/crítico · âmbar = atenção/desvio
 // ═══════════════════════════════════════════════════════════════════════════
 import type { CSSProperties, ReactNode } from "react";
 
 export const ESTILOS = `
 .pec {
-  /* identidade Grupo Unita (etapa 05): verde institucional escuro + superfícies em camadas */
-  --fundo: #EDF1F5; --card: #FFFFFF; --borda: #DCE3E8; --borda-forte: #C5D0D8; --linha: #E9EEF2;
-  --texto: #142033; --texto2: #334155; --texto3: #5B6B80; --texto4: #7B8AA0; --suave: #F1F5F9; --suave2: #F7F9FA;
-  --th: #F0F5F3; --th-borda: #DDE7E2; --inst-col: #F2F8F5;
-  --verde-esc: #064E3B; --verde-esc2: #053F31;
-  --verde: #047857; --verde-m: #059669; --verde-g: #10B981; --verde-c: #6EE7B7; --verde-s: #ECFDF5; --verde-b: #A7F3D0;
-  --azul: #0284C7; --azul-g: #38BDF8; --azul-s: #F0F9FF; --azul-b: #BAE6FD;
+  /* identidade Grupo Unita: azul institucional (tokens globais --u-* em app/globals.css) + superfícies em camadas */
+  --fundo: var(--u-fundo); --card: #FFFFFF; --borda: #E2E8F0; --borda-forte: #CBD5E1; --linha: #EDF1F6;
+  --texto: #0F172A; --texto2: #334155; --texto3: #556579; --texto4: #6B7A90; --suave: #F1F5F9; --suave2: #F7F9FC;
+  --th: #F4F7FB; --th-borda: #E2E8F0; --inst-col: #F3F7FC;
+  --marca: var(--u-marca); --marca-esc: var(--u-marca-profunda); --acao: var(--u-acao); --acao-h: var(--u-acao-hover);
+  --marca-s: var(--u-marca-suave); --marca-s2: var(--u-marca-suave2); --marca-b: var(--u-marca-borda); --marca-m: var(--u-marca-media);
+  /* verde = semântico (sucesso/positivo) — não é mais identidade */
+  --verde: #15803D; --verde-m: #16A34A; --verde-g: #22C55E; --verde-c: #86EFAC; --verde-s: #F0FDF4; --verde-b: #BBF7D0;
+  --azul: #0284C7; --azul-t: #0369A1; --azul-g: #38BDF8; --azul-s: #F0F9FF; --azul-b: #BAE6FD;
   --vermelho: #DC2626; --vermelho-s: #FEF2F2; --vermelho-b: #FECACA;
   --ambar: #B45309; --ambar-g: #F59E0B; --ambar-s: #FFFBEB; --ambar-b: #FDE68A;
   --violeta: #7C3AED; --violeta-s: #F5F3FF; --violeta-b: #DDD6FE; --indigo: #1E40AF; --indigo-s: #EFF4FF; --ciano: #0E7490; --cinza: #94A3B8;
   --sombra: 0 1px 2px rgba(16,24,40,0.06), 0 2px 8px -2px rgba(16,24,40,0.05);
-  --sombra-forte: 0 1px 2px rgba(16,24,40,0.06), 0 8px 24px -8px rgba(6,78,59,0.16);
+  --sombra-forte: 0 1px 2px rgba(16,24,40,0.06), 0 8px 24px -8px rgba(0,51,102,0.16);
   --raio: 12px;
   background: var(--fundo); color: var(--texto); border-radius: 18px; padding: 14px;
   font-size: 14px; line-height: 1.45;
@@ -28,7 +32,7 @@ export const ESTILOS = `
 .pec *, .pec *::before, .pec *::after { box-sizing: border-box; }
 .pec button, .pec input, .pec select { font-family: inherit; }
 .pec .num { font-variant-numeric: tabular-nums; }
-.pec :focus-visible { outline: 2px solid var(--azul); outline-offset: 2px; border-radius: 6px; }
+.pec :focus-visible { outline: 2px solid var(--acao); outline-offset: 2px; border-radius: 6px; }
 .pec .sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
 
 /* Quebras pela LARGURA DO PAINEL (container query), não da janela: com o menu do CRM
@@ -101,32 +105,33 @@ export const ESTILOS = `
 .pec .btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 36px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--borda); background: #fff; color: var(--texto2); font-size: 13.5px; font-weight: 600; cursor: pointer; white-space: nowrap; transition: background .12s, border-color .12s; }
 .pec .btn:hover { background: var(--suave2); border-color: var(--borda-forte); }
 .pec .btn:disabled { opacity: .55; cursor: not-allowed; }
-.pec .btn-pri { background: var(--verde); border-color: var(--verde); color: #fff; }
-.pec .btn-pri:hover { background: var(--verde-esc); border-color: var(--verde-esc); }
+.pec .btn-pri { background: var(--acao); border-color: var(--acao); color: #fff; }
+.pec .btn-pri:hover { background: var(--acao-h); border-color: var(--acao-h); }
+.pec .btn-pri:active { background: var(--marca); border-color: var(--marca); }
 .pec .btn-ico { width: 36px; padding: 0; }
-.pec .btn-link { all: unset; cursor: pointer; color: var(--azul); font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; gap: 4px; }
+.pec .btn-link { all: unset; cursor: pointer; color: var(--acao); font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; gap: 4px; }
 .pec .btn-link:hover { text-decoration: underline; }
 .pec .seg { display: inline-flex; flex-wrap: wrap; max-width: 100%; padding: 3px; gap: 2px; background: var(--suave); border: 1px solid var(--borda); border-radius: 9px; }
 .pec .seg button { height: 30px; padding: 0 9px; border: 0; border-radius: 6px; background: transparent; color: var(--texto3); font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; }
 .pec .seg button:hover { color: var(--texto); }
-.pec .seg button[aria-pressed="true"] { background: #fff; color: var(--texto); box-shadow: 0 1px 2px rgba(16,24,40,.10), 0 0 0 1px var(--borda); }
+.pec .seg button[aria-pressed="true"] { background: #fff; color: var(--marca); box-shadow: 0 1px 2px rgba(16,24,40,.10), 0 0 0 1px var(--borda); }
 .pec .sel { height: 36px; border: 1px solid var(--borda); border-radius: 8px; background-color: #fff; padding: 0 30px 0 12px; font-size: 13.5px; font-weight: 600; color: var(--texto2); max-width: 176px; }
 .pec .sel:disabled { background-color: var(--suave2); color: var(--texto3); }
 .pec .rotulo { font-size: 12.5px; font-weight: 500; color: var(--texto3); }
 
 .pec .tab { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13.5px; }
-.pec .tab th { background: var(--th); color: #4A5D57; font-size: 12px; font-weight: 650; letter-spacing: .01em; text-align: right; padding: 11px 9px; border-top: 1px solid var(--th-borda); border-bottom: 1px solid var(--th-borda); white-space: nowrap; }
+.pec .tab th { background: var(--th); color: #475569; font-size: 12px; font-weight: 650; letter-spacing: .01em; text-align: right; padding: 11px 9px; border-top: 1px solid var(--th-borda); border-bottom: 1px solid var(--th-borda); white-space: nowrap; }
 .pec .tab th:first-child, .pec .tab td:first-child { text-align: left; padding-left: 20px; }
 .pec .tab th:last-child, .pec .tab td:last-child { padding-right: 20px; }
 .pec .tab td { padding: 12px 9px; border-bottom: 1px solid var(--linha); text-align: right; color: var(--texto); font-variant-numeric: tabular-nums; vertical-align: middle; }
 .pec .tab tbody tr:last-child td { border-bottom: 0; }
-.pec .tab tbody tr:hover td { background: #F7FAF9; }
+.pec .tab tbody tr:hover td { background: #F7FAFD; }
 .pec .tab .zero { color: var(--texto4); }
 .pec .tab .col-destaque { background: var(--inst-col); }
-.pec .tab tbody tr:hover td.col-destaque { background: #E8F4EE; }
-.pec .tab th.col-destaque { background: #E3F1EA; color: var(--verde); }
+.pec .tab tbody tr:hover td.col-destaque { background: #E9F1FA; }
+.pec .tab th.col-destaque { background: #E6EFF9; color: var(--marca); }
 .pec .tab th button { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
-.pec .tab th button:focus-visible { outline: 2px solid var(--azul); outline-offset: 2px; border-radius: 4px; }
+.pec .tab th button:focus-visible { outline: 2px solid var(--acao); outline-offset: 2px; border-radius: 4px; }
 .pec .tab .grupo-th th { background: #fff; font-size: 11.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--texto4); padding-top: 4px; padding-bottom: 8px; border-top: 0; border-bottom: 0; }
 /* Top 10: posição e nome fixos ao rolar a tabela na horizontal */
 .pec .tab-fixa .f1 { position: sticky; left: 0; z-index: 2; width: 56px; min-width: 56px; max-width: 56px; }
@@ -134,7 +139,7 @@ export const ESTILOS = `
 .pec .tab-fixa td.f1, .pec .tab-fixa td.f2 { background: #fff; }
 .pec .tab-fixa th.f1, .pec .tab-fixa th.f2 { background: var(--th); }
 .pec .tab-fixa .grupo-th th.f1, .pec .tab-fixa .grupo-th th.f2 { background: #fff; }
-.pec .tab-fixa tbody tr:hover td.f1, .pec .tab-fixa tbody tr:hover td.f2 { background: #F7FAF9; }
+.pec .tab-fixa tbody tr:hover td.f1, .pec .tab-fixa tbody tr:hover td.f2 { background: #F7FAFD; }
 .pec .tab-fixa th.f1, .pec .tab-fixa th.f2 { z-index: 3; }
 .pec .rolagem-x { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 
@@ -143,19 +148,19 @@ export const ESTILOS = `
 @media (prefers-reduced-motion: reduce) { .pec .esq { animation: none; } .pec * { transition: none !important; } }
 @media (max-width: 767px) { .pec { padding: 8px; border-radius: 12px; } }
 
-/* ─── cabeçalho institucional (verde escuro + marca oficial) ─── */
-.pec .topo { position: relative; overflow: hidden; border-radius: 14px 14px 0 0; background: var(--verde-esc); color: #fff;
+/* ─── cabeçalho institucional (azul-marinho + marca oficial) ─── */
+.pec .topo { position: relative; overflow: hidden; border-radius: 14px 14px 0 0; background: var(--marca); color: #fff;
   padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; }
 .pec .topo::before { content: ""; position: absolute; inset: 0; pointer-events: none;
-  background: radial-gradient(120% 140% at 100% 0%, rgba(16,185,129,.22) 0%, rgba(16,185,129,0) 55%), linear-gradient(90deg, var(--verde-esc2), var(--verde-esc) 45%); }
+  background: radial-gradient(120% 140% at 100% 0%, rgba(58,127,194,.30) 0%, rgba(58,127,194,0) 55%), linear-gradient(90deg, var(--marca-esc), var(--marca) 45%); }
 .pec .topo-arte { position: absolute; right: -40px; top: -60px; width: 520px; height: 260px; pointer-events: none; opacity: .55; }
 .pec .topo > :not(.topo-arte) { position: relative; }
 .pec .topo-marca { display: flex; align-items: center; gap: 18px; min-width: 0; }
 .pec .topo-logo { height: 42px; width: auto; display: block; flex-shrink: 0; }
 .pec .topo-sep { width: 1px; align-self: stretch; background: rgba(255,255,255,.22); }
 .pec .topo h1 { margin: 0; font-size: clamp(24px, 2.6cqi, 30px); font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; color: #fff; }
-.pec .topo-sub { margin: 3px 0 0; font-size: 13.5px; color: rgba(236,253,245,.82); }
-.pec .topo-info { display: flex; align-items: center; gap: 10px; font-size: 12.5px; color: rgba(236,253,245,.85); }
+.pec .topo-sub { margin: 3px 0 0; font-size: 13.5px; color: rgba(234,242,250,.86); }
+.pec .topo-info { display: flex; align-items: center; gap: 10px; font-size: 12.5px; color: rgba(234,242,250,.88); }
 .pec .topo-info .btn { background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.28); color: #fff; }
 .pec .topo-info .btn:hover { background: rgba(255,255,255,.16); border-color: rgba(255,255,255,.4); }
 .pec .filtros { background: #fff; border: 1px solid var(--borda); border-top: 0; border-radius: 0 0 14px 14px; box-shadow: var(--sombra);
@@ -175,9 +180,9 @@ export const ESTILOS = `
 .pec .sec-cab { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px 16px; padding: 14px 20px 13px; flex-wrap: wrap; border-bottom: 1px solid var(--linha); }
 .pec .sec-ico { width: 32px; height: 32px; border-radius: 9px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
 .pec .sec-corpo { padding: 16px 20px 18px; flex: 1; min-width: 0; }
-.pec .card-meta { border-color: #CFE3DA; box-shadow: var(--sombra-forte); }
-.pec .card-meta .sec-cab { background: linear-gradient(180deg, #F3FAF6, #fff); border-radius: var(--raio) var(--raio) 0 0; }
-.pec .card-meta::before { content: ""; display: block; height: 4px; background: var(--verde); border-radius: var(--raio) var(--raio) 0 0; margin: -1px -1px 0; }
+.pec .card-meta { border-color: var(--marca-b); box-shadow: var(--sombra-forte); }
+.pec .card-meta .sec-cab { background: linear-gradient(180deg, #F2F7FC, #fff); border-radius: var(--raio) var(--raio) 0 0; }
+.pec .card-meta::before { content: ""; display: block; height: 4px; background: linear-gradient(90deg, var(--marca), var(--acao)); border-radius: var(--raio) var(--raio) 0 0; margin: -1px -1px 0; }
 
 /* ─── indicadores principais ─── */
 .pec .kpi { position: relative; padding: 13px 16px 11px; display: flex; flex-direction: column; min-width: 0; overflow: hidden; }
@@ -195,12 +200,12 @@ export const ESTILOS = `
 .pec .meta-ind .mg:first-child, .pec .meta-ind .mg:last-child { padding: 10px 14px 11px; border-left: 1px solid transparent; }
 .pec .mg-falta { background: #F6F8FA; border-color: var(--linha) !important; }
 .pec .mg-ritmo { background: var(--azul-s); border-color: #DCEFFB !important; }
-.pec .mg-fecho { background: var(--verde-s); border-color: #CDEBDD !important; }
+.pec .mg-fecho { background: var(--marca-s); border-color: var(--marca-b) !important; }
 .pec .saiba { font-size: 12.5px; color: var(--texto3); line-height: 1.5; }
 .pec .saiba > summary { list-style: none; display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 2px 8px 2px 4px; margin-left: -4px; border-radius: 6px; cursor: pointer; color: var(--texto2); font-weight: 600; }
 .pec .saiba > summary::-webkit-details-marker { display: none; }
 .pec .saiba > summary:hover { background: var(--suave2); }
-.pec .saiba > summary:focus-visible { outline: 2px solid var(--verde); outline-offset: 1px; }
+.pec .saiba > summary:focus-visible { outline: 2px solid var(--acao); outline-offset: 1px; }
 .pec .saiba-seta { font-size: 15px; line-height: 1; transition: transform .15s; color: var(--texto4); }
 .pec .saiba[open] .saiba-seta { transform: rotate(90deg); }
 .pec .saiba-corpo { margin: 4px 0 0; padding: 10px 12px; background: var(--suave2); border: 1px solid var(--linha); border-radius: 8px; }
@@ -210,12 +215,12 @@ export const ESTILOS = `
 .pec .kpi-foco::before { height: 4px; }
 .pec .kpi-tag { display: inline-flex; align-items: center; height: 20px; padding: 0 7px; margin-left: 6px; border-radius: 999px; font-size: 11px; font-weight: 700; letter-spacing: .02em; background: var(--kpi-cor); color: #fff; vertical-align: 1px; white-space: nowrap; }
 /* cabeçalhos das seções: tom institucional muito suave */
-.pec .sec-cab { background: linear-gradient(180deg, #F6FAF8, #FBFDFC); border-radius: var(--raio) var(--raio) 0 0; }
+.pec .sec-cab { background: linear-gradient(180deg, #F7F9FC, #FCFDFE); border-radius: var(--raio) var(--raio) 0 0; }
 .pec { padding-top: 0 !important; }
 .pec .meta-pct { display: block; font-size: 40px; font-weight: 800; letter-spacing: -0.03em; }
-.pec .meta-barra > div[role="img"] { box-shadow: inset 0 1px 2px rgba(15,40,30,.08); }
-.pec .meta-sem { flex: 1; display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 12px; row-gap: 4px; align-content: center; padding: 14px 16px; border: 1px dashed #A9D3BF; border-radius: 12px; background: linear-gradient(135deg, #F1F9F5, #FAFCFB 70%); }
-.pec .meta-sem-ico { width: 36px; height: 36px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; background: #fff; color: var(--verde); border: 1px solid var(--verde-b); }
+.pec .meta-barra > div[role="img"] { box-shadow: inset 0 1px 2px rgba(15,30,50,.08); }
+.pec .meta-sem { flex: 1; display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 12px; row-gap: 4px; align-content: center; padding: 14px 16px; border: 1px dashed var(--marca-b); border-radius: 12px; background: linear-gradient(135deg, #F2F7FC, #FAFCFE 70%); }
+.pec .meta-sem-ico { width: 36px; height: 36px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; background: #fff; color: var(--acao); border: 1px solid var(--marca-b); }
 .pec .meta-sem-tit { grid-column: 2; margin: 0; font-size: 15px; font-weight: 700; color: var(--texto); }
 .pec .meta-sem > .btn { grid-column: 2; justify-self: start; }
 /* sem meta: realizado em cima, faixa "sem meta" na largura toda (botão à direita), grupos embaixo — sem coluna vazia */
@@ -227,7 +232,7 @@ export const ESTILOS = `
 @container pec (max-width: 759px) { .pec .meta-corpo.sem-meta .meta-sem { grid-template-columns: auto minmax(0, 1fr); } .pec .meta-corpo.sem-meta .meta-sem > .btn { grid-column: 2; grid-row: auto; } }
 .pec .meta-sem-ico { grid-row: 1 / span 3; align-self: start; }
 .pec .meta-sem-txt { grid-column: 2; margin: 0; font-size: 13.5px; line-height: 1.5; color: var(--texto2); }
-.pec .mg-ritmo .mg-tit { color: #0369A1; } .pec .mg-fecho .mg-tit { color: var(--verde); }
+.pec .mg-ritmo .mg-tit { color: var(--azul-t); } .pec .mg-fecho .mg-tit { color: var(--marca); }
 `;
 
 // ─── ícones (traço 1.75, 24×24) ─────────────────────────────────────────────
@@ -274,10 +279,11 @@ export function Icone({ nome, tam = 18, cor = "currentColor", estilo, titulo }: 
 }
 
 // ─── cartão de seção ────────────────────────────────────────────────────────
-export type TomSecao = "verde" | "azul" | "ambar" | "roxo" | "neutro" | "institucional";
+export type TomSecao = "verde" | "azul" | "ambar" | "roxo" | "neutro" | "institucional" | "marca";
 const TOM_SECAO: Record<TomSecao, [string, string]> = {
   verde: ["var(--verde)", "var(--verde-s)"], azul: ["#0369A1", "var(--azul-s)"], ambar: ["var(--ambar)", "var(--ambar-s)"],
-  roxo: ["var(--violeta)", "var(--violeta-s)"], neutro: ["var(--texto2)", "#EEF2F5"], institucional: ["#fff", "var(--verde-esc)"],
+  roxo: ["var(--violeta)", "var(--violeta-s)"], neutro: ["var(--texto2)", "#EEF2F5"], institucional: ["#fff", "var(--marca)"],
+  marca: ["var(--acao)", "var(--marca-s)"],
 };
 /** Cartão de seção: cabeçalho (ícone em selo colorido + título 18 px) separado do conteúdo por uma linha. */
 export function Secao({ id, titulo, icone, sub, acao, children, className, estilo, corpoEstilo, tom = "neutro" }: {
@@ -332,7 +338,7 @@ export function Vazio({ icone = "info", titulo, texto, acao }: { icone?: string;
 
 /** Selo de situação: ícone + texto (não depende só da cor). */
 export function Selo({ tom, icone, children }: { tom: "verde" | "azul" | "vermelho" | "ambar" | "neutro"; icone?: string; children: ReactNode }) {
-  const c = { verde: ["var(--verde)", "var(--verde-s)", "var(--verde-b)"], azul: ["var(--azul)", "var(--azul-s)", "#BAE6FD"], vermelho: ["var(--vermelho)", "var(--vermelho-s)", "var(--vermelho-b)"], ambar: ["var(--ambar)", "var(--ambar-s)", "var(--ambar-b)"], neutro: ["var(--texto2)", "var(--suave)", "var(--borda)"] }[tom];
+  const c = { verde: ["var(--verde)", "var(--verde-s)", "var(--verde-b)"], azul: ["var(--azul-t)", "var(--azul-s)", "#BAE6FD"], vermelho: ["var(--vermelho)", "var(--vermelho-s)", "var(--vermelho-b)"], ambar: ["var(--ambar)", "var(--ambar-s)", "var(--ambar-b)"], neutro: ["var(--texto2)", "var(--suave)", "var(--borda)"] }[tom];
   return (
     <span style={{ display: "inline-flex", alignItems: "center", gap: 6, height: 26, padding: "0 10px", borderRadius: 999, background: c[1], color: c[0], border: `1px solid ${c[2]}`, fontSize: 12.5, fontWeight: 600, whiteSpace: "nowrap" }}>
       {icone && <Icone nome={icone} tam={14} />}{children}
@@ -340,7 +346,7 @@ export function Selo({ tom, icone, children }: { tom: "verde" | "azul" | "vermel
   );
 }
 
-export function Barra({ pct, cor = "var(--verde)", altura = 8, fundo = "var(--suave)", rotulo }: { pct: number; cor?: string; altura?: number; fundo?: string; rotulo?: string }) {
+export function Barra({ pct, cor = "var(--acao)", altura = 8, fundo = "var(--suave)", rotulo }: { pct: number; cor?: string; altura?: number; fundo?: string; rotulo?: string }) {
   const w = Math.max(0, Math.min(100, pct));
   return (
     <div role={rotulo ? "img" : undefined} aria-label={rotulo} style={{ height: altura, background: fundo, borderRadius: 999, overflow: "hidden", width: "100%" }}>
@@ -350,6 +356,6 @@ export function Barra({ pct, cor = "var(--verde)", altura = 8, fundo = "var(--su
 }
 
 export const TOM_GRUPO: Record<string, string> = {
-  INSTALADA: "#047857", AGUARDANDO_INST: "#0284C7", BIOMETRIA: "#7C3AED", AUDITORIA: "#0E7490", PENDENTE: "#D97706",
+  INSTALADA: "#15803D", AGUARDANDO_INST: "#0284C7", BIOMETRIA: "#7C3AED", AUDITORIA: "#0E7490", PENDENTE: "#D97706",
   A_CANCELAR: "#EA580C", CANCELADA: "#DC2626", CHURN: "#9F1239", OUTROS: "#94A3B8", EXCLUIDA: "#94A3B8",
 };

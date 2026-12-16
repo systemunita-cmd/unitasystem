@@ -10,8 +10,8 @@ import { supabase } from "../../../lib/supabase";
 // detectado pela contagem de batidas do dia.
 // ═══════════════════════════════════════════════════════════════════════
 
-const COR = "#4f46e5";
-const COR_TEXTO = "#4338ca";
+const COR = "#005ca9";
+const COR_TEXTO = "#003366";
 const card = {
   background: "#ffffff",
   borderRadius: 14,
@@ -185,7 +185,7 @@ export function BaterPontoSection() {
             width: 48,
             height: 48,
             borderRadius: 14,
-            background: `linear-gradient(135deg, ${COR} 0%, #6366f1 100%)`,
+            background: `linear-gradient(135deg, ${COR} 0%, #3a7fc2 100%)`,
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
@@ -255,7 +255,7 @@ export function BaterPontoSection() {
             onClick={bater}
             disabled={!nome || registrando}
             style={{
-              background: !nome ? "#e5e7eb" : `linear-gradient(135deg, ${COR} 0%, #6366f1 100%)`,
+              background: !nome ? "#e5e7eb" : COR,
               color: !nome ? "#9ca3af" : "white",
               border: "none",
               borderRadius: 16,
@@ -285,7 +285,7 @@ export function BaterPontoSection() {
           >
             <span style={{ fontSize: 22 }}>✅</span>
             <div style={{ textAlign: "left" }}>
-              <p style={{ color: "#16a34a", fontSize: 14, fontWeight: 800, margin: 0 }}>
+              <p style={{ color: "#15803d", fontSize: 14, fontWeight: 800, margin: 0 }}>
                 {ultima.tipo} registrada às {ultima.hora}
               </p>
               <p style={{ color: "#6b7280", fontSize: 11, margin: "2px 0 0" }}>
@@ -303,7 +303,7 @@ export function BaterPontoSection() {
             Suas batidas de hoje
           </h3>
           {batidasHoje.length === 0 ? (
-            <p style={{ color: "#9ca3af", fontSize: 13, textAlign: "center", padding: "12px 0" }}>
+            <p style={{ color: "#5b6b80", fontSize: 13, textAlign: "center", padding: "12px 0" }}>
               Nenhuma batida registrada hoje ainda.
             </p>
           ) : (
@@ -331,7 +331,7 @@ export function BaterPontoSection() {
                       />
                       <div>
                         <p style={{ color: "#1f2937", fontSize: 14, fontWeight: 700, margin: 0 }}>{b.tipo}</p>
-                        <p style={{ color: "#9ca3af", fontSize: 11, margin: "1px 0 0" }}>
+                        <p style={{ color: "#5b6b80", fontSize: 11, margin: "1px 0 0" }}>
                           {temGps ? "📍 com localização" : "sem localização"}
                         </p>
                       </div>

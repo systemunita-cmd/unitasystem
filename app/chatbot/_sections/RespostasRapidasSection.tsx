@@ -192,7 +192,7 @@ export function RespostasRapidasSection() {
       <div style={{ padding: 32, textAlign: "center" }}>
         <div style={{ fontSize: 36, marginBottom: 8 }}>🔒</div>
         <p style={{ color: "#1f2937", fontWeight: 700, margin: "0 0 4px" }}>Sem acesso</p>
-        <p style={{ color: "#9ca3af", fontSize: 12 }}>Grupo: <b>{perm.grupoNome || "(sem grupo)"}</b></p>
+        <p style={{ color: "#5b6b80", fontSize: 12 }}>Grupo: <b>{perm.grupoNome || "(sem grupo)"}</b></p>
       </div>
     );
   }
@@ -213,16 +213,16 @@ export function RespostasRapidasSection() {
           <div>
             <h1 style={{ color: "#1f2937", fontSize: 24, fontWeight: 700, margin: 0, letterSpacing: -0.3 }}>Respostas Rápidas</h1>
             <p style={{ color: "#6b7280", fontSize: 13, margin: "2px 0 0" }}>
-              Digite <code style={{ background: "#f3f4f6", color: "#2563eb", padding: "1px 6px", borderRadius: 4, fontSize: 12, fontFamily: "monospace", fontWeight: 600 }}>/</code> no chat para usar
+              Digite <code style={{ background: "#f3f4f6", color: "#005ca9", padding: "1px 6px", borderRadius: 4, fontSize: 12, fontFamily: "monospace", fontWeight: 600 }}>/</code> no chat para usar
             </p>
           </div>
         </div>
         <button onClick={() => setShowForm(!showForm)}
           style={{
-            background: "linear-gradient(135deg, #2563eb 0%, #3b82f6 100%)",
+            background: "#005ca9",
             color: "white", border: "none", borderRadius: 12,
             padding: "12px 22px", fontSize: 13, cursor: "pointer", fontWeight: 700,
-            boxShadow: "0 4px 12px rgba(37,99,235,0.30)",
+            boxShadow: "0 4px 12px rgba(0, 92, 169,0.30)",
           }}>
           + Nova Resposta
         </button>
@@ -252,7 +252,7 @@ export function RespostasRapidasSection() {
         <div style={{ ...cardStyle, padding: 22, display: "flex", flexDirection: "column", gap: 14 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
             <div style={{ width: 32, height: 32, borderRadius: 9, background: "#2563eb15", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 14 }}>➕</div>
-            <p style={{ color: "#2563eb", fontSize: 12, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.5, margin: 0 }}>Nova Resposta Rápida</p>
+            <p style={{ color: "#005ca9", fontSize: 12, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.5, margin: 0 }}>Nova Resposta Rápida</p>
           </div>
           <div style={{ display: "grid", gridTemplateColumns: "200px 1fr", gap: 12 }}>
             <div>
@@ -272,7 +272,7 @@ export function RespostasRapidasSection() {
                 <option value="">⚪ Geral (todas as equipes)</option>
                 {equipes.map(eq => <option key={eq.id} value={String(eq.id)}>{eq.nome}</option>)}
               </select>
-              <p style={{ color: "#9ca3af", fontSize: 10, margin: "4px 0 0", lineHeight: 1.4 }}>Deixe "Geral" pra valer pra todas as equipes, ou escolha uma equipe específica.</p>
+              <p style={{ color: "#5b6b80", fontSize: 10, margin: "4px 0 0", lineHeight: 1.4 }}>Deixe "Geral" pra valer pra todas as equipes, ou escolha uma equipe específica.</p>
             </div>
           )}
           {equipes.length > 0 && travadoEquipe && (
@@ -281,7 +281,7 @@ export function RespostasRapidasSection() {
               <div style={{ ...IS, background: "#faf5ff", border: "1px solid #e9d5ff", color: "#7c3aed", fontWeight: 700, display: "flex", alignItems: "center", gap: 6 }}>
                 👥 {nomeEquipeForcada}
               </div>
-              <p style={{ color: "#9ca3af", fontSize: 10, margin: "4px 0 0", lineHeight: 1.4 }}>A resposta será criada na sua equipe.</p>
+              <p style={{ color: "#5b6b80", fontSize: 10, margin: "4px 0 0", lineHeight: 1.4 }}>A resposta será criada na sua equipe.</p>
             </div>
           )}
           <div style={{ display: "flex", gap: 10, justifyContent: "flex-end", borderTop: "1px solid #e5e7eb", paddingTop: 14 }}>
@@ -291,10 +291,10 @@ export function RespostasRapidasSection() {
             </button>
             <button onClick={salvar} disabled={salvando}
               style={{
-                background: salvando ? "#1e40af" : "linear-gradient(135deg, #2563eb 0%, #3b82f6 100%)",
+                background: salvando ? "#003366" : "#005ca9",
                 color: "white", border: "none", borderRadius: 10,
                 padding: "9px 22px", fontSize: 12, cursor: "pointer", fontWeight: 700,
-                boxShadow: "0 4px 12px rgba(37,99,235,0.30)",
+                boxShadow: "0 4px 12px rgba(0, 92, 169,0.30)",
               }}>
               {salvando ? "⏳ Salvando..." : "💾 Salvar"}
             </button>
@@ -332,12 +332,12 @@ export function RespostasRapidasSection() {
               display: "flex", alignItems: "center", gap: 16,
               transition: "all 0.15s",
             }}
-            onMouseEnter={(e) => { e.currentTarget.style.boxShadow = "0 4px 12px rgba(37,99,235,0.10)"; e.currentTarget.style.transform = "translateY(-1px)"; }}
+            onMouseEnter={(e) => { e.currentTarget.style.boxShadow = "0 4px 12px rgba(0, 92, 169,0.10)"; e.currentTarget.style.transform = "translateY(-1px)"; }}
             onMouseLeave={(e) => { e.currentTarget.style.boxShadow = "0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04)"; e.currentTarget.style.transform = "translateY(0)"; }}
           >
             <span style={{
               background: "#2563eb15",
-              color: "#2563eb",
+              color: "#005ca9",
               border: "1px solid #2563eb30",
               fontSize: 12, padding: "5px 12px",
               borderRadius: 8, fontWeight: 700,

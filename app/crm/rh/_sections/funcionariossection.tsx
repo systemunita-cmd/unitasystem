@@ -9,8 +9,8 @@ import { supabase } from "../../../lib/supabase";
 // com as colunas da tabela. 'admissao' vazio vira null (coluna date).
 // ═══════════════════════════════════════════════════════════════════════
 
-const COR = "#4f46e5";
-const COR_TEXTO = "#4338ca";
+const COR = "#005ca9";
+const COR_TEXTO = "#003366";
 const card = {
   background: "#ffffff",
   borderRadius: 14,
@@ -307,7 +307,7 @@ export function FuncionariosSection() {
               width: 48,
               height: 48,
               borderRadius: 14,
-              background: `linear-gradient(135deg, ${COR} 0%, #6366f1 100%)`,
+              background: `linear-gradient(135deg, ${COR} 0%, #3a7fc2 100%)`,
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
@@ -329,7 +329,7 @@ export function FuncionariosSection() {
         <button
           onClick={abrirNovo}
           style={{
-            background: `linear-gradient(135deg, ${COR} 0%, #6366f1 100%)`,
+            background: COR,
             color: "white",
             border: "none",
             borderRadius: 12,
@@ -348,7 +348,7 @@ export function FuncionariosSection() {
       {/* MINI STATS */}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: 14 }}>
         {[
-          { label: "Total", value: String(stats.total), cor: "#6366f1", icon: "👥" },
+          { label: "Total", value: String(stats.total), cor: "#3a7fc2", icon: "👥" },
           { label: "Ativos", value: String(stats.ativos), cor: "#16a34a", icon: "✅" },
           { label: "Em férias", value: String(stats.ferias), cor: "#0ea5e9", icon: "🌴" },
           { label: "Custo da folha", value: real(stats.folha), cor: "#f59e0b", icon: "💰" },
@@ -560,7 +560,7 @@ export function FuncionariosSection() {
                             <p style={{ color: "#1f2937", fontSize: 13, fontWeight: 700, margin: 0 }}>
                               {f.nome}
                             </p>
-                            <p style={{ color: "#9ca3af", fontSize: 11, margin: "2px 0 0" }}>{f.email}</p>
+                            <p style={{ color: "#5b6b80", fontSize: 11, margin: "2px 0 0" }}>{f.email}</p>
                           </div>
                         </div>
                       </td>
@@ -568,7 +568,7 @@ export function FuncionariosSection() {
                       <td style={{ padding: "12px 16px", color: "#4b5563", fontSize: 12 }}>
                         {f.departamento || "—"}
                         {f.equipe_id && equipeNome(f.equipe_id) ? (
-                          <span style={{ display: "block", color: "#2563eb", fontSize: 11, fontWeight: 600 }}>👥 {equipeNome(f.equipe_id)}</span>
+                          <span style={{ display: "block", color: "#005ca9", fontSize: 11, fontWeight: 600 }}>👥 {equipeNome(f.equipe_id)}</span>
                         ) : null}
                       </td>
                       <td
@@ -751,7 +751,7 @@ export function FuncionariosSection() {
                   ))}
                 </select>
                 {departamentos.length === 0 && (
-                  <p style={{ color: "#9ca3af", fontSize: 11, margin: "6px 0 0" }}>
+                  <p style={{ color: "#5b6b80", fontSize: 11, margin: "6px 0 0" }}>
                     Nenhum departamento cadastrado. Crie na aba <b>Departamentos</b>.
                   </p>
                 )}
@@ -770,7 +770,7 @@ export function FuncionariosSection() {
                   ))}
                 </select>
                 {equipes.length === 0 && (
-                  <p style={{ color: "#9ca3af", fontSize: 11, margin: "6px 0 0" }}>
+                  <p style={{ color: "#5b6b80", fontSize: 11, margin: "6px 0 0" }}>
                     Nenhuma equipe ativa. Crie em <b>Configurações → Equipes</b>.
                   </p>
                 )}
@@ -858,7 +858,7 @@ export function FuncionariosSection() {
                     </option>
                   ))}
                 </select>
-                <p style={{ color: "#9ca3af", fontSize: 11, margin: "6px 0 0", lineHeight: 1.4 }}>
+                <p style={{ color: "#5b6b80", fontSize: 11, margin: "6px 0 0", lineHeight: 1.4 }}>
                   Vincule o login criado em Configurações. É por ele que o funcionário bate o próprio ponto.
                 </p>
               </Campo>
@@ -892,7 +892,7 @@ export function FuncionariosSection() {
                 onClick={salvar}
                 disabled={salvando}
                 style={{
-                  background: `linear-gradient(135deg, ${COR} 0%, #6366f1 100%)`,
+                  background: COR,
                   color: "white",
                   border: "none",
                   borderRadius: 10,
@@ -921,7 +921,7 @@ function Avatar({ nome }: { nome: string }) {
         width: 36,
         height: 36,
         borderRadius: "50%",
-        background: `linear-gradient(135deg, ${COR} 0%, #6366f1 100%)`,
+        background: `linear-gradient(135deg, ${COR} 0%, #3a7fc2 100%)`,
         display: "flex",
         alignItems: "center",
         justifyContent: "center",

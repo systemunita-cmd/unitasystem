@@ -9,14 +9,14 @@ import { supabase } from "../../../lib/supabase";
 // ocupantes = contagem real em 'funcionarios' por cargo (campo cargo = nome).
 // ═══════════════════════════════════════════════════════════════════════
 
-const COR = "#4f46e5";
-const COR_TEXTO = "#4338ca";
+const COR = "#005ca9";
+const COR_TEXTO = "#003366";
 const card = { background: "#ffffff", borderRadius: 14, border: "1px solid #e5e7eb", boxShadow: "0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04)" };
 const inputStyle = { width: "100%", background: "#ffffff", border: "1px solid #e5e7eb", borderRadius: 10, padding: "10px 14px", color: "#1f2937", fontSize: 13, boxSizing: "border-box" as const, outline: "none" };
 
 const DEPARTAMENTOS = ["Comercial", "Atendimento", "Financeiro", "TI", "Administrativo"];
 const NIVEIS = ["Júnior", "Pleno", "Sênior", "Especialista", "Gestão"];
-const NIVEL_COR: Record<string, string> = { "Júnior": "#0ea5e9", "Pleno": "#6366f1", "Sênior": "#8b5cf6", "Especialista": "#ec4899", "Gestão": "#f59e0b" };
+const NIVEL_COR: Record<string, string> = { "Júnior": "#0ea5e9", "Pleno": "#3a7fc2", "Sênior": "#8b5cf6", "Especialista": "#ec4899", "Gestão": "#f59e0b" };
 
 type Cargo = { id: string; nome: string; departamento: string; nivel: string; salMin: number; salMed: number; salMax: number; ocupantes: number };
 const FORM_VAZIO: Cargo = { id: "", nome: "", departamento: DEPARTAMENTOS[0], nivel: NIVEIS[0], salMin: 0, salMed: 0, salMax: 0, ocupantes: 0 };
@@ -101,18 +101,18 @@ export function CargosSection() {
     <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 14, flexWrap: "wrap" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-          <div style={{ width: 48, height: 48, borderRadius: 14, background: `linear-gradient(135deg, ${COR} 0%, #6366f1 100%)`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 24, boxShadow: `0 8px 20px ${COR}30` }}><span style={{ filter: "saturate(0) brightness(2)" }}>💼</span></div>
+          <div style={{ width: 48, height: 48, borderRadius: 14, background: `linear-gradient(135deg, ${COR} 0%, #3a7fc2 100%)`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 24, boxShadow: `0 8px 20px ${COR}30` }}><span style={{ filter: "saturate(0) brightness(2)" }}>💼</span></div>
           <div>
             <h1 style={{ color: "#1f2937", fontSize: 24, fontWeight: 800, margin: 0, letterSpacing: -0.3 }}>Cargos & Salários</h1>
             <p style={{ color: "#6b7280", fontSize: 12, margin: "2px 0 0" }}><b style={{ color: COR_TEXTO }}>{lista.length}</b> cargo(s) · {totalOcupantes} ocupantes</p>
           </div>
         </div>
-        <button onClick={abrirNovo} style={{ background: `linear-gradient(135deg, ${COR} 0%, #6366f1 100%)`, color: "white", border: "none", borderRadius: 12, padding: "11px 20px", fontSize: 13, cursor: "pointer", fontWeight: 700, boxShadow: `0 4px 12px ${COR}40`, whiteSpace: "nowrap" }}>+ Novo Cargo</button>
+        <button onClick={abrirNovo} style={{ background: COR, color: "white", border: "none", borderRadius: 12, padding: "11px 20px", fontSize: 13, cursor: "pointer", fontWeight: 700, boxShadow: `0 4px 12px ${COR}40`, whiteSpace: "nowrap" }}>+ Novo Cargo</button>
       </div>
 
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: 14 }}>
         {[
-          { label: "Cargos", value: String(lista.length), cor: "#6366f1", icon: "💼" },
+          { label: "Cargos", value: String(lista.length), cor: "#3a7fc2", icon: "💼" },
           { label: "Ocupantes", value: String(totalOcupantes), cor: "#16a34a", icon: "👥" },
           { label: "Faixa média", value: real(faixaMediaGeral), cor: "#f59e0b", icon: "💰" },
         ].map(s => (
@@ -159,7 +159,7 @@ export function CargosSection() {
                       <td style={{ padding: "12px 16px", color: "#6b7280", fontSize: 12, whiteSpace: "nowrap" }}>{real(c.salMin)}</td>
                       <td style={{ padding: "12px 16px", color: "#1f2937", fontSize: 12, fontWeight: 700, whiteSpace: "nowrap" }}>{real(c.salMed)}</td>
                       <td style={{ padding: "12px 16px", color: "#6b7280", fontSize: 12, whiteSpace: "nowrap" }}>{real(c.salMax)}</td>
-                      <td style={{ padding: "12px 16px" }}><span style={{ background: "#eef2ff", color: COR_TEXTO, border: "1px solid #c7d2fe", fontSize: 11, padding: "3px 10px", borderRadius: 10, fontWeight: 700 }}>{c.ocupantes}</span></td>
+                      <td style={{ padding: "12px 16px" }}><span style={{ background: "#eaf2fa", color: COR_TEXTO, border: "1px solid #c5d8ec", fontSize: 11, padding: "3px 10px", borderRadius: 10, fontWeight: 700 }}>{c.ocupantes}</span></td>
                       <td style={{ padding: "12px 16px" }}><button onClick={(e) => { e.stopPropagation(); excluir(c); }} style={{ background: "#fef2f2", color: "#dc2626", border: "1px solid #fecaca", borderRadius: 8, padding: "5px 11px", fontSize: 11, cursor: "pointer", fontWeight: 600 }}>🗑️</button></td>
                     </tr>
                   );
@@ -191,7 +191,7 @@ export function CargosSection() {
             </div>
             <div style={{ padding: "14px 24px", borderTop: "1px solid #e5e7eb", display: "flex", gap: 10, justifyContent: "flex-end", background: "#f9fafb" }}>
               <button onClick={fechar} style={{ background: "#ffffff", color: "#374151", border: "1px solid #e5e7eb", borderRadius: 10, padding: "9px 18px", fontSize: 13, cursor: "pointer", fontWeight: 600 }}>Cancelar</button>
-              <button onClick={salvar} disabled={salvando} style={{ background: `linear-gradient(135deg, ${COR} 0%, #6366f1 100%)`, color: "white", border: "none", borderRadius: 10, padding: "9px 22px", fontSize: 13, cursor: salvando ? "wait" : "pointer", fontWeight: 700, boxShadow: `0 4px 12px ${COR}40`, opacity: salvando ? 0.7 : 1 }}>{salvando ? "Salvando..." : editando ? "💾 Salvar" : "+ Cadastrar"}</button>
+              <button onClick={salvar} disabled={salvando} style={{ background: COR, color: "white", border: "none", borderRadius: 10, padding: "9px 22px", fontSize: 13, cursor: salvando ? "wait" : "pointer", fontWeight: 700, boxShadow: `0 4px 12px ${COR}40`, opacity: salvando ? 0.7 : 1 }}>{salvando ? "Salvando..." : editando ? "💾 Salvar" : "+ Cadastrar"}</button>
             </div>
           </div>
         </div>

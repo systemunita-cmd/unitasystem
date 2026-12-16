@@ -2,8 +2,8 @@
 import { useState, useMemo, useEffect } from "react";
 import { supabase } from "../../../lib/supabase";
 // 🧑‍💼 RH · Candidatos (CONECTADO — 'candidatos'; etapa atualizável)
-const COR = "#4f46e5";
-const COR_TEXTO = "#4338ca";
+const COR = "#005ca9";
+const COR_TEXTO = "#003366";
 const card = {
   background: "#ffffff",
   borderRadius: 14,
@@ -24,7 +24,7 @@ const inputStyle = {
 const ETAPAS = ["Triagem", "Entrevista", "Teste", "Proposta", "Contratado", "Reprovado"];
 const ET_COR: Record<string, string> = {
   Triagem: "#0ea5e9",
-  Entrevista: "#6366f1",
+  Entrevista: "#3a7fc2",
   Teste: "#8b5cf6",
   Proposta: "#f59e0b",
   Contratado: "#16a34a",
@@ -162,7 +162,7 @@ export function CandidatosSection() {
               width: 48,
               height: 48,
               borderRadius: 14,
-              background: `linear-gradient(135deg, ${COR} 0%, #6366f1 100%)`,
+              background: `linear-gradient(135deg, ${COR} 0%, #3a7fc2 100%)`,
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
@@ -187,7 +187,7 @@ export function CandidatosSection() {
             setModal(true);
           }}
           style={{
-            background: `linear-gradient(135deg, ${COR} 0%, #6366f1 100%)`,
+            background: COR,
             color: "white",
             border: "none",
             borderRadius: 12,
@@ -270,7 +270,7 @@ export function CandidatosSection() {
                   >
                     <td style={{ padding: "12px 16px" }}>
                       <p style={{ color: "#1f2937", fontSize: 13, fontWeight: 700, margin: 0 }}>{c.nome}</p>
-                      <p style={{ color: "#9ca3af", fontSize: 11, margin: "2px 0 0" }}>{c.email}</p>
+                      <p style={{ color: "#5b6b80", fontSize: 11, margin: "2px 0 0" }}>{c.email}</p>
                     </td>
                     <td style={{ padding: "12px 16px", color: "#4b5563", fontSize: 12 }}>{c.vaga}</td>
                     <td style={{ padding: "12px 16px", color: "#6b7280", fontSize: 12 }}>{c.origem}</td>
@@ -446,7 +446,7 @@ export function CandidatosSection() {
                 onClick={salvar}
                 disabled={salvando}
                 style={{
-                  background: `linear-gradient(135deg, ${COR} 0%, #6366f1 100%)`,
+                  background: COR,
                   color: "white",
                   border: "none",
                   borderRadius: 10,

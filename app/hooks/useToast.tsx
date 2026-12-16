@@ -41,10 +41,10 @@ const DURACAO_POR_TIPO: Record<TipoToast, number> = {
 
 // Cores adaptadas pro Unita: info usa azul Unita
 const CORES_POR_TIPO: Record<TipoToast, { bg: string; border: string; icon: string }> = {
-  sucesso: { bg: "#10b981", border: "#059669", icon: "✅" },
+  sucesso: { bg: "#15803d", border: "#166534", icon: "✅" },
   erro:    { bg: "#dc2626", border: "#b91c1c", icon: "❌" },
-  aviso:   { bg: "#f59e0b", border: "#d97706", icon: "⚠️" },
-  info:    { bg: "#2563eb", border: "#1e40af", icon: "ℹ️" }, // 🔵 azul Unita
+  aviso:   { bg: "#b45309", border: "#92400e", icon: "⚠️" },
+  info:    { bg: "#005ca9", border: "#003366", icon: "ℹ️" }, // 🔵 azul Unita
 };
 
 export function ToastProvider({ children }: { children: ReactNode }) {

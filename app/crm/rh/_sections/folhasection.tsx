@@ -14,8 +14,8 @@ import { FolhaMotorContabil } from "./FolhaMotorContabil";
 // Requer a coluna: alter table folha_itens add column if not exists comissao numeric default 0;
 // ═══════════════════════════════════════════════════════════════════════
 
-const COR = "#4f46e5";
-const COR_TEXTO = "#4338ca";
+const COR = "#005ca9";
+const COR_TEXTO = "#003366";
 const card = {
   background: "#ffffff",
   borderRadius: 14,
@@ -320,7 +320,7 @@ export function FolhaSection() {
               width: 48,
               height: 48,
               borderRadius: 14,
-              background: `linear-gradient(135deg, ${COR} 0%, #6366f1 100%)`,
+              background: `linear-gradient(135deg, ${COR} 0%, #3a7fc2 100%)`,
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
@@ -370,7 +370,7 @@ export function FolhaSection() {
                 style={{
                   background: "#ffffff",
                   color: COR_TEXTO,
-                  border: "1px solid #c7d2fe",
+                  border: "1px solid #c5d8ec",
                   borderRadius: 12,
                   padding: "11px 18px",
                   fontSize: 13,
@@ -385,8 +385,8 @@ export function FolhaSection() {
                 onClick={marcarPagas}
                 disabled={processando || todosPagos}
                 style={{
-                  background: todosPagos ? "#f0fdf4" : `linear-gradient(135deg, ${COR} 0%, #6366f1 100%)`,
-                  color: todosPagos ? "#16a34a" : "white",
+                  background: todosPagos ? "#f0fdf4" : COR,
+                  color: todosPagos ? "#15803d" : "white",
                   border: todosPagos ? "1px solid #bbf7d0" : "none",
                   borderRadius: 12,
                   padding: "11px 18px",
@@ -406,7 +406,7 @@ export function FolhaSection() {
       {/* STATS */}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))", gap: 14 }}>
         {[
-          { label: "Total bruto", value: real(tot.bruto), cor: "#6366f1", icon: "📊" },
+          { label: "Total bruto", value: real(tot.bruto), cor: "#3a7fc2", icon: "📊" },
           { label: "Descontos", value: real(tot.desc), cor: "#dc2626", icon: "➖" },
           { label: "Líquido a pagar", value: real(tot.liq), cor: "#16a34a", icon: "💰" },
           { label: "Colaboradores", value: String(itens.length), cor: "#f59e0b", icon: "👥" },
@@ -490,7 +490,7 @@ export function FolhaSection() {
               onClick={gerarFolha}
               disabled={gerando}
               style={{
-                background: `linear-gradient(135deg, ${COR} 0%, #6366f1 100%)`,
+                background: COR,
                 color: "white",
                 border: "none",
                 borderRadius: 12,
@@ -557,8 +557,8 @@ export function FolhaSection() {
                           <p style={{ color: "#1f2937", fontSize: 13, fontWeight: 700, margin: 0 }}>
                             {it.nome}
                           </p>
-                          <p style={{ color: "#9ca3af", fontSize: 11, margin: "2px 0 0" }}>{it.cargo}</p>
-                          <p style={{ color: "#64748b", fontSize: 10, margin: "4px 0 0", lineHeight: 1.45 }}>
+                          <p style={{ color: "#5b6b80", fontSize: 11, margin: "2px 0 0" }}>{it.cargo}</p>
+                          <p style={{ color: "#5b6b80", fontSize: 10, margin: "4px 0 0", lineHeight: 1.45 }}>
                             Benefícios pagos {real(it.vale_transporte + it.vale_alimentacao + it.beneficios)} · Redução por faltas integrais {real(it.desconto_beneficios)}<br/>
                             Horas pendentes no salário {real(it.desconto_horas)} · DSR {real(it.desconto_dsr)} · VT {real(it.desconto_vale_transporte)}<br/>
                             INSS base {real(it.base_inss)} · FGTS {real(it.fgts)} · INSS patronal {real(it.inss_patronal)}<br/>
@@ -586,7 +586,7 @@ export function FolhaSection() {
                               onChange={(e) => editar(it.id, "comissao", Number(e.target.value))}
                               style={{
                                 ...numStyle,
-                                border: "1px solid #c7d2fe",
+                                border: "1px solid #c5d8ec",
                                 background: "#f5f3ff",
                                 fontWeight: 700,
                                 color: COR_TEXTO,
@@ -658,7 +658,7 @@ export function FolhaSection() {
                           ) : (
                             <span
                               style={{
-                                color: saldoHoras[it.nome] >= 0 ? "#16a34a" : "#dc2626",
+                                color: saldoHoras[it.nome] >= 0 ? "#15803d" : "#dc2626",
                                 fontSize: 13,
                                 fontWeight: 700,
                               }}
@@ -676,7 +676,7 @@ export function FolhaSection() {
                           <span
                             style={{
                               background: it.status === "pago" ? "#f0fdf4" : "#fffbeb",
-                              color: it.status === "pago" ? "#16a34a" : "#f59e0b",
+                              color: it.status === "pago" ? "#15803d" : "#b45309",
                               border: `1px solid ${it.status === "pago" ? "#bbf7d0" : "#fde68a"}`,
                               fontSize: 11,
                               padding: "3px 10px",
@@ -695,11 +695,11 @@ export function FolhaSection() {
               </table>
             </div>
           </div>
-          <p style={{ color: "#9ca3af", fontSize: 11, margin: 0, textAlign: "center" }}>
+          <p style={{ color: "#5b6b80", fontSize: 11, margin: 0, textAlign: "center" }}>
             Editou os valores? Clique em <b>💾 Salvar alterações</b>. O INSS e o IRRF recalculam sozinhos ao
             mudar a base ou a comissão.
           </p>
-          <p style={{ color: "#9ca3af", fontSize: 11, margin: "2px 0 0", textAlign: "center" }}>
+          <p style={{ color: "#5b6b80", fontSize: 11, margin: "2px 0 0", textAlign: "center" }}>
             🕐 <b>Saldo Horas</b> considera somente a jornada vencida até agora. Débitos reduzem salário e benefícios proporcionalmente; FGTS é encargo da empresa e não reduz o líquido.
           </p>
         </>

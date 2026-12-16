@@ -25,7 +25,7 @@ type FilaItem = { id: number; nome: string; conexao?: string; }; // 🆕 filas d
 type AtendenteItem = { email: string; nome: string; }; // 🆕 atendentes do workspace
 
 const B: Record<TipoNo, BC> = {
-  texto:                {label:"Texto",           icone:"💬", cor:"#3b82f6", saidas:["Próximo"],                     grupo:"Bubbles"},
+  texto:                {label:"Texto",           icone:"💬", cor:"#3a7fc2", saidas:["Próximo"],                     grupo:"Bubbles"},
   imagem:               {label:"Imagem",          icone:"🖼️", cor:"#06b6d4", saidas:["Próximo"],                     grupo:"Bubbles"},
   video:                {label:"Vídeo",           icone:"🎥", cor:"#8b5cf6", saidas:["Próximo"],                     grupo:"Bubbles"},
   audio:                {label:"Áudio",           icone:"🎵", cor:"#ec4899", saidas:["Próximo"],                     grupo:"Bubbles"},
@@ -73,7 +73,7 @@ const GRUPOS = ["Bubbles","Inputs","Lógica","Integrações","Eventos","CRM"];
 const uid = () => Math.random().toString(36).slice(2,10);
 
 const IS: React.CSSProperties = {width:"100%",background:"#f8fafc",border:"1px solid #e5e7eb",borderRadius:6,padding:"8px 10px",color:"#1f2937",fontSize:12,boxSizing:"border-box"};
-const LS: React.CSSProperties = {color:"#9ca3af",fontSize:10,textTransform:"uppercase",display:"block",marginBottom:4,letterSpacing:1};
+const LS: React.CSSProperties = {color:"#5b6b80",fontSize:10,textTransform:"uppercase",display:"block",marginBottom:4,letterSpacing:1};
 
 // 🐺 Unita single-tenant: getWsUsername simplificado
 // Em vez de buscar workspace, só confirma que há usuário autenticado.
@@ -131,7 +131,7 @@ function defaultD(tipo: TipoNo): Record<string,any> {
     etiqueta:{
       acao: "aplicar",        // "aplicar" ou "remover"
       nome: "",               // nome da etiqueta (cria se não existir)
-      cor: "#3b82f6",         // cor da etiqueta (se for criada nova)
+      cor: "#3a7fc2",         // cor da etiqueta (se for criada nova)
       icone: "🏷️",            // ícone da etiqueta (se for criada nova)
     }};
   return m[tipo]||{};
@@ -707,7 +707,7 @@ function PainelProps({ noSel, updateNo, excluirNo, setNos, filasBanco, atendente
     case "input_pagamento":
       // 🆕 v18: aviso de feature parcial — backend ainda não tem integração com gateway
       return <>
-        <p style={{color:"#f59e0b",fontSize:11,margin:"0 0 6px",lineHeight:1.4}}>
+        <p style={{color:"#b45309",fontSize:11,margin:"0 0 6px",lineHeight:1.4}}>
           ⚠️ <b>Em desenvolvimento</b> — sem integração com gateway de pagamento (Pix/Stripe/Mercado Pago).
           As saídas "Aprovado/Recusado" não disparam ainda. Use com cautela.
         </p>
@@ -772,8 +772,8 @@ function PainelProps({ noSel, updateNo, excluirNo, setNos, filasBanco, atendente
       </div>;
     case "condicao":
       return <>
-        <p style={{color:"#9ca3af",fontSize:11,margin:"0 0 10px",lineHeight:1.4}}>
-          🔀 SE (todas/alguma) das condições forem verdadeiras → saída <b style={{color:"#22c55e"}}>Verdadeiro</b>, senão → <b style={{color:"#ef4444"}}>Falso</b>
+        <p style={{color:"#5b6b80",fontSize:11,margin:"0 0 10px",lineHeight:1.4}}>
+          🔀 SE (todas/alguma) das condições forem verdadeiras → saída <b style={{color:"#15803d"}}>Verdadeiro</b>, senão → <b style={{color:"#dc2626"}}>Falso</b>
         </p>
         {/* Lógica AND/OR — botões grandes */}
         <label style={LS}>Lógica entre condições</label>
@@ -789,9 +789,9 @@ function PainelProps({ noSel, updateNo, excluirNo, setNos, filasBanco, atendente
                 onClick={() => u({ juncao: opt.key })}
                 style={{
                   flex:1,
-                  background: ativo ? "#8b5cf622" : "#ffffff",
-                  border: `1px solid ${ativo ? "#8b5cf6" : "#e5e7eb"}`,
-                  color: ativo ? "#a78bfa" : "white",
+                  background: ativo ? "#eaf2fa" : "#ffffff",
+                  border: `1px solid ${ativo ? "#005ca9" : "#e5e7eb"}`,
+                  color: ativo ? "#003366" : "#5b6b80",
                   borderRadius:8, padding:"8px 10px", fontSize:11, cursor:"pointer", fontWeight:"bold",
                   textAlign:"center"}}
                 title={opt.desc}
@@ -834,13 +834,13 @@ function PainelProps({ noSel, updateNo, excluirNo, setNos, filasBanco, atendente
                   display: "flex", flexDirection: "column", gap: 8}}>
                   <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
                     <span style={{
-                      background: "#3b82f622", color: "#3b82f6",
+                      background: "#3b82f622", color: "#3a7fc2",
                       padding: "2px 8px", borderRadius: 10, fontSize: 11, fontWeight: "bold"}}>#{idx+1}</span>
                     {lista.length > 1 && (
                       <button
                         onClick={() => removerCond(idx)}
                         style={{
-                          marginLeft: "auto", background: "#ef444422", color: "#ef4444",
+                          marginLeft: "auto", background: "#ef444422", color: "#dc2626",
                           border: "none", borderRadius: 6, padding: "3px 8px",
                           fontSize: 11, cursor: "pointer", fontWeight: "bold"}}
                       >✕</button>
@@ -935,8 +935,8 @@ function PainelProps({ noSel, updateNo, excluirNo, setNos, filasBanco, atendente
               onClick={addCond}
               style={{
                 width: "100%",
-                background: "#3b82f611", color: "#3b82f6",
-                border: "1px dashed #3b82f6", borderRadius: 8,
+                background: "#3b82f611", color: "#3a7fc2",
+                border: "1px dashed #3a7fc2", borderRadius: 8,
                 padding: "10px", fontSize: 12, cursor: "pointer", fontWeight: "bold"}}
             >
               + Adicionar condição
@@ -948,7 +948,7 @@ function PainelProps({ noSel, updateNo, excluirNo, setNos, filasBanco, atendente
       // 🆕 Modo do valor: "texto" (literal), "codigo" (JS), "expressao" (substituição {{var}})
       const modo = d.modo_valor || "texto";
       return <>
-        <p style={{color:"#9ca3af",fontSize:11,margin:"0 0 10px",lineHeight:1.4}}>
+        <p style={{color:"#5b6b80",fontSize:11,margin:"0 0 10px",lineHeight:1.4}}>
           📝 Cria ou atualiza uma variável. O valor é salvo no banco e fica disponível em todos os blocos seguintes.
         </p>
         {VarPill("Nome da variável", "nome", "Selecionar ou criar variável...")}
@@ -967,8 +967,8 @@ function PainelProps({ noSel, updateNo, excluirNo, setNos, filasBanco, atendente
                 style={{
                   flex:1,
                   background: modo === opt.key ? "#3b82f622" : "#ffffff",
-                  border: `1px solid ${modo === opt.key ? "#3b82f6" : "#e5e7eb"}`,
-                  color: modo === opt.key ? "#3b82f6" : "white",
+                  border: `1px solid ${modo === opt.key ? "#3a7fc2" : "#e5e7eb"}`,
+                  color: modo === opt.key ? "#3a7fc2" : "white",
                   borderRadius:6, padding:"6px 8px", fontSize:11, cursor:"pointer", fontWeight:"bold"
                 }}
                 title={opt.hint}
@@ -988,7 +988,7 @@ function PainelProps({ noSel, updateNo, excluirNo, setNos, filasBanco, atendente
             <label style={LS}>Expressão</label>
             <input value={d.valor||""} onChange={e => u({valor: e.target.value})} style={IS} placeholder="{{nome}} - {{cpf_limpo}}" />
             <p style={{color:"#6b7280", fontSize:10, margin:"3px 0 0"}}>
-              💡 Use <code style={{color:"#3b82f6"}}>{"{{nome_variavel}}"}</code> pra inserir valores de outras variáveis. Ex: <code>{"Olá {{nome}}"}</code>
+              💡 Use <code style={{color:"#3a7fc2"}}>{"{{nome_variavel}}"}</code> pra inserir valores de outras variáveis. Ex: <code>{"Olá {{nome}}"}</code>
             </p>
           </div>
         )}
@@ -1015,10 +1015,10 @@ function PainelProps({ noSel, updateNo, excluirNo, setNos, filasBanco, atendente
     case "redirecionar": return <>{F("URL","url","url","https://...")}</>;
     case "script":
       return <>
-        <p style={{color:"#9ca3af",fontSize:11,margin:"0 0 6px"}}>🆕 API disponível: <code style={{color:"#3b82f6"}}>setVariable(nome, valor)</code>, <code style={{color:"#3b82f6"}}>getVariable(nome)</code>, <code style={{color:"#3b82f6"}}>fetch</code>, <code style={{color:"#3b82f6"}}>sleep(ms)</code>, <code style={{color:"#3b82f6"}}>log(...)</code></p>
-        <p style={{color:"#9ca3af",fontSize:11,margin:"0 0 6px"}}>{`{{variaveis}} são substituídas no código antes de executar.`}</p>
+        <p style={{color:"#5b6b80",fontSize:11,margin:"0 0 6px"}}>🆕 API disponível: <code style={{color:"#3a7fc2"}}>setVariable(nome, valor)</code>, <code style={{color:"#3a7fc2"}}>getVariable(nome)</code>, <code style={{color:"#3a7fc2"}}>fetch</code>, <code style={{color:"#3a7fc2"}}>sleep(ms)</code>, <code style={{color:"#3a7fc2"}}>log(...)</code></p>
+        <p style={{color:"#5b6b80",fontSize:11,margin:"0 0 6px"}}>{`{{variaveis}} são substituídas no código antes de executar.`}</p>
         {T("Código JavaScript","codigo",`// Exemplo:\n// const resp = await fetch("https://api.exemplo.com/cep/" + getVariable("cep"))\n// const data = await resp.json()\n// setVariable("rua", data.logradouro)`,200)}
-        <p style={{color:"#9ca3af",fontSize:10,margin:"4px 0 0"}}>Saídas: <span style={{color:"#22c55e"}}>0=sucesso</span> / <span style={{color:"#ef4444"}}>1=erro</span></p>
+        <p style={{color:"#5b6b80",fontSize:10,margin:"4px 0 0"}}>Saídas: <span style={{color:"#15803d"}}>0=sucesso</span> / <span style={{color:"#dc2626"}}>1=erro</span></p>
       </>;
     case "espera":        return <>{F("Aguardar (segundos)","segundos","number","3")}</>;
     case "teste_ab":
@@ -1056,7 +1056,7 @@ function PainelProps({ noSel, updateNo, excluirNo, setNos, filasBanco, atendente
             })}
         </select>
         {d.alvo && !nos.find(n => n.id === d.alvo) && (
-          <p style={{color:"#ef4444", fontSize:10, margin:"4px 0 0"}}>
+          <p style={{color:"#dc2626", fontSize:10, margin:"4px 0 0"}}>
             ⚠️ Bloco alvo não existe mais (pode ter sido excluído). Selecione outro.
           </p>
         )}
@@ -1070,7 +1070,7 @@ function PainelProps({ noSel, updateNo, excluirNo, setNos, filasBanco, atendente
       return <>
         <div style={{background:"#f0fdf4", border:"1px solid #bbf7d0", borderRadius:8, padding:10, marginBottom:10}}>
           <p style={{color:"#14532d", fontSize:11, margin:0, fontWeight:700}}>📊 Google Sheets via Apps Script</p>
-          <p style={{color:"#16a34a", fontSize:10, margin:"4px 0 6px", lineHeight:1.5}}>
+          <p style={{color:"#15803d", fontSize:10, margin:"4px 0 6px", lineHeight:1.5}}>
             <b>Como configurar (5 minutos, sem OAuth):</b><br/>
             1. Abra seu Sheets → <b>Extensões → Apps Script</b><br/>
             2. Cole o código de webhook (veja botão abaixo)<br/>
@@ -1168,10 +1168,10 @@ function saida(obj) {
       </>;
     case "gmail":
       return <>
-        <div style={{background:"#eff6ff", border:"1px solid #bfdbfe", borderRadius:8, padding:10, marginBottom:10}}>
-          <p style={{color:"#1e40af", fontSize:11, margin:0, fontWeight:700}}>📨 Envio de email via SMTP</p>
-          <p style={{color:"#3b82f6", fontSize:10, margin:"4px 0 0", lineHeight:1.4}}>
-            Use Gmail (com <a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noreferrer" style={{color:"#2563eb",fontWeight:700}}>App Password</a>), SendGrid, Mailgun ou qualquer SMTP.
+        <div style={{background:"#eaf2fa", border:"1px solid #c5d8ec", borderRadius:8, padding:10, marginBottom:10}}>
+          <p style={{color:"#003366", fontSize:11, margin:0, fontWeight:700}}>📨 Envio de email via SMTP</p>
+          <p style={{color:"#3a7fc2", fontSize:10, margin:"4px 0 0", lineHeight:1.4}}>
+            Use Gmail (com <a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noreferrer" style={{color:"#005ca9",fontWeight:700}}>App Password</a>), SendGrid, Mailgun ou qualquer SMTP.
           </p>
         </div>
         <p style={{color:"#6b7280", fontSize:10, margin:"6px 0 6px", fontWeight:700, textTransform:"uppercase", letterSpacing:0.4}}>Servidor SMTP</p>
@@ -1234,8 +1234,8 @@ function saida(obj) {
             <label style={LS}>Fila de destino</label>
             {filasBanco.length === 0 ? (
               <div style={{background:"#fef3c7", border:"1px solid #f59e0b44", borderRadius:6, padding:10}}>
-                <p style={{color:"#f59e0b", fontSize:11, margin:"0 0 4px", fontWeight:"bold"}}>⚠️ Nenhuma fila cadastrada</p>
-                <p style={{color:"#9ca3af", fontSize:10, margin:0, lineHeight:1.4}}>
+                <p style={{color:"#b45309", fontSize:11, margin:"0 0 4px", fontWeight:"bold"}}>⚠️ Nenhuma fila cadastrada</p>
+                <p style={{color:"#5b6b80", fontSize:10, margin:0, lineHeight:1.4}}>
                   Vá em <b>CRM → Configurações → Filas</b> e crie suas filas.<br/>
                   Depois volte aqui e selecione a fila de destino.
                 </p>
@@ -1257,8 +1257,8 @@ function saida(obj) {
             <label style={LS}>Atendente humano</label>
             {atendentesBanco.length === 0 ? (
               <div style={{background:"#fef3c7", border:"1px solid #f59e0b44", borderRadius:6, padding:10}}>
-                <p style={{color:"#f59e0b", fontSize:11, margin:"0 0 4px", fontWeight:"bold"}}>⚠️ Nenhum atendente cadastrado</p>
-                <p style={{color:"#9ca3af", fontSize:10, margin:0, lineHeight:1.4}}>
+                <p style={{color:"#b45309", fontSize:11, margin:"0 0 4px", fontWeight:"bold"}}>⚠️ Nenhum atendente cadastrado</p>
+                <p style={{color:"#5b6b80", fontSize:10, margin:0, lineHeight:1.4}}>
                   Cadastre atendentes em <b>CRM → Configurações → Usuários</b>.
                 </p>
               </div>
@@ -1340,8 +1340,8 @@ function saida(obj) {
       };
       return <>
         <div style={{background:"#22c55e11",border:"1px solid #22c55e33",borderRadius:8,padding:12,marginBottom:8}}>
-          <p style={{color:"#22c55e",fontSize:12,fontWeight:"bold",margin:"0 0 4px"}}>💰 Enviar Venda pro CRM</p>
-          <p style={{color:"#9ca3af",fontSize:11,margin:0,lineHeight:1.4}}>
+          <p style={{color:"#15803d",fontSize:12,fontWeight:"bold",margin:"0 0 4px"}}>💰 Enviar Venda pro CRM</p>
+          <p style={{color:"#5b6b80",fontSize:11,margin:0,lineHeight:1.4}}>
             Quando o fluxo chegar nesse bloco, o sistema cria <b>automaticamente uma proposta</b> no
             <b> /crm/vendas</b> com as variáveis que você capturou no fluxo + aplica uma etiqueta
             no atendimento. O vendedor já abre o chat com a venda pronta.
@@ -1361,7 +1361,7 @@ function saida(obj) {
                   flex:1,
                   background: modoMap === opt.key ? "#22c55e22" : "#ffffff",
                   border: `1px solid ${modoMap === opt.key ? "#22c55e" : "#e5e7eb"}`,
-                  color: modoMap === opt.key ? "#22c55e" : "white",
+                  color: modoMap === opt.key ? "#15803d" : "white",
                   borderRadius:8, padding:"8px 10px", fontSize:11, cursor:"pointer", fontWeight:"bold"
                 }}
                 title={opt.hint}
@@ -1371,8 +1371,8 @@ function saida(obj) {
           {modoMap === "automatico" && (
             <p style={{color:"#6b7280",fontSize:10,margin:"4px 0 0",lineHeight:1.3}}>
               💡 O sistema vai pegar todas as variáveis salvas no fluxo e tentar mapear pelo nome.
-              <br/>Ex: variável <code style={{color:"#22c55e"}}>nome</code> → campo "Nome do cliente";
-              variável <code style={{color:"#22c55e"}}>cpf_limpo</code> → campo "CPF" (usa nome similar).
+              <br/>Ex: variável <code style={{color:"#15803d"}}>nome</code> → campo "Nome do cliente";
+              variável <code style={{color:"#15803d"}}>cpf_limpo</code> → campo "CPF" (usa nome similar).
             </p>
           )}
         </div>
@@ -1387,7 +1387,7 @@ function saida(obj) {
             <div style={{display:"flex",flexDirection:"column",gap:6,background:"#f8fafc",border:"1px solid #ffffff",borderRadius:8,padding:10,maxHeight:300,overflowY:"auto"}}>
               {camposPropostaPadrao.map(c => (
                 <div key={c.key} style={{display:"flex",alignItems:"center",gap:8}}>
-                  <span style={{color:"#9ca3af",fontSize:11,flex:"0 0 130px",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}
+                  <span style={{color:"#5b6b80",fontSize:11,flex:"0 0 130px",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}
                     title={c.label}>{c.label}</span>
                   <span style={{color:"#e5e7eb",fontSize:11}}>←</span>
                   <select className="u-select u-select--sm" value={mapeamento[c.key] || ""} onChange={e => updateMap(c.key, e.target.value)}
@@ -1401,7 +1401,7 @@ function saida(obj) {
               ))}
             </div>
             {Object.keys(mapeamento).length > 0 && (
-              <p style={{color:"#22c55e",fontSize:10,margin:"6px 0 0"}}>
+              <p style={{color:"#15803d",fontSize:10,margin:"6px 0 0"}}>
                 ✅ {Object.keys(mapeamento).length} campo(s) mapeado(s)
               </p>
             )}
@@ -1444,8 +1444,8 @@ function saida(obj) {
         </div>
 
         <p style={{color:"#6b7280",fontSize:10,margin:"8px 0 0",lineHeight:1.4,fontStyle:"italic"}}>
-          ⚠️ Saídas: <span style={{color:"#22c55e"}}>0=Sucesso</span> (proposta criada) /{" "}
-          <span style={{color:"#ef4444"}}>1=Erro</span> (falha ao salvar — conecte aqui um bloco "Transferir" como fallback).
+          ⚠️ Saídas: <span style={{color:"#15803d"}}>0=Sucesso</span> (proposta criada) /{" "}
+          <span style={{color:"#dc2626"}}>1=Erro</span> (falha ao salvar — conecte aqui um bloco "Transferir" como fallback).
         </p>
       </>;
     }
@@ -1454,7 +1454,7 @@ function saida(obj) {
     case "etiqueta": {
       const iconesComuns = ["🏷️","⭐","🔥","💎","✅","❌","⚠️","💰","📌","🎯","🚀","💼","📋","🔔"];
       const coresComuns = [
-        { hex: "#3b82f6", nome: "Azul" },
+        { hex: "#3a7fc2", nome: "Azul" },
         { hex: "#22c55e", nome: "Verde" },
         { hex: "#ef4444", nome: "Vermelho" },
         { hex: "#f59e0b", nome: "Laranja" },
@@ -1467,7 +1467,7 @@ function saida(obj) {
         <div style={{display:"flex",flexDirection:"column",gap:14}}>
           {/* Ação: aplicar ou remover */}
           <div>
-            <label style={{display:"block",color:"#9ca3af",fontSize:11,marginBottom:6,textTransform:"uppercase",letterSpacing:0.5}}>
+            <label style={{display:"block",color:"#5b6b80",fontSize:11,marginBottom:6,textTransform:"uppercase",letterSpacing:0.5}}>
               Ação
             </label>
             <div style={{display:"flex",gap:6}}>
@@ -1476,7 +1476,7 @@ function saida(obj) {
                 { v: "remover", label: "🗑️ Remover etiqueta" },
               ].map(o => (
                 <button key={o.v} type="button" onClick={()=>u({acao:o.v})}
-                  style={{flex:1,padding:"8px 10px",background:d.acao===o.v?"#3b82f6":"#ffffff",
+                  style={{flex:1,padding:"8px 10px",background:d.acao===o.v?"#3a7fc2":"#ffffff",
                     color:d.acao===o.v?"#fff":"#9ca3af",border:"1px solid #e5e7eb",borderRadius:8,
                     fontSize:12,cursor:"pointer",fontWeight:d.acao===o.v?"bold":"normal"}}>
                   {o.label}
@@ -1492,7 +1492,7 @@ function saida(obj) {
           {d.acao !== "remover" && (
             <>
               <div>
-                <label style={{display:"block",color:"#9ca3af",fontSize:11,marginBottom:6,textTransform:"uppercase",letterSpacing:0.5}}>
+                <label style={{display:"block",color:"#5b6b80",fontSize:11,marginBottom:6,textTransform:"uppercase",letterSpacing:0.5}}>
                   Cor da etiqueta
                 </label>
                 <div style={{display:"flex",gap:6,flexWrap:"wrap"}}>
@@ -1505,13 +1505,13 @@ function saida(obj) {
                 </div>
               </div>
               <div>
-                <label style={{display:"block",color:"#9ca3af",fontSize:11,marginBottom:6,textTransform:"uppercase",letterSpacing:0.5}}>
+                <label style={{display:"block",color:"#5b6b80",fontSize:11,marginBottom:6,textTransform:"uppercase",letterSpacing:0.5}}>
                   Ícone
                 </label>
                 <div style={{display:"flex",gap:4,flexWrap:"wrap"}}>
                   {iconesComuns.map(ic => (
                     <button key={ic} type="button" onClick={()=>u({icone:ic})}
-                      style={{width:34,height:34,background:d.icone===ic?"#3b82f6":"#ffffff",
+                      style={{width:34,height:34,background:d.icone===ic?"#3a7fc2":"#ffffff",
                         border:"1px solid #e5e7eb",borderRadius:6,fontSize:18,cursor:"pointer"}}>
                       {ic}
                     </button>
@@ -1524,12 +1524,12 @@ function saida(obj) {
           {/* Preview */}
           {d.nome && (
             <div>
-              <label style={{display:"block",color:"#9ca3af",fontSize:11,marginBottom:6,textTransform:"uppercase",letterSpacing:0.5}}>
+              <label style={{display:"block",color:"#5b6b80",fontSize:11,marginBottom:6,textTransform:"uppercase",letterSpacing:0.5}}>
                 Preview
               </label>
               <span style={{
                 display:"inline-flex",alignItems:"center",gap:4,padding:"4px 10px",
-                background:`${d.cor||"#3b82f6"}22`,color:d.cor||"#3b82f6",border:`1px solid ${d.cor||"#3b82f6"}55`,
+                background:`${d.cor||"#3a7fc2"}22`,color:d.cor||"#3a7fc2",border:`1px solid ${d.cor||"#3a7fc2"}55`,
                 borderRadius:20,fontSize:12,fontWeight:"bold"
               }}>
                 {d.icone||"🏷️"} {d.nome}
@@ -1653,7 +1653,7 @@ function NoCard({ no, sel, scale, onSelect, onOpen, onDelete, onConectarSaida, o
         )}
       </div>
       <div style={{padding:"7px 10px", borderBottom:cfg.saidas.length?"1px solid #ffffff":"none", pointerEvents:"none"}}>
-        <p style={{color:"#9ca3af", fontSize:10, margin:0, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap"}}>{getPreview(no)}</p>
+        <p style={{color:"#5b6b80", fontSize:10, margin:0, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap"}}>{getPreview(no)}</p>
       </div>
       {no.tipo!=="inicio" && (
         <div
@@ -2002,7 +2002,7 @@ export default function FluxosPage() {
       <div style={{width:230,background:"#ffffff",borderRight:"1px solid #e5e7eb",display:"flex",flexDirection:"column",padding:14,gap:6,boxShadow:"2px 0 8px rgba(0,0,0,0.04)"}}>
         <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:16,padding:"4px 8px"}}>
           {/* 09/12/2026: /logo1.png não existe (imagem quebrada). Marca "U" do Grupo Unita, igual ao menu do CRM. */}
-          <div aria-hidden="true" style={{width:32,height:32,borderRadius:9,background:"linear-gradient(135deg, #1e40af 0%, #2563eb 50%, #3b82f6 100%)",color:"#ffffff",fontWeight:800,fontSize:15,display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}}>U</div>
+          <div aria-hidden="true" style={{width:32,height:32,borderRadius:9,background:"linear-gradient(135deg, #003366 0%, #005ca9 50%, #3a7fc2 100%)",color:"#ffffff",fontWeight:800,fontSize:15,display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}}>U</div>
           <span style={{color:"#1f2937",fontWeight:"700",fontSize:14}}>Wolf Chatbot</span>
         </div>
         <button onClick={()=>router.push("/chatbot")}
@@ -2015,8 +2015,8 @@ export default function FluxosPage() {
             transition:"transform .12s, box-shadow .12s, border-color .12s"}}
           onMouseEnter={e=>{
             e.currentTarget.style.transform="translateY(-1px)";
-            e.currentTarget.style.boxShadow="0 4px 12px rgba(59,130,246,0.15)";
-            e.currentTarget.style.borderColor="#93c5fd";
+            e.currentTarget.style.boxShadow="0 4px 12px rgba(58, 127, 194,0.15)";
+            e.currentTarget.style.borderColor="#8fb6de";
           }}
           onMouseLeave={e=>{
             e.currentTarget.style.transform="translateY(0)";
@@ -2064,9 +2064,9 @@ export default function FluxosPage() {
                 <div style={{display:"flex",alignItems:"center",gap:10}}>
                   <div style={{
                     width:40,height:40,borderRadius:10,
-                    background:"linear-gradient(135deg, #8b5cf6 0%, #6366f1 100%)",
+                    background:"linear-gradient(135deg, #003366 0%, #005ca9 100%)",
                     display:"flex",alignItems:"center",justifyContent:"center",fontSize:20,
-                    boxShadow:"0 4px 12px rgba(139,92,246,0.3)"
+                    boxShadow:"0 4px 12px rgba(0, 51, 102,0.3)"
                   }}>➕</div>
                   <h2 style={{color:"#1f2937",fontSize:18,fontWeight:"700",margin:0}}>Novo Fluxo</h2>
                 </div>
@@ -2122,10 +2122,10 @@ export default function FluxosPage() {
               <div style={{display:"flex",gap:10,justifyContent:"flex-end",marginTop:8}}>
                 <button onClick={()=>setShowNovo(false)} style={{background:"#ffffff",color:"#6b7280",border:"1px solid #e5e7eb",borderRadius:10,padding:"10px 20px",fontSize:13,cursor:"pointer",fontWeight:"600"}}>Cancelar</button>
                 {novoPodeCrud && <button onClick={criarFluxo} disabled={criando} style={{
-                  background:criando?"linear-gradient(135deg, #9ca3af 0%, #6b7280 100%)":"linear-gradient(135deg, #8b5cf6 0%, #6366f1 100%)",
+                  background:criando?"#94a3b8":"#005ca9",
                   color:"#ffffff",border:"none",borderRadius:10,padding:"10px 24px",fontSize:13,
                   cursor:criando?"wait":"pointer",fontWeight:"700",
-                  boxShadow:criando?"none":"0 4px 12px rgba(139,92,246,0.35)"
+                  boxShadow:criando?"none":"0 4px 12px rgba(0, 51, 102,0.35)"
                 }}>
                   {criando?"⏳ Criando...":"🤖 Criar Fluxo"}
                 </button>}
@@ -2137,9 +2137,9 @@ export default function FluxosPage() {
           <div style={{display:"flex",alignItems:"center",gap:14}}>
             <div style={{
               width:48,height:48,borderRadius:12,
-              background:"linear-gradient(135deg, #8b5cf6 0%, #6366f1 100%)",
+              background:"linear-gradient(135deg, #003366 0%, #005ca9 100%)",
               display:"flex",alignItems:"center",justifyContent:"center",fontSize:24,
-              boxShadow:"0 8px 16px rgba(139,92,246,0.25)"
+              boxShadow:"0 8px 16px rgba(0, 51, 102,0.25)"
             }}>🤖</div>
             <div>
               <h1 style={{color:"#1f2937",fontSize:22,fontWeight:"700",margin:0}}>Meus Fluxos</h1>
@@ -2147,10 +2147,10 @@ export default function FluxosPage() {
             </div>
           </div>
           <button onClick={()=>setShowNovo(true)} style={{
-            background:"linear-gradient(135deg, #8b5cf6 0%, #6366f1 100%)",
+            background:"#005ca9",
             color:"#ffffff",border:"none",borderRadius:10,
             padding:"11px 22px",fontSize:13,cursor:"pointer",fontWeight:"700",
-            boxShadow:"0 4px 12px rgba(139,92,246,0.35), 0 1px 3px rgba(139,92,246,0.2)",
+            boxShadow:"0 4px 12px rgba(0, 51, 102,0.35), 0 1px 3px rgba(0, 51, 102,0.2)",
             transition:"transform .12s, box-shadow .12s"}}
           onMouseEnter={e=>{
             e.currentTarget.style.transform="translateY(-1px)";
@@ -2166,17 +2166,17 @@ export default function FluxosPage() {
             <div style={{
               display:"inline-flex",alignItems:"center",justifyContent:"center",
               width:96,height:96,borderRadius:24,
-              background:"linear-gradient(135deg, #8b5cf6 0%, #6366f1 100%)",
+              background:"linear-gradient(135deg, #003366 0%, #005ca9 100%)",
               fontSize:48,margin:"0 auto 20px",
-              boxShadow:"0 12px 24px rgba(139,92,246,0.25)"
+              boxShadow:"0 12px 24px rgba(0, 51, 102,0.25)"
             }}>🤖</div>
             <h3 style={{color:"#1f2937",fontSize:18,fontWeight:"700",margin:"0 0 8px"}}>Nenhum fluxo criado</h3>
             <p style={{color:"#6b7280",fontSize:14,margin:"0 0 24px"}}>Crie fluxos de atendimento automático pra seu chatbot</p>
             <button onClick={()=>setShowNovo(true)} style={{
-              background:"linear-gradient(135deg, #8b5cf6 0%, #6366f1 100%)",
+              background:"#005ca9",
               color:"#ffffff",border:"none",borderRadius:12,
               padding:"14px 32px",fontSize:14,cursor:"pointer",fontWeight:"700",
-              boxShadow:"0 4px 12px rgba(139,92,246,0.35)"
+              boxShadow:"0 4px 12px rgba(0, 51, 102,0.35)"
             }}>+ Criar Primeiro Fluxo</button>
           </div>
         ) : (
@@ -2213,7 +2213,7 @@ export default function FluxosPage() {
                   <span style={{
                     display:"inline-flex",alignItems:"center",gap:4,
                     background:f.ativo?"#dcfce7":"#f3f4f6",
-                    color:f.ativo?"#16a34a":"#6b7280",
+                    color:f.ativo?"#15803d":"#6b7280",
                     fontSize:10,padding:"3px 9px",borderRadius:20,fontWeight:"700",whiteSpace:"nowrap",
                     border:f.ativo?"1px solid #86efac":"1px solid #e5e7eb",
                     flexShrink:0
@@ -2233,10 +2233,10 @@ export default function FluxosPage() {
                 <div style={{display:"flex",gap:8}}>
                   <button onClick={()=>abrirEditor(f)} style={{
                     flex:1,
-                    background:"linear-gradient(135deg, #8b5cf6 0%, #6366f1 100%)",
+                    background:"#005ca9",
                     color:"#ffffff",border:"none",borderRadius:10,
                     padding:"9px",fontSize:12,cursor:"pointer",fontWeight:"700",
-                    boxShadow:"0 2px 6px rgba(139,92,246,0.25)",
+                    boxShadow:"0 2px 6px rgba(0, 51, 102,0.25)",
                     transition:"transform .12s, box-shadow .12s"}}
                   onMouseEnter={e=>{
                     e.currentTarget.style.transform="translateY(-1px)";
@@ -2247,7 +2247,7 @@ export default function FluxosPage() {
                     e.currentTarget.style.boxShadow="0 2px 6px rgba(139,92,246,0.25)";
                   }}>✏️ Editar</button>
                   <button onClick={()=>excluirFluxo(f.id!, f.nome)} style={{
-                    background:"#fef2f2",color:"#ef4444",border:"1px solid #fecaca",
+                    background:"#fef2f2",color:"#dc2626",border:"1px solid #fecaca",
                     borderRadius:10,padding:"9px 14px",fontSize:13,cursor:"pointer",
                     transition:"background .12s, border-color .12s"}}
                   onMouseEnter={e=>{
@@ -2337,19 +2337,19 @@ export default function FluxosPage() {
         </div>
         <div style={{padding:12,borderTop:"1px solid #e5e7eb",background:"#fafbfc"}}>
           <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",background:"#ffffff",border:"1px solid #e5e7eb",borderRadius:10,padding:"9px 12px",marginBottom:10,boxShadow:"0 1px 2px rgba(0,0,0,0.03)"}}>
-            <span style={{color:fluxoAtivo?.ativo?"#16a34a":"#6b7280",fontSize:12,fontWeight:"600",display:"flex",alignItems:"center",gap:6}}>
+            <span style={{color:fluxoAtivo?.ativo?"#15803d":"#6b7280",fontSize:12,fontWeight:"600",display:"flex",alignItems:"center",gap:6}}>
               <span style={{width:8,height:8,borderRadius:"50%",background:fluxoAtivo?.ativo?"#22c55e":"#9ca3af",boxShadow:fluxoAtivo?.ativo?"0 0 0 3px #22c55e22":"none"}}/>
               {fluxoAtivo?.ativo?"Ativo":"Inativo"}
             </span>
-            <button onClick={toggleAtivo} style={{width:38,height:22,background:fluxoAtivo?.ativo?"#22c55e":"#d1d5db",borderRadius:11,cursor:"pointer",border:"none",position:"relative",transition:"background .2s",boxShadow:"inset 0 1px 2px rgba(0,0,0,0.1)"}}>
+            <button onClick={toggleAtivo} style={{width:38,height:22,background:fluxoAtivo?.ativo?"#005ca9":"#d1d5db",borderRadius:11,cursor:"pointer",border:"none",position:"relative",transition:"background .2s",boxShadow:"inset 0 1px 2px rgba(0,0,0,0.1)"}}>
               <div style={{width:16,height:16,background:"white",borderRadius:"50%",position:"absolute",top:3,left:fluxoAtivo?.ativo?19:3,transition:"left .2s",boxShadow:"0 1px 3px rgba(0,0,0,0.2)"}}/>
             </button>
           </div>
           <button onClick={salvar} disabled={salvando} style={{
             width:"100%",
             background: salvando
-              ? "linear-gradient(135deg, #6b7280 0%, #4b5563 100%)"
-              : "linear-gradient(135deg, #8b5cf6 0%, #6366f1 100%)",
+              ? "#94a3b8"
+              : "#005ca9",
             color:"#ffffff",
             border:"none",
             borderRadius:10,
@@ -2442,10 +2442,10 @@ export default function FluxosPage() {
             <p style={{color:"#6b7280",fontSize:10,margin:0}}>🖱️ Arraste blocos • Scroll zoom • ● conectar • Clique na linha para excluir</p>
           </div>
           <div style={{background:"#f8fafc",border:"1px solid #ffffff",borderRadius:8,padding:"6px 10px",display:"flex",gap:6,alignItems:"center"}}>
-            <button onClick={()=>{const s=Math.min(scaleRef.current*1.2,2.5);scaleRef.current=s;setScale(s);}} style={{background:"none",border:"none",color:"#9ca3af",cursor:"pointer",fontSize:16}}>+</button>
+            <button onClick={()=>{const s=Math.min(scaleRef.current*1.2,2.5);scaleRef.current=s;setScale(s);}} style={{background:"none",border:"none",color:"#5b6b80",cursor:"pointer",fontSize:16}}>+</button>
             <span style={{color:"#6b7280",fontSize:10}}>{Math.round(scale*100)}%</span>
-            <button onClick={()=>{const s=Math.max(scaleRef.current*0.8,0.2);scaleRef.current=s;setScale(s);}} style={{background:"none",border:"none",color:"#9ca3af",cursor:"pointer",fontSize:16}}>−</button>
-            <button onClick={()=>{scaleRef.current=1;offsetRef.current={x:80,y:80};setScale(1);setOffset({x:80,y:80});}} style={{background:"none",border:"none",color:"#9ca3af",cursor:"pointer",fontSize:10}}>Reset</button>
+            <button onClick={()=>{const s=Math.max(scaleRef.current*0.8,0.2);scaleRef.current=s;setScale(s);}} style={{background:"none",border:"none",color:"#5b6b80",cursor:"pointer",fontSize:16}}>−</button>
+            <button onClick={()=>{scaleRef.current=1;offsetRef.current={x:80,y:80};setScale(1);setOffset({x:80,y:80});}} style={{background:"none",border:"none",color:"#5b6b80",cursor:"pointer",fontSize:10}}>Reset</button>
           </div>
         </div>
         <div style={{position:"absolute",top:16,right:noSel?285:16,background:"#f8fafc",border:"1px solid #ffffff",borderRadius:8,padding:"6px 12px"}}>
@@ -2513,7 +2513,7 @@ export default function FluxosPage() {
                   background: "#ffffff",
                   border: "none",
                   borderRadius: 8,
-                  color: "#9ca3af",
+                  color: "#5b6b80",
                   width: 32,
                   height: 32,
                   cursor: "pointer",
@@ -2557,7 +2557,7 @@ export default function FluxosPage() {
                   onClick={() => { excluirNo(noEditando.id); setNoEditando(null); }}
                   style={{
                     background: "#fef2f2",
-                    color: "#ef4444",
+                    color: "#dc2626",
                     border: "1px solid #fecaca",
                     borderRadius: 8,
                     padding: "10px 16px",
@@ -2569,7 +2569,7 @@ export default function FluxosPage() {
                 <button
                   onClick={() => setNoEditando(null)}
                   style={{
-                    background: "#3b82f6",
+                    background: "#3a7fc2",
                     color: "#ffffff",
                     border: "none",
                     borderRadius: 8,
@@ -2591,7 +2591,7 @@ export default function FluxosPage() {
                 <button
                   onClick={() => setNoEditando(null)}
                   style={{
-                    background: "#3b82f6",
+                    background: "#3a7fc2",
                     color: "#1f2937",
                     border: "none",
                     borderRadius: 8,

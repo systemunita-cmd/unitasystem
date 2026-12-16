@@ -94,18 +94,18 @@ export function ConfigMotivosReprovacao({ isMobile, cardStyle, IS, podeGerenciar
           <input autoFocus value={editando.nome} maxLength={60} onChange={e => setEditando({ id: m.id, nome: e.target.value })}
             onKeyDown={e => { if (e.key === "Enter") renomear(); if (e.key === "Escape") setEditando(null); }}
             aria-label="Novo nome do motivo" style={{ ...IS, flex: 1, minWidth: 180 }} />
-          <button disabled={salvando} onClick={renomear} style={btn("#047857", "#ecfdf5", "#a7f3d0")}>Salvar</button>
+          <button disabled={salvando} onClick={renomear} style={btn("#005ca9", "#eaf2fa", "#c5d8ec")}>Salvar</button>
           <button disabled={salvando} onClick={() => setEditando(null)} style={btn("#475569", "#f8fafc", "#e2e8f0")}>Cancelar</button>
         </>
       ) : (
         <>
           <span style={{ flex: 1, fontSize: 13, fontWeight: 600, color: "#1f2937" }}>{m.nome}</span>
-          <span title="Vendas reprovadas com este motivo" style={{ fontSize: 11, color: "#64748b", whiteSpace: "nowrap" }}>{usos[chave(m.nome)] || 0} venda(s)</span>
+          <span title="Vendas reprovadas com este motivo" style={{ fontSize: 11, color: "#5b6b80", whiteSpace: "nowrap" }}>{usos[chave(m.nome)] || 0} venda(s)</span>
           {!m.ativo && <span style={{ fontSize: 10, fontWeight: 800, color: "#b91c1c", background: "#fef2f2", border: "1px solid #fecaca", borderRadius: 999, padding: "2px 8px" }}>Inativo</span>}
           {podeGerenciar && <>
             {m.ativo && <button disabled={salvando || i === 0} onClick={() => mover(m, -1)} title="Subir" aria-label={`Subir ${m.nome}`} style={btn("#475569", "#f8fafc", "#e2e8f0")}>↑</button>}
             {m.ativo && <button disabled={salvando || i === lista.length - 1} onClick={() => mover(m, 1)} title="Descer" aria-label={`Descer ${m.nome}`} style={btn("#475569", "#f8fafc", "#e2e8f0")}>↓</button>}
-            <button disabled={salvando} onClick={() => setEditando({ id: m.id, nome: m.nome })} style={btn("#2563eb", "#eff6ff", "#bfdbfe")}>✏️ Renomear</button>
+            <button disabled={salvando} onClick={() => setEditando({ id: m.id, nome: m.nome })} style={btn("#005ca9", "#eaf2fa", "#c5d8ec")}>✏️ Renomear</button>
             <button disabled={salvando} onClick={() => alternar(m)} style={m.ativo ? btn("#dc2626", "#fef2f2", "#fecaca") : btn("#047857", "#ecfdf5", "#a7f3d0")}>{m.ativo ? "⛔ Inativar" : "✅ Reativar"}</button>
           </>}
         </>
@@ -117,12 +117,12 @@ export function ConfigMotivosReprovacao({ isMobile, cardStyle, IS, podeGerenciar
     <div data-config-motivos="1" style={{ ...cardStyle, padding: 0, overflow: "hidden" }}>
       <div style={{ padding: "14px 16px", borderBottom: "1px solid #e5e7eb", background: "#fafafa" }}>
         <b style={{ fontSize: 15, color: "#1f2937" }}>⛔ Motivos de reprovação</b>
-        <p style={{ margin: "4px 0 0", fontSize: 12, color: "#64748b" }}>
+        <p style={{ margin: "4px 0 0", fontSize: 12, color: "#5b6b80" }}>
           Aparecem para escolher quando uma venda é marcada como <b>REPROVADA</b>. Use nomes curtos e claros.
           Renomear ou inativar não muda as vendas já reprovadas.
         </p>
       </div>
-      {carregando ? <p style={{ padding: 16, fontSize: 13, color: "#64748b" }}>Carregando...</p>
+      {carregando ? <p style={{ padding: 16, fontSize: 13, color: "#5b6b80" }}>Carregando...</p>
         : faltaTabela ? <p style={{ padding: 16, fontSize: 13, color: "#92400e" }}>A tabela de motivos ainda não foi criada no banco (aplicar <code>20261114_motivos_reprovacao.sql</code>).</p>
         : <>
           {podeGerenciar && (
@@ -130,12 +130,12 @@ export function ConfigMotivosReprovacao({ isMobile, cardStyle, IS, podeGerenciar
               <input value={novo} maxLength={60} onChange={e => { setNovo(e.target.value); setErro(""); }} onKeyDown={e => e.key === "Enter" && adicionar()}
                 placeholder="Novo motivo (ex.: Cliente sem documento)" aria-label="Novo motivo de reprovação" style={{ ...IS, flex: "1 1 260px" }} />
               <button disabled={salvando || !limpar(novo)} onClick={adicionar}
-                style={{ background: "#16a34a", color: "#fff", border: "none", borderRadius: 10, padding: "9px 16px", fontSize: 13, fontWeight: 700, cursor: "pointer", opacity: !limpar(novo) ? 0.5 : 1 }}>＋ Adicionar</button>
+                style={{ background: "#005ca9", color: "#fff", border: "none", borderRadius: 10, padding: "9px 16px", fontSize: 13, fontWeight: 700, cursor: "pointer", opacity: !limpar(novo) ? 0.5 : 1 }}>＋ Adicionar</button>
             </div>
           )}
           {erro && <p data-erro-motivo="1" style={{ margin: 0, padding: "8px 16px", fontSize: 12, color: "#b91c1c", background: "#fef2f2" }}>{erro}</p>}
           {ativos.map((m, i) => linha(m, i, ativos))}
-          {ativos.length === 0 && <p style={{ padding: 16, fontSize: 13, color: "#64748b" }}>Nenhum motivo ativo.</p>}
+          {ativos.length === 0 && <p style={{ padding: 16, fontSize: 13, color: "#5b6b80" }}>Nenhum motivo ativo.</p>}
           {inativos.length > 0 && <>
             <div style={{ padding: "8px 16px", fontSize: 11, fontWeight: 800, color: "#94a3b8", textTransform: "uppercase", letterSpacing: 0.5, background: "#f8fafc" }}>Inativos</div>
             {inativos.map((m, i) => linha(m, i, inativos))}

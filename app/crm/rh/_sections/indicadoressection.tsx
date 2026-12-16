@@ -9,7 +9,7 @@ import { supabase } from "../../../lib/supabase";
 // admissões/mês e distribuição por status.
 // ═══════════════════════════════════════════════════════════════════════
 
-const COR = "#4f46e5";
+const COR = "#005ca9";
 const card = {
   background: "#ffffff",
   borderRadius: 14,
@@ -84,7 +84,7 @@ export function IndicadoresSection() {
   const tempoCasa = useMemo(() => {
     const faixas = [
       { faixa: "< 1 ano", min: 0, max: 1, cor: "#0ea5e9", qtd: 0 },
-      { faixa: "1 a 3 anos", min: 1, max: 3, cor: "#6366f1", qtd: 0 },
+      { faixa: "1 a 3 anos", min: 1, max: 3, cor: "#3a7fc2", qtd: 0 },
       { faixa: "3 a 5 anos", min: 3, max: 5, cor: "#8b5cf6", qtd: 0 },
       { faixa: "+ 5 anos", min: 5, max: 999, cor: "#16a34a", qtd: 0 },
     ];
@@ -130,7 +130,7 @@ export function IndicadoresSection() {
   const kpis = [
     { label: "Headcount", valor: String(headcount), cor: "#8b5cf6", icon: "👥" },
     { label: "Turnover", valor: turnover.toFixed(1) + "%", cor: "#0ea5e9", icon: "🔄" },
-    { label: "Tempo médio de casa", valor: tempoMedio.toFixed(1) + " anos", cor: "#6366f1", icon: "📆" },
+    { label: "Tempo médio de casa", valor: tempoMedio.toFixed(1) + " anos", cor: "#3a7fc2", icon: "📆" },
     { label: "Custo médio / func.", valor: real(custoMedio), cor: "#16a34a", icon: "💰" },
     { label: "Admissões (ano)", valor: String(admissoesAno), cor: "#f59e0b", icon: "✅" },
     { label: "Departamentos", valor: String(departamentos), cor: "#ec4899", icon: "🏢" },
@@ -144,7 +144,7 @@ export function IndicadoresSection() {
             width: 48,
             height: 48,
             borderRadius: 14,
-            background: `linear-gradient(135deg, ${COR} 0%, #6366f1 100%)`,
+            background: `linear-gradient(135deg, ${COR} 0%, #3a7fc2 100%)`,
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
@@ -228,7 +228,7 @@ export function IndicadoresSection() {
             <h3 style={{ color: "#1f2937", fontSize: 15, fontWeight: 700, margin: "0 0 4px" }}>
               Admissões por Mês
             </h3>
-            <p style={{ color: "#9ca3af", fontSize: 12, margin: "0 0 18px" }}>Últimos 6 meses</p>
+            <p style={{ color: "#5b6b80", fontSize: 12, margin: "0 0 18px" }}>Últimos 6 meses</p>
             <div
               style={{
                 display: "flex",
@@ -256,12 +256,12 @@ export function IndicadoresSection() {
                     style={{
                       width: "55%",
                       height: `${(h.qtd / maxAdm) * 100}%`,
-                      background: `linear-gradient(180deg, ${COR} 0%, #6366f1 100%)`,
+                      background: `linear-gradient(180deg, ${COR} 0%, #3a7fc2 100%)`,
                       borderRadius: "6px 6px 0 0",
                       minHeight: 4,
                     }}
                   />
-                  <span style={{ color: "#9ca3af", fontSize: 11, fontWeight: 600 }}>{h.mes}</span>
+                  <span style={{ color: "#5b6b80", fontSize: 11, fontWeight: 600 }}>{h.mes}</span>
                 </div>
               ))}
             </div>

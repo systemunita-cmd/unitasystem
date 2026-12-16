@@ -246,7 +246,7 @@ export function RelatoriosSection() {
       <div style={{ padding: 32, textAlign: "center" }}>
         <div style={{ fontSize: 36, marginBottom: 8 }}>🔒</div>
         <p style={{ color: "#1f2937", fontWeight: 700, margin: "0 0 4px" }}>Sem acesso</p>
-        <p style={{ color: "#9ca3af", fontSize: 12 }}>Grupo: <b>{perm.grupoNome || "(sem grupo)"}</b></p>
+        <p style={{ color: "#5b6b80", fontSize: 12 }}>Grupo: <b>{perm.grupoNome || "(sem grupo)"}</b></p>
       </div>
     );
   }
@@ -258,9 +258,9 @@ export function RelatoriosSection() {
         <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
           <div style={{
             width: 48, height: 48, borderRadius: 14,
-            background: "linear-gradient(135deg, #8b5cf6 0%, #6366f1 100%)",
+            background: "linear-gradient(135deg, #003366 0%, #005ca9 100%)",
             display: "flex", alignItems: "center", justifyContent: "center",
-            fontSize: 24, boxShadow: "0 8px 20px rgba(139,92,246,0.25)",
+            fontSize: 24, boxShadow: "0 8px 20px rgba(0, 51, 102,0.25)",
           }}>
             <span style={{ filter: "saturate(0) brightness(2)" }}>📈</span>
           </div>
@@ -297,7 +297,7 @@ export function RelatoriosSection() {
             {[
               { key: "todas", label: "🌐 Todas", color: "#8b5cf6" },
               { key: "hoje", label: "📆 Hoje", color: "#16a34a" },
-              { key: "semana", label: "🗓️ Últimos 7 dias", color: "#2563eb" },
+              { key: "semana", label: "🗓️ Últimos 7 dias", color: "#005ca9" },
               { key: "mes", label: "📊 Últimos 30 dias", color: "#f59e0b" },
               { key: "customizado", label: "🎯 Personalizado", color: "#ec4899" },
             ].map(p => {
@@ -387,10 +387,10 @@ export function RelatoriosSection() {
 
         <button onClick={gerarRelatorio} disabled={loading}
           style={{
-            background: loading ? "#1e40af" : "linear-gradient(135deg, #2563eb 0%, #3b82f6 100%)",
+            background: loading ? "#003366" : "#005ca9",
             color: "white", border: "none", borderRadius: 12,
             padding: "14px", fontSize: 14, cursor: "pointer", fontWeight: 700,
-            boxShadow: "0 4px 12px rgba(37,99,235,0.3)",
+            boxShadow: "0 4px 12px rgba(0, 92, 169,0.3)",
           }}>
           {loading ? "⏳ Gerando..." : "🔍 Gerar Relatório"}
         </button>
@@ -402,7 +402,7 @@ export function RelatoriosSection() {
           <div style={{ display: "flex", gap: 16, flexWrap: "wrap" }}>
             {[
               { label: "Total", value: resultado.length, color: "#8b5cf6", icon: "📊" },
-              { label: "Abertos", value: resultado.filter(a => a.status === "aberto").length, color: "#2563eb", icon: "💬" },
+              { label: "Abertos", value: resultado.filter(a => a.status === "aberto").length, color: "#005ca9", icon: "💬" },
               { label: "Pendentes", value: resultado.filter(a => a.status === "pendente").length, color: "#f59e0b", icon: "⏳" },
               { label: "Resolvidos", value: resultado.filter(a => a.status === "resolvido").length, color: "#16a34a", icon: "✅" },
             ].map(card => (
@@ -422,14 +422,14 @@ export function RelatoriosSection() {
           <div style={{ ...cardStyle, overflow: "hidden" }}>
             <div style={{ padding: "16px 22px", borderBottom: "1px solid #e5e7eb", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
               <h2 style={{ color: "#1f2937", fontSize: 14, fontWeight: 700, margin: 0 }}>
-                Atendimentos — <span style={{ color: "#2563eb" }}>{resultado.length}</span> resultado(s)
+                Atendimentos — <span style={{ color: "#005ca9" }}>{resultado.length}</span> resultado(s)
               </h2>
               <button onClick={exportarExcel} disabled={exportando || resultado.length === 0}
                 style={{
-                  background: exportando ? "#15803d" : "linear-gradient(135deg, #16a34a 0%, #22c55e 100%)",
+                  background: exportando ? "#004a8c" : "#005ca9",
                   color: "white", border: "none", borderRadius: 10,
                   padding: "10px 22px", fontSize: 13, cursor: "pointer", fontWeight: 700,
-                  boxShadow: "0 4px 12px rgba(22,163,74,0.3)",
+                  boxShadow: "0 4px 12px rgba(0, 92, 169,0.3)",
                 }}>
                 {exportando ? "⏳ Exportando..." : "📥 Exportar Excel (.xlsx)"}
               </button>
@@ -483,7 +483,7 @@ export function RelatoriosSection() {
                           </td>
                           <td style={{ padding: "14px 18px" }}>
                             {a.fila ? (
-                              <span style={{ background: "#2563eb15", color: "#2563eb", fontSize: 11, padding: "4px 10px", borderRadius: 10, fontWeight: 600, border: "1px solid #2563eb30" }}>{a.fila}</span>
+                              <span style={{ background: "#2563eb15", color: "#005ca9", fontSize: 11, padding: "4px 10px", borderRadius: 10, fontWeight: 600, border: "1px solid #2563eb30" }}>{a.fila}</span>
                             ) : (
                               <span style={{ color: "#d1d5db", fontSize: 11 }}>—</span>
                             )}
@@ -491,9 +491,9 @@ export function RelatoriosSection() {
                           <td style={{ padding: "14px 18px", color: "#4b5563", fontSize: 12, fontWeight: 500 }}>{a.atendente === "BOT" ? "🤖 BOT" : a.atendente || <span style={{ color: "#d1d5db" }}>—</span>}</td>
                           <td style={{ padding: "14px 18px" }}>
                             <span style={{
-                              background: a.status === "resolvido" ? "#f0fdf4" : a.status === "aberto" ? "#eff6ff" : "#fffbeb",
-                              color: a.status === "resolvido" ? "#16a34a" : a.status === "aberto" ? "#2563eb" : "#f59e0b",
-                              border: `1px solid ${a.status === "resolvido" ? "#bbf7d0" : a.status === "aberto" ? "#bfdbfe" : "#fde68a"}`,
+                              background: a.status === "resolvido" ? "#f0fdf4" : a.status === "aberto" ? "#eaf2fa" : "#fffbeb",
+                              color: a.status === "resolvido" ? "#15803d" : a.status === "aberto" ? "#005ca9" : "#b45309",
+                              border: `1px solid ${a.status === "resolvido" ? "#bbf7d0" : a.status === "aberto" ? "#c5d8ec" : "#fde68a"}`,
                               fontSize: 11, padding: "4px 10px", borderRadius: 10, fontWeight: 700, whiteSpace: "nowrap",
                             }}>
                               {a.status === "resolvido" ? "✅ Resolvido" : a.status === "aberto" ? "💬 Aberto" : "⏳ Pendente"}

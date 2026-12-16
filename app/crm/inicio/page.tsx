@@ -24,7 +24,7 @@ type Venda = {
 };
 type Batida = { tipo: string; data_hora: string };
 
-const C = { ink: "#0f172a", sub: "#64748b", line: "#e2e8f0", bg: "#f8fafc", card: "#fff", brand: "#2563eb", brandEsc: "#1d4ed8" };
+const C = { ink: "#0f172a", sub: "#64748b", line: "#e2e8f0", bg: "#f8fafc", card: "#fff", brand: "#005ca9", brandEsc: "#004a8c" };
 
 // grupos da Visão Geral (classificação do Robert), MENOS a reprovada: aqui ela NÃO conta como cancelada (pedido do usuário, 15/11)
 const GRUPO_STATUS: Record<string, string> = {
@@ -232,7 +232,7 @@ export default function InicioVendedorPage() {
           : { display: "grid", gap: 14 }}>
         <div style={{ display: "grid", gap: 14 }}>
         {/* ── 1. MEU DIA + PONTO ─────────────────────────────────── */}
-        <section data-secao-inicio="dia" style={{ background: "linear-gradient(135deg, #1d4ed8 0%, #4f46e5 100%)", color: "#fff", borderRadius: 18, padding: "18px 16px", boxShadow: "0 10px 24px rgba(37,99,235,0.25)" }}>
+        <section data-secao-inicio="dia" style={{ background: "linear-gradient(135deg, #00254d 0%, #003366 100%)", color: "#fff", borderRadius: 18, padding: "18px 16px", boxShadow: "0 10px 24px rgba(0, 92, 169,0.25)" }}>
           <div style={{ fontSize: 12.5, opacity: 0.85 }}>{dataExtenso}</div>
           <h1 style={{ margin: "2px 0 0", fontSize: 24, fontWeight: 800, letterSpacing: -0.5 }}>{saudacao}{primeiro ? `, ${primeiro}` : ""} 👋</h1>
           <div style={{ fontSize: 13, opacity: 0.9, marginTop: 4 }}>
@@ -377,11 +377,11 @@ type DiaDaAgenda = { chave: string; titulo: string; ehHoje: boolean; ehOntem: bo
 function DiaAgenda({ dia, abrir, largo = false }: { dia: DiaDaAgenda; abrir: (id: number) => void; largo?: boolean }) {
   const hoje = dia.ehHoje;
   const instaladas = dia.itens.filter(v => ehInstalada(v.status_venda)).length;
-  const cor = hoje ? "#2563eb" : "#94a3b8";
+  const cor = hoje ? "#005ca9" : "#94a3b8";
   return (
     <div data-dia-agenda={hoje ? "hoje" : dia.chave}
-      style={{ border: `1px solid ${hoje ? "#bfdbfe" : C.line}`, borderLeft: `4px solid ${cor}`, borderRadius: 12, overflow: "hidden", boxShadow: hoje ? "0 4px 14px rgba(37,99,235,0.12)" : "none" }}>
-      <div style={{ background: hoje ? "#eff6ff" : "#f8fafc", padding: hoje ? "11px 12px" : "8px 12px", display: "flex", alignItems: "center", gap: 8 }}>
+      style={{ border: `1px solid ${hoje ? "#c5d8ec" : C.line}`, borderLeft: `4px solid ${cor}`, borderRadius: 12, overflow: "hidden", boxShadow: hoje ? "0 4px 14px rgba(0, 92, 169,0.12)" : "none" }}>
+      <div style={{ background: hoje ? "#eaf2fa" : "#f8fafc", padding: hoje ? "11px 12px" : "8px 12px", display: "flex", alignItems: "center", gap: 8 }}>
         <span style={{ fontWeight: 800, fontSize: hoje ? 15.5 : 13.5, color: hoje ? C.brandEsc : C.ink, flex: 1 }}>{hoje ? "⭐ " : ""}{dia.titulo}</span>
         {(dia.passou || hoje) && dia.itens.length > 0 && (
           <span data-instaladas-dia={instaladas} style={{ fontSize: 11.5, fontWeight: 700, color: instaladas === dia.itens.length ? "#15803d" : C.sub }}>

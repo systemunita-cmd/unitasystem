@@ -2,8 +2,8 @@
 import { useState, useMemo, useEffect } from "react";
 import { supabase } from "../../../lib/supabase";
 // 🧑‍💼 RH · Férias (CONECTADO — 'ferias'; agendar = update status/inicio_agendado)
-const COR = "#4f46e5";
-const COR_TEXTO = "#4338ca";
+const COR = "#005ca9";
+const COR_TEXTO = "#003366";
 const card = {
   background: "#ffffff",
   borderRadius: 14,
@@ -171,7 +171,7 @@ export function FeriasSection() {
               width: 48,
               height: 48,
               borderRadius: 14,
-              background: `linear-gradient(135deg, ${COR} 0%, #6366f1 100%)`,
+              background: `linear-gradient(135deg, ${COR} 0%, #3a7fc2 100%)`,
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
@@ -196,7 +196,7 @@ export function FeriasSection() {
             setModal(true);
           }}
           style={{
-            background: `linear-gradient(135deg, ${COR} 0%, #6366f1 100%)`,
+            background: COR,
             color: "white",
             border: "none",
             borderRadius: 12,
@@ -319,12 +319,12 @@ export function FeriasSection() {
                     >
                       <td style={{ padding: "12px 16px" }}>
                         <p style={{ color: "#1f2937", fontSize: 13, fontWeight: 700, margin: 0 }}>{f.nome}</p>
-                        <p style={{ color: "#9ca3af", fontSize: 11, margin: "2px 0 0" }}>{f.cargo}</p>
+                        <p style={{ color: "#5b6b80", fontSize: 11, margin: "2px 0 0" }}>{f.cargo}</p>
                       </td>
                       <td style={{ padding: "12px 16px", color: "#6b7280", fontSize: 12 }}>{f.aquisitivo}</td>
                       <td style={{ padding: "12px 16px", fontSize: 12 }}>
-                        <span style={{ color: "#16a34a", fontWeight: 700 }}>{restantes}</span>{" "}
-                        <span style={{ color: "#9ca3af" }}>de {f.diasDireito}</span>
+                        <span style={{ color: "#15803d", fontWeight: 700 }}>{restantes}</span>{" "}
+                        <span style={{ color: "#5b6b80" }}>de {f.diasDireito}</span>
                       </td>
                       <td
                         style={{ padding: "12px 16px", color: "#6b7280", fontSize: 12, whiteSpace: "nowrap" }}
@@ -355,9 +355,9 @@ export function FeriasSection() {
                             setDataAg(f.inicioAgendado || "");
                           }}
                           style={{
-                            background: "#eef2ff",
+                            background: "#eaf2fa",
                             color: COR_TEXTO,
-                            border: "1px solid #c7d2fe",
+                            border: "1px solid #c5d8ec",
                             borderRadius: 8,
                             padding: "5px 11px",
                             fontSize: 11,
@@ -531,7 +531,7 @@ export function FeriasSection() {
                 onClick={salvar}
                 disabled={salvando}
                 style={{
-                  background: `linear-gradient(135deg, ${COR} 0%, #6366f1 100%)`,
+                  background: COR,
                   color: "white",
                   border: "none",
                   borderRadius: 10,
@@ -633,7 +633,7 @@ export function FeriasSection() {
               <button
                 onClick={confirmarAgendamento}
                 style={{
-                  background: `linear-gradient(135deg, ${COR} 0%, #6366f1 100%)`,
+                  background: COR,
                   color: "white",
                   border: "none",
                   borderRadius: 10,

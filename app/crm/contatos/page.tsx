@@ -484,7 +484,7 @@ export default function Contatos() {
   };
 
   const corStatus = (s: string) => ({
-    resolvido: "#16a34a", aberto: "#3b82f6", em_atendimento: "#f59e0b", pendente: "#f59e0b",
+    resolvido: "#16a34a", aberto: "#3a7fc2", em_atendimento: "#f59e0b", pendente: "#f59e0b",
   }[s] || "#6b7280");
   const labelStatus = (s: string) => ({
     resolvido: "✅ Resolvido", aberto: "💬 Aberto", em_atendimento: "👤 Em atendimento", pendente: "⏳ Pendente",
@@ -512,7 +512,7 @@ export default function Contatos() {
           <p style={{ color: "#6b7280", fontSize: 13, margin: "0 0 8px" }}>
             Teu grupo <b style={{ color: "#374151" }}>{perm.grupoNome || "(sem grupo)"}</b> não tem acesso à lista de contatos.
           </p>
-          <p style={{ color: "#9ca3af", fontSize: 12, margin: "0 0 22px" }}>
+          <p style={{ color: "#5b6b80", fontSize: 12, margin: "0 0 22px" }}>
             Peça ao admin pra ativar <code style={{ background: "#f3f4f6", padding: "1px 6px", borderRadius: 4, fontFamily: "monospace" }}>contatos.ver</code> no teu grupo.
           </p>
         </div>
@@ -535,10 +535,10 @@ export default function Contatos() {
               <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
                 <div style={{
                   width: 44, height: 44, borderRadius: "50%",
-                  background: "linear-gradient(135deg, #2563eb 0%, #3b82f6 100%)",
+                  background: "linear-gradient(135deg, #005ca9 0%, #3a7fc2 100%)",
                   display: "flex", alignItems: "center", justifyContent: "center",
                   color: "white", fontSize: 18, fontWeight: 700,
-                  boxShadow: "0 4px 12px rgba(37,99,235,0.25)",
+                  boxShadow: "0 4px 12px rgba(0, 92, 169,0.25)",
                 }}>
                   {contatoEditando.nome.charAt(0).toUpperCase()}
                 </div>
@@ -557,21 +557,21 @@ export default function Contatos() {
               <div>
                 <label style={{ color: "#6b7280", fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.5, display: "block", marginBottom: 6 }}>Nome do Contato</label>
                 <input value={nomeEditado} onChange={e => setNomeEditado(e.target.value)} style={inputStyle} placeholder="Nome do contato" />
-                <p style={{ color: "#9ca3af", fontSize: 10, margin: "4px 0 0" }}>Alterar aqui atualiza o nome em TODOS os atendimentos deste número.</p>
+                <p style={{ color: "#5b6b80", fontSize: 10, margin: "4px 0 0" }}>Alterar aqui atualiza o nome em TODOS os atendimentos deste número.</p>
               </div>
 
               {/* Stats do contato */}
               <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 10 }}>
-                <div style={{ background: "#eff6ff", border: "1px solid #bfdbfe", borderRadius: 10, padding: 12, textAlign: "center" }}>
-                  <p style={{ color: "#2563eb", fontSize: 22, fontWeight: 800, margin: 0, letterSpacing: -0.5 }}>{contatoEditando.totalAtendimentos}</p>
+                <div style={{ background: "#eaf2fa", border: "1px solid #c5d8ec", borderRadius: 10, padding: 12, textAlign: "center" }}>
+                  <p style={{ color: "#005ca9", fontSize: 22, fontWeight: 800, margin: 0, letterSpacing: -0.5 }}>{contatoEditando.totalAtendimentos}</p>
                   <p style={{ color: "#6b7280", fontSize: 10, margin: "3px 0 0", fontWeight: 600, textTransform: "uppercase" }}>Atendimentos</p>
                 </div>
                 <div style={{ background: "#f0fdf4", border: "1px solid #bbf7d0", borderRadius: 10, padding: 12, textAlign: "center" }}>
-                  <p style={{ color: "#16a34a", fontSize: 22, fontWeight: 800, margin: 0, letterSpacing: -0.5 }}>{contatoEditando.atendimentos.filter(a => a.status === "resolvido").length}</p>
+                  <p style={{ color: "#15803d", fontSize: 22, fontWeight: 800, margin: 0, letterSpacing: -0.5 }}>{contatoEditando.atendimentos.filter(a => a.status === "resolvido").length}</p>
                   <p style={{ color: "#6b7280", fontSize: 10, margin: "3px 0 0", fontWeight: 600, textTransform: "uppercase" }}>Resolvidos</p>
                 </div>
                 <div style={{ background: "#fffbeb", border: "1px solid #fde68a", borderRadius: 10, padding: 12, textAlign: "center" }}>
-                  <p style={{ color: "#f59e0b", fontSize: 22, fontWeight: 800, margin: 0, letterSpacing: -0.5 }}>{contatoEditando.atendimentos.filter(a => a.status === "aberto" || a.status === "em_atendimento" || a.status === "pendente").length}</p>
+                  <p style={{ color: "#b45309", fontSize: 22, fontWeight: 800, margin: 0, letterSpacing: -0.5 }}>{contatoEditando.atendimentos.filter(a => a.status === "aberto" || a.status === "em_atendimento" || a.status === "pendente").length}</p>
                   <p style={{ color: "#6b7280", fontSize: 10, margin: "3px 0 0", fontWeight: 600, textTransform: "uppercase" }}>Em aberto</p>
                 </div>
               </div>
@@ -580,7 +580,7 @@ export default function Contatos() {
               <div>
                 <label style={{ color: "#6b7280", fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.5, display: "block", marginBottom: 8 }}>🏷️ Etiquetas</label>
                 {etiquetas.length === 0 ? (
-                  <p style={{ color: "#9ca3af", fontSize: 12, fontStyle: "italic", margin: 0 }}>Nenhuma etiqueta cadastrada. Vá em Chatbot → Etiquetas para criar.</p>
+                  <p style={{ color: "#5b6b80", fontSize: 12, fontStyle: "italic", margin: 0 }}>Nenhuma etiqueta cadastrada. Vá em Chatbot → Etiquetas para criar.</p>
                 ) : (
                   <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
                     {etiquetas.map(e => {
@@ -629,17 +629,17 @@ export default function Contatos() {
                         }}>
                         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 3 }}>
                           <span style={{ color: corStatus(a.status), fontSize: 11, fontWeight: 700 }}>{labelStatus(a.status)}</span>
-                          <span style={{ color: "#9ca3af", fontSize: 10 }}>{new Date(a.created_at).toLocaleString("pt-BR")}</span>
+                          <span style={{ color: "#5b6b80", fontSize: 10 }}>{new Date(a.created_at).toLocaleString("pt-BR")}</span>
                         </div>
                         <p style={{ color: "#374151", fontSize: 12, margin: 0, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{a.mensagem || "—"}</p>
-                        <p style={{ color: "#9ca3af", fontSize: 10, margin: "3px 0 0" }}>
+                        <p style={{ color: "#5b6b80", fontSize: 10, margin: "3px 0 0" }}>
                           {a.fila && <>📋 {a.fila} · </>}
                           {a.atendente && (a.atendente === "BOT" ? "🤖 BOT" : `👤 ${a.atendente}`)}
                         </p>
                       </div>
                     ))}
                   {contatoEditando.atendimentos.length > 10 && (
-                    <p style={{ color: "#9ca3af", fontSize: 11, textAlign: "center", margin: "8px 0 0", fontStyle: "italic" }}>
+                    <p style={{ color: "#5b6b80", fontSize: 11, textAlign: "center", margin: "8px 0 0", fontStyle: "italic" }}>
                       +{contatoEditando.atendimentos.length - 10} atendimentos mais antigos
                     </p>
                   )}
@@ -655,15 +655,15 @@ export default function Contatos() {
               </button>}
               <div style={{ display: "flex", gap: 10 }}>
                 <button onClick={() => { fecharModal(); router.push("/chatbot"); }}
-                  style={{ background: "#ffffff", color: "#2563eb", border: "1px solid #bfdbfe", borderRadius: 10, padding: "9px 18px", fontSize: 12, cursor: "pointer", fontWeight: 700 }}>
+                  style={{ background: "#ffffff", color: "#005ca9", border: "1px solid #c5d8ec", borderRadius: 10, padding: "9px 18px", fontSize: 12, cursor: "pointer", fontWeight: 700 }}>
                   💬 Abrir chat
                 </button>
                 {podeEditar && <button onClick={salvarContato} disabled={salvandoContato}
                   style={{
-                    background: salvandoContato ? "#1e40af" : "linear-gradient(135deg, #2563eb 0%, #3b82f6 100%)",
+                    background: salvandoContato ? "#003366" : "#005ca9",
                     color: "white", border: "none", borderRadius: 10, padding: "9px 22px", fontSize: 12,
                     cursor: salvandoContato ? "not-allowed" : "pointer", fontWeight: 700,
-                    boxShadow: "0 4px 12px rgba(37,99,235,0.3)",
+                    boxShadow: "0 4px 12px rgba(0, 92, 169,0.3)",
                   }}>
                   {salvandoContato ? "Salvando..." : "💾 Salvar"}
                 </button>}
@@ -678,9 +678,9 @@ export default function Contatos() {
         <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
           <div style={{
             width: 48, height: 48, borderRadius: 14,
-            background: "linear-gradient(135deg, #2563eb 0%, #3b82f6 100%)",
+            background: "linear-gradient(135deg, #005ca9 0%, #3a7fc2 100%)",
             display: "flex", alignItems: "center", justifyContent: "center",
-            fontSize: 24, boxShadow: "0 8px 20px rgba(37,99,235,0.25)",
+            fontSize: 24, boxShadow: "0 8px 20px rgba(0, 92, 169,0.25)",
             flexShrink: 0,
           }}>
             <span style={{ filter: "saturate(0) brightness(2)" }}>👥</span>
@@ -688,7 +688,7 @@ export default function Contatos() {
           <div>
             <h1 style={{ color: "#1f2937", fontSize: isMobile ? 20 : 24, fontWeight: 700, margin: 0, letterSpacing: -0.3 }}>Meus Contatos</h1>
             <p style={{ color: "#6b7280", fontSize: 12, margin: "2px 0 0" }}>
-              Leads que chegaram pelo WhatsApp · <b style={{ color: "#2563eb" }}>{contatos.length}</b> contato(s) únicos
+              Leads que chegaram pelo WhatsApp · <b style={{ color: "#005ca9" }}>{contatos.length}</b> contato(s) únicos
             </p>
           </div>
         </div>
@@ -696,11 +696,11 @@ export default function Contatos() {
           <EquipeSelector />
 {podeImportarExp &&           <button onClick={exportar} disabled={exportando || contatosFiltrados.length === 0}
             style={{
-              background: (exportando || contatosFiltrados.length === 0) ? "#f3f4f6" : "linear-gradient(135deg, #2563eb 0%, #3b82f6 100%)",
+              background: (exportando || contatosFiltrados.length === 0) ? "#f3f4f6" : "#005ca9",
               color: (exportando || contatosFiltrados.length === 0) ? "#9ca3af" : "white",
               border: "none", borderRadius: 12, padding: "11px 20px", fontSize: 13,
               cursor: (exportando || contatosFiltrados.length === 0) ? "not-allowed" : "pointer", fontWeight: 700,
-              boxShadow: (exportando || contatosFiltrados.length === 0) ? "none" : "0 4px 12px rgba(37,99,235,0.3)",
+              boxShadow: (exportando || contatosFiltrados.length === 0) ? "none" : "0 4px 12px rgba(0, 92, 169,0.3)",
               whiteSpace: "nowrap",
             }}>
             {exportando ? "⏳ Exportando..." : "📥 Exportar Excel"}
@@ -711,9 +711,9 @@ export default function Contatos() {
       {/* Banner MODO DEMO */}
       {modoDemo && (
         <div style={{
-          background: "linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%)",
-          border: "1px solid #bfdbfe",
-          borderLeft: "4px solid #2563eb",
+          background: "linear-gradient(135deg, #eaf2fa 0%, #dce8f5 100%)",
+          border: "1px solid #c5d8ec",
+          borderLeft: "4px solid #005ca9",
           borderRadius: 12,
           padding: "12px 18px",
           display: "flex",
@@ -722,11 +722,11 @@ export default function Contatos() {
         }}>
           <span style={{ fontSize: 22 }}>💡</span>
           <div style={{ flex: 1, minWidth: 0 }}>
-            <p style={{ color: "#1e40af", fontSize: 13.5, margin: 0, fontWeight: 700 }}>
+            <p style={{ color: "#003366", fontSize: 13.5, margin: 0, fontWeight: 700 }}>
               Modo Demonstração
             </p>
-            <p style={{ color: "#3b82f6", fontSize: 12, margin: "2px 0 0", lineHeight: 1.4 }}>
-              Os contatos abaixo são <b>fictícios</b>. Conecte o chatbot WhatsApp ou crie a tabela <code style={{ background: "#dbeafe", padding: "1px 6px", borderRadius: 4, fontFamily: "monospace", fontSize: 11.5 }}>atendimentos</code> no Supabase pra ver dados reais.
+            <p style={{ color: "#3a7fc2", fontSize: 12, margin: "2px 0 0", lineHeight: 1.4 }}>
+              Os contatos abaixo são <b>fictícios</b>. Conecte o chatbot WhatsApp ou crie a tabela <code style={{ background: "#dce8f5", padding: "1px 6px", borderRadius: 4, fontFamily: "monospace", fontSize: 11.5 }}>atendimentos</code> no Supabase pra ver dados reais.
             </p>
           </div>
         </div>
@@ -744,7 +744,7 @@ export default function Contatos() {
       {/* ═══ STATS ═══ */}
       <div style={{ display: "flex", gap: isMobile ? 10 : 14, flexWrap: "wrap" }}>
         {[
-          { label: "Total de contatos", value: stats.total, color: "#2563eb", icon: "👥" },
+          { label: "Total de contatos", value: stats.total, color: "#005ca9", icon: "👥" },
           { label: "Últimos 7 dias", value: stats.novosSemana, color: "#8b5cf6", icon: "📅" },
           { label: "Em aberto", value: stats.ativos, color: "#f59e0b", icon: "💬" },
           { label: "Atendidos pelo bot", value: stats.bot, color: "#16a34a", icon: "🤖" },
@@ -800,7 +800,7 @@ export default function Contatos() {
           {[
             { key: "todos", label: "📅 Todos", color: "#8b5cf6" },
             { key: "hoje", label: "📆 Hoje", color: "#16a34a" },
-            { key: "semana", label: "🗓️ 7 dias", color: "#2563eb" },
+            { key: "semana", label: "🗓️ 7 dias", color: "#005ca9" },
             { key: "mes", label: "📊 30 dias", color: "#f59e0b" },
           ].map(p => {
             const ativo = filtroPeriodo === p.key;
@@ -840,10 +840,10 @@ export default function Contatos() {
         <div style={{ ...cardStyle, padding: 48, textAlign: "center" }}>
           <div style={{
             width: 80, height: 80, borderRadius: 20,
-            background: "linear-gradient(135deg, #2563eb 0%, #3b82f6 100%)",
+            background: "linear-gradient(135deg, #005ca9 0%, #3a7fc2 100%)",
             display: "flex", alignItems: "center", justifyContent: "center",
             fontSize: 40, margin: "0 auto 16px",
-            boxShadow: "0 12px 24px rgba(37,99,235,0.25)",
+            boxShadow: "0 12px 24px rgba(0, 92, 169,0.25)",
           }}>
             <span style={{ filter: "saturate(0) brightness(2)" }}>👥</span>
           </div>
@@ -872,7 +872,7 @@ export default function Contatos() {
                 <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                   <div style={{
                     width: 42, height: 42, borderRadius: "50%",
-                    background: "linear-gradient(135deg, #2563eb 0%, #3b82f6 100%)",
+                    background: "linear-gradient(135deg, #005ca9 0%, #3a7fc2 100%)",
                     display: "flex", alignItems: "center", justifyContent: "center",
                     color: "white", fontSize: 16, fontWeight: 700, flexShrink: 0,
                   }}>
@@ -893,7 +893,7 @@ export default function Contatos() {
                       {e.icone} {e.nome}
                     </span>
                   ))}
-                  {etiqs.length > 3 && <span style={{ color: "#9ca3af", fontSize: 10, padding: "2px 4px", fontStyle: "italic" }}>+{etiqs.length - 3}</span>}
+                  {etiqs.length > 3 && <span style={{ color: "#5b6b80", fontSize: 10, padding: "2px 4px", fontStyle: "italic" }}>+{etiqs.length - 3}</span>}
                   <span style={{ background: `${cor}15`, color: cor, border: `1px solid ${cor}40`, fontSize: 10, padding: "2px 8px", borderRadius: 8, fontWeight: 700, marginLeft: "auto" }}>
                     {labelStatus(c.ultimoStatus)}
                   </span>
@@ -932,7 +932,7 @@ export default function Contatos() {
                         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                           <div style={{
                             width: 34, height: 34, borderRadius: "50%",
-                            background: "linear-gradient(135deg, #2563eb 0%, #3b82f6 100%)",
+                            background: "linear-gradient(135deg, #005ca9 0%, #3a7fc2 100%)",
                             display: "flex", alignItems: "center", justifyContent: "center",
                             color: "white", fontSize: 13, fontWeight: 700, flexShrink: 0,
                           }}>
@@ -940,7 +940,7 @@ export default function Contatos() {
                           </div>
                           <div style={{ minWidth: 0 }}>
                             <p style={{ color: "#1f2937", fontSize: 13, fontWeight: 700, margin: 0, maxWidth: 180, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{c.nome}</p>
-                            <p style={{ color: "#9ca3af", fontSize: 11, margin: "2px 0 0", maxWidth: 180, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{c.ultimaMensagem || "—"}</p>
+                            <p style={{ color: "#5b6b80", fontSize: 11, margin: "2px 0 0", maxWidth: 180, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{c.ultimaMensagem || "—"}</p>
                           </div>
                         </div>
                       </td>
@@ -953,7 +953,7 @@ export default function Contatos() {
                                 {e.icone} {e.nome}
                               </span>
                             ))}
-                            {etiqs.length > 2 && <span style={{ color: "#9ca3af", fontSize: 10, padding: "2px 4px", fontStyle: "italic" }}>+{etiqs.length - 2}</span>}
+                            {etiqs.length > 2 && <span style={{ color: "#5b6b80", fontSize: 10, padding: "2px 4px", fontStyle: "italic" }}>+{etiqs.length - 2}</span>}
                           </div>
                         )}
                       </td>
@@ -977,7 +977,7 @@ export default function Contatos() {
                       </td>
                       <td style={{ padding: "12px 16px" }}>
                         <button onClick={(e) => { e.stopPropagation(); abrirEditar(c); }}
-                          style={{ background: "#eff6ff", color: "#2563eb", border: "1px solid #bfdbfe", borderRadius: 8, padding: "5px 11px", fontSize: 11, cursor: "pointer", fontWeight: 600 }}>
+                          style={{ background: "#eaf2fa", color: "#005ca9", border: "1px solid #c5d8ec", borderRadius: 8, padding: "5px 11px", fontSize: 11, cursor: "pointer", fontWeight: 600 }}>
                           ✏️
                         </button>
                       </td>

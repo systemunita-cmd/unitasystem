@@ -34,8 +34,8 @@ type UsuarioWs = { email: string; nome: string; fila?: string | null; };
 type CanalInfo = { id: number; nome: string; tipo: string;   modulos?: string[] | null;
 };
 
-/// 🆕 Papel de parede estilo WhatsApp Light — fundo bege com símbolos sutis (balões, corações, estrela, envelope, relógio, check, presente, câmera, folha)
-const WA_BG_LIGHT = `url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 240 240'><g fill='%23000000' fill-opacity='0.05'><path d='M20 30 q0 -10 10 -10 h40 q10 0 10 10 v15 q0 10 -10 10 h-25 l-10 10 v-10 h-5 q-10 0 -10 -10 z'/><path d='M120 32 q-8 -10 -16 0 q-8 10 8 22 q16 -12 8 -22 z'/><path d='M195 25 l3 8 l9 0 l-7 5 l3 9 l-8 -5 l-8 5 l3 -9 l-7 -5 l9 0 z'/><rect x='100' y='90' width='40' height='25' rx='3' fill='none' stroke='%23000000' stroke-opacity='0.05' stroke-width='2'/><path d='M100 95 l20 14 l20 -14' stroke='%23000000' stroke-opacity='0.05' stroke-width='2' fill='none'/><circle cx='195' cy='105' r='12' fill='none' stroke='%23000000' stroke-opacity='0.05' stroke-width='2'/><path d='M195 97 v8 l5 4' stroke='%23000000' stroke-opacity='0.05' stroke-width='2' fill='none' stroke-linecap='round'/><path d='M35 95 l8 8 l16 -16' stroke='%23000000' stroke-opacity='0.05' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/><rect x='20' y='160' width='30' height='30' rx='2'/><rect x='90' y='155' width='35' height='25' rx='3' fill='none' stroke='%23000000' stroke-opacity='0.05' stroke-width='2'/><circle cx='107' cy='167' r='6' fill='none' stroke='%23000000' stroke-opacity='0.05' stroke-width='2'/><path d='M170 165 q-5 10 5 20 q10 -5 15 -15 q-5 -10 -20 -5 z'/><circle cx='60' cy='200' r='6'/></g></svg>")`;
+/// 🆕 Papel de parede — fundo cinza azulado institucional com símbolos sutis (balões, corações, estrela, envelope, relógio, check, presente, câmera, folha)
+const WA_BG_LIGHT = `url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 240 240'><g fill='%23003366' fill-opacity='0.035'><path d='M20 30 q0 -10 10 -10 h40 q10 0 10 10 v15 q0 10 -10 10 h-25 l-10 10 v-10 h-5 q-10 0 -10 -10 z'/><path d='M120 32 q-8 -10 -16 0 q-8 10 8 22 q16 -12 8 -22 z'/><path d='M195 25 l3 8 l9 0 l-7 5 l3 9 l-8 -5 l-8 5 l3 -9 l-7 -5 l9 0 z'/><rect x='100' y='90' width='40' height='25' rx='3' fill='none' stroke='%23003366' stroke-opacity='0.04' stroke-width='2'/><path d='M100 95 l20 14 l20 -14' stroke='%23003366' stroke-opacity='0.04' stroke-width='2' fill='none'/><circle cx='195' cy='105' r='12' fill='none' stroke='%23003366' stroke-opacity='0.04' stroke-width='2'/><path d='M195 97 v8 l5 4' stroke='%23003366' stroke-opacity='0.04' stroke-width='2' fill='none' stroke-linecap='round'/><path d='M35 95 l8 8 l16 -16' stroke='%23003366' stroke-opacity='0.04' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/><rect x='20' y='160' width='30' height='30' rx='2'/><rect x='90' y='155' width='35' height='25' rx='3' fill='none' stroke='%23003366' stroke-opacity='0.04' stroke-width='2'/><circle cx='107' cy='167' r='6' fill='none' stroke='%23003366' stroke-opacity='0.04' stroke-width='2'/><path d='M170 165 q-5 10 5 20 q10 -5 15 -15 q-5 -10 -20 -5 z'/><circle cx='60' cy='200' r='6'/></g></svg>")`;
 
 const WA_BG_DARK = `url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200' viewBox='0 0 200 200' opacity='0.04'><g fill='%23ffffff'><path d='M40 40 l10 0 l0 10 l-10 0 z'/><circle cx='70' cy='75' r='4'/><path d='M110 35 l15 -5 l5 15 l-15 5 z' opacity='0.6'/><circle cx='150' cy='55' r='3'/><path d='M30 110 l8 8 l-8 8 l-8 -8 z'/><circle cx='80' cy='135' r='5'/><path d='M130 115 l10 0 l-5 10 z' opacity='0.7'/><circle cx='165' cy='150' r='4'/><path d='M50 170 l12 0 l-6 12 z'/><circle cx='100' cy='180' r='3'/></g></svg>")`;
 
@@ -201,15 +201,15 @@ function AudioPlayer({ src, isOwn }: { src: string; isOwn: boolean }) {
     return `${m}:${String(sec).padStart(2, "0")}`;
   };
 
-  const corAtiva = isOwn ? "#ffffff" : "#00a884";
-  const corInativa = isOwn ? "#0d7a5f" : "#5d7a80";
+  const corAtiva = isOwn ? "#003366" : "#005ca9";
+  const corInativa = isOwn ? "#8fb6de" : "#5d7a80";
   const progress = duration ? current / duration : 0;
 
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 260, padding: "4px 2px" }}>
       <audio ref={audioRef} src={src} preload="metadata" style={{ display: "none" }} />
       <button onClick={toggle}
-        style={{ width: 36, height: 36, borderRadius: "50%", background: isOwn ? "#ffffff22" : "#00a88422", border: "none", color: isOwn ? "#ffffff" : "#00a884", fontSize: 16, cursor: "pointer", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", padding: 0 }}>
+        style={{ width: 36, height: 36, borderRadius: "50%", background: isOwn ? "#00336614" : "#005ca922", border: "none", color: isOwn ? "#003366" : "#005ca9", fontSize: 16, cursor: "pointer", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", padding: 0 }}>
         {playing ? "⏸" : "▶"}
       </button>
       <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 4, minWidth: 0 }}>
@@ -222,11 +222,11 @@ function AudioPlayer({ src, isOwn }: { src: string; isOwn: boolean }) {
             );
           })}
         </div>
-        <span style={{ fontSize: 11, color: isOwn ? "#a3e4d0" : "#8696a0", fontVariantNumeric: "tabular-nums" }}>
+        <span style={{ fontSize: 11, color: isOwn ? "#4a5a70" : "#5b6b80", fontVariantNumeric: "tabular-nums" }}>
           {loaded ? format(playing || current > 0 ? current : duration) : "carregando…"}
         </span>
       </div>
-      <div style={{ width: 36, height: 36, borderRadius: "50%", background: isOwn ? "#ffffff22" : "#8696a033", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, fontSize: 18 }}>
+      <div style={{ width: 36, height: 36, borderRadius: "50%", background: isOwn ? "#00336614" : "#8696a033", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, fontSize: 18 }}>
         {isOwn ? "👤" : "🧑"}
       </div>
     </div>
@@ -491,7 +491,7 @@ export function ChatSection({ modoCobranca = false, moduloFiltro = null, numeroA
     headerBg:     "#ffffff",
     listaItem:    "#ffffff",
     listaItemSel: "#f3f4f6",
-    chatBg:       "#efeae2",
+    chatBg:       "#eef2f7",   // cinza azulado institucional (era bege WhatsApp)
     inputBg:      "#ffffff",
     inputBgAlt:   "#f9fafb",
     bordaSutil:   "#e5e7eb",
@@ -500,10 +500,10 @@ export function ChatSection({ modoCobranca = false, moduloFiltro = null, numeroA
     textoNormal:  "#4b5563",
     textoFraco:   "#9ca3af",
     bolha:        "#ffffff",
-    bolhaMinha:   "#dbeafe",   // 🔵 atendente/bot = azul claro
+    bolhaMinha:   "#dce8f5",   // 🔵 atendente/bot = azul claro
     bolhaSistema: "#fef3c7",
-    accent:       "#2563eb",   // azul tech (era verde WhatsApp)
-    accentHover:  "#2563eb"};
+    accent:       "#005ca9",   // azul tech (era verde WhatsApp)
+    accentHover:  "#005ca9"};
 
   // 🆕 ═══════════════════════════════════════════════════════════════════════
   // FILTRO DE TEMPO — "tudo" / "sem_resposta" / "ultima_hora" / "ultimos_15min"
@@ -2396,7 +2396,7 @@ export function ChatSection({ modoCobranca = false, moduloFiltro = null, numeroA
       const quando = m.created_at ? new Date(m.created_at).toLocaleString("pt-BR") : "";
       return `<div class="msg ${cls}"><div>${corpo}</div><div class="meta">${quem} • ${quando}</div></div>`;
     }).join("");
-    const html = `<html><head><title>Histórico ${atendimentoAtivo.nome}</title><style>body{font-family:Arial;padding:20px}h1{color:#16a34a}.msg{padding:10px;margin:5px 0;border-radius:8px;max-width:60%}.cliente{background:#e5e7eb;margin-right:auto}.atendente{background:#dbeafe;margin-left:auto;text-align:right}.bot{background:#dcfce7;margin-left:auto;text-align:right}.sistema{background:#f3f4f6;margin:10px auto;text-align:center;font-style:italic;color:#6b7280}.meta{font-size:10px;color:#6b7280}</style></head><body><h1>📄 Histórico — ${atendimentoAtivo.nome}</h1><p><b>Número:</b> ${atendimentoAtivo.numero}<br><b>Canal:</b> ${nomeDoCanal(atendimentoAtivo.canal_id)}<br><b>Fila:</b> ${atendimentoAtivo.fila || "—"}<br><b>Exportado em:</b> ${new Date().toLocaleString("pt-BR")}</p><hr>${linhas}</body></html>`;
+    const html = `<html><head><title>Histórico ${atendimentoAtivo.nome}</title><style>body{font-family:Arial;padding:20px}h1{color:#15803d}.msg{padding:10px;margin:5px 0;border-radius:8px;max-width:60%}.cliente{background:#e5e7eb;margin-right:auto}.atendente{background:#dce8f5;margin-left:auto;text-align:right}.bot{background:#f1f5f9;margin-left:auto;text-align:right}.sistema{background:#f3f4f6;margin:10px auto;text-align:center;font-style:italic;color:#6b7280}.meta{font-size:10px;color:#6b7280}</style></head><body><h1>📄 Histórico — ${atendimentoAtivo.nome}</h1><p><b>Número:</b> ${atendimentoAtivo.numero}<br><b>Canal:</b> ${nomeDoCanal(atendimentoAtivo.canal_id)}<br><b>Fila:</b> ${atendimentoAtivo.fila || "—"}<br><b>Exportado em:</b> ${new Date().toLocaleString("pt-BR")}</p><hr>${linhas}</body></html>`;
     janela.document.write(html); janela.document.close();
     setTimeout(() => janela.print(), 500);
   };
@@ -2407,7 +2407,7 @@ export function ChatSection({ modoCobranca = false, moduloFiltro = null, numeroA
   const abas = [
     { key: "automatico", label: "Automático", icon: "🤖", color: "#8b5cf6", count: contadoresAbas.automatico },
     { key: "aguardando", label: "Aguardando", icon: "⏳", color: "#f59e0b", count: contadoresAbas.aguardando },
-    { key: "abertos", label: "Abertos", icon: "💬", color: "#2563eb", count: contadoresAbas.abertos },
+    { key: "abertos", label: "Abertos", icon: "💬", color: "#005ca9", count: contadoresAbas.abertos },
     { key: "finalizados", label: "Finalizados", icon: "✅", color: "#16a34a", count: contadoresAbas.finalizados },
   ];
 
@@ -2442,7 +2442,7 @@ export function ChatSection({ modoCobranca = false, moduloFiltro = null, numeroA
           <p style={{ color: "#6b7280", fontSize: 13, margin: "0 0 8px" }}>
             Teu grupo <b style={{ color: "#374151" }}>{perm.grupoNome || "(sem grupo)"}</b> não tem acesso a esta tela.
           </p>
-          <p style={{ color: "#9ca3af", fontSize: 11, margin: 0 }}>
+          <p style={{ color: "#5b6b80", fontSize: 11, margin: 0 }}>
             Peça ao admin pra ativar <code style={{ background: "#f3f4f6", padding: "1px 6px", borderRadius: 4, fontFamily: "monospace" }}>atendimentos.acessar</code> no teu grupo.
           </p>
         </div>
@@ -2483,17 +2483,17 @@ export function ChatSection({ modoCobranca = false, moduloFiltro = null, numeroA
           </div>
           {/* 🔔 Toggle de som das notificações — preferência salva no localStorage por usuário */}
           <button onClick={toggleSom} title={somAtivo ? "Som ligado (clique pra silenciar)" : "Som silenciado (clique pra ativar)"}
-            style={{ width: 36, height: 36, borderRadius: 8, background: somAtivo ? "#2563eb15" : "#f3f4f6", border: somAtivo ? "1px solid #2563eb40" : "1px solid #e5e7eb", color: somAtivo ? "#2563eb" : "#6b7280", cursor: "pointer", fontSize: 15, padding: 0, display: "flex", alignItems: "center", justifyContent: "center", transition: "all 0.15s" }}>
+            style={{ width: 36, height: 36, borderRadius: 8, background: somAtivo ? "#2563eb15" : "#f3f4f6", border: somAtivo ? "1px solid #2563eb40" : "1px solid #e5e7eb", color: somAtivo ? "#005ca9" : "#6b7280", cursor: "pointer", fontSize: 15, padding: 0, display: "flex", alignItems: "center", justifyContent: "center", transition: "all 0.15s" }}>
             {somAtivo ? "🔔" : "🔕"}
           </button>
           {/* 🆕 Atualizar — agora com feedback visual de spin (animação CSS spin-icon) */}
           <button onClick={atualizarManual} title="Atualizar lista e mensagens" disabled={atualizando}
-            style={{ width: 36, height: 36, borderRadius: 8, background: atualizando ? "#10b98115" : "#f3f4f6", border: atualizando ? "1px solid #10b98140" : "1px solid #e5e7eb", color: atualizando ? "#10b981" : "#6b7280", cursor: atualizando ? "wait" : "pointer", fontSize: 15, padding: 0, display: "flex", alignItems: "center", justifyContent: "center", transition: "all 0.15s" }}>
+            style={{ width: 36, height: 36, borderRadius: 8, background: atualizando ? "#10b98115" : "#f3f4f6", border: atualizando ? "1px solid #10b98140" : "1px solid #e5e7eb", color: atualizando ? "#15803d" : "#6b7280", cursor: atualizando ? "wait" : "pointer", fontSize: 15, padding: 0, display: "flex", alignItems: "center", justifyContent: "center", transition: "all 0.15s" }}>
             <span style={{ display: "inline-block", animation: atualizando ? "spin-icon 0.6s linear infinite" : "none" }}>🔄</span>
           </button>
           {/* 🆕 Botão de filtros — visual tech, badge laranja se ativo */}
           <button onClick={() => setShowFiltros(!showFiltros)} title="Filtros"
-            style={{ width: 36, height: 36, borderRadius: 8, background: temFiltroAtivo ? "#f59e0b15" : "#f3f4f6", border: temFiltroAtivo ? "1px solid #f59e0b40" : "1px solid #e5e7eb", color: temFiltroAtivo ? "#f59e0b" : "#6b7280", cursor: "pointer", fontSize: 15, padding: 0, position: "relative", display: "flex", alignItems: "center", justifyContent: "center", transition: "all 0.15s" }}>
+            style={{ width: 36, height: 36, borderRadius: 8, background: temFiltroAtivo ? "#f59e0b15" : "#f3f4f6", border: temFiltroAtivo ? "1px solid #f59e0b40" : "1px solid #e5e7eb", color: temFiltroAtivo ? "#b45309" : "#6b7280", cursor: "pointer", fontSize: 15, padding: 0, position: "relative", display: "flex", alignItems: "center", justifyContent: "center", transition: "all 0.15s" }}>
             🔽{temFiltroAtivo && <span style={{ position: "absolute", top: 2, right: 2, width: 8, height: 8, background: "#f59e0b", borderRadius: "50%", boxShadow: "0 0 0 2px #ffffff" }} />}
           </button>
         </div>
@@ -2565,17 +2565,17 @@ export function ChatSection({ modoCobranca = false, moduloFiltro = null, numeroA
         </div>
 
         {abaConversa === "finalizados" && podeVerTudo && (
-          <div style={{ background: "#eff6ff", borderBottom: "1px solid #bfdbfe", borderLeft: "3px solid #2563eb", padding: "10px 14px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
+          <div style={{ background: "#eaf2fa", borderBottom: "1px solid #c5d8ec", borderLeft: "3px solid #005ca9", padding: "10px 14px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
             <div style={{ flex: 1, minWidth: 0 }}>
-              <p style={{ color: "#1e40af", fontSize: 12, fontWeight: 700, margin: 0 }}>
+              <p style={{ color: "#003366", fontSize: 12, fontWeight: 700, margin: 0 }}>
                 {mostrarTodosFinalizados ? "👁️ Todos os finalizados" : "👤 Só os meus finalizados"}
               </p>
-              <p style={{ color: "#2563eb", fontSize: 10, margin: "2px 0 0", fontWeight: 500 }}>
+              <p style={{ color: "#005ca9", fontSize: 10, margin: "2px 0 0", fontWeight: 500 }}>
                 {mostrarTodosFinalizados ? "Visualizando de todos os atendentes" : "Ative pra ver os de outros atendentes"}
               </p>
             </div>
             <button onClick={() => setMostrarTodosFinalizados(!mostrarTodosFinalizados)}
-              style={{ width: 40, height: 22, background: mostrarTodosFinalizados ? "#16a34a" : "#d1d5db", borderRadius: 11, cursor: "pointer", border: "none", position: "relative", flexShrink: 0, boxShadow: "inset 0 1px 2px rgba(0,0,0,0.08)" }}>
+              style={{ width: 40, height: 22, background: mostrarTodosFinalizados ? "#005ca9" : "#d1d5db", borderRadius: 11, cursor: "pointer", border: "none", position: "relative", flexShrink: 0, boxShadow: "inset 0 1px 2px rgba(0,0,0,0.08)" }}>
               <div style={{ width: 16, height: 16, background: "white", borderRadius: "50%", position: "absolute", top: 3, left: mostrarTodosFinalizados ? 21 : 3, transition: "left 0.2s", boxShadow: "0 1px 3px rgba(0,0,0,0.2)" }} />
             </button>
           </div>
@@ -2588,7 +2588,7 @@ export function ChatSection({ modoCobranca = false, moduloFiltro = null, numeroA
           return (
             <div style={{ background: ehClaro ? "#fff8e1" : "#0d1418", borderBottom: `1px solid ${tema.bordaSutil}`, padding: "10px 14px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
               <div style={{ flex: 1, minWidth: 0 }}>
-                <p style={{ color: ehClaro ? "#92400e" : "#f59e0b", fontSize: 12, fontWeight: "bold", margin: 0 }}>
+                <p style={{ color: ehClaro ? "#92400e" : "#b45309", fontSize: 12, fontWeight: "bold", margin: 0 }}>
                   ⚠️ {qtde2dias} pendente(s) há +2 dias
                 </p>
                 <p style={{ color: tema.textoFraco, fontSize: 10, margin: "2px 0 0" }}>
@@ -2596,7 +2596,7 @@ export function ChatSection({ modoCobranca = false, moduloFiltro = null, numeroA
                 </p>
               </div>
               <button onClick={() => setShowEncerrarAntigos(true)}
-                style={{ background: "#f59e0b22", color: "#f59e0b", border: "1px solid #f59e0b66", borderRadius: 8, padding: "6px 12px", fontSize: 11, fontWeight: "bold", cursor: "pointer", whiteSpace: "nowrap" }}>
+                style={{ background: "#f59e0b22", color: "#b45309", border: "1px solid #f59e0b66", borderRadius: 8, padding: "6px 12px", fontSize: 11, fontWeight: "bold", cursor: "pointer", whiteSpace: "nowrap" }}>
                 🧹 Limpar
               </button>
             </div>
@@ -2605,7 +2605,7 @@ export function ChatSection({ modoCobranca = false, moduloFiltro = null, numeroA
 
         {/* 🆕 Badge informativa: avisa que está buscando em mensagens */}
         {busca.trim().length >= 3 && atendimentosComMatch !== null && (
-          <div style={{ padding: "8px 14px", background: ehClaro ? "#dbeafe" : "#1e3a5f", borderBottom: `1px solid ${tema.bordaSutil}`, fontSize: 11, color: ehClaro ? "#1e40af" : "#93c5fd" }}>
+          <div style={{ padding: "8px 14px", background: ehClaro ? "#dce8f5" : "#1e3a5f", borderBottom: `1px solid ${tema.bordaSutil}`, fontSize: 11, color: ehClaro ? "#003366" : "#8fb6de" }}>
             🔍 Busca por <b>"{busca}"</b> — {atendimentosFiltrados.length} atendimento(s) encontrado(s) em <b>todas as abas</b>
           </div>
         )}
@@ -2638,10 +2638,10 @@ export function ChatSection({ modoCobranca = false, moduloFiltro = null, numeroA
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 2, gap: 8 }}>
                       <span style={{ color: temNaoLidas ? (ehClaro ? "#000" : "#ffffff") : tema.textoForte, fontSize: 14, fontWeight: temNaoLidas ? 700 : "bold", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", flex: 1, minWidth: 0 }}>{a.nome}</span>
-                      <span style={{ color: temNaoLidas ? "#00a884" : "#8696a0", fontSize: 11, fontWeight: temNaoLidas ? "bold" : "normal", flexShrink: 0 }}>{tempoRelativo(a.updated_at || a.created_at)}</span>
+                      <span style={{ color: temNaoLidas ? "#005ca9" : "#8696a0", fontSize: 11, fontWeight: temNaoLidas ? "bold" : "normal", flexShrink: 0 }}>{tempoRelativo(a.updated_at || a.created_at)}</span>
                     </div>
                     <p style={{ color: "#6b7280", fontSize: 12, margin: "0 0 4px", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                      📱 {numeroSanitizado(a.numero)}{a.canal_id && <span style={{ color: "#00a884" }}> • {iconeCanal(a.canal_id, a.origem)} {nomeDoCanal(a.canal_id, a.origem)}</span>}
+                      📱 {numeroSanitizado(a.numero)}{a.canal_id && <span style={{ color: "#005ca9" }}> • {iconeCanal(a.canal_id, a.origem)} {nomeDoCanal(a.canal_id, a.origem)}</span>}
                     </p>
                     <p style={{ color: temNaoLidas ? tema.textoForte : tema.textoFraco, fontSize: 12, fontWeight: temNaoLidas ? "bold" : "normal", margin: "0 0 6px", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                       {isAudioMsg(a.mensagem) ? "🎤 Mensagem de áudio" : a.mensagem}
@@ -2654,7 +2654,7 @@ export function ChatSection({ modoCobranca = false, moduloFiltro = null, numeroA
                       return (
                         <div style={{ display: "flex", flexWrap: "wrap", gap: 4, marginBottom: 6 }}>
                           {etiqs.map(et => (
-                            <span key={et.id} style={{ background: (et.cor || "#2563eb") + "22", color: et.cor || "#2563eb", fontSize: 10, padding: "2px 7px", borderRadius: 10, fontWeight: "bold", whiteSpace: "nowrap" }}>
+                            <span key={et.id} style={{ background: (et.cor || "#005ca9") + "22", color: et.cor || "#005ca9", fontSize: 10, padding: "2px 7px", borderRadius: 10, fontWeight: "bold", whiteSpace: "nowrap" }}>
                               {et.icone ? `${et.icone} ` : ""}{et.nome}
                             </span>
                           ))}
@@ -2663,17 +2663,17 @@ export function ChatSection({ modoCobranca = false, moduloFiltro = null, numeroA
                     })()}
                     <div style={{ display: "flex", gap: 6, alignItems: "center", justifyContent: "space-between", flexWrap: "wrap" }}>
                       <div style={{ display: "flex", gap: 4, flexWrap: "wrap", alignItems: "center" }}>
-                        {a.fila && <span style={{ background: "#00a88422", color: "#00a884", fontSize: 10, padding: "1px 7px", borderRadius: 10 }}>{a.fila}</span>}
+                        {a.fila && <span style={{ background: "#005ca922", color: "#005ca9", fontSize: 10, padding: "1px 7px", borderRadius: 10 }}>{a.fila}</span>}
                         {aba === "automatico" && <span style={{ background: "#8b5cf622", color: "#8b5cf6", fontSize: 10, padding: "1px 7px", borderRadius: 10 }}>🤖 BOT</span>}
-                        {aba === "aguardando" && <span style={{ background: "#f59e0b22", color: "#f59e0b", fontSize: 10, padding: "1px 7px", borderRadius: 10 }}>⏳ Aguardando</span>}
+                        {aba === "aguardando" && <span style={{ background: "#f59e0b22", color: "#b45309", fontSize: 10, padding: "1px 7px", borderRadius: 10 }}>⏳ Aguardando</span>}
                         {(aba === "abertos" || aba === "finalizados") && a.atendente && a.atendente !== "BOT" && (
                           <>
-                            <span style={{ background: "#2563eb22", color: "#2563eb", fontSize: 10, padding: "1px 7px", borderRadius: 10 }}>👤 Humano</span>
-                            <span style={{ background: "#16a34a22", color: "#16a34a", fontSize: 10, padding: "1px 7px", borderRadius: 10 }}>👨‍💼 {nomeDoAtendente(a.atendente)}</span>
+                            <span style={{ background: "#2563eb22", color: "#005ca9", fontSize: 10, padding: "1px 7px", borderRadius: 10 }}>👤 Humano</span>
+                            <span style={{ background: "#16a34a22", color: "#15803d", fontSize: 10, padding: "1px 7px", borderRadius: 10 }}>👨‍💼 {nomeDoAtendente(a.atendente)}</span>
                           </>
                         )}
                         {temNaoLidas && (
-                          <span style={{ background: "#00a884", color: "#1f2937", fontSize: 10, fontWeight: "bold", padding: "0 6px", minWidth: 18, height: 18, borderRadius: 9, display: "inline-flex", alignItems: "center", justifyContent: "center" }}>
+                          <span style={{ background: "#005ca9", color: "#ffffff", fontSize: 10, fontWeight: "bold", padding: "0 6px", minWidth: 18, height: 18, borderRadius: 9, display: "inline-flex", alignItems: "center", justifyContent: "center" }}>
                             {naoLidas > 99 ? "99+" : naoLidas}
                           </span>
                         )}
@@ -2701,7 +2701,7 @@ export function ChatSection({ modoCobranca = false, moduloFiltro = null, numeroA
                 style={{ display: "flex", gap: 12, alignItems: "center", flex: 1, minWidth: 0, cursor: "pointer", padding: "4px 8px", margin: "-4px -8px", borderRadius: 8, transition: "background 0.15s" }}
                 onMouseEnter={e => (e.currentTarget.style.background = "#f3f4f6")}
                 onMouseLeave={e => (e.currentTarget.style.background = "transparent")}>
-                <div style={{ width: 42, height: 42, borderRadius: "50%", background: "linear-gradient(135deg, #2563eb 0%, #6366f1 100%)", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", color: "#ffffff", fontWeight: "bold", fontSize: 16, boxShadow: "0 4px 10px rgba(37, 99, 235, 0.25)" }}>
+                <div style={{ width: 42, height: 42, borderRadius: "50%", background: "linear-gradient(135deg, #003366 0%, #005ca9 100%)", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", color: "#ffffff", fontWeight: "bold", fontSize: 16, boxShadow: "0 4px 10px rgba(0, 92, 169, 0.25)" }}>
                   {atendimentoAtivo.nome?.charAt(0).toUpperCase() || "?"}
                 </div>
                 <div style={{ flex: 1, minWidth: 0 }}>
@@ -2723,7 +2723,7 @@ export function ChatSection({ modoCobranca = false, moduloFiltro = null, numeroA
                     return (
                       <div style={{ marginTop: 5, background: "#dc262611", border: "1px solid #dc262633", borderRadius: 6, padding: "3px 8px", display: "inline-flex", alignItems: "center", gap: 6, fontSize: 10 }}>
                         <span style={{ color: "#dc2626", fontWeight: "bold" }}>🔒 Bloqueado por {tempoFmt}</span>
-                        <span style={{ color: "#9ca3af" }}>· libera {dataLib}</span>
+                        <span style={{ color: "#5b6b80" }}>· libera {dataLib}</span>
                       </div>
                     );
                   })()}
@@ -2743,7 +2743,7 @@ export function ChatSection({ modoCobranca = false, moduloFiltro = null, numeroA
               <div style={{ display: "flex", gap: 4, alignItems: "center", position: "relative", flexShrink: 0 }}>
                 {permissoes.voip_usar !== false && (
                   <button onClick={() => iniciarChamada(atendimentoAtivo.numero, atendimentoAtivo.nome)} title="📞 Ligar pro lead via softphone"
-                    style={{ ...botaoToolbar("#16a34a"), background: "#16a34a22", border: "1px solid #16a34a44" }}>📞</button>
+                    style={{ ...botaoToolbar("#005ca9") }}>📞</button>
                 )}
                 {!isMobile && (
                   <button onClick={() => setShowPainelContato(true)} title="Ver dados do contato" style={botaoToolbar()}>👁️</button>
@@ -2773,7 +2773,7 @@ export function ChatSection({ modoCobranca = false, moduloFiltro = null, numeroA
                     })()}
                     {!isMobile && (isDono || permissoes.transferir_chat || novoPodeTransferir || perm.superAdmin) && (
                       <button onClick={() => setShowTransferir(!showTransferir)} title="Encaminhar para fila ou atendente"
-                        style={{ ...botaoToolbar(showTransferir ? "#00a884" : "#aebac1"), background: showTransferir ? "#00a88422" : "none" }}>↗️</button>
+                        style={{ ...botaoToolbar(showTransferir ? "#005ca9" : "#aebac1"), background: showTransferir ? "#005ca922" : "none" }}>↗️</button>
                     )}
                     {!isMobile && (permissoes.vendas_proprio || permissoes.vendas_equipe) && atendimentoAtivo.atendente !== "BOT" && atendimentoAtivo.status !== "pendente" && (
                       <button onClick={() => window.open(`/crm/proposta?nome=${encodeURIComponent(atendimentoAtivo.nome)}&numero=${encodeURIComponent(numeroSanitizado(atendimentoAtivo.numero))}`, "_blank")}
@@ -2792,39 +2792,39 @@ export function ChatSection({ modoCobranca = false, moduloFiltro = null, numeroA
                 )}
                 {isMobile && atendimentoAtivo.status !== "resolvido" && (
                   <button onClick={() => setShowMenuMobileChat(!showMenuMobileChat)} title="Mais opções"
-                    style={{ ...botaoToolbar(showMenuMobileChat ? "#00a884" : "#aebac1"), background: showMenuMobileChat ? "#00a88422" : "none", fontSize: 20, fontWeight: "bold" }}>⋮</button>
+                    style={{ ...botaoToolbar(showMenuMobileChat ? "#005ca9" : "#aebac1"), background: showMenuMobileChat ? "#005ca922" : "none", fontSize: 20, fontWeight: "bold" }}>⋮</button>
                 )}
                 {isMobile && showMenuMobileChat && atendimentoAtivo.status !== "resolvido" && (
                   <>
                     <div onClick={() => setShowMenuMobileChat(false)} style={{ position: "fixed", inset: 0, zIndex: 109 }} />
-                    <div style={{ position: "absolute", top: 44, right: 0, background: "#f3f4f6", border: "1px solid #2a3942", borderRadius: 8, padding: 6, zIndex: 110, minWidth: 220, boxShadow: "0 4px 12px rgba(0,0,0,0.5)" }}>
+                    <div style={{ position: "absolute", top: 44, right: 0, background: "#ffffff", border: "1px solid #e2e8f0", borderRadius: 8, padding: 6, zIndex: 110, minWidth: 220, boxShadow: "0 8px 24px rgba(15,23,42,0.14)" }}>
                       <button onClick={() => { setShowPainelContato(true); setShowMenuMobileChat(false); }}
                         style={{ display: "flex", alignItems: "center", gap: 10, width: "100%", background: "none", border: "none", color: "#1f2937", padding: "10px 14px", fontSize: 13, cursor: "pointer", textAlign: "left", borderRadius: 6 }}
-                        onMouseEnter={e => e.currentTarget.style.background = "#2a3942"} onMouseLeave={e => e.currentTarget.style.background = "none"}>
+                        onMouseEnter={e => e.currentTarget.style.background = "#eaf2fa"} onMouseLeave={e => e.currentTarget.style.background = "none"}>
                         <span style={{ fontSize: 16 }}>👁️</span> Ver dados do contato
                       </button>
                       <button onClick={() => { fetchHistorico(atendimentoAtivo.numero, atendimentoAtivo.canal_id); setShowMenuMobileChat(false); }}
                         style={{ display: "flex", alignItems: "center", gap: 10, width: "100%", background: "none", border: "none", color: "#1f2937", padding: "10px 14px", fontSize: 13, cursor: "pointer", textAlign: "left", borderRadius: 6 }}
-                        onMouseEnter={e => e.currentTarget.style.background = "#2a3942"} onMouseLeave={e => e.currentTarget.style.background = "none"}>
+                        onMouseEnter={e => e.currentTarget.style.background = "#eaf2fa"} onMouseLeave={e => e.currentTarget.style.background = "none"}>
                         <span style={{ fontSize: 16 }}>🔄</span> Atualizar mensagens
                       </button>
                       {(isDono || permissoes.transferir_chat || novoPodeTransferir || perm.superAdmin) && (
                         <button onClick={() => { setShowTransferir(true); setShowMenuMobileChat(false); }}
                           style={{ display: "flex", alignItems: "center", gap: 10, width: "100%", background: "none", border: "none", color: "#1f2937", padding: "10px 14px", fontSize: 13, cursor: "pointer", textAlign: "left", borderRadius: 6 }}
-                          onMouseEnter={e => e.currentTarget.style.background = "#2a3942"} onMouseLeave={e => e.currentTarget.style.background = "none"}>
+                          onMouseEnter={e => e.currentTarget.style.background = "#eaf2fa"} onMouseLeave={e => e.currentTarget.style.background = "none"}>
                           <span style={{ fontSize: 16 }}>↗️</span> Encaminhar
                         </button>
                       )}
                       {(permissoes.vendas_proprio || permissoes.vendas_equipe) && atendimentoAtivo.atendente !== "BOT" && atendimentoAtivo.status !== "pendente" && (
                         <button onClick={() => { window.open(`/crm/proposta?nome=${encodeURIComponent(atendimentoAtivo.nome)}&numero=${encodeURIComponent(numeroSanitizado(atendimentoAtivo.numero))}`, "_blank"); setShowMenuMobileChat(false); }}
-                          style={{ display: "flex", alignItems: "center", gap: 10, width: "100%", background: "#16a34a22", border: "none", color: "#16a34a", padding: "10px 14px", fontSize: 13, cursor: "pointer", textAlign: "left", borderRadius: 6, fontWeight: "bold", marginTop: 4 }}
+                          style={{ display: "flex", alignItems: "center", gap: 10, width: "100%", background: "#16a34a22", border: "none", color: "#15803d", padding: "10px 14px", fontSize: 13, cursor: "pointer", textAlign: "left", borderRadius: 6, fontWeight: "bold", marginTop: 4 }}
                           onMouseEnter={e => e.currentTarget.style.background = "#16a34a44"} onMouseLeave={e => e.currentTarget.style.background = "#16a34a22"}>
                           <span style={{ fontSize: 16 }}>💰</span> Finalizar Venda
                         </button>
                       )}
                       {(isDono || permissoes.finalizar_chat || novoPodeFinalizar || perm.superAdmin) && (
                         <button onClick={() => { if (confirm(`Finalizar atendimento de ${atendimentoAtivo.nome}?`)) { finalizarChat(atendimentoAtivo.numero, atendimentoAtivo.canal_id); setShowMenuMobileChat(false); } }}
-                          style={{ display: "flex", alignItems: "center", gap: 10, width: "100%", background: "none", border: "none", color: "#dc2626", padding: "10px 14px", fontSize: 13, cursor: "pointer", textAlign: "left", borderRadius: 6, fontWeight: "bold", marginTop: 4, borderTop: "1px solid #2a3942" }}
+                          style={{ display: "flex", alignItems: "center", gap: 10, width: "100%", background: "none", border: "none", color: "#dc2626", padding: "10px 14px", fontSize: 13, cursor: "pointer", textAlign: "left", borderRadius: 6, fontWeight: "bold", marginTop: 4, borderTop: "1px solid #e2e8f0" }}
                           onMouseEnter={e => e.currentTarget.style.background = "#dc262622"} onMouseLeave={e => e.currentTarget.style.background = "none"}>
                           <span style={{ fontSize: 16 }}>✓</span> Finalizar atendimento
                         </button>
@@ -2833,25 +2833,25 @@ export function ChatSection({ modoCobranca = false, moduloFiltro = null, numeroA
                   </>
                 )}
                 {showTransferir && (
-                  <div style={{ position: "absolute", top: 44, right: 0, background: "#f3f4f6", border: "1px solid #2a3942", borderRadius: 8, padding: 12, zIndex: 110, width: 260, maxHeight: 440, overflowY: "auto" }}>
-                    <p style={{ color: "#00a884", fontSize: 10, fontWeight: "bold", textTransform: "uppercase", margin: "0 0 8px", letterSpacing: 0.5 }}>📋 Encaminhar para fila</p>
+                  <div style={{ position: "absolute", top: 44, right: 0, background: "#ffffff", border: "1px solid #e2e8f0", borderRadius: 8, padding: 12, zIndex: 110, width: 260, maxHeight: 440, overflowY: "auto" }}>
+                    <p style={{ color: "#005ca9", fontSize: 10, fontWeight: "bold", textTransform: "uppercase", margin: "0 0 8px", letterSpacing: 0.5 }}>📋 Encaminhar para fila</p>
                     {filas.length === 0 ? (
                       <p style={{ color: "#6b7280", fontSize: 11, fontStyle: "italic", margin: "0 0 10px" }}>Nenhuma fila cadastrada.</p>
                     ) : (
                       filas.map(f => (
                         <button key={"fila-" + f} onClick={() => transferirParaFila(f)}
-                          style={{ display: "block", width: "100%", background: "#ffffff", border: "1px solid #2a3942", borderRadius: 6, padding: "8px 12px", color: "#1f2937", fontSize: 12, cursor: "pointer", textAlign: "left", marginBottom: 4 }}>📋 {f}</button>
+                          style={{ display: "block", width: "100%", background: "#ffffff", border: "1px solid #e2e8f0", borderRadius: 6, padding: "8px 12px", color: "#1f2937", fontSize: 12, cursor: "pointer", textAlign: "left", marginBottom: 4 }}>📋 {f}</button>
                       ))
                     )}
                     <div style={{ height: 1, background: "#f3f4f6", margin: "12px 0" }} />
-                    <p style={{ color: "#f59e0b", fontSize: 10, fontWeight: "bold", textTransform: "uppercase", margin: "0 0 8px", letterSpacing: 0.5 }}>👥 Encaminhar para atendente</p>
+                    <p style={{ color: "#b45309", fontSize: 10, fontWeight: "bold", textTransform: "uppercase", margin: "0 0 8px", letterSpacing: 0.5 }}>👥 Encaminhar para atendente</p>
                     {(() => {
                       const outrosAtendentes = usuariosWs.filter(u => u.email && u.email.toLowerCase() !== user?.email?.toLowerCase());
                       if (outrosAtendentes.length === 0) { return <p style={{ color: "#6b7280", fontSize: 11, fontStyle: "italic", margin: "0 0 8px" }}>Nenhum outro atendente cadastrado.</p>; }
                       return outrosAtendentes.map((u, idx) => (
                         <button key={"user-" + u.email + idx} onClick={() => transferirParaAtendente(u.email, u.nome || u.email.split("@")[0])}
-                          style={{ display: "flex", alignItems: "center", gap: 8, width: "100%", background: "#ffffff", border: "1px solid #2a3942", borderRadius: 6, padding: "8px 12px", color: "#1f2937", fontSize: 12, cursor: "pointer", textAlign: "left", marginBottom: 4 }}>
-                          <div style={{ width: 24, height: 24, borderRadius: "50%", background: "#f59e0b33", color: "#f59e0b", fontWeight: "bold", fontSize: 11, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+                          style={{ display: "flex", alignItems: "center", gap: 8, width: "100%", background: "#ffffff", border: "1px solid #e2e8f0", borderRadius: 6, padding: "8px 12px", color: "#1f2937", fontSize: 12, cursor: "pointer", textAlign: "left", marginBottom: 4 }}>
+                          <div style={{ width: 24, height: 24, borderRadius: "50%", background: "#f59e0b33", color: "#b45309", fontWeight: "bold", fontSize: 11, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
                             {(u.nome || u.email).charAt(0).toUpperCase()}
                           </div>
                           <div style={{ flex: 1, minWidth: 0 }}>
@@ -2898,17 +2898,17 @@ export function ChatSection({ modoCobranca = false, moduloFiltro = null, numeroA
                     return (
                       <div key={i} onMouseEnter={() => setHoverMsgIdx(i)} onMouseLeave={() => { setHoverMsgIdx(prev => prev === i ? null : prev); }}
                         style={{ display: "flex", justifyContent: isCliente ? "flex-start" : "flex-end", position: "relative" }}>
-                        <div style={{ maxWidth, padding: ehMidia ? "4px 4px 6px" : "6px 10px 8px", borderRadius: isCliente ? "8px 8px 8px 2px" : "8px 8px 2px 8px", background: isCliente ? "#dcfce7" : "#dbeafe", boxShadow: "0 1px 0.5px rgba(11,20,26,0.13)", position: "relative" }}>
-                          {!isCliente && !ehAudio && !ehMidia && <p style={{ color: "#8edfc3", fontSize: 10, margin: "0 0 2px", fontWeight: "bold" }}>{isBot ? "🤖 BOT" : "👤 Você"}</p>}
+                        <div style={{ maxWidth, padding: ehMidia ? "4px 4px 6px" : "6px 10px 8px", borderRadius: isCliente ? "8px 8px 8px 2px" : "8px 8px 2px 8px", background: isCliente ? "#ffffff" : "#dce8f5", boxShadow: "0 1px 0.5px rgba(11,20,26,0.13)", position: "relative" }}>
+                          {!isCliente && !ehAudio && !ehMidia && <p style={{ color: "#003366", fontSize: 10, margin: "0 0 2px", fontWeight: "bold" }}>{isBot ? "🤖 BOT" : "👤 Você"}</p>}
                           {quoteAutor && quoteTexto && (
-                            <div style={{ background: isCliente ? "#1e2a30" : "#01493b", borderLeft: "3px solid #00a884", padding: "6px 8px", borderRadius: 4, marginBottom: 6 }}>
-                              <p style={{ fontSize: 11, fontWeight: "bold", color: "#00d9a3", margin: 0 }}>{quoteAutor}</p>
-                              <p style={{ fontSize: 12, color: "#a3b8c2", margin: "2px 0 0", whiteSpace: "pre-wrap", wordBreak: "break-word", maxHeight: 60, overflow: "hidden" }}>{quoteTexto}</p>
+                            <div style={{ background: isCliente ? "#f1f5f9" : "#eaf2fa", borderLeft: "3px solid #005ca9", padding: "6px 8px", borderRadius: 4, marginBottom: 6 }}>
+                              <p style={{ fontSize: 11, fontWeight: "bold", color: "#005ca9", margin: 0 }}>{quoteAutor}</p>
+                              <p style={{ fontSize: 12, color: "#475569", margin: "2px 0 0", whiteSpace: "pre-wrap", wordBreak: "break-word", maxHeight: 60, overflow: "hidden" }}>{quoteTexto}</p>
                             </div>
                           )}
                           {hoverMsgIdx === i && !ehAudio && (
                             <button onClick={(e) => { e.stopPropagation(); setMenuMsgIdx(menuMsgIdx === i ? null : i); }} title="Opções da mensagem"
-                              style={{ position: "absolute", top: 4, right: 4, background: isCliente ? "rgba(220, 252, 231, 0.95)" : "rgba(219, 234, 254, 0.95)", color: "#374151", border: "none", borderRadius: "50%", width: 24, height: 24, fontSize: 14, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", lineHeight: 1, fontWeight: "bold", boxShadow: "0 2px 6px rgba(0,0,0,0.12)", transition: "all 0.15s", paddingTop: 2 } as any}
+                              style={{ position: "absolute", top: 4, right: 4, background: isCliente ? "rgba(241, 245, 249, 0.95)" : "rgba(234, 242, 250, 0.95)", color: "#374151", border: "none", borderRadius: "50%", width: 24, height: 24, fontSize: 14, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", lineHeight: 1, fontWeight: "bold", boxShadow: "0 2px 6px rgba(0,0,0,0.12)", transition: "all 0.15s", paddingTop: 2 } as any}
                               onMouseEnter={(e) => { e.currentTarget.style.transform = "scale(1.1)"; e.currentTarget.style.boxShadow = "0 4px 10px rgba(0,0,0,0.18)"; }}
                               onMouseLeave={(e) => { e.currentTarget.style.transform = "scale(1)"; e.currentTarget.style.boxShadow = "0 2px 6px rgba(0,0,0,0.12)"; }}>⌄</button>
                           )}
@@ -2956,7 +2956,7 @@ export function ChatSection({ modoCobranca = false, moduloFiltro = null, numeroA
                                 <span style={{ fontSize: 32 }}>{iconePorExtensao(midia.filename.split("?")[0])}</span>
                                 <div style={{ flex: 1, minWidth: 0 }}>
                                   <p style={{ color: "#1f2937", fontSize: 13, fontWeight: "bold", margin: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{(midia.filename.split("/").pop() || "arquivo").split("?")[0].replace(/^midia_\d+_[a-z0-9]+_/, "").replace(/^\d+_\d+_\d+\./, "arquivo.")}</p>
-                                  <p style={{ color: isCliente ? "#8696a0" : "#a3e4d0", fontSize: 11, margin: "2px 0 0" }}>{(midia.filename.split("?")[0].split(".").pop() || "arquivo").toUpperCase()} · clique p/ baixar</p>
+                                  <p style={{ color: isCliente ? "#5b6b80" : "#4a5a70", fontSize: 11, margin: "2px 0 0" }}>{(midia.filename.split("?")[0].split(".").pop() || "arquivo").toUpperCase()} · clique p/ baixar</p>
                                 </div>
                               </a>
                               {midia.legenda && <p style={{ color: "#1f2937", fontSize: 13.5, margin: "6px 6px 0", lineHeight: 1.4, whiteSpace: "pre-wrap", wordBreak: "break-word" }}>{midia.legenda}</p>}
@@ -2966,7 +2966,7 @@ export function ChatSection({ modoCobranca = false, moduloFiltro = null, numeroA
                             <p style={{ color: "#1f2937", fontSize: 13.5, margin: 0, lineHeight: 1.45, whiteSpace: "pre-wrap", wordBreak: "break-word" }}>{msgTextoLimpo}</p>
                           )}
                           {msg.created_at && (
-                            <p style={{ color: isCliente ? "#8696a0" : "#a3e4d0", fontSize: 10, margin: "2px 6px 0 0", textAlign: "right" }}>
+                            <p style={{ color: isCliente ? "#5b6b80" : "#4a5a70", fontSize: 10, margin: "2px 6px 0 0", textAlign: "right" }}>
                               {foiEditada && <span style={{ fontStyle: "italic", marginRight: 6, opacity: 0.85 }}>editada</span>}
                               {horaMsg(msg.created_at)}{!isCliente && " ✓✓"}
                             </p>
@@ -2980,16 +2980,16 @@ export function ChatSection({ modoCobranca = false, moduloFiltro = null, numeroA
 
             {!stickyFundo && (
               <button onClick={irParaFundo} title={temMensagemNova ? "Nova mensagem recebida — clique pra ver" : "Ir para a última mensagem"}
-                style={{ position: "absolute", right: 20, bottom: 90, width: 42, height: 42, borderRadius: "50%", background: temMensagemNova ? "#00a884" : "#2a3942", border: "1px solid " + (temMensagemNova ? "#00a884" : "#3b4a54"), color: "#1f2937", fontSize: 18, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 2px 8px rgba(0,0,0,0.4)", zIndex: 10, fontWeight: "bold" }}>
+                style={{ position: "absolute", right: 20, bottom: 90, width: 42, height: 42, borderRadius: "50%", background: temMensagemNova ? "#005ca9" : "#ffffff", border: "1px solid " + (temMensagemNova ? "#005ca9" : "#cbd5e1"), color: temMensagemNova ? "#ffffff" : "#1f2937", fontSize: 18, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 2px 8px rgba(0,0,0,0.4)", zIndex: 10, fontWeight: "bold" }}>
                 ↓
                 {temMensagemNova && <span style={{ position: "absolute", top: -4, right: -4, width: 12, height: 12, background: "#dc2626", borderRadius: "50%", border: "2px solid #ffffff" }} />}
               </button>
             )}
 
             {(respondendoMsg || editandoMsg) && !gravando && (
-              <div style={{ background: "#dcfce7", borderTop: "1px solid #2a3942", padding: "10px 14px", display: "flex", alignItems: "center", gap: 10 }}>
+              <div style={{ background: "#f1f5f9", borderTop: "1px solid #e2e8f0", padding: "10px 14px", display: "flex", alignItems: "center", gap: 10 }}>
                 <span style={{ fontSize: 18 }}>{editandoMsg ? "✏️" : "↪️"}</span>
-                <div style={{ flex: 1, borderLeft: "3px solid #00a884", paddingLeft: 10, minWidth: 0 }}>
+                <div style={{ flex: 1, borderLeft: "3px solid #005ca9", paddingLeft: 10, minWidth: 0 }}>
                   <p style={{ color: "#00d9a3", fontSize: 11, fontWeight: "bold", margin: 0 }}>
                     {editandoMsg ? "Editando sua mensagem" : `Respondendo a ${(respondendoMsg?.de === "cliente" ? (atendimentoAtivo?.nome || "Cliente") : respondendoMsg?.de === "bot" ? "BOT" : "Atendente")}`}
                   </p>
@@ -3003,11 +3003,11 @@ export function ChatSection({ modoCobranca = false, moduloFiltro = null, numeroA
             )}
 
             {showRespostas && permissoes.respostas_rapidas && !gravando && (
-              <div style={{ background: "#dcfce7", borderTop: "1px solid #2a3942", padding: 10, maxHeight: 180, overflowY: "auto", display: "flex", flexDirection: "column", gap: 4 }}>
+              <div style={{ background: "#f1f5f9", borderTop: "1px solid #e2e8f0", padding: 10, maxHeight: 180, overflowY: "auto", display: "flex", flexDirection: "column", gap: 4 }}>
                 {respostasRapidas.map((r, i) => (
                   <button key={i} onClick={() => { setMensagem(r.mensagem); setShowRespostas(false); }}
-                    style={{ background: "#ffffff", border: "1px solid #2a3942", borderRadius: 8, padding: "8px 12px", color: "#1f2937", fontSize: 12, cursor: "pointer", textAlign: "left", display: "flex", gap: 10 }}>
-                    <span style={{ color: "#00a884", fontWeight: "bold", minWidth: 60 }}>{r.atalho}</span>
+                    style={{ background: "#ffffff", border: "1px solid #e2e8f0", borderRadius: 8, padding: "8px 12px", color: "#1f2937", fontSize: 12, cursor: "pointer", textAlign: "left", display: "flex", gap: 10 }}>
+                    <span style={{ color: "#005ca9", fontWeight: "bold", minWidth: 60 }}>{r.atalho}</span>
                     <span style={{ color: "#4b5563" }}>{r.mensagem}</span>
                   </button>
                 ))}
@@ -3015,7 +3015,7 @@ export function ChatSection({ modoCobranca = false, moduloFiltro = null, numeroA
             )}
 
             {gravando ? (
-              <div style={{ background: "#dcfce7", padding: "10px 16px", display: "flex", gap: 12, alignItems: "center" }}>
+              <div style={{ background: "#f1f5f9", padding: "10px 16px", display: "flex", gap: 12, alignItems: "center" }}>
                 <button onClick={cancelarGravacao} disabled={enviandoAudio} title="Cancelar gravação"
                   style={{ background: "#dc2626", color: "#1f2937", border: "none", borderRadius: "50%", width: 42, height: 42, fontSize: 18, cursor: "pointer", fontWeight: "bold", display: "flex", alignItems: "center", justifyContent: "center" }}>✕</button>
                 <div style={{ flex: 1, display: "flex", alignItems: "center", gap: 10, background: "#f3f4f6", borderRadius: 20, padding: "10px 18px" }}>
@@ -3024,7 +3024,7 @@ export function ChatSection({ modoCobranca = false, moduloFiltro = null, numeroA
                   <span style={{ color: "#6b7280", fontSize: 13, fontFamily: "monospace", marginLeft: "auto" }}>{formatTempo(tempoGravacao)}</span>
                 </div>
                 <button onClick={enviarAudioGravado} disabled={enviandoAudio} title="Enviar áudio"
-                  style={{ background: enviandoAudio ? "#047857" : "#00a884", color: "#1f2937", border: "none", borderRadius: "50%", width: 42, height: 42, fontSize: 18, cursor: "pointer", fontWeight: "bold", display: "flex", alignItems: "center", justifyContent: "center" }}>{enviandoAudio ? "…" : "➤"}</button>
+                  style={{ background: enviandoAudio ? "#94a3b8" : "#005ca9", color: "#ffffff", border: "none", borderRadius: "50%", width: 42, height: 42, fontSize: 18, cursor: "pointer", fontWeight: "bold", display: "flex", alignItems: "center", justifyContent: "center" }}>{enviandoAudio ? "…" : "➤"}</button>
                 <style>{`@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }`}</style>
               </div>
             ) : (
@@ -3042,16 +3042,16 @@ export function ChatSection({ modoCobranca = false, moduloFiltro = null, numeroA
                   </div>
                 )}
                 {showEmojiPicker && (
-                  <div style={{ background: "#dcfce7", borderTop: "1px solid #2a3942", maxHeight: 320, display: "flex", flexDirection: "column" }}>
-                    <div style={{ display: "flex", gap: 2, borderBottom: "1px solid #2a3942", padding: "6px 8px", overflowX: "auto" }}>
+                  <div style={{ background: "#f1f5f9", borderTop: "1px solid #e2e8f0", maxHeight: 320, display: "flex", flexDirection: "column" }}>
+                    <div style={{ display: "flex", gap: 2, borderBottom: "1px solid #e2e8f0", padding: "6px 8px", overflowX: "auto" }}>
                       {EMOJIS_CATEGORIAS.map(cat => (
                         <button key={cat.id} onClick={() => setEmojiCategoria(cat.id)} title={cat.label}
-                          style={{ background: emojiCategoria === cat.id ? "#00a88433" : "transparent", border: "none", borderRadius: 6, padding: "6px 10px", fontSize: 18, cursor: "pointer", flexShrink: 0, borderBottom: emojiCategoria === cat.id ? "2px solid #00a884" : "2px solid transparent" }}>
+                          style={{ background: emojiCategoria === cat.id ? "#005ca933" : "transparent", border: "none", borderRadius: 6, padding: "6px 10px", fontSize: 18, cursor: "pointer", flexShrink: 0, borderBottom: emojiCategoria === cat.id ? "2px solid #005ca9" : "2px solid transparent" }}>
                           {cat.icone}
                         </button>
                       ))}
                       <input placeholder="🔍 Buscar..." value={emojiBusca} onChange={e => setEmojiBusca(e.target.value)}
-                        style={{ flex: 1, minWidth: 100, background: "#ffffff", border: "1px solid #2a3942", borderRadius: 6, padding: "4px 10px", color: "#1f2937", fontSize: 12, marginLeft: 8 }} />
+                        style={{ flex: 1, minWidth: 100, background: "#ffffff", border: "1px solid #e2e8f0", borderRadius: 6, padding: "4px 10px", color: "#1f2937", fontSize: 12, marginLeft: 8 }} />
                     </div>
                     <div style={{ flex: 1, overflowY: "auto", padding: 8, display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(36px, 1fr))", gap: 2 }}>
                       {emojisVisiveis.length === 0 ? (
@@ -3059,18 +3059,18 @@ export function ChatSection({ modoCobranca = false, moduloFiltro = null, numeroA
                       ) : emojisVisiveis.map((emoji, i) => (
                         <button key={`${emojiCategoria}-${i}`} onClick={() => inserirEmoji(emoji)}
                           style={{ background: "none", border: "none", fontSize: 22, padding: 4, cursor: "pointer", borderRadius: 4, lineHeight: 1 }}
-                          onMouseEnter={e => e.currentTarget.style.background = "#2a3942"} onMouseLeave={e => e.currentTarget.style.background = "none"}>{emoji}</button>
+                          onMouseEnter={e => e.currentTarget.style.background = "#eaf2fa"} onMouseLeave={e => e.currentTarget.style.background = "none"}>{emoji}</button>
                       ))}
                     </div>
                   </div>
                 )}
-                <div style={{ background: "#dcfce7", padding: "8px 12px", display: "flex", gap: 8, alignItems: "center" }}>
+                <div style={{ background: "#f8fafc", borderTop: "1px solid #e2e8f0", padding: "8px 12px", display: "flex", gap: 8, alignItems: "center" }}>
                   {permissoes.respostas_rapidas && (
                     <button onClick={() => setShowRespostas(!showRespostas)} title="Respostas rápidas"
-                      style={{ background: showRespostas ? "#00a88422" : "none", color: showRespostas ? "#00a884" : "#8696a0", border: "none", borderRadius: "50%", width: 38, height: 38, fontSize: 18, cursor: "pointer" }}>⚡</button>
+                      style={{ background: showRespostas ? "#005ca922" : "none", color: showRespostas ? "#005ca9" : "#8696a0", border: "none", borderRadius: "50%", width: 38, height: 38, fontSize: 18, cursor: "pointer" }}>⚡</button>
                   )}
                   <button onClick={() => setShowEmojiPicker(!showEmojiPicker)} title="Emoji"
-                    style={{ background: showEmojiPicker ? "#00a88422" : "none", color: showEmojiPicker ? "#00a884" : "#8696a0", border: "none", borderRadius: "50%", width: 38, height: 38, fontSize: 20, cursor: "pointer" }}>😊</button>
+                    style={{ background: showEmojiPicker ? "#005ca922" : "none", color: showEmojiPicker ? "#005ca9" : "#8696a0", border: "none", borderRadius: "50%", width: 38, height: 38, fontSize: 20, cursor: "pointer" }}>😊</button>
                   <input ref={fileUploadRef} type="file" accept="image/*,video/*,audio/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.zip,.rar" onChange={handleArquivoSelecionado} style={{ display: "none" }} />
                   <button onClick={() => fileUploadRef.current?.click()} title="Anexar arquivo"
                     style={{ background: "none", color: "#6b7280", border: "none", borderRadius: "50%", width: 38, height: 38, fontSize: 18, cursor: "pointer" }}>📎</button>
@@ -3090,7 +3090,7 @@ export function ChatSection({ modoCobranca = false, moduloFiltro = null, numeroA
                     style={{ flex: 1, background: "#f3f4f6", border: "none", borderRadius: 20, padding: "10px 16px", color: "#1f2937", fontSize: 14, resize: "none", fontFamily: "inherit", lineHeight: "1.4", maxHeight: 140, overflowY: "auto" }} />
                   {mensagem ? (
                     <button onClick={enviarMensagem} disabled={enviandoMsg} title="Enviar"
-                      style={{ background: "#00a884", color: "#1f2937", border: "none", borderRadius: "50%", width: 42, height: 42, fontSize: 18, cursor: "pointer", fontWeight: "bold" }}>{enviandoMsg ? "…" : "➤"}</button>
+                      style={{ background: "#005ca9", color: "#1f2937", border: "none", borderRadius: "50%", width: 42, height: 42, fontSize: 18, cursor: "pointer", fontWeight: "bold" }}>{enviandoMsg ? "…" : "➤"}</button>
                   ) : (
                     <button onClick={iniciarGravacao} title="Gravar áudio"
                       style={{ background: "none", color: "#6b7280", border: "none", borderRadius: "50%", width: 42, height: 42, fontSize: 18, cursor: "pointer" }}>🎤</button>
@@ -3101,7 +3101,7 @@ export function ChatSection({ modoCobranca = false, moduloFiltro = null, numeroA
           </>
         ) : (
           <div style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", flexDirection: "column", gap: 18, background: "transparent" }}>
-            <div style={{ width: 96, height: 96, borderRadius: 24, background: "linear-gradient(135deg, #2563eb 0%, #6366f1 100%)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 48, boxShadow: "0 12px 24px rgba(37, 99, 235, 0.25), 0 4px 8px rgba(37, 99, 235, 0.15)" }}>
+            <div style={{ width: 96, height: 96, borderRadius: 24, background: "linear-gradient(135deg, #003366 0%, #005ca9 100%)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 48, boxShadow: "0 12px 24px rgba(0, 92, 169, 0.25), 0 4px 8px rgba(0, 92, 169, 0.15)" }}>
               <span style={{ filter: "saturate(0) brightness(2)" }}>💬</span>
             </div>
             <h2 style={{ color: "#1f2937", fontSize: 26, fontWeight: 700, margin: 0, letterSpacing: -0.3 }}>Unita Chatbot</h2>
@@ -3121,8 +3121,8 @@ export function ChatSection({ modoCobranca = false, moduloFiltro = null, numeroA
         <div onClick={() => !enviandoMidia && cancelarEnvioArquivo()}
           style={{ position: "fixed", inset: 0, background: "#000e", zIndex: 3000, display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }}>
           <div onClick={e => e.stopPropagation()}
-            style={{ background: "#ffffff", borderRadius: 12, width: "100%", maxWidth: 520, maxHeight: "90vh", display: "flex", flexDirection: "column", border: "1px solid #2a3942", overflow: "hidden" }}>
-            <div style={{ padding: "14px 20px", borderBottom: "1px solid #2a3942", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+            style={{ background: "#ffffff", borderRadius: 12, width: "100%", maxWidth: 520, maxHeight: "90vh", display: "flex", flexDirection: "column", border: "1px solid #e2e8f0", overflow: "hidden" }}>
+            <div style={{ padding: "14px 20px", borderBottom: "1px solid #e2e8f0", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
               <h3 style={{ color: "#1f2937", fontSize: 15, fontWeight: "bold", margin: 0 }}>📎 Enviar arquivo</h3>
               <button onClick={cancelarEnvioArquivo} disabled={enviandoMidia}
                 style={{ background: "none", border: "none", color: "#6b7280", fontSize: 22, cursor: enviandoMidia ? "not-allowed" : "pointer" }}>✕</button>
@@ -3152,7 +3152,7 @@ export function ChatSection({ modoCobranca = false, moduloFiltro = null, numeroA
                 </p>
               </div>
             </div>
-            <div style={{ padding: "12px 16px", background: "#dcfce7", display: "flex", gap: 8, alignItems: "center" }}>
+            <div style={{ padding: "12px 16px", background: "#f8fafc", borderTop: "1px solid #e2e8f0", display: "flex", gap: 8, alignItems: "center" }}>
               <textarea
                 placeholder="Adicione uma legenda (opcional)"
                 value={legendaArquivo}
@@ -3166,7 +3166,7 @@ export function ChatSection({ modoCobranca = false, moduloFiltro = null, numeroA
                 style={{ flex: 1, background: "#f3f4f6", border: "none", borderRadius: 20, padding: "10px 16px", color: "#1f2937", fontSize: 14, resize: "none", fontFamily: "inherit", lineHeight: "1.4", maxHeight: 100, overflowY: "auto" }}
               />
               <button onClick={enviarMidia} disabled={enviandoMidia}
-                style={{ background: enviandoMidia ? "#047857" : "#00a884", color: "#1f2937", border: "none", borderRadius: "50%", width: 44, height: 44, fontSize: 18, cursor: enviandoMidia ? "not-allowed" : "pointer", fontWeight: "bold" }}>
+                style={{ background: enviandoMidia ? "#94a3b8" : "#005ca9", color: "#ffffff", border: "none", borderRadius: "50%", width: 44, height: 44, fontSize: 18, cursor: enviandoMidia ? "not-allowed" : "pointer", fontWeight: "bold" }}>
                 {enviandoMidia ? "…" : "➤"}
               </button>
             </div>
@@ -3179,8 +3179,8 @@ export function ChatSection({ modoCobranca = false, moduloFiltro = null, numeroA
         <div onClick={() => !enviandoTemplate && setShowTemplateModal(false)}
           style={{ position: "fixed", inset: 0, background: "#000e", zIndex: 3000, display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }}>
           <div onClick={e => e.stopPropagation()}
-            style={{ background: "#ffffff", borderRadius: 12, width: "100%", maxWidth: 600, maxHeight: "90vh", display: "flex", flexDirection: "column", border: "1px solid #2a3942", overflow: "hidden" }}>
-            <div style={{ padding: "14px 20px", borderBottom: "1px solid #2a3942", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+            style={{ background: "#ffffff", borderRadius: 12, width: "100%", maxWidth: 600, maxHeight: "90vh", display: "flex", flexDirection: "column", border: "1px solid #e2e8f0", overflow: "hidden" }}>
+            <div style={{ padding: "14px 20px", borderBottom: "1px solid #e2e8f0", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
               <h3 style={{ color: "#1f2937", fontSize: 15, fontWeight: "bold", margin: 0 }}>📋 Enviar Template WABA</h3>
               <button onClick={() => setShowTemplateModal(false)} disabled={enviandoTemplate}
                 style={{ background: "none", border: "none", color: "#6b7280", fontSize: 22, cursor: enviandoTemplate ? "not-allowed" : "pointer" }}>✕</button>
@@ -3198,8 +3198,8 @@ export function ChatSection({ modoCobranca = false, moduloFiltro = null, numeroA
                   Template aprovado ({templatesDoCanal.length} disponíveis)
                 </label>
                 {templatesDoCanal.length === 0 ? (
-                  <div style={{ background: "#dcfce7", borderRadius: 8, padding: 16, textAlign: "center" }}>
-                    <p style={{ color: "#f59e0b", fontSize: 13, margin: "0 0 8px" }}>⚠️ Nenhum template aprovado pra esse canal</p>
+                  <div style={{ background: "#fffbeb", border: "1px solid #fde68a", borderRadius: 8, padding: 16, textAlign: "center" }}>
+                    <p style={{ color: "#b45309", fontSize: 13, margin: "0 0 8px" }}>⚠️ Nenhum template aprovado pra esse canal</p>
                     <p style={{ color: "#6b7280", fontSize: 11, margin: 0 }}>
                       Cria templates em <b>Chatbot → Templates</b> e aguarda aprovação da Meta.
                     </p>
@@ -3216,7 +3216,7 @@ export function ChatSection({ modoCobranca = false, moduloFiltro = null, numeroA
                 )}
               </div>
               {templateEscolhido && (
-                <div style={{ background: "#dcfce7", borderRadius: 10, padding: 14 }}>
+                <div style={{ background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: 10, padding: 14 }}>
                   <p style={{ color: "#6b7280", fontSize: 10, fontWeight: "bold", textTransform: "uppercase", margin: "0 0 8px" }}>Preview</p>
                   {(templateEscolhido.componentes || []).map((c: any, i: number) => {
                     if (c.type === "HEADER" && c.format === "TEXT") return <p key={i} style={{ color: "#86efac", fontSize: 12, margin: "0 0 6px", fontWeight: "bold" }}>📌 {c.text}</p>;
@@ -3225,7 +3225,7 @@ export function ChatSection({ modoCobranca = false, moduloFiltro = null, numeroA
                     if (c.type === "FOOTER") return <p key={i} style={{ color: "#6b7280", fontSize: 11, margin: "0 0 6px", fontStyle: "italic" }}>{c.text}</p>;
                     if (c.type === "BUTTONS") return <div key={i} style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 6 }}>
                       {(c.buttons || []).map((b: any, j: number) => (
-                        <span key={j} style={{ background: "#00a88422", color: "#00a884", fontSize: 11, padding: "3px 10px", borderRadius: 6 }}>{b.text}</span>
+                        <span key={j} style={{ background: "#005ca922", color: "#005ca9", fontSize: 11, padding: "3px 10px", borderRadius: 6 }}>{b.text}</span>
                       ))}
                     </div>;
                     return null;
@@ -3248,15 +3248,15 @@ export function ChatSection({ modoCobranca = false, moduloFiltro = null, numeroA
                 </div>
               )}
             </div>
-            <div style={{ padding: "12px 20px", borderTop: "1px solid #2a3942", background: "#dcfce7", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10 }}>
+            <div style={{ padding: "12px 20px", borderTop: "1px solid #e2e8f0", background: "#f8fafc", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10 }}>
               <p style={{ color: "#6b7280", fontSize: 11, margin: 0 }}>
-                Para: <b style={{ color: "#00a884", fontFamily: "monospace" }}>{atendimentoAtivo.numero}</b>
+                Para: <b style={{ color: "#005ca9", fontFamily: "monospace" }}>{atendimentoAtivo.numero}</b>
               </p>
               <div style={{ display: "flex", gap: 8 }}>
                 <button onClick={() => setShowTemplateModal(false)} disabled={enviandoTemplate}
                   style={{ background: "#f3f4f6", color: "#6b7280", border: "none", borderRadius: 8, padding: "8px 16px", fontSize: 13, cursor: enviandoTemplate ? "not-allowed" : "pointer" }}>Cancelar</button>
                 <button onClick={enviarTemplateWaba} disabled={enviandoTemplate || !templateEscolhido}
-                  style={{ background: (enviandoTemplate || !templateEscolhido) ? "#047857" : "#00a884", color: "#1f2937", border: "none", borderRadius: 8, padding: "8px 20px", fontSize: 13, cursor: (enviandoTemplate || !templateEscolhido) ? "not-allowed" : "pointer", fontWeight: "bold" }}>
+                  style={{ background: (enviandoTemplate || !templateEscolhido) ? "#94a3b8" : "#005ca9", color: "#ffffff", border: "none", borderRadius: 8, padding: "8px 20px", fontSize: 13, cursor: (enviandoTemplate || !templateEscolhido) ? "not-allowed" : "pointer", fontWeight: "bold" }}>
                   {enviandoTemplate ? "⏳ Enviando..." : "🚀 Enviar Template"}
                 </button>
               </div>
@@ -3268,7 +3268,7 @@ export function ChatSection({ modoCobranca = false, moduloFiltro = null, numeroA
       {/* PAINEL DADOS DO CONTATO — mobile: fullscreen overlay; desktop: sidebar 340px */}
       {atendimentoAtivo && showPainelContato && (
         <div style={{ width: isMobile ? "100%" : 340, background: "#ffffff", borderLeft: "1px solid #e5e7eb", display: "flex", flexDirection: "column", overflow: "hidden", position: isMobile ? "fixed" : "relative", top: isMobile ? 0 : "auto", left: isMobile ? 0 : "auto", right: isMobile ? 0 : "auto", bottom: isMobile ? 0 : "auto", zIndex: isMobile ? 100 : "auto", height: isMobile ? "100vh" : "auto" }}>
-          <div style={{ padding: "16px 18px", borderBottom: "1px solid #e5e7eb", background: "linear-gradient(135deg, #2563eb 0%, #6366f1 100%)", display: "flex", justifyContent: "space-between", alignItems: "center", boxShadow: "0 2px 8px rgba(0,0,0,0.04)" }}>
+          <div style={{ padding: "16px 18px", borderBottom: "1px solid #e5e7eb", background: "linear-gradient(135deg, #003366 0%, #005ca9 100%)", display: "flex", justifyContent: "space-between", alignItems: "center", boxShadow: "0 2px 8px rgba(0,0,0,0.04)" }}>
             <div>
               <h3 style={{ color: "#ffffff", fontSize: 15, fontWeight: 700, margin: 0, letterSpacing: 0.2 }}>👤 Dados do Contato</h3>
               <p style={{ color: "rgba(255,255,255,0.85)", fontSize: 11, margin: "3px 0 0", fontWeight: 500 }}>{salvandoContato ? "💾 Salvando..." : "Auto-salvo"}</p>
@@ -3279,7 +3279,7 @@ export function ChatSection({ modoCobranca = false, moduloFiltro = null, numeroA
           {/* 🎨 ABAS DO PAINEL — visual tech com containers coloridos */}
           <div style={{ display: "flex", borderBottom: "1px solid #e5e7eb", background: "#ffffff", padding: "8px 6px", gap: 4 }}>
             {[
-              { key: "perfil",    icon: "👤", label: "Perfil",    cor: "#2563eb" },
+              { key: "perfil",    icon: "👤", label: "Perfil",    cor: "#005ca9" },
               { key: "protocolo", icon: "📋", label: "Protocolo", cor: "#10b981" },
               { key: "funil",     icon: "🎯", label: "Funil",     cor: "#f59e0b" },
               { key: "etiquetas", icon: "🏷️", label: "Tags",      cor: "#ec4899" },
@@ -3306,7 +3306,7 @@ export function ChatSection({ modoCobranca = false, moduloFiltro = null, numeroA
             {abaPainel === "perfil" && (
               <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
                 <div style={{ textAlign: "center", padding: "10px 0" }}>
-                  <div style={{ width: 80, height: 80, borderRadius: "50%", background: "linear-gradient(135deg, #2563eb 0%, #6366f1 100%)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 38, margin: "0 auto 12px", boxShadow: "0 8px 20px rgba(37,99,235,0.25)" }}><span style={{ filter: "saturate(0) brightness(2)" }}>👤</span></div>
+                  <div style={{ width: 80, height: 80, borderRadius: "50%", background: "linear-gradient(135deg, #003366 0%, #005ca9 100%)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 38, margin: "0 auto 12px", boxShadow: "0 8px 20px rgba(0, 92, 169,0.25)" }}><span style={{ filter: "saturate(0) brightness(2)" }}>👤</span></div>
                   <p style={{ color: "#1f2937", fontSize: 14, fontWeight: "bold", margin: 0 }}>{atendimentoAtivo.nome}</p>
                 </div>
                 <div>
@@ -3334,9 +3334,9 @@ export function ChatSection({ modoCobranca = false, moduloFiltro = null, numeroA
 
             {abaPainel === "protocolo" && (
               <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-                <div style={{ background: "#dcfce7", borderRadius: 8, padding: 12 }}>
+                <div style={{ background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: 8, padding: 12 }}>
                   <label style={{ color: "#6b7280", fontSize: 10, textTransform: "uppercase" }}>Número do Protocolo</label>
-                  <p style={{ color: "#00a884", fontSize: 16, fontWeight: "bold", margin: "4px 0 0", fontFamily: "monospace" }}>#{String(atendimentoAtivo.id).padStart(6, "0")}</p>
+                  <p style={{ color: "#005ca9", fontSize: 16, fontWeight: "bold", margin: "4px 0 0", fontFamily: "monospace" }}>#{String(atendimentoAtivo.id).padStart(6, "0")}</p>
                 </div>
                 <div>
                   <label style={{ color: "#6b7280", fontSize: 10, textTransform: "uppercase", display: "block", marginBottom: 6 }}>Avaliação</label>
@@ -3378,11 +3378,11 @@ export function ChatSection({ modoCobranca = false, moduloFiltro = null, numeroA
                     )}
                   </select>
                   {funilEtapas.length > 0 ? (
-                    <p style={{ color: "#9ca3af", fontSize: 10, margin: "6px 0 0", lineHeight: 1.4 }}>
+                    <p style={{ color: "#5b6b80", fontSize: 10, margin: "6px 0 0", lineHeight: 1.4 }}>
                       🎯 Etapas sincronizadas com o seu <b>Funil de Vendas</b> (definidas no Editor de Proposta). ✅ = ganho · ❌ = perdido.
                     </p>
                   ) : (
-                    <p style={{ color: "#9ca3af", fontSize: 10, margin: "6px 0 0", lineHeight: 1.4 }}>
+                    <p style={{ color: "#5b6b80", fontSize: 10, margin: "6px 0 0", lineHeight: 1.4 }}>
                       💡 Configure um campo de status no <b>Editor de Proposta / Funil</b> pra estas etapas virarem as do seu negócio.
                     </p>
                   )}
@@ -3424,10 +3424,10 @@ export function ChatSection({ modoCobranca = false, moduloFiltro = null, numeroA
 
             {abaPainel === "ia" && (
               <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-                {[{ key: "bloqueado_ia", label: "🤖 ChatGPT / IA", cor: "#16a34a" }, { key: "bloqueado_typebot", label: "🔀 TypeBOT", cor: "#2563eb" }].map(item => {
+                {[{ key: "bloqueado_ia", label: "🤖 ChatGPT / IA", cor: "#16a34a" }, { key: "bloqueado_typebot", label: "🔀 TypeBOT", cor: "#005ca9" }].map(item => {
                   const bloqueado = !!(atendimentoAtivo as any)[item.key];
                   return (
-                    <div key={item.key} style={{ background: "#dcfce7", borderRadius: 10, padding: 14 }}>
+                    <div key={item.key} style={{ background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: 10, padding: 14 }}>
                       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
                         <p style={{ color: "#1f2937", fontSize: 13, fontWeight: "bold", margin: 0 }}>{item.label}</p>
                         <button onClick={() => salvarCampoContato(item.key, !bloqueado)} style={{ width: 44, height: 24, background: bloqueado ? "#dc2626" : item.cor, borderRadius: 12, cursor: "pointer", border: "none", position: "relative" }}>
@@ -3442,9 +3442,9 @@ export function ChatSection({ modoCobranca = false, moduloFiltro = null, numeroA
 
             {abaPainel === "utils" && (
               <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-                <button onClick={exportarPDF} style={{ background: "#dc262622", color: "#dc2626", border: "1px solid #dc262633", borderRadius: 8, padding: "12px", fontSize: 13, cursor: "pointer", fontWeight: "bold" }}>📄 Exportar Histórico em PDF</button>
-                <button onClick={() => { navigator.clipboard.writeText(numeroSanitizado(atendimentoAtivo.numero)); notify("Número copiado.", "sucesso"); }} style={{ background: "#16a34a22", color: "#16a34a", border: "1px solid #16a34a33", borderRadius: 8, padding: "10px", fontSize: 12, cursor: "pointer", fontWeight: "bold" }}>📋 Copiar número</button>
-                <button onClick={() => window.open(`https://wa.me/${numeroSanitizado(atendimentoAtivo.numero)}`, "_blank")} style={{ background: "#2563eb22", color: "#2563eb", border: "1px solid #2563eb33", borderRadius: 8, padding: "10px", fontSize: 12, cursor: "pointer", fontWeight: "bold" }}>📞 Abrir no WhatsApp Web</button>
+                <button onClick={exportarPDF} style={{ background: "#ffffff", color: "#003366", border: "1px solid #cbd5e1", borderRadius: 8, padding: "12px", fontSize: 13, cursor: "pointer", fontWeight: "bold" }}>📄 Exportar Histórico em PDF</button>
+                <button onClick={() => { navigator.clipboard.writeText(numeroSanitizado(atendimentoAtivo.numero)); notify("Número copiado.", "sucesso"); }} style={{ background: "#ffffff", color: "#003366", border: "1px solid #cbd5e1", borderRadius: 8, padding: "10px", fontSize: 12, cursor: "pointer", fontWeight: "bold" }}>📋 Copiar número</button>
+                <button onClick={() => window.open(`https://wa.me/${numeroSanitizado(atendimentoAtivo.numero)}`, "_blank")} style={{ background: "#ffffff", color: "#003366", border: "1px solid #cbd5e1", borderRadius: 8, padding: "10px", fontSize: 12, cursor: "pointer", fontWeight: "bold" }}>📞 Abrir no WhatsApp Web</button>
               </div>
             )}
           </div>
@@ -3471,7 +3471,7 @@ export function ChatSection({ modoCobranca = false, moduloFiltro = null, numeroA
                 return (
                   <button key={d} onClick={() => setDiasAntiguidade(d as 1 | 2 | 3 | 7)}
                     style={{ background: ativo ? "#f59e0b22" : (ehClaro ? "#f3f4f6" : "#1f2937"), border: `2px solid ${ativo ? "#f59e0b" : tema.bordaForte}`, borderRadius: 10, padding: "12px 8px", cursor: "pointer", textAlign: "center" }}>
-                    <p style={{ color: ativo ? "#f59e0b" : tema.textoForte, fontSize: 14, fontWeight: "bold", margin: "0 0 4px" }}>{d} {d === 1 ? "dia" : "dias"}</p>
+                    <p style={{ color: ativo ? "#b45309" : tema.textoForte, fontSize: 14, fontWeight: "bold", margin: "0 0 4px" }}>{d} {d === 1 ? "dia" : "dias"}</p>
                     <p style={{ color: tema.textoFraco, fontSize: 10, margin: 0 }}>{qtde} {qtde === 1 ? "atend." : "atend."}</p>
                   </button>
                 );
@@ -3481,7 +3481,7 @@ export function ChatSection({ modoCobranca = false, moduloFiltro = null, numeroA
               const qtde = contarPendentesAntigos(diasAntiguidade);
               return (
                 <div style={{ background: qtde > 0 ? "#f59e0b22" : (ehClaro ? "#f3f4f6" : "#1f2937"), border: `1px solid ${qtde > 0 ? "#f59e0b66" : tema.bordaSutil}`, borderRadius: 8, padding: 14, marginBottom: 16 }}>
-                  <p style={{ color: qtde > 0 ? "#f59e0b" : tema.textoFraco, fontSize: 13, margin: 0, fontWeight: "bold" }}>
+                  <p style={{ color: qtde > 0 ? "#b45309" : tema.textoFraco, fontSize: 13, margin: 0, fontWeight: "bold" }}>
                     {qtde > 0 ? `⚠️ ${qtde} atendimento(s) será(ão) encerrado(s)` : "✅ Nenhum atendimento atende esse critério"}
                   </p>
                   <p style={{ color: tema.textoFraco, fontSize: 11, margin: "4px 0 0", lineHeight: 1.4 }}>
@@ -3509,11 +3509,11 @@ export function ChatSection({ modoCobranca = false, moduloFiltro = null, numeroA
           <div onClick={() => setPainelCobAberto(v => !v)}
             style={{ padding: "11px 14px", display: "flex", alignItems: "center", justifyContent: "space-between", cursor: "pointer", borderBottom: painelCobAberto ? "1px solid #f3f4f6" : "none" }}>
             <span style={{ fontSize: 12.5, fontWeight: 800, color: "#dc2626" }}>💰 Cliente na Cobrança</span>
-            <span style={{ color: "#9ca3af", fontSize: 13, fontWeight: 700 }}>{painelCobAberto ? "▾" : "▸"}</span>
+            <span style={{ color: "#5b6b80", fontSize: 13, fontWeight: 700 }}>{painelCobAberto ? "▾" : "▸"}</span>
           </div>
           {painelCobAberto && (
             !clienteCob ? (
-              <p style={{ color: "#9ca3af", fontSize: 12, margin: 0, padding: "14px", fontStyle: "italic" }}>
+              <p style={{ color: "#5b6b80", fontSize: 12, margin: 0, padding: "14px", fontStyle: "italic" }}>
                 Nenhum cliente do CRM com esse telefone.
               </p>
             ) : (
@@ -3524,26 +3524,26 @@ export function ChatSection({ modoCobranca = false, moduloFiltro = null, numeroA
                 </div>
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6, fontSize: 11 }}>
                   <div style={{ background: "#f9fafb", border: "1px solid #f3f4f6", borderRadius: 8, padding: "6px 8px" }}>
-                    <span style={{ color: "#9ca3af", fontWeight: 700, fontSize: 9, textTransform: "uppercase", display: "block" }}>Plano</span>
+                    <span style={{ color: "#5b6b80", fontWeight: 700, fontSize: 9, textTransform: "uppercase", display: "block" }}>Plano</span>
                     <span style={{ color: "#1f2937", fontWeight: 700 }}>{clienteCob.plano || "—"}</span>
                   </div>
                   <div style={{ background: "#f0fdf4", border: "1px solid #bbf7d0", borderRadius: 8, padding: "6px 8px" }}>
                     <span style={{ color: "#15803d", fontWeight: 700, fontSize: 9, textTransform: "uppercase", display: "block" }}>Valor</span>
-                    <span style={{ color: "#16a34a", fontWeight: 800 }}>R$ {Number(clienteCob.valor_plano || 0).toFixed(2).replace(".", ",")}</span>
+                    <span style={{ color: "#15803d", fontWeight: 800 }}>R$ {Number(clienteCob.valor_plano || 0).toFixed(2).replace(".", ",")}</span>
                   </div>
                   <div style={{ background: "#f9fafb", border: "1px solid #f3f4f6", borderRadius: 8, padding: "6px 8px" }}>
-                    <span style={{ color: "#9ca3af", fontWeight: 700, fontSize: 9, textTransform: "uppercase", display: "block" }}>Vencimento</span>
+                    <span style={{ color: "#5b6b80", fontWeight: 700, fontSize: 9, textTransform: "uppercase", display: "block" }}>Vencimento</span>
                     <span style={{ color: "#1f2937", fontWeight: 700 }}>{clienteCob.vencimento ? `Dia ${clienteCob.vencimento}` : "—"}</span>
                   </div>
                   <div style={{ background: "#f9fafb", border: "1px solid #f3f4f6", borderRadius: 8, padding: "6px 8px" }}>
-                    <span style={{ color: "#9ca3af", fontWeight: 700, fontSize: 9, textTransform: "uppercase", display: "block" }}>OS</span>
+                    <span style={{ color: "#5b6b80", fontWeight: 700, fontSize: 9, textTransform: "uppercase", display: "block" }}>OS</span>
                     <span style={{ color: "#1f2937", fontWeight: 700, fontSize: 10 }}>{clienteCob.dados_customizados?.os || "—"}</span>
                   </div>
                 </div>
                 <div>
                   <p style={{ margin: "2px 0 5px", color: "#6b7280", fontSize: 10, fontWeight: 800, textTransform: "uppercase", letterSpacing: 0.4 }}>Faturas marcadas</p>
                   {faturasCob.length === 0 ? (
-                    <p style={{ margin: 0, color: "#9ca3af", fontSize: 11, fontStyle: "italic" }}>Nenhum status de fatura registrado ainda.</p>
+                    <p style={{ margin: 0, color: "#5b6b80", fontSize: 11, fontStyle: "italic" }}>Nenhum status de fatura registrado ainda.</p>
                   ) : (
                     <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
                       {faturasCob.map((f: any, i: number) => {
@@ -3564,7 +3564,7 @@ export function ChatSection({ modoCobranca = false, moduloFiltro = null, numeroA
                     </div>
                   )}
                 </div>
-                <a href="/crm/cobranca" style={{ display: "block", textAlign: "center", background: "linear-gradient(135deg, #dc2626 0%, #ef4444 100%)", color: "#ffffff", borderRadius: 9, padding: "8px 10px", fontSize: 11.5, fontWeight: 800, textDecoration: "none", boxShadow: "0 4px 12px rgba(220,38,38,0.3)" }}>
+                <a href="/crm/cobranca" style={{ display: "block", textAlign: "center", background: "#ffffff", color: "#b91c1c", border: "1px solid #fecaca", borderRadius: 9, padding: "8px 10px", fontSize: 11.5, fontWeight: 800, textDecoration: "none" }}>
                   💰 Abrir na Cobrança
                 </a>
               </div>
@@ -3579,7 +3579,7 @@ export function ChatSection({ modoCobranca = false, moduloFiltro = null, numeroA
             sucesso: { bg: "#065f46", border: "#10b981", icone: "✅" },
             erro:    { bg: "#7f1d1d", border: "#ef4444", icone: "❌" },
             aviso:   { bg: "#78350f", border: "#f59e0b", icone: "⚠️" },
-            info:    { bg: "#1e3a8a", border: "#2563eb", icone: "ℹ️" }}[t.tipo];
+            info:    { bg: "#00254d", border: "#005ca9", icone: "ℹ️" }}[t.tipo];
           return (
             <div key={t.id} onClick={() => setToasts(prev => prev.filter(x => x.id !== t.id))}
               style={{ background: cores.bg, border: `1px solid ${cores.border}`, borderLeft: `4px solid ${cores.border}`, color: "#1f2937", padding: "14px 18px", borderRadius: 10, minWidth: 300, maxWidth: 420, boxShadow: "0 10px 25px rgba(0,0,0,0.4)", display: "flex", alignItems: "flex-start", gap: 12, pointerEvents: "auto", cursor: "pointer", animation: "wolfToastIn 0.25s ease-out" }}

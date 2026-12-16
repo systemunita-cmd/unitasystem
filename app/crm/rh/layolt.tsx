@@ -1,5 +1,6 @@
 "use client";
 import { useState, useEffect } from "react";
+import { IconeNav, type NomeIcone } from "../../components/IconeNav";
 import type { ComponentType } from "react";
 import { useTemPermissao } from "../../hooks/useTemPermissao";
 import { DashboardSection } from "./_sections/dashboardsection";
@@ -67,21 +68,21 @@ const SECTIONS: Record<string, ComponentType> = {
 // agrupadas em menus expansíveis. Aba ativa controlada por estado local.
 // Só o Dashboard está implementado; as demais mostram placeholder.
 //
-// Cor do módulo: ÍNDIGO (#6366f1 / #4338ca) — alinhado ao atalho.
+// Cor do módulo: ÍNDIGO (#3a7fc2 / #003366) — alinhado ao atalho.
 // ═══════════════════════════════════════════════════════════════════════
 
-const COR = "#4f46e5"; // índigo principal
-const COR_TEXTO = "#4338ca"; // índigo escuro (texto)
-const COR_BG = "#eef2ff"; // índigo bem claro (fundos)
-const COR_BORDA = "#c7d2fe"; // índigo borda
+const COR = "#005ca9"; // índigo principal
+const COR_TEXTO = "#003366"; // índigo escuro (texto)
+const COR_BG = "#eaf2fa"; // índigo bem claro (fundos)
+const COR_BORDA = "#c5d8ec"; // índigo borda
 
 type SubItem = { key: string; label: string };
-type Grupo = { key: string; icon: string; label: string; itens: SubItem[] };
+type Grupo = { key: string; icon: NomeIcone; label: string; itens: SubItem[] };
 
 const GRUPOS: Grupo[] = [
   {
     key: "visao",
-    icon: "📊",
+    icon: "visao",
     label: "Visão Geral",
     itens: [
       { key: "dashboard", label: "Dashboard" },
@@ -90,7 +91,7 @@ const GRUPOS: Grupo[] = [
   },
   {
     key: "pessoas",
-    icon: "👥",
+    icon: "rh",
     label: "Pessoas",
     itens: [
       { key: "funcionarios", label: "Funcionários" },
@@ -100,7 +101,7 @@ const GRUPOS: Grupo[] = [
   },
   {
     key: "folha",
-    icon: "💰",
+    icon: "financeiro",
     label: "Folha de Pagamento",
     itens: [
       { key: "folha", label: "Folha do Mês" },
@@ -111,7 +112,7 @@ const GRUPOS: Grupo[] = [
   },
   {
     key: "tempo",
-    icon: "⏰",
+    icon: "ponto",
     label: "Jornada & Tempo",
     itens: [
       { key: "ponto", label: "Ponto / Frequência" },
@@ -122,7 +123,7 @@ const GRUPOS: Grupo[] = [
   },
   {
     key: "beneficios",
-    icon: "🎁",
+    icon: "beneficios",
     label: "Benefícios",
     itens: [
       { key: "beneficios", label: "Benefícios" },
@@ -133,7 +134,7 @@ const GRUPOS: Grupo[] = [
   },
   {
     key: "recrutamento",
-    icon: "📢",
+    icon: "recrutamento",
     label: "Recrutamento",
     itens: [
       { key: "vagas", label: "Vagas" },
@@ -143,7 +144,7 @@ const GRUPOS: Grupo[] = [
   },
   {
     key: "desenvolvimento",
-    icon: "🎓",
+    icon: "desenvolvimento",
     label: "Desenvolvimento",
     itens: [
       { key: "treinamentos", label: "Treinamentos" },
@@ -152,14 +153,14 @@ const GRUPOS: Grupo[] = [
   },
   {
     key: "documentos",
-    icon: "📁",
+    icon: "documentos",
     label: "Documentos",
     itens: [
       { key: "documentos", label: "Documentos" },
       { key: "contratos", label: "Contratos" },
     ],
   },
-  { key: "config", icon: "⚙️", label: "Configurações", itens: [{ key: "config", label: "Geral" }] },
+  { key: "config", icon: "configuracoes", label: "Configurações", itens: [{ key: "config", label: "Geral" }] },
 ];
 
 const LABELS: Record<string, string> = Object.fromEntries(
@@ -233,9 +234,9 @@ export default function RHLayolt() {
             top: 8,
             right: 8,
             zIndex: 65,
-            background: "#eef2ff",
-            border: "1px solid #c7d2fe",
-            color: "#4338ca",
+            background: "#eaf2fa",
+            border: "1px solid #c5d8ec",
+            color: "#003366",
             borderRadius: 10,
             padding: "7px 14px",
             fontSize: 13,
@@ -245,7 +246,7 @@ export default function RHLayolt() {
             display: "flex",
             alignItems: "center",
             gap: 6,
-            boxShadow: "0 4px 12px rgba(67,56,202,0.18)",
+            boxShadow: "0 4px 12px rgba(0, 51, 102,0.18)",
           }}
         >
           ☰ Seções
@@ -265,7 +266,9 @@ export default function RHLayolt() {
       )}
 
       {/* SUB-SIDEBAR DO MÓDULO */}
-      <div
+      <nav
+        aria-label="Menu do RH"
+        className="u-nav"
         style={{
           width: isMobile ? 260 : 224,
           background: "#ffffff",
@@ -300,16 +303,15 @@ export default function RHLayolt() {
               width: 36,
               height: 36,
               borderRadius: 10,
-              background: `linear-gradient(135deg, ${COR} 0%, #6366f1 100%)`,
+              background: `linear-gradient(135deg, ${COR} 0%, #3a7fc2 100%)`,
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
               fontSize: 18,
-              boxShadow: `0 4px 10px ${COR}40`,
               flexShrink: 0,
             }}
           >
-            <span style={{ filter: "saturate(0) brightness(2)" }}>🧑‍💼</span>
+            <span style={{ color: "#ffffff", display: "flex" }}><IconeNav nome={"rh"} tamanho={20} /></span>
           </div>
           <div style={{ minWidth: 0 }}>
             <span
@@ -346,63 +348,15 @@ export default function RHLayolt() {
               <div key={g.key} style={{ marginBottom: 4 }}>
                 <button
                   onClick={() => setGrupoAberto(aberto ? null : g.key)}
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                    width: "100%",
-                    padding: "10px 12px",
-                    background: aberto || temAtivo ? COR_BG : "transparent",
-                    border: "none",
-                    borderRadius: 10,
-                    cursor: "pointer",
-                    color: aberto || temAtivo ? COR_TEXTO : "#374151",
-                    fontSize: 13,
-                    fontWeight: aberto || temAtivo ? 700 : 600,
-                    textAlign: "left",
-                    transition: "background .15s",
-                  }}
-                  onMouseEnter={(e) => {
-                    if (!aberto && !temAtivo) e.currentTarget.style.background = "#f3f4f6";
-                  }}
-                  onMouseLeave={(e) => {
-                    if (!aberto && !temAtivo) e.currentTarget.style.background = "transparent";
-                  }}
+                  aria-expanded={aberto}
+                  className={`u-nav-item${temAtivo ? " grupo-ativo" : ""}`}
                 >
-                  <span style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                    <span
-                      style={{
-                        display: "inline-flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        width: 26,
-                        height: 26,
-                        background: aberto || temAtivo ? COR : COR_BG,
-                        borderRadius: 7,
-                        fontSize: 13,
-                        filter: aberto || temAtivo ? "saturate(0) brightness(2)" : "none",
-                        boxShadow: aberto || temAtivo ? `0 2px 6px ${COR}40` : "none",
-                      }}
-                    >
-                      {g.icon}
-                    </span>
-                    {g.label}
-                  </span>
-                  <span
-                    style={{
-                      fontSize: 9,
-                      color: aberto || temAtivo ? COR : "#9ca3af",
-                      transform: aberto ? "rotate(0)" : "rotate(-90deg)",
-                      transition: "transform .2s",
-                    }}
-                  >
-                    ▼
-                  </span>
+                  <IconeNav nome={g.icon} /> {g.label}
+                  <span aria-hidden="true" className="u-nav-seta"><IconeNav nome="seta" tamanho={14} /></span>
                 </button>
                 {aberto && (
                   <div
                     style={{
-                      paddingLeft: 8,
                       marginTop: 2,
                       marginBottom: 4,
                       display: "flex",
@@ -416,48 +370,9 @@ export default function RHLayolt() {
                         <button
                           key={sub.key}
                           onClick={() => selecionar(sub.key)}
-                          style={{
-                            display: "block",
-                            width: "100%",
-                            padding: "8px 12px 8px 34px",
-                            background: sel ? `${COR}18` : "transparent",
-                            border: "none",
-                            borderRadius: 8,
-                            cursor: "pointer",
-                            color: sel ? COR_TEXTO : "#6b7280",
-                            fontSize: 12,
-                            textAlign: "left",
-                            fontWeight: sel ? 700 : 500,
-                            position: "relative",
-                            transition: "all .12s",
-                          }}
-                          onMouseEnter={(e) => {
-                            if (!sel) {
-                              e.currentTarget.style.background = "#f3f4f6";
-                              e.currentTarget.style.color = "#1f2937";
-                            }
-                          }}
-                          onMouseLeave={(e) => {
-                            if (!sel) {
-                              e.currentTarget.style.background = "transparent";
-                              e.currentTarget.style.color = "#6b7280";
-                            }
-                          }}
+                          aria-current={sel ? "page" : undefined}
+                          className="u-nav-item u-nav-item--sub"
                         >
-                          {sel && (
-                            <span
-                              style={{
-                                position: "absolute",
-                                left: 16,
-                                top: "50%",
-                                transform: "translateY(-50%)",
-                                width: 4,
-                                height: 4,
-                                borderRadius: "50%",
-                                background: COR,
-                              }}
-                            />
-                          )}
                           {sub.label}
                         </button>
                       );
@@ -468,7 +383,7 @@ export default function RHLayolt() {
             );
           })}
         </div>
-      </div>
+      </nav>
 
       {/* CONTEÚDO */}
       <div style={{ flex: 1, overflowY: "auto", minWidth: 0, padding: isMobile ? "12px 12px 16px" : 28 }}> {/* 📱 14/11/2026: era 56px em cima (espaço do "Seções"); a barra do topo do CRM já reserva esse espaço */}
@@ -487,7 +402,7 @@ function SemAcesso() {
     <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 12, minHeight: 360, textAlign: "center" }}>
       <div style={{ fontSize: 48 }}>🔒</div>
       <p style={{ color: "#374151", fontSize: 16, fontWeight: 700, margin: 0 }}>Sem acesso a esta área</p>
-      <p style={{ color: "#9ca3af", fontSize: 13, margin: 0 }}>Peça a um administrador para liberar esta tela do RH.</p>
+      <p style={{ color: "#5b6b80", fontSize: 13, margin: 0 }}>Peça a um administrador para liberar esta tela do RH.</p>
     </div>
   );
 }
@@ -511,7 +426,7 @@ function EmConstrucao({ titulo }: { titulo: string }) {
           width: 84,
           height: 84,
           borderRadius: 22,
-          background: `linear-gradient(135deg, ${COR} 0%, #6366f1 100%)`,
+          background: `linear-gradient(135deg, ${COR} 0%, #3a7fc2 100%)`,
           display: "flex",
           alignItems: "center",
           justifyContent: "center",

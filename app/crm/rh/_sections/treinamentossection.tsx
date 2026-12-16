@@ -2,7 +2,7 @@
 import { useState, useMemo, useEffect } from "react";
 import { supabase } from "../../../lib/supabase";
 // 🧑‍💼 RH · Treinamentos (CONECTADO — 'treinamentos'; cargaHoraria↔carga_horaria)
-const COR = "#4f46e5";
+const COR = "#005ca9";
 const card = {
   background: "#ffffff",
   borderRadius: 14,
@@ -156,7 +156,7 @@ export function TreinamentosSection() {
               width: 48,
               height: 48,
               borderRadius: 14,
-              background: `linear-gradient(135deg, ${COR} 0%, #6366f1 100%)`,
+              background: `linear-gradient(135deg, ${COR} 0%, #3a7fc2 100%)`,
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
@@ -181,7 +181,7 @@ export function TreinamentosSection() {
             setModal(true);
           }}
           style={{
-            background: `linear-gradient(135deg, ${COR} 0%, #6366f1 100%)`,
+            background: COR,
             color: "white",
             border: "none",
             borderRadius: 12,
@@ -198,7 +198,7 @@ export function TreinamentosSection() {
       </div>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: 14 }}>
         {[
-          { label: "Treinamentos", value: String(stats.total), cor: "#6366f1", icon: "🎓" },
+          { label: "Treinamentos", value: String(stats.total), cor: "#3a7fc2", icon: "🎓" },
           { label: "Em andamento", value: String(stats.andamento), cor: "#f59e0b", icon: "🔄" },
           { label: "Concluídos", value: String(stats.concluidos), cor: "#16a34a", icon: "✅" },
           { label: "Horas totais", value: stats.horas + "h", cor: "#0ea5e9", icon: "⏱️" },
@@ -308,7 +308,7 @@ export function TreinamentosSection() {
                     👥 {t.participantes} · ⏱️ {t.cargaHoraria}h
                   </span>
                   <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-                    <span style={{ color: "#4338ca", fontSize: 12, fontWeight: 700 }}>{dataBR(t.data)}</span>
+                    <span style={{ color: "#003366", fontSize: 12, fontWeight: 700 }}>{dataBR(t.data)}</span>
                     <button
                       onClick={() => excluir(t)}
                       style={{
@@ -476,7 +476,7 @@ export function TreinamentosSection() {
                 onClick={salvar}
                 disabled={salvando}
                 style={{
-                  background: `linear-gradient(135deg, ${COR} 0%, #6366f1 100%)`,
+                  background: COR,
                   color: "white",
                   border: "none",
                   borderRadius: 10,

@@ -377,7 +377,7 @@ export function Painel({ fonte, acesso }: { fonte: FontePainel; acesso: AcessoPa
           <div className="topo">
             <svg className="topo-arte" viewBox="0 0 520 260" aria-hidden="true" fill="none">
               {[60, 100, 140, 180, 220].map(r => <circle key={r} cx="400" cy="120" r={r} stroke="rgba(255,255,255,.10)" strokeWidth="1" />)}
-              <path d="M40 250 C 180 160, 300 230, 520 90" stroke="rgba(110,231,183,.28)" strokeWidth="1.5" />
+              <path d="M40 250 C 180 160, 300 230, 520 90" stroke="rgba(143,182,222,.32)" strokeWidth="1.5" />
               <path d="M90 260 C 220 190, 330 250, 520 140" stroke="rgba(255,255,255,.10)" strokeWidth="1" />
             </svg>
             <div className="topo-marca">

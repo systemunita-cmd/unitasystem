@@ -30,7 +30,7 @@ export default function RedirectPage() {
     <div style={{
       minHeight: "100vh",
       width: "100%",
-      background: "linear-gradient(135deg, #f0f7ff 0%, #ffffff 50%, #eff6ff 100%)",
+      background: "linear-gradient(135deg, #f4f8fc 0%, #ffffff 50%, #eaf2fa 100%)",
       position: "relative",
       overflow: "hidden",
       display: "flex",
@@ -51,8 +51,8 @@ export default function RedirectPage() {
           to { transform: rotate(360deg); }
         }
         @keyframes glow {
-          0%, 100% { box-shadow: 0 12px 30px rgba(37, 99, 235, 0.4), 0 0 60px rgba(37, 99, 235, 0.25), inset 0 1px 0 rgba(255,255,255,0.25); }
-          50% { box-shadow: 0 12px 30px rgba(37, 99, 235, 0.5), 0 0 80px rgba(37, 99, 235, 0.4), inset 0 1px 0 rgba(255,255,255,0.25); }
+          0%, 100% { box-shadow: 0 12px 30px rgba(0, 92, 169, 0.4), 0 0 60px rgba(0, 92, 169, 0.25), inset 0 1px 0 rgba(255,255,255,0.25); }
+          50% { box-shadow: 0 12px 30px rgba(0, 92, 169, 0.5), 0 0 80px rgba(0, 92, 169, 0.4), inset 0 1px 0 rgba(255,255,255,0.25); }
         }
         @keyframes fadeIn {
           from { opacity: 0; transform: translateY(8px); }
@@ -71,7 +71,7 @@ export default function RedirectPage() {
       <div style={{
         position: "absolute", top: "-15%", right: "-10%",
         width: 600, height: 600,
-        background: "radial-gradient(circle at center, rgba(59, 130, 246, 0.5) 0%, transparent 60%)",
+        background: "radial-gradient(circle at center, rgba(58, 127, 194, 0.5) 0%, transparent 60%)",
         borderRadius: "50%", filter: "blur(70px)",
         animation: "blobBoot1 15s ease-in-out infinite",
         pointerEvents: "none",
@@ -79,7 +79,7 @@ export default function RedirectPage() {
       <div style={{
         position: "absolute", bottom: "-15%", left: "-10%",
         width: 600, height: 600,
-        background: "radial-gradient(circle at center, rgba(37, 99, 235, 0.45) 0%, transparent 60%)",
+        background: "radial-gradient(circle at center, rgba(0, 92, 169, 0.45) 0%, transparent 60%)",
         borderRadius: "50%", filter: "blur(70px)",
         animation: "blobBoot2 18s ease-in-out infinite",
         pointerEvents: "none",
@@ -97,7 +97,7 @@ export default function RedirectPage() {
         {/* Logo mark gigante com glow */}
         <div className="fade-in" style={{
           width: 64, height: 64, borderRadius: 16,
-          background: "linear-gradient(135deg, #1e40af 0%, #2563eb 50%, #3b82f6 100%)",
+          background: "linear-gradient(135deg, #003366 0%, #005ca9 50%, #3a7fc2 100%)",
           display: "flex", alignItems: "center", justifyContent: "center",
           color: "#ffffff", fontWeight: 800, fontSize: 28, letterSpacing: -0.5,
           marginBottom: 28,
@@ -121,8 +121,8 @@ export default function RedirectPage() {
         {/* Spinner azul fino */}
         <div className="fade-in-d2" style={{
           width: 28, height: 28,
-          border: "2.5px solid rgba(37, 99, 235, 0.15)",
-          borderTopColor: "#2563eb",
+          border: "2.5px solid rgba(0, 92, 169, 0.15)",
+          borderTopColor: "#005ca9",
           borderRadius: "50%",
           animation: "spin 0.7s linear infinite",
           marginBottom: 18,
@@ -131,7 +131,7 @@ export default function RedirectPage() {
         {/* Texto de carregamento com bolinhas pulsando */}
         <div className="fade-in-d2" style={{
           display: "flex", alignItems: "center", gap: 4,
-          fontSize: 13, color: "#64748b", fontWeight: 500, letterSpacing: 0.3,
+          fontSize: 13, color: "#5b6b80", fontWeight: 500, letterSpacing: 0.3,
         }}>
           <span>Carregando</span>
           <span style={{ display: "inline-flex", gap: 3, marginLeft: 2 }}>
