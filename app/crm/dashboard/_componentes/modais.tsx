@@ -4,9 +4,9 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   indicadoresSimulacao,
   diasProdutivos, fmtDec, fmtInt, inicioDoMes, nomeMes, dataBR, metaDoEscopo, diasEntre, fimDoMes,
-  fmtPct, type CalculoMeta, type LinhaVendedor, type MetaComercial, type TipoMeta,
+  fmtPct, descreverAlteracao, type AlteracaoMeta, type CalculoMeta, type LinhaVendedor, type MetaComercial, type TipoMeta,
 } from "../../../lib/painel_comercial";
-import type { EntradaMeta } from "../_lib/carregar";
+import { carregarHistoricoMeta, type EntradaMeta } from "../_lib/carregar";
 import { Icone } from "./ui";
 import { ROTULO_APROVACAO, TabelaVendedores } from "./secoes";
 
@@ -106,6 +106,35 @@ function Simulacao({ atual, simulada, tipo }: { atual: CalculoMeta | null; simul
           </tbody>
         </table>
       )}
+    </section>
+  );
+}
+
+const rotuloTipoMeta = (t?: string) => t === "instalacoes" ? "Instalações concluídas" : t === "biometria_ok" ? ROTULO_APROVACAO : "—";
+
+/** Histórico de alterações da meta (somente quem pode editar; o banco libera a leitura só para eles). */
+function HistoricoMeta({ metaId, versao }: { metaId: number; versao: string }) {
+  const [itens, setItens] = useState<AlteracaoMeta[] | null | undefined>(undefined);
+  useEffect(() => {
+    let vivo = true;
+    setItens(undefined);
+    carregarHistoricoMeta(metaId).then(r => { if (vivo) setItens(r); });
+    return () => { vivo = false; };
+  }, [metaId, versao]);
+  return (
+    <section aria-labelledby="hist-titulo" style={{ borderTop: "1px solid var(--linha)", paddingTop: 12 }}>
+      <h3 id="hist-titulo" style={{ margin: "0 0 8px", fontSize: 13, fontWeight: 650, color: "var(--texto2)" }}>Histórico de alterações</h3>
+      {itens === undefined ? <p style={{ margin: 0, fontSize: 12.5, color: "var(--texto3)" }}>Carregando…</p>
+        : itens === null ? <p style={{ margin: 0, fontSize: 12.5, color: "var(--texto3)" }}>Histórico indisponível no momento.</p>
+        : itens.length === 0 ? <p style={{ margin: 0, fontSize: 12.5, color: "var(--texto3)" }}>Nenhuma alteração registrada.</p>
+        : <ol style={{ listStyle: "none", padding: 0, margin: 0, display: "grid", gap: 6 }}>
+            {itens.map(h => (
+              <li key={h.id} style={{ fontSize: 12.5, color: "var(--texto2)", lineHeight: 1.45 }}>
+                <span className="num" style={{ color: "var(--texto3)" }}>{new Date(h.created_at).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}</span>
+                {" · "}{descreverAlteracao(h, rotuloTipoMeta)}{h.usuario ? <span style={{ color: "var(--texto3)" }}> · {h.usuario}</span> : null}
+              </li>
+            ))}
+          </ol>}
     </section>
   );
 }
@@ -251,6 +280,7 @@ export function ModalMeta({ mesInicial, pdvInicial, equipeInicial, pdvs, equipes
         {existente?.updated_at && <p style={{ margin: 0, fontSize: 12, color: "var(--texto3)" }}>Última alteração{existente.atualizado_por ? ` por ${existente.atualizado_por}` : ""} em {new Date(existente.updated_at).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}.</p>}
         {estado.tipo === "erro" && <p role="alert" style={{ margin: 0, padding: "8px 12px", borderRadius: 8, background: "var(--vermelho-s)", border: "1px solid var(--vermelho-b)", color: "var(--vermelho)", fontSize: 13 }}>{estado.msg}</p>}
         {estado.tipo === "ok" && <p role="status" style={{ margin: 0, padding: "8px 12px", borderRadius: 8, background: "var(--verde-s)", border: "1px solid var(--verde-b)", color: "var(--verde)", fontSize: 13, fontWeight: 600 }}>{estado.msg}</p>}
+        {podeSalvar && !preview && existente?.id != null && <HistoricoMeta metaId={Number(existente.id)} versao={String(existente.updated_at ?? "")} />}
       </div>
       <Simulacao atual={calcAtual} simulada={calcSimulado} valorAtual={existente?.valor ?? null} valorSimulado={valido ? v : null} tipo={tipo} />
       </div>

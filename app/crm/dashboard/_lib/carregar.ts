@@ -5,6 +5,8 @@
 // instaladas na janela + carteira aguardando instalação + as que tiveram biometria
 // aprovada na janela), só colunas operacionais (sem nome/CPF/telefone de clientes).
 // ═══════════════════════════════════════════════════════════════════════════
+import type { AlteracaoMeta } from "../../../lib/painel_comercial";
+export type { AlteracaoMeta } from "../../../lib/painel_comercial";
 import { filtroEscopoPostgrest, vendaNoEscopo, type EscopoPainel } from "../../../lib/escopo_painel";
 import { supabase } from "../../../lib/supabase";
 import { filtroPropostasJanela, inicioDiaBRT, soLogsDeStatus } from "./consultas";
@@ -198,6 +200,22 @@ export async function salvarMeta(m: EntradaMeta): Promise<MetaComercial> {
 export async function excluirMeta(id: number): Promise<void> {
   const { error } = await supabase.rpc("excluir_meta_comercial", { p_id: id });
   if (error) throw error;
+}
+
+/**
+ * Histórico de uma meta (mais recente primeiro). A leitura é liberada pelo banco só para quem
+ * pode editar metas; para os demais a RLS devolve lista vazia. null = histórico indisponível.
+ */
+export async function carregarHistoricoMeta(metaId: number, limite = 12): Promise<AlteracaoMeta[] | null> {
+  const { data, error } = await supabase.from("comercial_metas_historico")
+    .select("id, acao, usuario, created_at, antes, depois")
+    .eq("meta_id", metaId).order("created_at", { ascending: false }).order("id", { ascending: false }).limit(limite);
+  if (error) return null;
+  return ((data as any[]) || []).map(h => ({
+    id: Number(h.id), acao: h.acao, usuario: h.usuario ?? null, created_at: String(h.created_at),
+    antes: h.antes ? { tipo: h.antes.tipo, valor: h.antes.valor != null ? Number(h.antes.valor) : undefined } : null,
+    depois: h.depois ? { tipo: h.depois.tipo, valor: h.depois.valor != null ? Number(h.depois.valor) : undefined } : null,
+  }));
 }
 
 /**

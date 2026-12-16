@@ -858,3 +858,21 @@ export function interpretarMeta(calc: CalculoMeta, tipo: TipoMeta): string | nul
 export const fmtInt = (n: number) => Math.round(n).toLocaleString("pt-BR");
 export const fmtDec = (n: number, casas = 1) => n.toLocaleString("pt-BR", { minimumFractionDigits: casas, maximumFractionDigits: casas });
 export const fmtPct = (p: number | null, casas = 1) => (p === null || !isFinite(p) ? "—" : `${fmtDec(p, casas)}%`);
+
+// ─── histórico de metas (texto do que mudou; sem depender de cor) ───────────
+/** Uma alteração registrada pelo banco (gatilho) em comercial_metas_historico. */
+export type AlteracaoMeta = {
+  id: number; acao: "criou" | "alterou" | "excluiu"; usuario: string | null; created_at: string;
+  antes: { tipo?: string; valor?: number } | null; depois: { tipo?: string; valor?: number } | null;
+};
+
+/** Texto curto de uma alteração (sem depender de cor). */
+export function descreverAlteracao(h: AlteracaoMeta, rotuloTipo: (t?: string) => string): string {
+  if (h.acao === "criou") return `Criou: ${h.depois?.valor ?? "?"} (${rotuloTipo(h.depois?.tipo)})`;
+  if (h.acao === "excluiu") return `Removeu a meta de ${h.antes?.valor ?? "?"} (${rotuloTipo(h.antes?.tipo)})`;
+  const partes: string[] = [];
+  if (h.antes?.valor !== h.depois?.valor) partes.push(`valor ${h.antes?.valor ?? "?"} → ${h.depois?.valor ?? "?"}`);
+  if (h.antes?.tipo !== h.depois?.tipo) partes.push(`tipo ${rotuloTipo(h.antes?.tipo)} → ${rotuloTipo(h.depois?.tipo)}`);
+  return partes.length ? `Alterou ${partes.join(" e ")}` : "Alterou dias produtivos";
+}
+
