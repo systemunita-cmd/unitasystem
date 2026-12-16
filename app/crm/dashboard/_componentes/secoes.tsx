@@ -130,7 +130,7 @@ export function CartaoMeta(p: PropsMeta) {
                 <span className="meta-sem-ico" aria-hidden="true"><Icone nome="alvo" tam={20} /></span>
                 <p className="meta-sem-tit">{p.metasDisponiveis || p.preview ? `Sem meta para ${nomeMes(p.mes)}` : "Configuração de metas ainda não disponível"}</p>
                 <p className="meta-sem-txt">{p.metasDisponiveis || p.preview
-                  ? (p.podeEditar ? "Com a meta, aparecem percentual atingido, ritmo necessário e desvio." : "Somente administradores definem a meta. O realizado é real; percentual e ritmo aparecem quando houver meta.")
+                  ? (p.podeEditar ? "Com a meta, aparecem percentual atingido, ritmo necessário e desvio." : "Somente os editores de metas autorizados definem a meta. O realizado é real; percentual e ritmo aparecem quando houver meta.")
                   : "Depende da migration do painel, ainda não aplicada no banco. O realizado e a projeção são reais."}</p>
                 {podeConfigurar && <button type="button" className="btn btn-pri" onClick={p.onConfigurar} style={{ alignSelf: "flex-start", marginTop: 4 }}><Icone nome="lapis" tam={15} />Configurar meta</button>}
               </div>

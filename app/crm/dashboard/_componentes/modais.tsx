@@ -202,7 +202,7 @@ export function ModalMeta({ mesInicial, pdvInicial, equipeInicial, pdvs, equipes
 
   return (
     <Dialogo titulo={podeSalvar ? "Configurar meta comercial" : "Simular meta comercial"} largura={940}
-      sub={podeSalvar ? "Cada mês tem sua própria meta. Alterar este mês não muda os anteriores." : "Simulação com a produção real do mês. Nada é gravado: somente administradores configuram a meta."} onFechar={onFechar}
+      sub={podeSalvar ? "Cada mês tem sua própria meta. Alterar este mês não muda os anteriores." : "Simulação com a produção real do mês. Nada é gravado: somente os editores de metas autorizados configuram a meta."} onFechar={onFechar}
       rodape={<>
         {podeSalvar && existente?.id !== undefined && (confirmarExclusao
           ? <><span style={{ fontSize: 13, color: "var(--vermelho)", alignSelf: "center", marginRight: "auto" }}>Remover a meta de {nomeMes(mes)}?</span>
